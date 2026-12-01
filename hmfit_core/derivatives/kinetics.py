@@ -5,6 +5,65 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 
+def solve_temperature_sensitivities(model, dataset, parameters, parameter_names, *,
+                                    method='BDF', rtol=1e-8, atol=1e-12):
+    """Experimental constant-temperature chain rule using production rate units."""
+    from copy import copy
+    from dataclasses import replace
+    from hmfit.kinetics.model.kinetics_model import KineticsModel, _coerce_y0
+    from hmfit.kinetics.model.temperature import ParamResolver, R_GAS, arrhenius
+
+    if (type(model) is not KineticsModel or type(model.param_resolver) is not ParamResolver
+            or (model.param_resolver.temp_models or {}) != (model.mechanism.temp_models or {})):
+        raise ValueError('custom models or rate resolvers are unsupported')
+    if callable(dataset.temperature):
+        raise ValueError('time-dependent temperature is unsupported')
+    temperature = float(dataset.temperature)
+    if not np.isfinite(temperature) or temperature <= 0:
+        raise ValueError('temperature must be positive and finite')
+    names = list(parameter_names)
+    if not names or len(set(names)) != len(names):
+        raise ValueError('parameter names must be nonempty and unique')
+    param_index = {name: j for j, name in enumerate(names)}
+    rate_names = list(dict.fromkeys(reaction.k_name for reaction in model.reactions))
+    models = model.mechanism.temp_models
+    supported = set(rate_names) - set(models)
+    for spec in models.values():
+        supported.update(spec.params.values())
+    if not set(names).issubset(supported):
+        raise ValueError('unsupported parameter name')
+    resolved = model.param_resolver.resolve(parameters, temperature)
+    factors = model._eyring_unit_factors(dataset)
+    resolved.update({name: resolved[name] * factor for name, factor in factors.items()})
+    chain = np.zeros((len(rate_names), len(names)))
+    for i, rate_name in enumerate(rate_names):
+        spec = models.get(rate_name)
+        if spec is None:
+            if rate_name in param_index:
+                chain[i, param_index[rate_name]] += 1.
+        elif spec.kind == 'arrhenius':
+            a, e = spec.params['A'], spec.params['Ea']
+            if a in param_index:
+                chain[i, param_index[a]] += arrhenius(1., parameters[e], temperature)
+            if e in param_index:
+                chain[i, param_index[e]] -= resolved[rate_name] / (R_GAS * temperature)
+        elif spec.kind == 'eyring':
+            h, s = spec.params['dH'], spec.params['dS']
+            if h in param_index:
+                chain[i, param_index[h]] -= resolved[rate_name] / (R_GAS * temperature)
+            if s in param_index:
+                chain[i, param_index[s]] += resolved[rate_name] / R_GAS
+        else:
+            raise ValueError('unsupported temperature model')
+    physical = copy(model)
+    physical.mechanism = replace(model.mechanism, temp_models={})
+    physical.param_resolver = ParamResolver()
+    c, dk, info = solve_mass_action_sensitivities(
+        physical, dataset.t, _coerce_y0(dataset.y0, model.dynamic_species), resolved, rate_names,
+        fixed_conc=dataset.fixed_conc, method=method, rtol=rtol, atol=atol)
+    return c, np.einsum('tnr,rp->tnp', dk, chain), info
+
+
 def experimental_projected_residual_jacobian(objective, parameters):
     """Jacobian of the unconstrained, weighted global projected residual.
 
