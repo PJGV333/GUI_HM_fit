@@ -4,6 +4,57 @@ from __future__ import annotations
 import numpy as np
 
 
+def newton_stoichiometric_sensitivity(solver, parameters, *, fixed_mask=None):
+    """Experimental mass-action sensitivities using NewtonRaphson's conventions.
+
+    The model, transformations and concentrations come from the supplied solver;
+    incompatible conventions and clipped zero free concentrations are rejected.
+    This is not a projected experimental-residual Jacobian.
+    """
+    from hmfit_core.solvers import NewtonRaphson
+    from hmfit_core.utils.noncoop_utils import infer_noncoop_series
+
+    if type(solver) is not NewtonRaphson or not solver.k_is_log10:
+        raise ValueError('unsupported solver or parameter convention; use finite differences')
+    theta = np.asarray(parameters, float).ravel()
+    if not np.isfinite(theta).all():
+        raise ValueError('parameters must be finite')
+    _, concentrations = solver.concentraciones(theta)
+    M = np.asarray(solver.modelo, float)
+    n_comp, n_species = M.shape
+    n_complex = n_species - n_comp
+    if n_complex <= 0 or not np.array_equal(M[:, :n_comp], np.eye(n_comp)):
+        raise ValueError('unsupported component representation; use finite differences')
+    mode = solver.model_sett
+    B = np.zeros((n_species, theta.size))
+    if mode == 'Free' and theta.size == n_complex:
+        B[n_comp:, :] = np.eye(n_complex)
+    elif (mode == 'Step by step' or (mode in ('Non-cooperative', 'Statistical') and theta.size > 1)) and theta.size == n_complex:
+        B[n_comp:, :] = np.tril(np.ones((n_complex, n_complex)))
+    elif mode in ('Non-cooperative', 'Statistical') and theta.size == 1:
+        _, orders, columns = infer_noncoop_series(M)
+        B[np.asarray(columns, int), 0] = np.asarray(orders, float)
+    else:
+        raise ValueError('unsupported model transformation; use finite differences')
+    beta = np.asarray(solver._prepare_K_numeric(theta), float)
+    c = np.asarray(concentrations, float)
+    if c.shape != (solver.ctot.shape[0], n_species) or not np.isfinite(c).all():
+        raise ValueError('invalid species concentrations')
+    results, reports = [], []
+    for row, total in zip(c, np.asarray(solver.ctot, float), strict=True):
+        free = row[:n_comp]
+        if np.any(free <= 1e-14 * (1 + 1e-12)):
+            raise ValueError('zero or clipped free concentration; use finite differences')
+        with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+            expected = beta * np.exp(M.T @ np.log(free))
+        if not np.isfinite(expected).all() or not np.allclose(row, expected, rtol=1e-9, atol=1e-300):
+            raise ValueError('concentrations fail mass-action consistency')
+        derivative, report = stoichiometric_log_sensitivity(M, row, total[:n_comp], B, fixed_mask=fixed_mask)
+        results.append(derivative)
+        reports.append(report)
+    return np.stack(results), reports
+
+
 def stoichiometric_log_sensitivity(model, concentrations, totals, log_beta_jacobian, *, fixed_mask=None):
     """Differentiate a balanced mass-action system; experimental, not a fit Jacobian.
 

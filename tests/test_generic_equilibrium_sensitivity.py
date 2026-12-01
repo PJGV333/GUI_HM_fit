@@ -51,3 +51,41 @@ def test_generic_11_agrees_with_independent_specialized_prototype():
     actual, _ = stoichiometric_log_sensitivity([[1,0,1],[0,1,1]], c, total, [[0],[0],[1]])
     expected, _ = association_11_logk_sensitivity(total, c[:2], 3.)
     np.testing.assert_allclose(actual[:,0], expected, rtol=1e-12, atol=1e-18)
+
+
+@pytest.mark.parametrize('setting,k', [('Free',[3.,5.]), ('Step by step',[3.,2.]), ('Non-cooperative',[3.])])
+def test_newton_adapter_infers_transform_and_validates_mass_action(setting, k):
+    from hmfit_core.derivatives.equilibrium import newton_stoichiometric_sensitivity
+    model=np.array([[1,0,1,1],[0,1,1,2]],float)
+    solver=NewtonRaphson(np.array([[.001,.002],[.002,.001]]), model, [], setting, tol=1e-16)
+    k=np.asarray(k,float)
+    deriv, reports = newton_stoichiometric_sensitivity(solver, k)
+    h=1e-4
+    for j in range(len(k)):
+        step=np.zeros_like(k);step[j]=h
+        fd=(np.asarray(solver.concentraciones(k+step)[1])-np.asarray(solver.concentraciones(k-step)[1]))/(2*h)
+        np.testing.assert_allclose(deriv[:,:,j],fd,rtol=5e-6,atol=2e-12)
+    assert len(reports)==2
+
+
+def test_newton_adapter_rejects_inconsistent_mass_action(monkeypatch):
+    from hmfit_core.derivatives.equilibrium import newton_stoichiometric_sensitivity
+    model=np.array([[1.,0.,1.],[0.,1.,1.]])
+    solver=NewtonRaphson(np.array([[.001,.002]]),model,[], 'Free',tol=1e-16)
+    _, c=solver.concentraciones([3.])
+    # Keep balances unchanged while breaking the mass-action relation.
+    c[0] += np.array([1.,1.,-1.])*1e-5
+    monkeypatch.setattr(solver, 'concentraciones', lambda _k: (c,c))
+    with pytest.raises(ValueError,match='mass.action'):
+        newton_stoichiometric_sensitivity(solver,[3.])
+
+
+def test_newton_adapter_fixed_column_and_clipped_zero_fallback():
+    from hmfit_core.derivatives.equilibrium import newton_stoichiometric_sensitivity
+    model=np.array([[1,0,1,1],[0,1,1,2]],float)
+    solver=NewtonRaphson(np.array([[.001,.002]]), model, [], 'Free',tol=1e-16)
+    d,_=newton_stoichiometric_sensitivity(solver,[3.,5.],fixed_mask=[False,True])
+    np.testing.assert_array_equal(d[:,:,1],np.zeros((1,4)))
+    zero=NewtonRaphson(np.array([[.001,0.]]),model,[], 'Free',tol=1e-12)
+    with pytest.raises(ValueError,match='zero or clipped'):
+        newton_stoichiometric_sensitivity(zero,[3.,5.])
