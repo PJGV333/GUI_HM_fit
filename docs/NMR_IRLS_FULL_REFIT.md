@@ -18,3 +18,5 @@
 | Heterocedástico | 4/4 | 16/16 | +0.000667 | 0.03597 | 3/4 | 0/4 |
 
 Todas las réplicas de este piloto fueron válidas según el estado del optimizador y el prototipo; eso no prueba convergencia IRLS ni calibración. Los intervalos con solo cuatro réplicas son extremadamente inestables y las fracciones anteriores **no son estimaciones defendibles de cobertura**. Las pruebas comparan el reajuste original con producción, incluyen observaciones faltantes, reestimación de pesos, repetición determinista, parámetro fijo, preservación del archivo y rechazo de fallo del optimizador. Falta validar modelos y optimizadores adicionales, límites activos y fallos reales, procedencia reanudable del piloto, campañas mayores y la integración de Errors. No se desbloquea ninguna guarda.
+
+Una repetición local completa de los ocho casos, con las mismas semillas y BLAS de un hilo, produjo registros numéricos idénticos; solo cambió el tiempo total (10.97 s frente a 11.32 s). Esto no sustituye una infraestructura reanudable ni demuestra reproducibilidad entre plataformas.
