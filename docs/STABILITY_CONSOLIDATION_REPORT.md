@@ -2,7 +2,15 @@
 
 **Estado: incompleta.** No se ha iniciado la Fase 4. Este informe no certifica las etapas pendientes.
 
-**Seguimiento posterior a `2fd03e9`:** E.4 sigue abierta (E4-C). Una comparación con criterios idénticos muestra que la referencia BVLS del sistema B tampoco satisface KKT normalizado; una ejecución local del candidato y un refinamiento experimental SVD sí lo satisfacen, con sensibilidad numérica y sin validación general. Detalles y pasos pendientes en `STABILITY_E4_SOLVER.md`. No se han iniciado las etapas E.5, full-refit IRLS, motor genérico ni la auditoría final solicitadas en la campaña posterior. Las tablas y secciones siguientes describen checkpoints históricos; cuando difieren, prevalece este seguimiento y el informe específico más reciente.
+**Seguimiento posterior a `2fd03e9`:** E.4 cerrada administrativamente con E4-C, sin solución general ni integración; detalles en `STABILITY_E4_SOLVER.md`. Las tablas y secciones antiguas son históricas; cuando difieren, prevalece este seguimiento y el informe específico más reciente.
+
+| Etapa actual | Estado | Commit | Evidencia | Limitaciones | CI |
+|---|---|---|---|---|---|
+| E.4 | Cerrada administrativamente, E4-C | Este commit | Comparación BVLS/Newton/SVD y controles locales de escala y presupuesto | Sin candidato general; salvaguardas E.3 vigentes | `103d4e2`: cuatro trabajos aprobados, Linux 3.11 aún en curso al registrar |
+| E.5 y estadísticas | Pendiente | — | Piloto E.2 histórico | Sin clasificación final ni comprobación MAE/RMS | — |
+| Full-refit IRLS RMN | Bloqueado por seguridad; pendiente | — | Pesos analíticos condicionales | Sin validación del procedimiento completo | — |
+| Derivadas genéricas | Pendiente | — | Prototipos especializados | Sin motor general ni integración | — |
+| Auditoría final y protocolo manual | Pendiente | — | Auditorías previas históricas | Sin evaluación independiente del autor | — |
 
 | Etapa | Estado | Commit | Pruebas | Limitaciones |
 |---|---|---|---|---|
