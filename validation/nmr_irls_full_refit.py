@@ -55,7 +55,7 @@ class IRLSRefitter:
             return {'ok': False, 'failure_reason': 'fit_failed', 'error': fit.get('error'), 'fit': fit,
                     'optimizer_success': False, 'irls_convergence_verified': False}
         diag = fit.get('irls_diagnostics') or {}
-        if not diag.get('optimizer_success', False):
+        if not diag.get('optimizer_success', False) or not diag.get('all_optimizer_cycles_success', False):
             return {'ok': False, 'failure_reason': 'optimizer_failed', 'irls_diagnostics': diag, 'fit': fit,
                     'optimizer_success': False, 'irls_convergence_verified': False}
         change = diag.get('max_relative_weight_change')

@@ -210,3 +210,26 @@ def test_memory_refit_preserves_active_bounds(tmp_path, monkeypatch, bounds, ini
     assert replay['fit']['export_data']['active_bound_mask'] == [True]
     assert original['export_data']['SE_log10K'] == [None]
     np.testing.assert_allclose(original['export_data']['k'], replay['fit']['export_data']['k'], atol=1e-10)
+
+
+def test_failed_earlier_optimizer_cycle_is_not_hidden_by_later_success(tmp_path, monkeypatch):
+    from hmfit_core.processors import nmr_processor
+    from validation.nmr_irls_full_refit import IRLSRefitter
+    monkeypatch.setattr(nmr_processor, 'generate_figure_base64', lambda *a, **kw: '')
+    monkeypatch.setattr(nmr_processor, 'generate_figure2_base64', lambda *a, **kw: '')
+    cfg, shifts = _case(tmp_path)
+    optimizer = nmr_processor.optimize.minimize
+    calls = []
+    def fail_first(*args, **kwargs):
+        result = optimizer(*args, **kwargs)
+        calls.append(result)
+        if len(calls) == 1:
+            result.success = False
+        return result
+    monkeypatch.setattr(nmr_processor.optimize, 'minimize', fail_first)
+    result = IRLSRefitter(cfg).refit(shifts)
+    assert len(calls) >= 2 and calls[-1].success
+    assert result['irls_diagnostics']['optimizer_success'] is True
+    assert result['irls_diagnostics']['all_optimizer_cycles_success'] is False
+    assert not result['ok']
+    assert result['failure_reason'] == 'optimizer_failed'

@@ -76,6 +76,9 @@ optimizer is now retired from production, as stated above. -->
   analytic SE instead of returning an all-false bound mask. This conservative
   proximity warning is not a KKT test and does not change the fit; see
   `docs/NMR_IRLS_FULL_REFIT.md`.
+- NMR: retain optimizer success for every IRLS cycle so a successful final
+  cycle does not hide an earlier failed cycle; experimental full refits reject
+  such replicas. The estimator itself is unchanged.
 - Explicit LM recognizes residuals at the rounding level relative to the weighted
   data norm, and reports repeated rejected steps at maximum damping as
   `no_progress` rather than a successful `xtol` stop. Existing golden
