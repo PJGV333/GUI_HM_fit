@@ -1,5 +1,21 @@
 # Etapa E.4 — reproducción previa a la corrección
 
+## Seguimiento: comparación de referencia y refinamiento exploratorio
+
+En `2fd03e9`, con Python 3.14.10, NumPy 2.4.2, SciPy 1.17.1 y BLAS de un hilo, `python -m validation.stage_e4_reference_audit` compara el candidato y la referencia BVLS mediante el mismo diagnóstico E.3 y una evaluación independiente del gradiente con 60 dígitos. La referencia es el BVLS por regiones de `refine_reference`, no se considera automáticamente óptima por la terminación de SciPy. El script recupera ambos iterados y conserva sus diagnósticos sin cambiar los umbrales.
+
+| Sistema B | Gradiente proyectado normalizado | Complementariedad normalizada | Factibilidad | Estado E.3 |
+|---|---:|---:|---:|---|
+| Candidato Newton, ejecución actual | 7.19e−7 | 8.40e−7 | sin violación | verificado |
+| Referencia BVLS | 1.064e−4 | 1.243e−4 | sin violación | no convergido |
+| Referencia con refinamiento SVD escalado de región fija | 2.36e−7 | 4.36e−7 | sin violación | verificado |
+
+Los tres iterados están estrictamente por encima de las cotas (distancia mínima ≈5.77), de modo que en este caso el gradiente proyectado es el gradiente completo. La evaluación decimal normalizada da respectivamente `7.19e−7`, `1.064e−4` y `9.00e−7`: el último difiere del diagnóstico E.3 por cancelación en `A@L`, aunque ambos están bajo el umbral. Los errores máximos absolutos del gradiente calculado mediante segundas diferencias frente a decimal son `2.33e−18`, `1.55e−18` y `1.03e−18`. La condición de `C` es `1.18e7`; la del diseño aumentado para la región de signos de la referencia es `4.54e5`, o `4.34e5` tras escalar columnas. Estas no son cotas de error de los coeficientes.
+
+La diferencia candidato/referencia de absortividades tiene norma `8.15e−6` y máximo `2.52e−6`, frente a `7.65e−12` para la diferencia de predicciones; sus objetivos coinciden a precisión mostrada. El refinamiento usa SVD del sistema aumentado escalado, manteniendo la región de signos y rechazando cualquier cambio de región o violación de cotas; se hicieron tres correcciones iterativas. Es **una estrategia exploratoria**, no un algoritmo general validado. En particular el diagnóstico de decimal indica proximidad al umbral y su conclusión depende de la precisión numérica.
+
+La repetición actual del candidato termina como verificada, a diferencia del fallo conservado abajo (`1.409e−6`); esto demuestra sensibilidad numérica de la ejecución, no que el caso esté resuelto de forma reproducible entre plataformas o escalas. Quedan pendientes controles de tolerancia y escala, ruta dispersa, ajustes completos y rendimiento. Mantener **E4-C**, el candidato fuera de producción y los fallos explícitos. Para reanudar: ejecutar este script con BLAS de un hilo, investigar si el refinamiento se sostiene con cambios de escala y región activa, y no exceder tres estrategias en total. No se ha iniciado ninguna etapa posterior.
+
 Captura realizada en `3ab56d8`, Python 3.14.10, NumPy 2.4.2, SciPy 1.17.1, `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`. `validation.stage_e4_failure_trace` instrumenta por traza de Python los dos ajustes 1:2 de E.3 sin cambiar el solver; el resultado y los sistemas capturados están en `validation/results/stage_e4_failure_trace.json`. Los números de línea instrumentados corresponden al solver de `3ab56d8`; ejecutar la traza contra otra revisión requiere ajustarlos. `tests/test_stage_e4_solver_reproduction.py` comprueba que ambos sistemas guardados tienen referencias factibles independientes con gradiente proyectado absoluto menor que `1e−9`.
 
 | Sistema histórico | Resultado | Observación final |

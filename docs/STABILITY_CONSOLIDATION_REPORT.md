@@ -2,6 +2,8 @@
 
 **Estado: incompleta.** No se ha iniciado la Fase 4. Este informe no certifica las etapas pendientes.
 
+**Seguimiento posterior a `2fd03e9`:** E.4 sigue abierta (E4-C). Una comparación con criterios idénticos muestra que la referencia BVLS del sistema B tampoco satisface KKT normalizado; una ejecución local del candidato y un refinamiento experimental SVD sí lo satisfacen, con sensibilidad numérica y sin validación general. Detalles y pasos pendientes en `STABILITY_E4_SOLVER.md`. No se han iniciado las etapas E.5, full-refit IRLS, motor genérico ni la auditoría final solicitadas en la campaña posterior. Las tablas y secciones siguientes describen checkpoints históricos; cuando difieren, prevalece este seguimiento y el informe específico más reciente.
+
 | Etapa | Estado | Commit | Pruebas | Limitaciones |
 |---|---|---|---|---|
 | Suite y baselines RMN | Baselines condicionales validados | `6237ee3` | Cinco casos y covarianza independiente | No valida incertidumbre IRLS completa |
