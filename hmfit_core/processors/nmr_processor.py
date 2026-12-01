@@ -712,6 +712,23 @@ def process_nmr_data(
     diff_w = None
     optimizer_summary = {"success": True, "message": "all parameters fixed", "nit": 0}
     optimizer_cycle_success = []
+    # One record per individual optimizer start (including discarded ones), so
+    # a failed start stays visible even when another start completes the fit.
+    optimizer_start_records = []
+    multistart_parallel_fallbacks = []
+
+    def _record_start(ms_iter, seed, status, success, message, fval=None, execution_mode="sequential"):
+        optimizer_start_records.append({
+            "cycle": int(cycle_count),
+            "start": ms_iter + 1 if isinstance(ms_iter, int) else ms_iter,
+            "execution_mode": execution_mode,
+            "seed": seed,
+            "status": status,
+            "optimizer_success": bool(success),
+            "message": str(message or ""),
+            "objective": float(fval) if fval is not None and np.isfinite(fval) else None,
+        })
+
     while cycle_count < MAX_IRLS_CYCLES:
         cycle_count += 1
         _raise_if_cancelled()
@@ -824,6 +841,7 @@ def process_nmr_data(
                     try:
                         with ProcessPoolExecutor(max_workers=workers) as executor:
                             futures = {}
+                            payload_seeds = {ms_iter: seed for ms_iter, _, seed in start_payloads}
                             for ms_iter, start_free, seed in start_payloads:
                                 payload = dict(common_payload)
                                 payload["start_free"] = np.asarray(start_free, dtype=float)
@@ -848,6 +866,16 @@ def process_nmr_data(
                                             "run_full": None,
                                             "objective_evaluations": 0,
                                         }
+                                    _ok = bool(run_result.get("ok", False))
+                                    _rms = float(run_result.get("run_rms", np.inf))
+                                    _record_start(
+                                        ms_iter, payload_seeds.get(ms_iter),
+                                        ("completed" if np.isfinite(_rms) else "invalid_result") if _ok else "exception",
+                                        _ok and bool(run_result.get("success", False)),
+                                        run_result.get("message", "") if _ok else run_result.get("error", ""),
+                                        _rms,
+                                        execution_mode="parallel",
+                                    )
                                     objective_eval_count_total += int(run_result.get("objective_evaluations", 0) or 0)
                                     if run_result.get("ok", False):
                                         fval = float(run_result.get("run_rms", np.inf))
@@ -876,6 +904,16 @@ def process_nmr_data(
                             raise
                         log_progress(f"[MS] parallel fallback to sequential: {parallel_exc}")
                         parallel_enabled = False
+                        # Parallel starts already recorded stay in the trace; the
+                        # sequential rerun is distinguished by execution_mode.
+                        multistart_parallel_fallbacks.append({
+                            "cycle": int(cycle_count),
+                            "reason": f"{type(parallel_exc).__name__}: {parallel_exc}",
+                            "parallel_starts_recorded": sum(
+                                1 for r in optimizer_start_records
+                                if r["cycle"] == cycle_count and r["execution_mode"] == "parallel"
+                            ),
+                        })
 
                 if not parallel_enabled:
                     for ms_iter, start_free, seed in start_payloads:
@@ -891,6 +929,13 @@ def process_nmr_data(
                             except Exception:
                                 fval = np.inf
                                 current_full = None
+                            _record_start(
+                                ms_iter, seed,
+                                "completed" if np.isfinite(fval) and current_full is not None else "invalid_result",
+                                getattr(opt_res, "success", False),
+                                getattr(opt_res, "message", ""),
+                                fval,
+                            )
                             if np.isfinite(fval) and fval < best_rms_val:
                                 best_rms_val = fval
                                 best_full_params = current_full
@@ -900,6 +945,7 @@ def process_nmr_data(
                         except Exception as run_exc:
                             if _is_fit_cancelled(run_exc):
                                 raise
+                            _record_start(ms_iter, seed, "exception", False, f"{type(run_exc).__name__}: {run_exc}")
                             run_failed = True
                             log_progress(f"[DEBUG] optimization run {ms_iter+1}/{ms_runs} failed: {run_exc}")
                         objective_eval_count_total += int(iter_state.get("cnt", 0))
@@ -913,7 +959,16 @@ def process_nmr_data(
                 else:
                     iter_state["best"] = np.inf
                     iter_state["cnt"] = 0
-                    opt_res = _run_optimizer(k_free0, seed_list[0] if seed_list else None)
+                    _fb_seed = seed_list[0] if seed_list else None
+                    try:
+                        opt_res = _run_optimizer(k_free0, _fb_seed)
+                    except Exception as fb_exc:
+                        if not _is_fit_cancelled(fb_exc):
+                            _record_start("fallback", _fb_seed, "exception", False,
+                                          f"{type(fb_exc).__name__}: {fb_exc}")
+                        raise
+                    _record_start("fallback", _fb_seed, "completed", getattr(opt_res, "success", False),
+                                  getattr(opt_res, "message", ""), getattr(opt_res, "fun", None))
                     objective_eval_count_total += int(iter_state.get("cnt", 0))
                     k_opt_full = pack(opt_res.x)
                     optimizer_summary = {"success": bool(getattr(opt_res, "success", False)),
@@ -972,6 +1027,8 @@ def process_nmr_data(
         "optimizer_success": False if param_opt_failed else bool(optimizer_summary["success"]),
         "optimizer_cycle_success": optimizer_cycle_success,
         "all_optimizer_cycles_success": bool(optimizer_cycle_success) and all(optimizer_cycle_success),
+        "optimizer_start_records": optimizer_start_records,
+        "multistart_parallel_fallbacks": multistart_parallel_fallbacks,
     }
     log_progress(f"Objective evaluations (NMR f_m): {int(objective_eval_count_total)}")
     if param_opt_failed:

@@ -250,3 +250,75 @@ def test_real_powell_evaluation_limit_is_a_failed_replica(tmp_path, monkeypatch)
     assert not result['ok']
     assert result['failure_reason'] in ('optimizer_failed', 'fit_failed')
     assert not result['optimizer_success']
+
+
+def test_multistart_records_discarded_exception_and_success(tmp_path, monkeypatch):
+    from hmfit_core.processors import nmr_processor
+    from validation.nmr_irls_full_refit import IRLSRefitter
+    monkeypatch.setattr(nmr_processor, 'generate_figure_base64', lambda *a, **kw: '')
+    monkeypatch.setattr(nmr_processor, 'generate_figure2_base64', lambda *a, **kw: '')
+    cfg, shifts = _case(tmp_path)
+    cfg.update(multi_start_runs=2, multi_start_seeds=[23, 24], multi_start_parallel=False)
+    optimizer = nmr_processor.optimize.minimize
+    calls = []
+    def fail_first(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError('injected start failure')
+        return optimizer(*args, **kwargs)
+    monkeypatch.setattr(nmr_processor.optimize, 'minimize', fail_first)
+    result = IRLSRefitter(cfg).refit(shifts)
+    assert result['ok']
+    records = result['irls_diagnostics']['optimizer_start_records']
+    assert any(x['cycle'] == 1 and x['start'] == 1 and x['status'] == 'exception'
+               and 'injected start failure' in x['message'] for x in records)
+    assert any(x['cycle'] == 1 and x['start'] == 2 and x['optimizer_success'] for x in records)
+
+
+def test_parallel_infrastructure_failure_keeps_records_and_sequential_fallback(tmp_path, monkeypatch):
+    from concurrent.futures import Future
+    from concurrent.futures.process import BrokenProcessPool
+    from hmfit_core.processors import nmr_processor
+    from validation.nmr_irls_full_refit import IRLSRefitter
+    monkeypatch.setattr(nmr_processor, 'generate_figure_base64', lambda *a, **kw: '')
+    monkeypatch.setattr(nmr_processor, 'generate_figure2_base64', lambda *a, **kw: '')
+    cfg, shifts = _case(tmp_path)
+    cfg.update(multi_start_runs=2, multi_start_seeds=[23, 24], multi_start_parallel=False)
+    reference = IRLSRefitter(cfg).refit(shifts)
+    assert reference['ok']
+
+    class BrokenOnShutdownExecutor:
+        """Runs starts in-process, then the pool breaks on shutdown."""
+        def __init__(self, *a, **kw):
+            pass
+        def __enter__(self):
+            return self
+        def submit(self, fn, payload):
+            fut = Future()
+            fut.set_result(fn(payload))
+            return fut
+        def __exit__(self, *exc):
+            raise BrokenProcessPool('injected pool failure')
+
+    monkeypatch.setattr(nmr_processor, 'ProcessPoolExecutor', BrokenOnShutdownExecutor)
+    cfg.update(multi_start_parallel=True, multi_start_max_workers=2)
+    result = IRLSRefitter(cfg).refit(shifts)
+    assert result['ok'] and result['optimizer_success']
+    diag = result['irls_diagnostics']
+    fallbacks = diag['multistart_parallel_fallbacks']
+    assert [f['cycle'] for f in fallbacks] == list(range(1, diag['cycles'] + 1))
+    assert all('BrokenProcessPool' in f['reason'] and 'injected pool failure' in f['reason']
+               and f['parallel_starts_recorded'] == 2 for f in fallbacks)
+    records = diag['optimizer_start_records']
+    for cycle in range(1, diag['cycles'] + 1):
+        for mode in ('parallel', 'sequential'):
+            keys = [(x['start'], x['status']) for x in records
+                    if x['cycle'] == cycle and x['execution_mode'] == mode]
+            assert sorted(keys) == [(1, 'completed'), (2, 'completed')]
+    assert len(records) == 4 * diag['cycles']  # no duplicates beyond the effective attempts
+    # Selection, weights and constants are unaffected by the fallback.
+    a, b = reference['fit']['export_data'], result['fit']['export_data']
+    np.testing.assert_allclose(a['k'], b['k'], rtol=0, atol=1e-10)
+    np.testing.assert_allclose(a['weights_used_for_fit'], b['weights_used_for_fit'], rtol=1e-12)
+    assert reference['irls_diagnostics']['cycles'] == diag['cycles']
+    assert reference['irls_diagnostics']['stop_reason'] == diag['stop_reason']
