@@ -435,6 +435,7 @@ def process_nmr_data(
     multi_start_parallel: bool = False,
     multi_start_max_workers: Optional[int] = None,
     weights_mode: str = "irls",
+    data_frames=None,
 ) -> Dict[str, Any]:
     """
     Main entry point for processing NMR titration data and fitting binding constants.
@@ -504,10 +505,17 @@ def process_nmr_data(
     # 1. Load Data
     t_parse_start = time.perf_counter()
     try:
-        chemshift_data = pd.read_excel(file_path, spectra_sheet, header=0)
-        conc_data = pd.read_excel(file_path, conc_sheet, header=0)
+        if data_frames is None:
+            chemshift_data = pd.read_excel(file_path, spectra_sheet, header=0)
+            conc_data = pd.read_excel(file_path, conc_sheet, header=0)
+        else:
+            if (not isinstance(data_frames, (tuple, list)) or len(data_frames) != 2
+                    or not all(isinstance(frame, pd.DataFrame) for frame in data_frames)):
+                raise ValueError('data_frames must contain shift and concentration DataFrames')
+            chemshift_data, conc_data = (frame.copy(deep=True) for frame in data_frames)
     except Exception as e:
-        return {"error": f"Error loading Excel file: {str(e)}"}
+        source = "Excel file" if data_frames is None else "in-memory data"
+        return {"error": f"Error loading {source}: {str(e)}"}
 
     # 2. Extract and prepare matrices
     try:

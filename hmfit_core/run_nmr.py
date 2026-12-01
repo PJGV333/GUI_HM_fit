@@ -15,7 +15,7 @@ def _normalize_config(config: Mapping[str, Any] | Any) -> dict[str, Any]:
     raise TypeError("config must be a dict-like mapping or a dataclass instance")
 
 
-def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = None) -> dict[str, Any]:
+def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = None, *, data_frames=None) -> dict[str, Any]:
     """
     Run the NMR workflow using `hmfit_core.processors.nmr_processor`.
 
@@ -68,7 +68,7 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
                 progress_cb(f"[DEBUG] stoichiometry_map raw shape=<error: {exc}>")
 
     return process_nmr_data(
-        file_path=str(cfg["file_path"]),
+        file_path=str(cfg["file_path"]) if data_frames is None else str(cfg.get("file_path") or ""),
         spectra_sheet=str(cfg["nmr_sheet"]),
         conc_sheet=str(cfg["conc_sheet"]),
         column_names=list(cfg["column_names"]),
@@ -90,4 +90,5 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
         multi_start_parallel=bool(cfg.get("multi_start_parallel", False)),
         multi_start_max_workers=cfg.get("multi_start_max_workers"),
         weights_mode=weights_mode,
+        data_frames=data_frames,
     )

@@ -98,12 +98,14 @@ def run_nmr_fit(
     config: Mapping[str, Any] | Any,
     progress_cb: ProgressCallback = None,
     cancel: CancelCallback = None,
+    *,
+    data_frames: tuple[Any, Any] | None = None,
 ) -> dict[str, Any]:
     cfg = _normalize_nmr_config(config)
     _reject_retired_optimizer(cfg)
     from hmfit_core.run_nmr import run_nmr
 
-    return run_nmr(cfg, progress_cb=_wrap_progress(progress_cb, cancel))
+    return run_nmr(cfg, progress_cb=_wrap_progress(progress_cb, cancel), data_frames=data_frames)
 
 
 def run_acid_base_fit(

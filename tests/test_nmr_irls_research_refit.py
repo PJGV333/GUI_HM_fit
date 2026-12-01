@@ -24,6 +24,8 @@ def test_replay_of_original_data_matches_real_irls_fit(tmp_path, monkeypatch):
     original = run_nmr_fit(cfg, progress_cb=lambda _: None)
     replay = refit_irls(cfg, shifts)
     assert original['success'] and replay['ok'], replay
+    assert replay['optimizer_success'] is True
+    assert replay['irls_convergence_verified'] is False
     assert replay['irls_diagnostics']['cycles'] >= 2
     a, b = original['export_data'], replay['fit']['export_data']
     np.testing.assert_allclose(a['k'], b['k'], rtol=0, atol=1e-10)
@@ -94,3 +96,97 @@ def test_replay_reports_failed_optimizer_instead_of_accepting_result(tmp_path, m
     out = replay.refit_irls(cfg, shifts)
     assert not out['ok']
     assert out['failure_reason'] == 'optimizer_failed'
+    assert out['irls_convergence_verified'] is False
+
+
+def test_memory_fit_matches_file_fit_without_reading_excel(tmp_path, monkeypatch):
+    import pandas as pd
+    from hmfit_core.api import run_nmr_fit
+    from hmfit_core.processors import nmr_processor
+    monkeypatch.setattr(nmr_processor, 'generate_figure_base64', lambda *a, **kw: '')
+    monkeypatch.setattr(nmr_processor, 'generate_figure2_base64', lambda *a, **kw: '')
+    cfg, _ = _case(tmp_path)
+    signals = pd.read_excel(cfg['file_path'], sheet_name=cfg['nmr_sheet'])
+    concentrations = pd.read_excel(cfg['file_path'], sheet_name=cfg['conc_sheet'])
+    captured = []
+    calculate_errors = nmr_processor.compute_errors_nmr_varpro
+    def capture(*args, **kwargs):
+        value = calculate_errors(*args, **kwargs)
+        captured.append(value['coef'])
+        return value
+    monkeypatch.setattr(nmr_processor, 'compute_errors_nmr_varpro', capture)
+    original = run_nmr_fit(cfg, progress_cb=lambda _: None)
+    def reject_read(*_args, **_kwargs):
+        raise AssertionError('memory fit attempted Excel read')
+    monkeypatch.setattr(pd, 'read_excel', reject_read)
+    memory_cfg = dict(cfg)
+    del memory_cfg['file_path']
+    result = run_nmr_fit(memory_cfg, progress_cb=lambda _: None, data_frames=(signals, concentrations))
+    assert original['success'] and result['success']
+    a, b = original['export_data'], result['export_data']
+    for key in ['k', 'weights_used_for_fit', 'Calculated_Chemical_Shifts', 'Chemical_Shifts']:
+        np.testing.assert_allclose(np.asarray(a[key], float), np.asarray(b[key], float), rtol=0, atol=1e-12, equal_nan=True)
+    assert a['fixed_mask'] == b['fixed_mask']
+    np.testing.assert_allclose(captured[0], captured[1], rtol=0, atol=1e-12, equal_nan=True)
+    assert a['weighted_ssq_fit'] == pytest.approx(b['weighted_ssq_fit'], abs=1e-18)
+    assert original['irls_diagnostics'] == result['irls_diagnostics']
+
+
+def test_prepared_refitter_never_reads_or_writes_xlsx_per_replica(tmp_path, monkeypatch):
+    import pandas as pd
+    from hmfit_core.processors import nmr_processor
+    from validation.nmr_irls_full_refit import IRLSRefitter
+    monkeypatch.setattr(nmr_processor, 'generate_figure_base64', lambda *a, **kw: '')
+    monkeypatch.setattr(nmr_processor, 'generate_figure2_base64', lambda *a, **kw: '')
+    cfg, shifts = _case(tmp_path)
+    refitter = IRLSRefitter(cfg)
+    def reject_io(*_args, **_kwargs):
+        raise AssertionError('replica performed Excel I/O')
+    monkeypatch.setattr(pd, 'read_excel', reject_io)
+    monkeypatch.setattr(pd.DataFrame, 'to_excel', reject_io)
+    one = refitter.refit(shifts)
+    two = refitter.refit(shifts)
+    assert one['ok'] and two['ok']
+    np.testing.assert_array_equal(one['fit']['export_data']['k'], two['fit']['export_data']['k'])
+
+
+def test_memory_refit_12_two_free_with_missing_signals_and_seeded_starts(tmp_path, monkeypatch):
+    import pandas as pd
+    from hmfit_core.api import run_nmr_fit
+    from hmfit_core.processors import nmr_processor
+    from tests.test_phase2_invariants_matrix import _nmr_case
+    from validation.nmr_irls_full_refit import IRLSRefitter
+    monkeypatch.setattr(nmr_processor, 'generate_figure_base64', lambda *a, **kw: '')
+    monkeypatch.setattr(nmr_processor, 'generate_figure2_base64', lambda *a, **kw: '')
+    ctx, _ = _nmr_case('none_fixed')
+    data = np.asarray(ctx['dq'], float)
+    data[0,0] = np.nan
+    data[3,1] = np.nan
+    shifts = pd.DataFrame(data, columns=['s1','s2'])
+    conc = pd.DataFrame(ctx['C_T'], columns=['H','G'])
+    path = tmp_path / 'nmr-12.xlsx'
+    with pd.ExcelWriter(path) as writer:
+        shifts.to_excel(writer, sheet_name='shifts', index=False)
+        conc.to_excel(writer, sheet_name='conc', index=False)
+    # Compare identical floating-point inputs, not pre/post XLSX rounding.
+    shifts = pd.read_excel(path, sheet_name='shifts')
+    conc = pd.read_excel(path, sheet_name='conc')
+    data = shifts.to_numpy(dtype=float)
+    cfg = {'file_path':str(path), 'nmr_sheet':'shifts', 'conc_sheet':'conc',
+           'column_names':['H','G'], 'signal_names':['s1','s2'], 'receptor_label':'H', 'guest_label':'G',
+           'modelo':np.asarray(ctx['modelo_solver']).T.tolist(), 'non_abs_species':ctx['non_abs_species'],
+           'algorithm':'Newton-Raphson', 'model_settings':'Free', 'optimizer':'powell',
+           'initial_k':[3.4,6.2], 'bounds':[(2.,5.),(5.,8.)], 'k_fixed':[False,False],
+           'weights_mode':'irls', 'weights_schema_version':1, 'multi_start_runs':2,
+           'multi_start_seeds':[23,24]}
+    baseline = run_nmr_fit(cfg, progress_cb=lambda _:None)
+    memory = run_nmr_fit(cfg, progress_cb=lambda _:None, data_frames=(shifts,conc))
+    replica = IRLSRefitter(cfg, (shifts,conc)).refit(data)
+    assert baseline['success'] and memory['success'] and replica['ok']
+    for candidate in [memory, replica['fit']]:
+        a, b = baseline['export_data'], candidate['export_data']
+        for key in ['k','weights_used_for_fit','Chemical_Shifts','Calculated_Chemical_Shifts']:
+            np.testing.assert_allclose(np.asarray(a[key],float),np.asarray(b[key],float),
+                                       rtol=1e-9,atol=1e-11,equal_nan=True)
+        assert a['irls_diagnostics'] == b['irls_diagnostics']
+        assert a['weighted_ssq_fit'] == pytest.approx(b['weighted_ssq_fit'], rel=1e-10)
