@@ -72,6 +72,10 @@ optimizer is now retired from production, as stated above. -->
   and `A_species` retain their unconstrained analytic meaning and are also
   exposed under explicit analytic names. Weighted fit residuals and metrics
   are reported separately from the unweighted results and objective.
+- NMR: report free parameters near finite bounds and suppress their symmetric
+  analytic SE instead of returning an all-false bound mask. This conservative
+  proximity warning is not a KKT test and does not change the fit; see
+  `docs/NMR_IRLS_FULL_REFIT.md`.
 - Explicit LM recognizes residuals at the rounding level relative to the weighted
   data norm, and reports repeated rejected steps at maximum damping as
   `no_progress` rather than a successful `xtol` stop. Existing golden

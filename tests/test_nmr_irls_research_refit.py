@@ -190,3 +190,23 @@ def test_memory_refit_12_two_free_with_missing_signals_and_seeded_starts(tmp_pat
                                        rtol=1e-9,atol=1e-11,equal_nan=True)
         assert a['irls_diagnostics'] == b['irls_diagnostics']
         assert a['weighted_ssq_fit'] == pytest.approx(b['weighted_ssq_fit'], rel=1e-10)
+
+
+@pytest.mark.parametrize('bounds,initial,edge', [((1.0,2.0),2.0,2.0), ((4.0,5.0),4.0,4.0)])
+def test_memory_refit_preserves_active_bounds(tmp_path, monkeypatch, bounds, initial, edge):
+    from hmfit_core.api import run_nmr_fit
+    from hmfit_core.processors import nmr_processor
+    from validation.nmr_irls_full_refit import IRLSRefitter
+    monkeypatch.setattr(nmr_processor, 'generate_figure_base64', lambda *a, **kw: '')
+    monkeypatch.setattr(nmr_processor, 'generate_figure2_base64', lambda *a, **kw: '')
+    cfg, shifts = _case(tmp_path)
+    cfg.update(initial_k=[initial], bounds=[bounds])
+    original = run_nmr_fit(cfg, progress_cb=lambda _: None)
+    replay = IRLSRefitter(cfg).refit(shifts)
+    assert original['success'] and replay['ok']
+    # Powell's bounded solution is numerically close to the limiting edge.
+    assert abs(original['export_data']['k'][0] - edge) < 1e-4
+    assert original['export_data']['active_bound_mask'] == [True]
+    assert replay['fit']['export_data']['active_bound_mask'] == [True]
+    assert original['export_data']['SE_log10K'] == [None]
+    np.testing.assert_allclose(original['export_data']['k'], replay['fit']['export_data']['k'], atol=1e-10)

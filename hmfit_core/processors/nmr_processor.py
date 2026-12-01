@@ -1035,6 +1035,21 @@ def process_nmr_data(
         SE_log10K_full[fixed_mask] = 0.0
         percK_full[fixed_mask] = 0.0
         bound_mask = np.zeros(len(k_opt_full), dtype=bool)
+        # Conservative proximity diagnostic, not an active-set/KKT certificate.
+        # Powell's default x tolerance is of order 1e-4; do not report symmetric
+        # analytic SE near an imposed bound even if its optimum is slightly inside.
+        for i, (lb, ub) in enumerate(bnds[:len(k_opt_full)]):
+            if fixed_mask[i]:
+                continue
+            for edge in (lb, ub):
+                if np.isfinite(edge) and abs(k_opt_full[i] - edge) <= 1e-4 * max(1.0, abs(edge)):
+                    bound_mask[i] = True
+        bound_note = None
+        if np.any(bound_mask):
+            SE_log10K_full[bound_mask] = np.nan
+            percK_full[bound_mask] = np.nan
+            bound_note = ("One or more fitted parameters are near a bound; symmetric analytic "
+                          "uncertainties are not reported. Proximity is not an optimality certificate.")
         rms = np.sqrt(np.mean(residuals_vec**2)) if residuals_vec.size > 0 else 0.0
         dq_vec = dq.ravel()
         dq_fit_vec = dq_fit.ravel()
@@ -1057,6 +1072,8 @@ def process_nmr_data(
             lof=lof,
             fixed_mask=fixed_mask,
         )
+        if bound_note:
+            results_text += f"\n\n>>> WARNING: {bound_note}"
         if 'stability_diag' in locals() and stability_diag:
             status = stability_diag.get("status")
             summary = stability_diag.get("diag_summary", "")
@@ -1141,7 +1158,8 @@ def process_nmr_data(
                 ["weights_mode", weights_mode],
                 ["irls_cycles", cycle_count],
             ] + [[f"weight {name}", float(weight)] for name, weight in zip(signal_names, weights_used_for_fit)],
-            "uncertainty_notes": ["Analytic uncertainty is conditional on the weights used in the final fit."],
+            "uncertainty_notes": ["Analytic uncertainty is conditional on the weights used in the final fit."]
+                                 + ([bound_note] if bound_note else []),
             "weights_used_for_fit": weights_used_for_fit.tolist(),
             "weights_mode": weights_mode,
             "irls_weights_final": weights_used_for_fit.tolist(),
