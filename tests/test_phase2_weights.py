@@ -333,6 +333,52 @@ def _cfg(path, extra=None):
     return cfg
 
 
+def test_spectral_plot_residuals_match_exported_calculated_spectra(tmp_path):
+    from hmfit_core import run_spectroscopy
+
+    path, _ = _spectro_fixture(tmp_path, n_points=8, n_lam=9, noise=3e-4, seed=5)
+    result = _quiet(run_spectroscopy, _cfg(path, {
+        "eps_solver_mode": "soft_bound", "alpha_smooth": 0.02,
+        "weight_regularization_mode": "legacy",
+    }))
+    exported = result["export_data"]
+    observed = np.asarray(exported["Y"], float)
+    calculated = np.asarray(exported["yfit"], float)
+    plotted = np.asarray(result["plot_data"]["numerics"]["residuals"], float)
+    np.testing.assert_allclose(plotted, calculated - observed, rtol=1e-10, atol=1e-12)
+    assert result["statistics"]["RMS"] == pytest.approx(np.sqrt(np.mean(plotted**2)))
+    assert result["statistics"]["MAE"] == pytest.approx(np.mean(np.abs(plotted)))
+    assert result["statistics"]["MAE"] <= result["statistics"]["RMS"]
+    assert result["statistics"]["SSE"] == pytest.approx(np.sum(plotted**2))
+    np.testing.assert_allclose(exported["residuals"], plotted)
+    assert result["statistics"]["lof"] == pytest.approx(
+        100 * np.sum(plotted**2) / np.sum((observed - observed.mean())**2))
+    from hmfit_core.exports import write_results_xlsx
+    output = tmp_path / "result.xlsx"
+    write_results_xlsx(output, statistics=result["statistics"], export_data=exported)
+    residual_sheet = pd.read_excel(output, sheet_name="Residuals", header=1, index_col=0)
+    fit_sheet = pd.read_excel(output, sheet_name="Y_calculated", header=1, index_col=0)
+    abs_sheet = pd.read_excel(output, sheet_name="Molar_Absortivities", header=1, index_col=0)
+    np.testing.assert_allclose(residual_sheet.to_numpy(), plotted, atol=1e-12)
+    np.testing.assert_allclose(fit_sheet.to_numpy(), calculated, atol=1e-12)
+    np.testing.assert_allclose(abs_sheet.to_numpy(), exported["A_solver"], atol=1e-12)
+
+
+def test_spectral_statistics_keep_weighted_projection_distinct(tmp_path):
+    from hmfit_core import run_spectroscopy
+
+    path, Y = _spectro_fixture(tmp_path, n_points=8, n_lam=9, noise=3e-4, seed=5)
+    weights = np.linspace(0.1, 2.0, Y.size).reshape(Y.shape)
+    result = _quiet(run_spectroscopy, _cfg(path, {"weights_matrix": weights}))
+    out = result["export_data"]
+    fit_residual = np.asarray(out["yfit"]) - np.asarray(out["Y"])
+    analytic_residual = np.asarray(out["yfit_analytic_unconstrained"]) - np.asarray(out["Y"])
+    analytic_rms = np.sqrt(np.mean((analytic_residual.T * np.sqrt(weights))**2))
+    assert result["statistics"]["RMS"] == pytest.approx(np.sqrt(np.mean(fit_residual**2)))
+    assert result["statistics"]["MAE"] == pytest.approx(np.mean(np.abs(fit_residual)))
+    assert result["statistics"]["RMS_analytic_unconstrained_weighted"] == pytest.approx(analytic_rms)
+
+
 @pytest.mark.parametrize("invalid", [-1.0, np.nan, np.inf])
 def test_processor_rejects_invalid_statistical_weights(tmp_path, invalid):
     from hmfit_core import run_spectroscopy

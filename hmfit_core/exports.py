@@ -359,7 +359,7 @@ def write_results_xlsx(
                     C_T.to_excel(writer, sheet_name="Tot_con_comp", index=True)
                     format_sheet(writer, "Tot_con_comp", TITLES_MAP["Tot_con_comp"])
 
-                A = export_data.get("A")
+                A = export_data.get("A_solver", export_data.get("A"))
                 nm = export_data.get("A_index") or export_data.get("nm")
                 abs_group_labels = [str(lbl) for lbl in (export_data.get("abs_group_labels") or []) if str(lbl).strip()]
                 abs_species_labels = [str(lbl) for lbl in (export_data.get("abs_species_labels") or []) if str(lbl).strip()]
@@ -376,7 +376,7 @@ def write_results_xlsx(
                         dfA.to_excel(writer, sheet_name="Molar_Absortivities", index=True)
                         format_sheet(writer, "Molar_Absortivities", TITLES_MAP["Molar_Absortivities"])
 
-                A_species = export_data.get("A_species")
+                A_species = export_data.get("A_species_solver", export_data.get("A_species"))
                 if A_species is not None:
                     dfA_species = as_dataframe("Molar_Absortivities_Species", A_species, allow_none=True)
                     if dfA_species is not None and not dfA_species.empty:
@@ -456,6 +456,16 @@ def write_results_xlsx(
                             dfPhi.columns = [f"ycal_{i+1}" for i in range(dfPhi.shape[1])]
                         dfPhi.to_excel(writer, sheet_name="Y_calculated", index=True)
                         format_sheet(writer, "Y_calculated", TITLES_MAP["Y_calculated"])
+
+                residuals = export_data.get("residuals")
+                if residuals is not None:
+                    df_residuals = as_dataframe("Residuals", residuals, allow_none=True)
+                    if df_residuals is not None and not df_residuals.empty:
+                        if nm is not None:
+                            df_residuals.index = nm
+                        df_residuals.index.name = "nm"
+                        df_residuals.to_excel(writer, sheet_name="Residuals", index=True)
+                        format_sheet(writer, "Residuals", "Residuals: calculated minus observed (unweighted)")
 
                 baseline_vals = export_data.get("baseline_vals")
                 if baseline_vals is not None:

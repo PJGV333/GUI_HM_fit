@@ -61,6 +61,12 @@ All notable user-visible changes. Versions follow the GitHub releases
 ### Fixed
 <!-- The following explicit-LM notes describe historical experiments; the external
 optimizer is now retired from production, as stated above. -->
+- Spectroscopy: calculated spectra, residuals, unweighted RMS/MAE/SSE and
+  exported absorptivities now describe the fitted inner solution, rather than
+  mixing it with a separate unconstrained analytic projection. The latter's
+  weighted RMS remains separately identified; covariance and fitted constants
+  are unchanged. XLSX now includes unweighted residuals. Historical RMS and
+  exported spectra can therefore differ; see `docs/STABILITY_E5_SPECTROSCOPY.md`.
 - Explicit LM recognizes residuals at the rounding level relative to the weighted
   data norm, and reports repeated rejected steps at maximum damping as
   `no_progress` rather than a successful `xtol` stop. Existing golden

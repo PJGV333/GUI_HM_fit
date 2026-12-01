@@ -2450,11 +2450,11 @@ def process_spectroscopy_data(
     SE_log10K = metrics["SE_log10K"]
     SE_K = metrics["SE_K"]
     percK = metrics["percK"]
-    rms = metrics["RMS"]
+    rms_analytic_weighted = metrics["RMS"]
     covfit = metrics["s2"]
     A = metrics["A"]
     A_species = metrics.get("A_species")
-    yfit = metrics["yfit"]
+    yfit_analytic = metrics["yfit"]
     stability_diag = metrics.get("stability_diag", {})
     bound_hits = onp.asarray(optimizer_summary.get("active_bounds", []), dtype=bool)
     if bound_hits.size != len(k):
@@ -2479,6 +2479,7 @@ def process_spectroscopy_data(
     A_solver = final_fit["E_group"]
     A_species_solver = final_fit["A_species"]
     y_cal = final_fit["yfit"]
+    yfit = onp.asarray(y_cal).T
     lower_bound_final = final_fit["lower_bound"]
     try:
         inner_optimality = spectral_inner_optimality(
@@ -2688,6 +2689,7 @@ def process_spectroscopy_data(
     # Statistics
     Yvec = Y.T
     SS_res = float(np.sum(r0**2))
+    rms = float(np.sqrt(np.mean(r0**2)))
     SS_tot = float(np.sum((Yvec - np.mean(Yvec))**2))
     lof = 0.0 if SS_tot <= 1e-30 else 100.0 * SS_res / SS_tot
     
@@ -2749,6 +2751,8 @@ def process_spectroscopy_data(
 
     # Estadísticas sin duplicar RMS/s² (ya aparecen en la tabla)
     extra_stats = [
+        "RMS and MAE: unweighted residuals of the fitted spectral model",
+        f"RMS (unconstrained analytic projection, weighted): {rms_analytic_weighted:.2e}",
         f"LOF: {lof:.2e} %",
         f"MAE: {MAE:.2e}",
         f"Diferencia en C total (%): {dif_en_ct:.2f}",
@@ -2827,6 +2831,8 @@ def process_spectroscopy_data(
         "A_exp_raw": onp.asarray(A_exp_raw).tolist() if A_exp_raw is not None else [],
         "A_exp_used": onp.asarray(A_exp_used).tolist() if A_exp_used is not None else [],
         "yfit": np.asarray(yfit).tolist() if yfit is not None else [],
+        "yfit_analytic_unconstrained": np.asarray(yfit_analytic).tolist(),
+        "residuals": residuals_matrix.tolist() if hasattr(residuals_matrix, "tolist") else [],
         "baseline_vals": onp.asarray(baseline_vals, dtype=float).tolist(),
         "baseline_meta": baseline_meta,
         "weights": (onp.asarray(weights_row, dtype=float).tolist() if weights_matrix is not None
@@ -2991,6 +2997,8 @@ def process_spectroscopy_data(
         "derived_noncoop": export_data.get("derived_noncoop"),
         "statistics": {
             "RMS": float(rms),
+            "SSE": SS_res,
+            "RMS_analytic_unconstrained_weighted": float(rms_analytic_weighted),
             "lof": float(lof),
             "MAE": float(MAE),
             "dif_en_ct": float(dif_en_ct),

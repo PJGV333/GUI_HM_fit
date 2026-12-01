@@ -6,8 +6,8 @@
 
 | Etapa actual | Estado | Commit | Evidencia | Limitaciones | CI |
 |---|---|---|---|---|---|
-| E.4 | Cerrada administrativamente, E4-C | Este commit | Comparación BVLS/Newton/SVD y controles locales de escala y presupuesto | Sin candidato general; salvaguardas E.3 vigentes | `103d4e2`: cuatro trabajos aprobados, Linux 3.11 aún en curso al registrar |
-| E.5 y estadísticas | Pendiente | — | Piloto E.2 histórico | Sin clasificación final ni comprobación MAE/RMS | — |
+| E.4 | Cerrada administrativamente, E4-C | `4967989` | Comparación BVLS/Newton/SVD y controles locales de escala y presupuesto | Sin candidato general; salvaguardas E.3 vigentes | [CI del cierre aprobada](https://github.com/PJGV333/GUI_HM_fit/actions/runs/46714131805); `103d4e2` fue cancelada tras aprobar cuatro trabajos |
+| E.5 y estadísticas | Incompleta; corrección de presentación en evaluación | Este commit | `STABILITY_E5_SPECTROSCOPY.md`, pruebas dirigidas de residuos y XLSX | Tres pruebas golden fallan con RMS real; no se cambiaron umbrales; incertidumbre penalizada sin validar | Por comprobar para este commit |
 | Full-refit IRLS RMN | Bloqueado por seguridad; pendiente | — | Pesos analíticos condicionales | Sin validación del procedimiento completo | — |
 | Derivadas genéricas | Pendiente | — | Prototipos especializados | Sin motor general ni integración | — |
 | Auditoría final y protocolo manual | Pendiente | — | Auditorías previas históricas | Sin evaluación independiente del autor | — |
