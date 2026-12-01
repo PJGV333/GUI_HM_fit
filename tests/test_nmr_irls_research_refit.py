@@ -233,3 +233,20 @@ def test_failed_earlier_optimizer_cycle_is_not_hidden_by_later_success(tmp_path,
     assert result['irls_diagnostics']['all_optimizer_cycles_success'] is False
     assert not result['ok']
     assert result['failure_reason'] == 'optimizer_failed'
+
+
+def test_real_powell_evaluation_limit_is_a_failed_replica(tmp_path, monkeypatch):
+    from hmfit_core.processors import nmr_processor
+    from validation.nmr_irls_full_refit import IRLSRefitter
+    monkeypatch.setattr(nmr_processor, 'generate_figure_base64', lambda *a, **kw: '')
+    monkeypatch.setattr(nmr_processor, 'generate_figure2_base64', lambda *a, **kw: '')
+    cfg, shifts = _case(tmp_path)
+    optimizer = nmr_processor.optimize.minimize
+    def limited(*args, **kwargs):
+        kwargs['options'] = {'maxfev': 1}
+        return optimizer(*args, **kwargs)
+    monkeypatch.setattr(nmr_processor.optimize, 'minimize', limited)
+    result = IRLSRefitter(cfg).refit(shifts)
+    assert not result['ok']
+    assert result['failure_reason'] in ('optimizer_failed', 'fit_failed')
+    assert not result['optimizer_success']
