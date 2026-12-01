@@ -1,6 +1,6 @@
 # Derivadas especializadas: diseño inicial
 
-**Implementación experimental parcial:** existen sensibilidades especializadas para equilibrio 1:1 y cinética irreversible de primer orden, y una rutina estequiométrica genérica de equilibrio para concentraciones ya suministradas. Ninguna está integrada en los ajustes productivos. La cobertura de modelos y el Jacobiano residual siguen pendientes. La Fase 4 de interfaz gráfica está fuera de alcance.
+**Implementación experimental parcial:** existen sensibilidades especializadas y rutinas estequiométricas genéricas para equilibrio y cinética de acción de masas. Ninguna está integrada en los ajustes productivos. La cobertura de modelos y el Jacobiano residual siguen pendientes. La Fase 4 de interfaz gráfica está fuera de alcance.
 
 ## Equilibrio
 
@@ -19,6 +19,12 @@ Para `F(c, θ)=0`, resolver `F_c S = -F_θ` mediante un sistema lineal, sin inve
 `tests/test_derivatives_equilibrium.py` compara tres escalas con una raíz escalar Brent independiente, una fórmula analítica y diferencias centradas, comprueba conservación, rechazos y una solución del Newton–Raphson existente con tolerancia ajustada. Para H_total=0.001, G_total=0.002 y log10(K)=3, diferencia absoluta máxima frente a diferencias centradas con paso 1e-4: 1.18023e-12; condición 3.2255. Medición exploratoria local de 1000 llamadas: 31.07 µs para la sensibilidad con equilibrio ya suministrado frente a 15.63 µs para dos raíces Brent independientes; no es una comparación de ajuste completo ni muestra una mejora de rendimiento. No se ha validado aún para 1:2, cooperatividad, ácido-base, otras singularidades o Jacobianos VarPro.
 
 ## Cinética
+
+### Prototipo de acción de masas desde el parser
+
+`solve_mass_action_sensitivities` consume `KineticsModel`, sus reacciones expandidas y matriz `S`, y resuelve con SciPy concentraciones y sensibilidades respecto a constantes físicas explícitas. Construye derivadas de productos sin dividir por concentraciones o constantes, permite especies fijas, nombres de parámetros compartidos y sensibilidades iniciales no nulas. Los parámetros que no se piden permanecen constantes. Las pruebas comparan con diferencias centradas de `KineticsModel.solve_concentrations` para primer y segundo orden, reversible, consecutivo/compartido y especie fija, además de valores nulos. Son comparaciones acotadas, no una validación general.
+
+El prototipo **rechaza** Arrhenius/Eyring y resolvers personalizados: no convierte logaritmos ni unidades, y no implementa ajustes globales, condiciones iniciales variables gestionadas automáticamente, Jacobiano residual, proyección variable, NNLS ni cambios de conjunto activo. El llamador debe escoger explícitamente diferencias finitas de respaldo para esas rutas. No se ha demostrado una ventaja de rendimiento o precisión de un ajuste completo y no se conecta a `least_squares`.
 
 Integrar con SciPy el sistema aumentado `c'=f(c,θ)`, `S'=f_c S+f_θ`, con `S(0)=∂c(0)/∂θ`. Documentar tolerancias, condiciones iniciales, parámetros compartidos y fijos. Contrastar contra diferencias centradas de **la misma** integración y revisar convergencia al reducir paso y tolerancias. Incluir modelos de primer y segundo orden, reversibles y consecutivos antes de proponer integración en producción.
 

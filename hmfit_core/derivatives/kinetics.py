@@ -5,6 +5,78 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 
+def solve_mass_action_sensitivities(model, times, initial, rates, parameter_names, *,
+                                    fixed_conc=None, initial_sensitivity=None,
+                                    method='BDF', rtol=1e-8, atol=1e-12):
+    """Experimental parsed mass-action concentrations and physical-rate sensitivities.
+
+    Parameters are physical rate constants, not logarithms. Temperature models,
+    observation models and variable projection are deliberately unsupported.
+    """
+    from hmfit.kinetics.model.temperature import ParamResolver
+
+    if (model.mechanism.temp_models or type(model.param_resolver) is not ParamResolver
+            or model.param_resolver.temp_models):
+        raise ValueError('temperature models or custom rate resolvers are not supported')
+    t = np.asarray(times, dtype=float)
+    y0 = np.asarray(initial, dtype=float)
+    n = len(model.dynamic_species)
+    names = list(parameter_names)
+    if (t.ndim != 1 or len(t) < 2 or not np.isfinite(t).all() or np.any(np.diff(t) <= 0)
+            or y0.shape != (n,) or not np.isfinite(y0).all() or np.any(y0 < 0)):
+        raise ValueError('invalid time grid or initial concentrations')
+    if not names or len(set(names)) != len(names):
+        raise ValueError('parameter names must be nonempty and unique')
+    required = {reaction.k_name for reaction in model.reactions}
+    if not set(names).issubset(required) or not required.issubset(rates):
+        raise ValueError('missing or unsupported physical rate parameter')
+    if any(not np.isfinite(float(rates[k])) or float(rates[k]) < 0 for k in required):
+        raise ValueError('physical rates must be finite and nonnegative')
+    fixed = dict(fixed_conc or {})
+    if not model.fixed_species.issubset(fixed) or any(not np.isfinite(float(fixed[k])) or float(fixed[k]) < 0
+                                                       for k in model.fixed_species):
+        raise ValueError('fixed concentrations must be present, finite and nonnegative')
+    rtol, atol = float(rtol), float(atol)
+    if not np.isfinite(rtol) or not np.isfinite(atol) or rtol <= 0 or atol <= 0:
+        raise ValueError('integration tolerances must be finite and positive')
+    q0 = np.zeros((n, len(names))) if initial_sensitivity is None else np.asarray(initial_sensitivity, float)
+    if q0.shape != (n, len(names)) or not np.isfinite(q0).all():
+        raise ValueError('invalid initial sensitivity')
+    p_index = {name: i for i, name in enumerate(names)}
+
+    def rhs(_time, state):
+        y = state[:n]
+        q = state[n:].reshape(n, len(names))
+        v = np.zeros(len(model.reactions))
+        dvdy = np.zeros((len(model.reactions), n))
+        dvdk = np.zeros((len(model.reactions), len(names)))
+        for row, reaction in enumerate(model.reactions):
+            # Product form avoids division by concentrations or rate constants,
+            # including at zero concentration and k=0.
+            terms = [(name, int(power), y[model.species_index[name]] if name in model.species_index
+                      else float(fixed[name])) for name, power in reaction.reactants.items()]
+            product = float(np.prod([value**power for _, power, value in terms]))
+            rate = float(rates[reaction.k_name])
+            v[row] = rate * product
+            if reaction.k_name in p_index:
+                dvdk[row, p_index[reaction.k_name]] = product
+            for species, power, value in terms:
+                if species not in model.species_index or power == 0:
+                    continue
+                term = rate * power
+                for other, exponent, other_value in terms:
+                    term *= other_value ** (exponent - (1 if other == species else 0))
+                dvdy[row, model.species_index[species]] = term
+        return np.concatenate((model.S @ v, (model.S @ (dvdy @ q + dvdk)).ravel()))
+
+    sol = solve_ivp(rhs, (float(t[0]), float(t[-1])), np.concatenate((y0, q0.ravel())),
+                    t_eval=t, method=method, rtol=rtol, atol=atol)
+    if not sol.success or sol.y.shape != (n + n*len(names), len(t)) or not np.isfinite(sol.y).all():
+        raise RuntimeError(f'sensitivity integration failed: {sol.message}')
+    return sol.y[:n].T, sol.y[n:].T.reshape(len(t), n, len(names)), {
+        'nfev': int(sol.nfev), 'njev': int(sol.njev), 'method': method, 'rtol': rtol, 'atol': atol}
+
+
 def solve_first_order_sensitivity(times, initial, rate, *, initial_sensitivity=None,
                                   method="BDF", rtol=1e-8, atol=1e-12):
     """Integrate A -> B and d[A,B]/dk for physical rate k, using SciPy.
