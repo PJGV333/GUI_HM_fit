@@ -5,6 +5,56 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 
+def experimental_projected_residual_jacobian(objective, parameters):
+    """Jacobian of the unconstrained, weighted global projected residual.
+
+    Experimental only. Rejects NNLS, temperature models and near-rank-deficient
+    linear projections. It is not connected to the production optimizer.
+    """
+    from hmfit.kinetics.fit.objective import _dataset_weights
+    from hmfit.kinetics.model.kinetics_model import _coerce_y0
+
+    if objective.nnls:
+        raise ValueError('NNLS active-set derivatives are not supported')
+    names = list(objective.param_names or [])
+    values = np.asarray(parameters, float).reshape(-1)
+    if not names or len(names) != values.size or len(set(names)) != len(names):
+        raise ValueError('a unique name for each parameter is required')
+    rates = objective._coerce_params(values)
+    chain = np.array([np.log(10.) * rates[n] if n in objective.log_params else 1. for n in names])
+    blocks = []
+    for dataset in objective.datasets:
+        D = np.asarray(dataset.D, float)
+        if D.ndim != 2 or not np.isfinite(D).all():
+            raise ValueError('observations must be a finite matrix')
+        C, sensitivities, _ = solve_mass_action_sensitivities(
+            objective.model, dataset.t, _coerce_y0(dataset.y0, objective.model.dynamic_species),
+            rates, names, fixed_conc=dataset.fixed_conc)
+        sensitivities = sensitivities * chain[None, None, :]
+        weights = _dataset_weights(dataset)
+        if weights is None:
+            weights = np.ones((D.shape[0], 1))
+        block = np.empty((D.shape[0], D.shape[1], len(names)))
+        for channel in range(D.shape[1]):
+            w = weights[:, 0 if weights.shape[1] == 1 else channel]
+            X = C * w[:, None]
+            y = D[:, channel] * w
+            U, s, vt = np.linalg.svd(X, full_matrices=False)
+            if (len(s) != X.shape[1] or not len(s) or not np.isfinite(s).all()
+                    or s[0] <= 0 or s[-1] <= s[0] * 1e-8):
+                raise ValueError('linear projection is rank deficient or near rank change')
+            a = vt.T @ ((U.T @ y) / s)
+            residual = y - X @ a
+            for p in range(len(names)):
+                dX = sensitivities[:, :, p] * w[:, None]
+                v = dX @ a
+                block[:, channel, p] = -(v - U @ (U.T @ v)) - U @ ((vt @ (dX.T @ residual)) / s)
+        blocks.append(block.reshape(-1, len(names)))
+    if not blocks:
+        raise ValueError('at least one dataset is required')
+    return np.concatenate(blocks, axis=0)
+
+
 def solve_mass_action_sensitivities(model, times, initial, rates, parameter_names, *,
                                     fixed_conc=None, initial_sensitivity=None,
                                     method='BDF', rtol=1e-8, atol=1e-12):
