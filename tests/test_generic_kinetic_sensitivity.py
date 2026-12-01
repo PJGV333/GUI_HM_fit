@@ -47,3 +47,15 @@ def test_generic_zero_rate_zero_reactant_and_initial_sensitivity():
     np.testing.assert_allclose(c[:,0], 0., atol=1e-14)
     np.testing.assert_allclose(d[:,0,0], 1., atol=1e-12)
     assert np.isfinite(d).all()
+
+
+@pytest.mark.parametrize('rate', [0., .8, 10.])
+def test_generic_first_order_matches_specialized_reference(rate):
+    from hmfit_core.derivatives.kinetics import solve_first_order_sensitivity, solve_mass_action_sensitivities
+    model=KineticsModel(parse_mechanism('species: A, B\nA -> B; k1'))
+    t=np.linspace(.2, 2.2, 21)
+    c, d, _ = solve_mass_action_sensitivities(model,t,[1.,.3],{'k1':rate},['k1'],rtol=1e-10,atol=1e-13)
+    c_ref, d_ref, _ = solve_first_order_sensitivity(t,[1.,.3],rate,rtol=1e-10,atol=1e-13)
+    np.testing.assert_allclose(c, c_ref, rtol=1e-7, atol=1e-10)
+    np.testing.assert_allclose(d[:,:,0], d_ref, rtol=1e-6, atol=1e-9)
+    np.testing.assert_allclose(d[:,:,0].sum(axis=1), 0., atol=1e-10)
