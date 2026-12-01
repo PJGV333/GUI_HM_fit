@@ -8,8 +8,8 @@ optimizes a 1:2 Free fit correctly on noisy two-nucleus data.
 
 Pinned here:
 1. K1 and K2 recovery in an identifiable regime (2*K2*C_H*C_G not << 1).
-2. The identifiability self-diagnostic: when HG2 occupancy is negligible the
-   K2 direction is flat and the analytic SE blows up (no silent confident fit).
+2. When HG2 occupancy is negligible the K2 estimate approaches its lower
+   bound, so symmetric analytic SE must not be reported without a warning.
 3. The 'Free' model-set validation error when fewer constants than complexes
    are supplied (loud ValueError, not a silent mismatch).
 """
@@ -56,13 +56,16 @@ def test_nmr_1_2_free_recovers_both_constants(tmp_path):
     assert abs(ks["K2"][0] - 4.5) < 0.15 and ks["K2"][1] < 0.1
 
 
-def test_nmr_1_2_unidentifiable_K2_reports_huge_SE(tmp_path):
+def test_nmr_1_2_unidentifiable_K2_near_bound_suppresses_symmetric_SE(tmp_path):
     # Same system, but K2 too weak for the concentration regime: 2*K2*C_H*C_G << 1.
     path = _dataset(tmp_path, [3.0, 2.3], seed=11)
     res = _fit(path, [2.5, 1.5], [(1, 6), (0.5, 5)], [False, False])
     ks = {c["name"]: (c["log10K"], c["SE_log10K"]) for c in res["constants"]}
     assert abs(ks["K1"][0] - 3.0) < 0.1          # K1 still identified
-    assert ks["K2"][1] > 1.0                      # flat K2 direction, loud SE
+    assert abs(ks["K2"][0] - 0.5) <= 1e-4
+    assert res["export_data"]["active_bound_mask"] == [False, True]
+    assert ks["K2"][1] is None
+    assert any("near a bound" in note for note in res["export_data"]["uncertainty_notes"])
 
 
 def test_nmr_free_model_rejects_short_K_vector(tmp_path):
