@@ -1,4 +1,5 @@
 import sys
+import json
 from pathlib import Path
 
 import numpy as np
@@ -88,15 +89,7 @@ def _as_species_by_lambda(a_export, n_lambda: int) -> np.ndarray:
     return arr
 
 
-@pytest.mark.parametrize(
-    "seed,tail_noise",
-    [
-        (1, 0.0),      # titration buena
-        (2, 0.0),      # repetición
-        (3, 1.5e-3),   # cola más plana/ruidosa
-    ],
-)
-def test_spectro_golden_regression_soft_bound(seed: int, tail_noise: float, tmp_path: Path) -> None:
+def _run_golden(seed: int, tail_noise: float, tmp_path: Path):
     xlsx = tmp_path / f"golden_{seed}.xlsx"
     _build_dataset(xlsx, seed=seed, tail_noise=tail_noise)
 
@@ -123,12 +116,12 @@ def test_spectro_golden_regression_soft_bound(seed: int, tail_noise: float, tmp_
     )
     out_enh = run_spectroscopy(cfg_enh)
     assert out_enh.get("success", False), out_enh.get("error")
+    return out_default, out_enh
 
-    rms_default = float(out_default["statistics"]["RMS"])
-    rms_enh = float(out_enh["statistics"]["RMS"])
-    assert np.isfinite(rms_default) and np.isfinite(rms_enh)
-    assert rms_enh <= (1.5 * rms_default)
 
+@pytest.mark.parametrize('seed,tail_noise', [(1, 0.0), (2, 0.0), (3, 1.5e-3)])
+def test_spectro_golden_regression_soft_bound(seed: int, tail_noise: float, tmp_path: Path) -> None:
+    out_default, out_enh = _run_golden(seed, tail_noise, tmp_path)
     k_default = float(out_default["export_data"]["k"][0])
     k_enh = float(out_enh["export_data"]["k"][0])
     assert abs(k_enh - k_default) < 0.6
@@ -141,6 +134,23 @@ def test_spectro_golden_regression_soft_bound(seed: int, tail_noise: float, tmp_
     assert a_solver.shape[0] == lb.size
     min_per_species = np.min(a_solver, axis=1)
     assert np.all(min_per_species >= (lb - 1e-8))
+    references = json.loads((ROOT / 'tests/data/spectroscopy_golden_4967989.json').read_text())['cases']
+    for variant, result in [('basic', out_default), ('advanced', out_enh)]:
+        ref = next(r for r in references if r['seed'] == seed and r['variant'] == variant)
+        export = result['export_data']
+        np.testing.assert_allclose(export['k'], ref['k'], rtol=1e-6, atol=1e-6)
+        np.testing.assert_allclose(export['A_solver'], ref['A_solver'], rtol=1e-5, atol=1e-5)
+        np.testing.assert_allclose(export['yfit'], ref['actual_prediction'], rtol=1e-5, atol=1e-8)
+
+
+@pytest.mark.scientific_acceptance
+@pytest.mark.parametrize('seed,tail_noise', [(1, 0.0), (2, 0.0), (3, 1.5e-3)])
+def test_spectro_golden_scientific_fit_quality(seed: int, tail_noise: float, tmp_path: Path) -> None:
+    out_default, out_enh = _run_golden(seed, tail_noise, tmp_path)
+    rms_default = float(out_default["statistics"]["RMS"])
+    rms_enh = float(out_enh["statistics"]["RMS"])
+    assert np.isfinite(rms_default) and np.isfinite(rms_enh)
+    assert rms_enh <= (1.5 * rms_default)
 
 
 def test_baseline_range_fallback_when_channels_missing(tmp_path: Path) -> None:
