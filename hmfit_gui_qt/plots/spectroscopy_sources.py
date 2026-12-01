@@ -101,7 +101,7 @@ def build_spectroscopy_plot_sources(result: dict[str, Any]) -> dict[str, Any]:
             if len(y_fit) != len(nm) and len(y_fit[0]) == len(nm):
                 y_fit = _transpose2d(y_fit)
 
-    a_matrix = export_data.get("A") or []
+    a_matrix = export_data.get("A_solver") or export_data.get("A") or []
     a_nm = export_data.get("A_index") or export_data.get("nm") or nm
     group_labels = [
         str(lbl)

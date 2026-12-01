@@ -1,5 +1,40 @@
 # E.5 — modalidades espectroscópicas y estadísticas
 
+## Cierre de alcance E.5: transparencia, no calidad universal
+
+La fuente única del resultado espectral es `final_fit`: sus coeficientes `A_solver` y `A_species_solver`, las concentraciones y `yfit` generan la predicción, los residuos y las gráficas. Ya no se recalcula el interior para obtener residuos. Las hojas XLSX y la gráfica interactiva usan los coeficientes del solver. Para no alterar silenciosamente el contrato histórico, `A` y `A_species` siguen siendo la proyección analítica sin restricciones y ahora tienen alias explícitos `A_analytic_unconstrained` y `A_species_analytic_unconstrained`; no representan necesariamente el estimador del ajuste. La fuente de la covarianza analítica permanece separada y sus SE no están validados para estimadores restringidos o suavizados. `residuals_weighted`, `SSE_weighted_fit` y `RMS_weighted_fit` usan los multiplicadores efectivos; los campos sin sufijo son no ponderados. El objetivo exterior puede añadir penalizaciones y conserva su propio campo.
+
+### Comparación antes/después y controles acotados
+
+`validation.stage_e5_consistency_probe` comparó `4967989` (antes de la corrección de presentación) y el árbol posterior basado en `5a77065`, con BLAS de un hilo, Python 3.14.10, NumPy 2.4.2 y SciPy 1.17.1; `validation/results/stage_e5_consistency_probe.json` guarda los 12 casos y el estado modificado del árbol. En los tres golden básicos y avanzados, y los seis controles de golden 1, las diferencias máximas de constantes, absortividades del solver y predicciones reconstruidas fueron exactamente cero en esta ejecución. No se cambiaron configuraciones, baselines ni solver.
+
+| Golden | log β básico / avanzado | RMS anterior básico / avanzado | RMS real básico / avanzado | Optimalidad interior básica / avanzada |
+|---|---|---|---|---|
+| 1 | 3.23375 / 2.68871 | 0.000238756 / 0.000138542 | 0.00491776 / 0.152266 | verificado / no convergido |
+| 2 | 3.23193 / 2.67167 | 0.000244275 / 0.000146848 | 0.00492641 / 0.156077 | verificado / no convergido |
+| 3 | 3.23109 / 2.68968 | 0.000880648 / 0.000269222 | 0.00490098 / 0.152129 | verificado / no convergido |
+
+Para golden 1, los controles de una opción a la vez dieron:
+
+| Cambio respecto al caso nombrado | log β | RMS real | Interior |
+|---|---:|---:|---|
+| Básico con línea base | 3.02483 | 0.000183849 | verificado |
+| Básico con pesos `std` | 3.01759 | 0.00511733 | verificado |
+| Avanzado sin línea base | 6.00000 | 0.115080 | no convergido |
+| Avanzado sin pesos | 3.15348 | 0.111825 | no convergido |
+| Avanzado sin cota | 3.12383 | 0.111377 | no convergido |
+| Avanzado sin suavizado | 3.02524 | 0.000409850 | no convergido |
+
+Los controles no son un factorial completo ni prueban causalidad general. El RMS básico original es aproximadamente 25 veces la escala de ruido sintético `0.0002` y su log β difiere de la verdad `3`; la línea base del generador sin corregir es una explicación plausible y su corrección mejora este caso, no una validación general de calidad. Quitar suavizado reduce fuertemente el RMS en el avanzado ensayado, pero su diagnóstico interior sigue siendo `not_converged`. Ninguna modalidad se avala solo por obtener un RMS menor.
+
+### Tres clases de criterio
+
+1. **Regresión histórica del estimador:** conservar comparaciones de constantes, `A_solver`, restricciones, predicción y condiciones numéricas. La comparación anterior verifica igualdad para estos casos, no para todos los modelos.
+2. **Integridad de presentación:** las pruebas dirigidas verifican `C·G·A_solver`, `yfit`, residuos, estadísticas, gráfica y XLSX y distinguen residuos ponderados de no ponderados.
+3. **Aceptación científica:** la comparación histórica `RMS_enh <= 1.5*RMS_default` se mantiene intacta y falla los tres golden con el RMS real. Es una evidencia negativa sobre esa configuración, no un fallo que se pueda tapar con el RMS analítico.
+
+**Propuesta para autorización del autor, no aplicada:** separar esas tres pruebas de aceptación científica en una suite de aceptación explícita o marcarlas `xfail(strict=True)` con referencia a esta limitación, manteniendo intacto el criterio y pruebas de regresión e integridad independientes; un eventual XPASS obligaría a revisar el diagnóstico. Una suite de aceptación separada solo es aceptable si su resultado se informa como no satisfecho y no se presenta la CI general como validación científica. Mientras no se autorice una de estas opciones, se conservan los fallos visibles en la suite y en CI. El cierre E.5 significa únicamente clasificación y transparencia dentro de estos límites; no significa que la modalidad avanzada cumpla el criterio ni que el solver E.4 esté resuelto.
+
 ## Alcance y convenciones
 
 Clasificación provisional basada en el código y las investigaciones E.2–E.4; no es un estudio de cobertura ni una aprobación universal. No se han cambiado los objetivos, restricciones, pesos ni parámetros predeterminados. La compatibilidad significa que la configuración histórica no se migra silenciosamente; no garantiza que sus resultados sean óptimos. `R=CGA−Y`, después de EFA y línea base, `M` es el multiplicador residual (la raíz del peso estadístico por punto, combinada con el multiplicador por canal), `D₂` son segundas diferencias entre canales, y `b` es la cota calculada en cada punto exterior. El suavizado no está normalizado por la separación en nm.

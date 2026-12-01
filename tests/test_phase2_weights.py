@@ -364,6 +364,37 @@ def test_spectral_plot_residuals_match_exported_calculated_spectra(tmp_path):
     np.testing.assert_allclose(abs_sheet.to_numpy(), exported["A_solver"], atol=1e-12)
 
 
+def test_final_spectral_result_uses_one_solver_solution(tmp_path, monkeypatch):
+    import inspect
+    from hmfit_core import run_spectroscopy
+    from hmfit_core.processors import spectroscopy_processor as sp
+    from hmfit_gui_qt.plots.spectroscopy_sources import build_spectroscopy_plot_sources
+
+    path, _ = _spectro_fixture(tmp_path, n_points=8, n_lam=9, noise=3e-4, seed=5)
+    calls_from_f_m2 = []
+    solve = sp._solve_spectral_model
+    def spy(*args, **kwargs):
+        if any(frame.function == 'f_m2' for frame in inspect.stack()):
+            calls_from_f_m2.append(True)
+        return solve(*args, **kwargs)
+    monkeypatch.setattr(sp, '_solve_spectral_model', spy)
+    result = _quiet(run_spectroscopy, _cfg(path, {
+        'eps_solver_mode': 'soft_bound', 'alpha_smooth': .02,
+        'weight_regularization_mode': 'legacy',
+    }))
+    out = result['export_data']
+    C = np.asarray(out['C'])
+    A = np.asarray(out['A_solver'])
+    groups = np.asarray(out['abs_group_map'])
+    np.testing.assert_allclose(np.asarray(out['yfit']).T, C @ groups @ A.T)
+    np.testing.assert_allclose(np.asarray(out['A_species_solver']), A @ groups.T)
+    plot = build_spectroscopy_plot_sources(result)
+    np.testing.assert_allclose(plot['spec_molar_absorptivities']['A'], A)
+    assert not calls_from_f_m2
+    assert out['A'] == out['A_analytic_unconstrained']
+    assert out['A_species'] == out['A_species_analytic_unconstrained']
+
+
 def test_spectral_statistics_keep_weighted_projection_distinct(tmp_path):
     from hmfit_core import run_spectroscopy
 
@@ -377,6 +408,10 @@ def test_spectral_statistics_keep_weighted_projection_distinct(tmp_path):
     assert result["statistics"]["RMS"] == pytest.approx(np.sqrt(np.mean(fit_residual**2)))
     assert result["statistics"]["MAE"] == pytest.approx(np.mean(np.abs(fit_residual)))
     assert result["statistics"]["RMS_analytic_unconstrained_weighted"] == pytest.approx(analytic_rms)
+    weighted = fit_residual.T * np.sqrt(weights)
+    np.testing.assert_allclose(out['residuals_weighted'], weighted.T, atol=1e-15)
+    assert result['statistics']['SSE_weighted_fit'] == pytest.approx(np.sum(weighted**2))
+    assert result['statistics']['RMS_weighted_fit'] == pytest.approx(np.sqrt(np.mean(weighted**2)))
 
 
 @pytest.mark.parametrize("invalid", [-1.0, np.nan, np.inf])

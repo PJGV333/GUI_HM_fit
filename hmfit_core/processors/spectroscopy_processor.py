@@ -2237,29 +2237,6 @@ def process_spectroscopy_data(
         log_progress("Smoothness penalty is active.")
     stage_times["solver_s"] = time.perf_counter() - t_solver_start
 
-    # Objective helpers
-    def f_m2(k):
-        k_curr = _normalize_param_length(k, getattr(res, "n_constants", None))
-        C = res.concentraciones(k_curr)[0]
-        fit = _solve_spectral_model(
-            C,
-            Y.T,
-            group_map=abs_group_map,
-            eps_solver_mode=eps_solver_mode,
-            mu=eps_mu,
-            delta_mode=delta_mode,
-            delta_rel=delta_rel,
-            alpha_smooth=alpha_smooth,
-            smooth_matrix=smooth_matrix,
-            max_iters=300,
-            weights_row=weights_row,
-            weight_regularization_mode=weight_regularization_mode,
-        )
-        r = fit["yfit"] - onp.asarray(Y.T, dtype=float)
-        rms = _spectral_profile_objective(fit, Y.T, weights_row, eps_mu,
-                                           alpha_smooth, smooth_matrix, weight_regularization_mode)
-        return rms, r
-
     # Best-so-far tracking
     best_result = {"rms": float("inf"), "k": onp.copy(k)}
     optimizer_summary = {"success": False, "message": "", "nfev": 0}
@@ -2503,7 +2480,7 @@ def process_spectroscopy_data(
                           if eps_solver_mode in {"soft_bound", "nnls_hard"} or delta_mode != "off"
                           or alpha_smooth > 0 or eps_mu > 0 else "not_assessed")
     constraint_report = absorptivity_constraint_report(
-        metrics["A"],
+        A_solver,
         eps_solver_mode=eps_solver_mode,
         delta_mode=delta_mode,
         alpha_smooth=alpha_smooth,
@@ -2681,8 +2658,9 @@ def process_spectroscopy_data(
         log_progress("Graph rendering skipped (render_graphs=False).")
     stage_times["graphs_s"] = time.perf_counter() - t_graph_start
     
-    ssq, r0 = f_m2(k)
-    residuals_matrix = onp.asarray(r0).T if r0 is not None else []
+    r0 = onp.asarray(y_cal, dtype=float) - onp.asarray(Y.T, dtype=float)
+    weighted_residuals = r0 * onp.asarray(weights_row, dtype=float)
+    residuals_matrix = r0.T
     Y_exp = onp.asarray(Y)
     Y_fit_arr = onp.asarray(yfit) if yfit is not None else []
     
@@ -2800,8 +2778,10 @@ def process_spectroscopy_data(
         "Co": np.asarray(Co).tolist() if Co is not None else [],
         "C_T": np.asarray(C_T).tolist() if C_T is not None else [],
         "A": A_export.tolist() if A_export is not None else [],
+        "A_analytic_unconstrained": A_export.tolist() if A_export is not None else [],
         "A_solver": A_solver_export.tolist() if A_solver_export is not None else [],
         "A_species": A_species_export.tolist() if A_species_export is not None else [],
+        "A_species_analytic_unconstrained": A_species_export.tolist() if A_species_export is not None else [],
         "A_species_solver": (
             A_species_solver_export.tolist() if A_species_solver_export is not None else []
         ),
@@ -2833,6 +2813,7 @@ def process_spectroscopy_data(
         "yfit": np.asarray(yfit).tolist() if yfit is not None else [],
         "yfit_analytic_unconstrained": np.asarray(yfit_analytic).tolist(),
         "residuals": residuals_matrix.tolist() if hasattr(residuals_matrix, "tolist") else [],
+        "residuals_weighted": weighted_residuals.T.tolist(),
         "baseline_vals": onp.asarray(baseline_vals, dtype=float).tolist(),
         "baseline_meta": baseline_meta,
         "weights": (onp.asarray(weights_row, dtype=float).tolist() if weights_matrix is not None
@@ -2998,6 +2979,8 @@ def process_spectroscopy_data(
         "statistics": {
             "RMS": float(rms),
             "SSE": SS_res,
+            "SSE_weighted_fit": float(onp.sum(weighted_residuals**2)),
+            "RMS_weighted_fit": float(onp.sqrt(onp.mean(weighted_residuals**2))),
             "RMS_analytic_unconstrained_weighted": float(rms_analytic_weighted),
             "lof": float(lof),
             "MAE": float(MAE),

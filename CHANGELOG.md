@@ -67,6 +67,11 @@ optimizer is now retired from production, as stated above. -->
   weighted RMS remains separately identified; covariance and fitted constants
   are unchanged. XLSX now includes unweighted residuals. Historical RMS and
   exported spectra can therefore differ; see `docs/STABILITY_E5_SPECTROSCOPY.md`.
+- Spectroscopy: residuals now use the already-computed final fit, and the
+  interactive absorptivity plot uses the solver coefficients. Historical `A`
+  and `A_species` retain their unconstrained analytic meaning and are also
+  exposed under explicit analytic names. Weighted fit residuals and metrics
+  are reported separately from the unweighted results and objective.
 - Explicit LM recognizes residuals at the rounding level relative to the weighted
   data norm, and reports repeated rejected steps at maximum damping as
   `no_progress` rather than a successful `xtol` stop. Existing golden
