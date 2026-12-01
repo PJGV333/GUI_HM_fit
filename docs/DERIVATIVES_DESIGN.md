@@ -1,8 +1,14 @@
 # Derivadas especializadas: diseño inicial
 
-**Implementación experimental parcial:** existen sensibilidades probadas para equilibrio 1:1 y cinética irreversible de primer orden; no están integradas en los ajustes productivos. La cobertura de los demás modelos sigue pendiente. La Fase 4 está fuera de alcance.
+**Implementación experimental parcial:** existen sensibilidades especializadas para equilibrio 1:1 y cinética irreversible de primer orden, y una rutina estequiométrica genérica de equilibrio para concentraciones ya suministradas. Ninguna está integrada en los ajustes productivos. La cobertura de modelos y el Jacobiano residual siguen pendientes. La Fase 4 de interfaz gráfica está fuera de alcance.
 
 ## Equilibrio
+
+### Prototipo estequiométrico genérico
+
+`stoichiometric_log_sensitivity(model, concentrations, totals, log_beta_jacobian, fixed_mask=...)` usa la convención real de `NewtonRaphson`: `model` es componentes × especies, `c = β exp(model.T @ log(free))` y balances `model @ c = totals`. El llamador suministra las concentraciones completas ya equilibradas y `B=d(log10 β)/dθ`, de especies × parámetros; la rutina no infiere automáticamente cooperatividad, constantes fijas ni transformaciones, y no comprueba la ley de acción de masas. Comprueba únicamente entradas, balance y condición del sistema logarítmico, resuelve sin invertir y devuelve derivadas de todas las especies; columnas fijadas se devuelven como ceros. Las tolerancias de balance y condición son salvaguardas, no garantías universales. El usuario debe verificar que B y la formulación sean correctas; una solución no compatible requiere respaldo por diferencias finitas.
+
+`tests/test_generic_equilibrium_sensitivity.py` contrasta 1:1 y 1:2 `Free`, `Step by step` y `Non-cooperative` con diferencias centradas del solver existente, conservación de masa, parámetros fijos y rechazos por balance/condición; el 1:1 se contrasta además con el prototipo especializado y su raíz independiente. Estas pruebas son locales y no validan todas las escalas, especies ausentes, ácido-base, estimaciones mal condicionadas aceptables ni transformaciones arbitrarias. No es el Jacobiano del residuo con proyección variable ni prueba mejora de tiempo o precisión de ajustes, y no se utiliza en producción.
 
 Para `F(c, θ)=0`, resolver `F_c S = -F_θ` mediante un sistema lineal, sin inversión explícita. Especificar orden y unidades de parámetros, incluidos log10 y su factor `ln(10)`. Comprobar residuo del balance, condicionamiento y singularidad antes de aceptar sensibilidades. Ensayar primero 1:1, después otros modelos y ácido-base; comparar con soluciones analíticas y diferencias centradas en varias escalas y pasos.
 

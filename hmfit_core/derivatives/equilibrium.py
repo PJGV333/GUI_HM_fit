@@ -4,6 +4,46 @@ from __future__ import annotations
 import numpy as np
 
 
+def stoichiometric_log_sensitivity(model, concentrations, totals, log_beta_jacobian, *, fixed_mask=None):
+    """Differentiate a balanced mass-action system; experimental, not a fit Jacobian.
+
+    ``model`` is components × species as in NewtonRaphson. ``concentrations``
+    is the full species vector, ``totals`` the component totals, and the
+    species × parameter matrix is d(log10 beta)/d(theta), including any model
+    transformation. The caller must establish that this transformation and the
+    mass-action formulation apply. Fixed parameter columns are returned as zero.
+    """
+    M = np.asarray(model, dtype=float)
+    c = np.asarray(concentrations, dtype=float)
+    total = np.asarray(totals, dtype=float)
+    B = np.asarray(log_beta_jacobian, dtype=float)
+    if (M.ndim != 2 or not M.size or c.shape != (M.shape[1],)
+            or total.shape != (M.shape[0],) or B.ndim != 2
+            or B.shape[0] != M.shape[1] or B.shape[1] == 0):
+        raise ValueError('incompatible stoichiometry, concentrations or parameter transform')
+    if not all(np.isfinite(v).all() for v in (M, c, total, B)) or np.any(c < 0):
+        raise ValueError('inputs must be finite and concentrations nonnegative')
+    balance_error = float(np.max(np.abs(M @ c - total) / np.maximum(np.abs(total), np.finfo(float).tiny)))
+    if not np.isfinite(balance_error) or balance_error > 1e-9:
+        raise ValueError('supplied concentrations do not satisfy mass balance')
+    if fixed_mask is not None:
+        fixed = np.asarray(fixed_mask, dtype=bool)
+        if fixed.shape != (B.shape[1],):
+            raise ValueError('fixed mask must match the parameter count')
+        B = B.copy()
+        B[:, fixed] = 0.
+    weighted = M * c[None, :]
+    jac = weighted @ M.T
+    condition = float(np.linalg.cond(jac))
+    if not np.isfinite(condition) or condition > 1e12:
+        raise ValueError('ill-conditioned equilibrium sensitivity system')
+    log_free_derivative = np.linalg.solve(jac, -np.log(10.) * (weighted @ B))
+    derivative = c[:, None] * (M.T @ log_free_derivative + np.log(10.) * B)
+    if not np.isfinite(derivative).all():
+        raise ValueError('nonfinite equilibrium sensitivity')
+    return derivative, {'condition_number': condition, 'relative_balance_error': balance_error}
+
+
 def association_11_logk_sensitivity(total, free, log10_k):
     """Differentiate H + G ⇌ HG at a supplied, balanced equilibrium.
 
