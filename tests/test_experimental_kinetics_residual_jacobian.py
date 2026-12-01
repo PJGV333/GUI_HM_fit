@@ -55,3 +55,22 @@ def test_complete_fit_agrees_with_finite_difference_jacobian():
     np.testing.assert_allclose(analytic.x, fd.x, atol=3e-5)
     np.testing.assert_allclose(analytic.fun, fd.fun, atol=1e-5)
     np.testing.assert_allclose(analytic.jac, fd.jac, atol=1e-5, rtol=1e-3)
+
+
+def test_temperature_model_full_residual_jacobian_two_experiments():
+    from hmfit_core.derivatives.kinetics import experimental_projected_residual_jacobian
+    model=KineticsModel(parse_mechanism('species: A, B\nA -> B; k1\narrhenius: k1(A=A0,Ea=E)'))
+    times=np.linspace(0.,3.,24)
+    data=[]
+    for temperature in (290.,320.):
+        ds=KineticsDataset(times,np.array([1.,.1]),temperature=temperature)
+        c=model.solve_concentrations(times,ds.y0,{'A0':1.5,'E':2000.},ds)
+        ds.D=c@np.array([[1.2,.3],[.2,1.1]]) + .001*np.sin(times[:,None])
+        data.append(ds)
+    objective=GlobalKineticsObjective(model,data,['A0','E'],log_params={'A0'})
+    x=np.array([np.log10(1.3),1900.])
+    jac=experimental_projected_residual_jacobian(objective,x)
+    for j,h in enumerate((1e-4,.1)):
+        step=np.zeros(2);step[j]=h
+        fd=(objective.residuals(x+step)-objective.residuals(x-step))/(2*h)
+        np.testing.assert_allclose(jac[:,j],fd,atol=2e-6,rtol=2e-4)

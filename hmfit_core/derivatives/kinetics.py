@@ -67,7 +67,7 @@ def solve_temperature_sensitivities(model, dataset, parameters, parameter_names,
 def experimental_projected_residual_jacobian(objective, parameters):
     """Jacobian of the unconstrained, weighted global projected residual.
 
-    Experimental only. Rejects NNLS, temperature models and near-rank-deficient
+    Experimental only. Rejects NNLS, variable temperature and near-rank-deficient
     linear projections. It is not connected to the production optimizer.
     """
     from hmfit.kinetics.fit.objective import _dataset_weights
@@ -86,9 +86,12 @@ def experimental_projected_residual_jacobian(objective, parameters):
         D = np.asarray(dataset.D, float)
         if D.ndim != 2 or not np.isfinite(D).all():
             raise ValueError('observations must be a finite matrix')
-        C, sensitivities, _ = solve_mass_action_sensitivities(
-            objective.model, dataset.t, _coerce_y0(dataset.y0, objective.model.dynamic_species),
-            rates, names, fixed_conc=dataset.fixed_conc)
+        if objective.model.mechanism.temp_models:
+            C, sensitivities, _ = solve_temperature_sensitivities(objective.model, dataset, rates, names)
+        else:
+            C, sensitivities, _ = solve_mass_action_sensitivities(
+                objective.model, dataset.t, _coerce_y0(dataset.y0, objective.model.dynamic_species),
+                rates, names, fixed_conc=dataset.fixed_conc)
         sensitivities = sensitivities * chain[None, None, :]
         weights = _dataset_weights(dataset)
         if weights is None:
