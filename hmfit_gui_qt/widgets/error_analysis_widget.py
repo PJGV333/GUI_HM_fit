@@ -68,16 +68,61 @@ from PySide6.QtWidgets import (
 from hmfit_gui_qt.workers.errors_worker import ErrorsWorker
 
 
+DEFAULT_METHODS = [
+    ("Analytical covariance", "analytic"),
+    ("Bootstrap (linearized + wild)", "bootstrap_linear"),
+    ("Bootstrap (one-step LM)", "bootstrap_onestep"),
+    ("Bootstrap (full refit, audit)", "bootstrap_full_refit_audit"),
+]
+DEFAULT_BLOCKS = [
+    ("Titration point (keeps channel correlation)", "row"),
+    ("Data element (i.i.d. noise)", "element"),
+]
+DEFAULT_BLOCK_TOOLTIP = (
+    "Wild bootstrap unit. 'Titration point' draws one multiplier per spectrum / "
+    "NMR row, so correlated errors across wavelengths or signals (baseline drift, "
+    "dilution, pipetting) are propagated. Recommended default."
+)
+FULL_REFIT_METHODS = frozenset({"bootstrap_full_refit_audit", "bootstrap_full_refit"})
+DEFAULT_RESULT_HEADERS = ["Parameter", "Estimate", "Median", "CI 2.5", "CI 97.5", "CI 16", "CI 84", "SE", "%err(K)"]
+
+
 class ErrorAnalysisWidget(QWidget):
+    """Errors panel shared by every module.
+
+    The technique decides which methods exist and how they are computed
+    (``compute_payload_fn``); the panel only collects options, runs the worker and shows
+    the output.  Options for a technique: ``methods`` (label, key), ``block_options`` and
+    ``block_tooltip`` (resampling unit), ``bootstrap_kinds`` (an extra "Bootstrap type"
+    choice, sent as ``bootstrap_kind``), ``result_headers``, ``infer_parameter_label``
+    (pKa / log beta / log10K in the headers) and ``export_fn(path, output)``.
+    """
+
     output_ready = Signal(object)
 
     def __init__(
         self,
         compute_payload_fn: Callable[..., dict[str, Any]],
         parent: QWidget | None = None,
+        *,
+        methods: list[tuple[str, str]] | None = None,
+        block_options: list[tuple[str, str]] | None = None,
+        block_tooltip: str | None = None,
+        bootstrap_kinds: list[tuple[str, str]] | None = None,
+        result_headers: list[str] | None = None,
+        infer_parameter_label: bool = True,
+        export_fn: Callable[[str, dict[str, Any]], None] | None = None,
     ) -> None:
         super().__init__(parent)
         self._compute_payload_fn = compute_payload_fn
+        self._methods = list(methods or DEFAULT_METHODS)
+        self._block_options = list(block_options or DEFAULT_BLOCKS)
+        self._block_tooltip = DEFAULT_BLOCK_TOOLTIP if block_tooltip is None else str(block_tooltip)
+        self._bootstrap_kinds = list(bootstrap_kinds or [])
+        self._result_headers = list(result_headers or DEFAULT_RESULT_HEADERS)
+        self._infer_parameter_label = bool(infer_parameter_label)
+        self._export_fn = export_fn
+        self.combo_error_bootstrap: QComboBox | None = None
         self._errors_context: dict[str, Any] | None = None
         self._errors_last_output: dict[str, Any] | None = None
         self._errors_worker: ErrorsWorker | None = None
@@ -97,10 +142,8 @@ class ErrorAnalysisWidget(QWidget):
 
         controls_grid.addWidget(QLabel("Error method"), 0, 0)
         self.combo_error_method = QComboBox(self)
-        self.combo_error_method.addItem("Analytical covariance", "analytic")
-        self.combo_error_method.addItem("Bootstrap (linearized + wild)", "bootstrap_linear")
-        self.combo_error_method.addItem("Bootstrap (one-step LM)", "bootstrap_onestep")
-        self.combo_error_method.addItem("Bootstrap (full refit, audit)", "bootstrap_full_refit_audit")
+        for label, key in self._methods:
+            self.combo_error_method.addItem(label, key)
         self.combo_error_method.setToolTip(
             "Analytical: linearized covariance (fast; reliable when the model is well identified).\n"
             "Linearized + wild: same linearization, robust to heteroscedastic noise.\n"
@@ -162,22 +205,21 @@ class ErrorAnalysisWidget(QWidget):
         self.lbl_error_block = QLabel("Resample by", self)
         controls_grid.addWidget(self.lbl_error_block, 3, 0)
         self.combo_error_block = QComboBox(self)
-        self.combo_error_block.addItem("Titration point (keeps channel correlation)", "row")
-        self.combo_error_block.addItem("Data element (i.i.d. noise)", "element")
-        self.combo_error_block.setToolTip(
-            "Wild bootstrap unit. 'Titration point' draws one multiplier per spectrum / "
-            "NMR row, so correlated errors across wavelengths or signals (baseline drift, "
-            "dilution, pipetting) are propagated. Recommended default."
-        )
+        for label, key in self._block_options:
+            self.combo_error_block.addItem(label, key)
+        self.combo_error_block.setToolTip(self._block_tooltip)
         controls_grid.addWidget(self.combo_error_block, 3, 1, 1, 7)
+
+        if self._bootstrap_kinds:
+            controls_grid.addWidget(QLabel("Bootstrap type", self), 4, 0)
+            self.combo_error_bootstrap = QComboBox(self)
+            for label, key in self._bootstrap_kinds:
+                self.combo_error_bootstrap.addItem(label, key)
+            controls_grid.addWidget(self.combo_error_bootstrap, 4, 1, 1, 3)
 
         layout.addLayout(controls_grid)
 
-        self.lbl_error_audit_warning = QLabel(
-            "Warning: Bootstrap (full refit, audit) can take several minutes. "
-            "Use Cancel to stop the computation if needed.",
-            self,
-        )
+        self.lbl_error_audit_warning = QLabel("", self)
         self.lbl_error_audit_warning.setWordWrap(True)
         self.lbl_error_audit_warning.setVisible(False)
         layout.addWidget(self.lbl_error_audit_warning)
@@ -252,18 +294,7 @@ class ErrorAnalysisWidget(QWidget):
         self._on_error_method_changed()
 
     def _set_default_results_headers(self) -> None:
-        columns = [
-            "Parameter",
-            "Estimate",
-            "Median",
-            "CI 2.5",
-            "CI 97.5",
-            "CI 16",
-            "CI 84",
-            "SE",
-            "%err(K)",
-        ]
-        columns = self._label_columns(columns)
+        columns = self._label_columns(list(self._result_headers))
         self.table_error_results.setColumnCount(len(columns))
         self.table_error_results.setHorizontalHeaderLabels(columns)
         header = self.table_error_results.horizontalHeader()
@@ -317,6 +348,15 @@ class ErrorAnalysisWidget(QWidget):
                         self.combo_error_method.setCurrentIndex(idx)
                         break
 
+    def _parameter_label(self, names) -> str | None:
+        if not self._infer_parameter_label:
+            return None
+        return _parameter_space_label([str(v) for v in (names or [])])
+
+    @staticmethod
+    def is_full_refit(method: str) -> bool:
+        return str(method) in FULL_REFIT_METHODS
+
     def has_errors_context(self) -> bool:
         return bool(self._errors_context)
 
@@ -328,7 +368,7 @@ class ErrorAnalysisWidget(QWidget):
         self._errors_last_output = None
         self._param_status = []
         names = (context or {}).get("parameter_names") or (context or {}).get("param_names") or []
-        self._param_label = _parameter_space_label([str(v) for v in names])
+        self._param_label = self._parameter_label(names)
         self.btn_error_export.setEnabled(False)
         self._clear_errors_tables()
         self._set_default_results_headers()
@@ -362,6 +402,8 @@ class ErrorAnalysisWidget(QWidget):
             self.chk_error_ci_16_84,
             self.chk_error_show_corr,
         ]
+        if self.combo_error_bootstrap is not None:
+            controls.append(self.combo_error_bootstrap)
         for widget in controls:
             widget.setEnabled((not running) and has_context)
         self.btn_error_compute.setEnabled((not running) and has_context)
@@ -372,8 +414,11 @@ class ErrorAnalysisWidget(QWidget):
         method = str(self.combo_error_method.currentData() or "")
         is_bootstrap = method.startswith("bootstrap")
         is_onestep = method == "bootstrap_onestep"
-        is_full_refit = method == "bootstrap_full_refit_audit"
+        is_full_refit = self.is_full_refit(method)
         self.spin_error_b.setEnabled(is_bootstrap and self._errors_worker is None and bool(self._errors_context))
+        if self.combo_error_bootstrap is not None:
+            self.combo_error_bootstrap.setEnabled(
+                is_bootstrap and self._errors_worker is None and bool(self._errors_context))
         self.combo_error_wild.setEnabled(is_bootstrap and self._errors_worker is None and bool(self._errors_context))
         self.spin_error_lambda.setEnabled(is_onestep and self._errors_worker is None and bool(self._errors_context))
         self.combo_error_block.setEnabled(is_bootstrap and self._errors_worker is None and bool(self._errors_context))
@@ -383,6 +428,10 @@ class ErrorAnalysisWidget(QWidget):
         self.spin_error_tol.setVisible(is_full_refit)
         self.lbl_error_fail_policy.setVisible(is_full_refit)
         self.combo_error_fail_policy.setVisible(is_full_refit)
+        self.lbl_error_audit_warning.setText(
+            f"Warning: {self.combo_error_method.currentText()} can take several minutes. "
+            "Use Cancel to stop the computation if needed."
+        )
         self.lbl_error_audit_warning.setVisible(is_full_refit)
 
         if is_full_refit and self.spin_error_b.value() in (300, 500):
@@ -420,7 +469,7 @@ class ErrorAnalysisWidget(QWidget):
             import secrets
 
             seed = int(secrets.randbelow(2**31 - 1))
-        return {
+        options = {
             "method": method,
             "seed": seed,
             "wild_block": str(self.combo_error_block.currentData() or "row"),
@@ -432,6 +481,9 @@ class ErrorAnalysisWidget(QWidget):
             "tol": float(self.spin_error_tol.value()),
             "fail_policy": str(self.combo_error_fail_policy.currentData() or "skip"),
         }
+        if self.combo_error_bootstrap is not None:
+            options["bootstrap_kind"] = str(self.combo_error_bootstrap.currentData() or "wild")
+        return options
 
     def _on_error_compute_clicked(self) -> None:
         if self._errors_worker is not None:
@@ -483,7 +535,7 @@ class ErrorAnalysisWidget(QWidget):
     def _configure_errors_progress(self, options: dict[str, Any]) -> None:
         method = str(options.get("method") or "")
         self.progress_error.setVisible(True)
-        if method == "bootstrap_full_refit_audit":
+        if self.is_full_refit(method):
             total = max(int(options.get("B") or 0), 1)
             self.progress_error.setRange(0, total)
             self.progress_error.setValue(0)
@@ -540,7 +592,7 @@ class ErrorAnalysisWidget(QWidget):
 
     def _apply_errors_output(self, output: dict[str, Any]) -> None:
         self._param_status = list(output.get("param_status") or [])
-        self._param_label = _parameter_space_label([str(v) for v in (output.get("param_names") or [])])
+        self._param_label = self._parameter_label(output.get("param_names") or [])
         if output.get("results_columns") and output.get("results_rows") is not None:
             columns = [str(value) for value in (output.get("results_columns") or [])]
             rows = list(output.get("results_rows") or [])
@@ -601,15 +653,17 @@ class ErrorAnalysisWidget(QWidget):
 
     def _populate_legacy_results(self, output: dict[str, Any]) -> None:
         self._set_default_results_headers()
-        param_names = list(output.get("param_names") or [])
-        k_hat = np.asarray(output.get("k_hat") or [], dtype=float)
-        median = np.asarray(output.get("median") or [], dtype=float)
-        ci_2p5 = np.asarray(output.get("ci_2p5") or [], dtype=float)
-        ci_97p5 = np.asarray(output.get("ci_97p5") or [], dtype=float)
+        def arr(key: str) -> np.ndarray:
+            value = output.get(key)
+            return np.asarray(value if value is not None else [], dtype=float)
+
+        names_raw = output.get("param_names")
+        param_names = list(names_raw) if names_raw is not None else []
+        k_hat, median, ci_2p5, ci_97p5 = arr("k_hat"), arr("median"), arr("ci_2p5"), arr("ci_97p5")
         ci_16 = output.get("ci_16")
         ci_84 = output.get("ci_84")
-        se_log10 = np.asarray(output.get("se_log10") or [], dtype=float)
-        perc_err = np.asarray(output.get("perc_err") or [], dtype=float)
+        se_log10 = arr("se_log10") if output.get("se_log10") is not None else arr("se")
+        perc_err = arr("perc_err")
         self.table_error_results.setRowCount(len(param_names))
         for row, name in enumerate(param_names):
             self._set_table_cell(self.table_error_results, row, 0, str(name), align_left=True,
@@ -746,6 +800,12 @@ class ErrorAnalysisWidget(QWidget):
             return
         if not str(path).lower().endswith(".xlsx"):
             path = f"{path}.xlsx"
+        if self._export_fn is not None:
+            try:
+                self._export_fn(str(path), self._errors_last_output)
+            except Exception as exc:
+                QMessageBox.critical(self, "Export error", str(exc))
+            return
         try:
             import pandas as pd
 

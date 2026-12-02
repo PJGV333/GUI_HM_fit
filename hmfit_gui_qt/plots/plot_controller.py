@@ -177,6 +177,11 @@ class PlotController:
             self._btn_prev.setEnabled(can_nav and not running)
         if self._btn_next is not None:
             self._btn_next.setEnabled(can_nav and not running)
+        # The fit result is drawn while the worker is still running: enable the plot
+        # export once it has finished (the result arrives before the 'finished' signal).
+        ready_png, ready_csv = getattr(self, "_export_ready", (False, False))
+        self._model_opt_plots.btn_export_png.setEnabled(bool(ready_png) and has_pages and not running)
+        self._model_opt_plots.btn_export_csv.setEnabled(bool(ready_csv) and has_pages and not running)
         if self._lbl_title is not None:
             plot = self._active_plot()
             if plot:
@@ -524,6 +529,7 @@ class PlotController:
             trace_combo.blockSignals(False)
             export_png.setEnabled(False)
             export_csv.setEnabled(False)
+            self._export_ready = (False, False)
             return
 
         self._refresh_preset_combo()
@@ -666,11 +672,11 @@ class PlotController:
             trace_combo.blockSignals(False)
 
         running = bool(self._is_running())
-        can_export_png = bool(plot and data) and not running
         can_export_csv = False
         if descriptor and build:
             can_export_csv = bool(descriptor.export_csv(data, self._plot_state.controls, build))
-        export_png.setEnabled(can_export_png)
+        self._export_ready = (bool(plot and data), can_export_csv)
+        export_png.setEnabled(bool(plot and data) and not running)
         export_csv.setEnabled(can_export_csv and not running)
 
     def _on_plot_preset_changed(self) -> None:

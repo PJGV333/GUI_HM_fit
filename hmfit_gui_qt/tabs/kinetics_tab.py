@@ -51,7 +51,8 @@ from hmfit_gui_qt.widgets.kinetics_model_opt_plots import (
     KineticsModelOptPlotsWidget,
     KineticsParamState,
 )
-from hmfit_gui_qt.widgets.log_console import LogConsole
+from hmfit_gui_qt.widgets.layout_utils import fit_left_panel_on_first_show
+from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
 
@@ -123,9 +124,9 @@ class KineticsTab(QWidget):
         data_layout.addWidget(self._dataset_list, 1)
 
         row1 = QHBoxLayout()
-        self.btn_import = QPushButton("Import...", self._data_group)
-        self.btn_import.clicked.connect(self._on_import)
-        row1.addWidget(self.btn_import)
+        self.btn_import_dataset = QPushButton("Import dataset...", self._data_group)
+        self.btn_import_dataset.clicked.connect(self._on_import)
+        row1.addWidget(self.btn_import_dataset)
         self.btn_duplicate = QPushButton("Duplicate", self._data_group)
         self.btn_duplicate.clicked.connect(self._on_duplicate)
         row1.addWidget(self.btn_duplicate)
@@ -151,18 +152,24 @@ class KineticsTab(QWidget):
         # ----- Sub-tabs: Model/Optimization/Plots/Errors -----
         self.model_opt_plots = KineticsModelOptPlotsWidget(left_container)
         self.model_opt_plots.validate_requested.connect(self._on_validate_mechanism)
-        self.model_opt_plots.import_requested.connect(self._on_import_config)
-        self.model_opt_plots.export_requested.connect(self._on_export_config)
-        self.model_opt_plots.reset_requested.connect(self.reset_tab)
-        self.model_opt_plots.process_requested.connect(self._on_process_clicked)
-        self.model_opt_plots.cancel_requested.connect(self._on_cancel_clicked)
-        self.model_opt_plots.save_requested.connect(self._on_save_results_clicked)
         self.model_opt_plots.y0_table.itemChanged.connect(self._on_metadata_table_changed)
         self.model_opt_plots.y0_table.cellChanged.connect(self._on_metadata_table_changed)
         self.model_opt_plots.fixed_table.itemChanged.connect(self._on_metadata_table_changed)
         self.model_opt_plots.fixed_table.cellChanged.connect(self._on_metadata_table_changed)
         self.model_opt_plots.metadata_changed.connect(self._on_metadata_table_changed)
         left_layout.addWidget(self.model_opt_plots, 1)
+
+        # Main actions (shared component: same order and states in every module)
+        self.actions_bar = ActionsBar(left_container)
+        for attr in ("btn_import", "btn_export", "btn_reset", "btn_process", "btn_cancel", "btn_save"):
+            setattr(self, attr, getattr(self.actions_bar, attr))
+        self.btn_import.clicked.connect(self._on_import_config)
+        self.btn_export.clicked.connect(self._on_export_config)
+        self.btn_reset.clicked.connect(self.reset_tab)
+        self.btn_process.clicked.connect(self._on_process_clicked)
+        self.btn_cancel.clicked.connect(self._on_cancel_clicked)
+        self.btn_save.clicked.connect(self._on_save_results_clicked)
+        left_layout.addWidget(self.actions_bar)
 
         # ----- Right panel: main plot + diagnostics -----
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)
@@ -185,12 +192,7 @@ class KineticsTab(QWidget):
         main_plot_layout.addWidget(self.canvas_main, 1)
         main_plot_layout.addWidget(NavigationToolbar(self.canvas_main, main_plot_panel))
 
-        diag_panel = QWidget(right_split)
-        diag_layout = QVBoxLayout(diag_panel)
-        diag_layout.setContentsMargins(0, 0, 0, 0)
-        diag_layout.addWidget(QLabel("Diagnostics / Log", diag_panel))
-
-        summary_group = QGroupBox("Fit Summary", diag_panel)
+        summary_group = QGroupBox("Fit Summary")
         summary_layout = QVBoxLayout(summary_group)
         summary_layout.setContentsMargins(6, 6, 6, 6)
         self.lbl_fit_metrics = QLabel("RMS: -   SSQ: -   nfev: -   stability: -   cond: -", summary_group)
@@ -216,31 +218,10 @@ class KineticsTab(QWidget):
         )
         self.table_fit_summary.setMinimumHeight(120)
         summary_layout.addWidget(self.table_fit_summary, 1)
-        diag_layout.addWidget(summary_group, 1)
-
-        log_controls = QHBoxLayout()
-        self.chk_autoscroll = QCheckBox("Autoscroll", diag_panel)
-        self.chk_autoscroll.setChecked(True)
-        log_controls.addWidget(self.chk_autoscroll)
-
-        self.chk_show_diag = QCheckBox("Show stability diagnostics", diag_panel)
-        self.chk_show_diag.setChecked(False)
-        log_controls.addWidget(self.chk_show_diag)
-
-        self.lbl_stability_light = QLabel("Stability: -", diag_panel)
-        self.lbl_stability_light.setStyleSheet("font-weight: bold; margin-left: 10px;")
-        log_controls.addWidget(self.lbl_stability_light)
-
-        log_controls.addStretch(1)
-        self.btn_clear_log = QPushButton("Clear log", diag_panel)
-        log_controls.addWidget(self.btn_clear_log)
-        diag_layout.addLayout(log_controls)
-
-        self.log = LogConsole(diag_panel)
-        self.log.setMinimumHeight(160)
-        self.chk_autoscroll.toggled.connect(self.log.set_autoscroll)
-        self.btn_clear_log.clicked.connect(self.log.clear)
-        diag_layout.addWidget(self.log, 1)
+        self.diagnostics = DiagnosticsPanel(right_split, summary_widget=summary_group)
+        right_split.addWidget(self.diagnostics)
+        for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
+            setattr(self, attr, getattr(self.diagnostics, attr))
 
         right_split.setStretchFactor(0, 3)
         right_split.setStretchFactor(1, 2)
@@ -250,19 +231,9 @@ class KineticsTab(QWidget):
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
-        self._left_scroll = left_scroll
-        self._left_panel_fitted = False
+        fit_left_panel_on_first_show(self, self._main_split, left_scroll)
 
         self._update_plot_nav()
-
-    def showEvent(self, event) -> None:  # noqa: N802 (Qt API)
-        super().showEvent(event)
-        if not self._left_panel_fitted:
-            self._left_panel_fitted = True
-            from PySide6.QtCore import QTimer
-            from hmfit_gui_qt.widgets.layout_utils import fit_left_panel
-
-            QTimer.singleShot(0, lambda: fit_left_panel(self._main_split, self._left_scroll))
 
     # ---- Plot navigation ----
     def _plot_title_for_key(self, key: str) -> str:
@@ -538,12 +509,15 @@ class KineticsTab(QWidget):
             QMessageBox.warning(self, title, str(exc))
             return
 
-        self.log.append_text("Iniciando optimizacion...")
+        self.log.info("Iniciando optimizacion...")
         self._last_config = config
         self._last_result = None
         self._reset_plot_state()
-        self.model_opt_plots.btn_save.setEnabled(False)
         self.canvas_main.clear()
+        # Results of the previous configuration must not stay on screen.
+        self._clear_fit_summary()
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_running_status()
 
         self._worker = FitWorker(_run_kinetics_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -657,13 +631,12 @@ class KineticsTab(QWidget):
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
-        self.log.append_text(str(msg))
+        self.log.progress(str(msg))
 
     def _on_fit_result(self, result: object) -> None:
         if not isinstance(result, dict):
             return
         self._last_result = result
-        self.model_opt_plots.btn_save.setEnabled(bool(result.get("success", True)))
         self._set_fit_summary(result)
 
         fit_results = result.get("fit_results") or []
@@ -677,42 +650,11 @@ class KineticsTab(QWidget):
         self._build_plot_state_from_result(result)
         self._render_current_plot()
 
-        indicator = result.get("stability_indicator")
-        if indicator:
-            label = indicator.get("label", "Unknown")
-            icon = indicator.get("icon", "")
-            cond = indicator.get("cond")
-            maxcorr = indicator.get("max_abs_corr")
-            reasons = indicator.get("reasons", [])
-
-            info_parts = []
-            if cond is not None:
-                try:
-                    info_parts.append(f"cond={float(cond):.2e}")
-                except Exception:
-                    info_parts.append("cond=n/a")
-            else:
-                info_parts.append("cond=n/a")
-            if maxcorr is not None:
-                try:
-                    info_parts.append(f"max|r|={float(maxcorr):.3f}")
-                except Exception:
-                    info_parts.append("max|r|=n/a")
-            info = f"({', '.join(info_parts)})"
-
-            reason_str = ""
-            if "singular" in reasons:
-                reason_str = " (singular)"
-            elif "high correlation" in reasons:
-                reason_str = " (high correlation)"
-
-            self.lbl_stability_light.setText(f"Stability: {icon} {label}{reason_str} {info}")
-        else:
-            self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.show_result_status(result)
 
         results_text = result.get("results_text") or ""
         if results_text:
-            self.log.append_text("\n" + str(results_text).rstrip() + "\n")
+            self.log.result("\n" + str(results_text).rstrip() + "\n")
         # (the warnings are already part of results_text: not repeated here)
 
         stats = result.get("statistics") or {}
@@ -731,7 +673,10 @@ class KineticsTab(QWidget):
     @Slot(str)
     def _on_fit_error(self, message: str) -> None:
         self._clear_fit_summary()
-        self.log.append_text(f"ERROR: {message}")
+        self.log.error(f"ERROR: {message}")
+        self._last_result = None
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_failed_status(str(message))
         QMessageBox.critical(self, "Fit error", str(message))
 
     def _on_fit_finished(self) -> None:
@@ -858,7 +803,19 @@ class KineticsTab(QWidget):
         except Exception as exc:
             QMessageBox.critical(self, "Config error", str(exc))
 
+    def _clear_results(self) -> None:
+        """Remove every result of the previous calculation from the screen."""
+        for dataset in self._datasets:
+            self._clear_fit_results(dataset)
+        self._last_result = None
+        self._clear_fit_summary()
+        self._reset_plot_state()
+        self.canvas_main.clear()
+        self.diagnostics.clear_result_status()
+        self.model_opt_plots.set_errors_context(None)
+
     def _apply_config(self, config: dict[str, Any]) -> None:
+        self._clear_results()
         backend = str(config.get("backend") or "").strip().lower()
         if backend not in ("", "scipy"):
             raise ValueError(f"Kinetics backend {backend!r} is unsupported; choose SciPy explicitly to migrate this configuration.")
@@ -930,16 +887,30 @@ class KineticsTab(QWidget):
 
     # ---- Reset / Save ----
     def reset_tab(self) -> None:
-        for dataset in self._datasets:
-            self._clear_fit_results(dataset)
+        """Return the module to its initial state, as Reset Calculation does in every module."""
+        if self._worker is not None:
+            QMessageBox.warning(self, "Busy", "Cancel the running fit before resetting.")
+            return
+        self._datasets.clear()
+        self._refresh_dataset_list()
+        self._model = None
+        self._param_defaults = None
         self._last_result = None
+        self._last_config = None
+        self.model_opt_plots.set_mechanism_text("")
+        self.model_opt_plots.set_summary_text("")
+        self.model_opt_plots.set_species_tables([], [])
+        self.model_opt_plots.set_params([])
+        self.model_opt_plots.set_multi_start(1, None)
+        self.model_opt_plots.chk_nnls.setChecked(False)
+        self.chk_show_diag.setChecked(False)
         self._clear_fit_summary()
         self._reset_plot_state()
         self.canvas_main.clear()
-        self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.clear_result_status()
         self.model_opt_plots.set_errors_context(None)
-        if self._param_defaults is not None:
-            self.model_opt_plots.set_params_state(self._param_defaults)
+        self.log.clear()
+        self.log.info("Listo. Carga datasets para comenzar.")
         self._update_fit_state()
 
     def _on_save_results_clicked(self) -> None:
@@ -964,21 +935,13 @@ class KineticsTab(QWidget):
     # ---- Helpers ----
     def _set_running(self, running: bool) -> None:
         self._is_running = bool(running)
-        self.btn_import.setEnabled(not running)
+        self.btn_import_dataset.setEnabled(not running)
         self.btn_duplicate.setEnabled(not running)
         self.btn_delete.setEnabled(not running)
         self.btn_fit_selected.setEnabled(not running)
         self.model_opt_plots.tabs.setEnabled(not running)
-        self.model_opt_plots.btn_import.setEnabled(not running)
-        self.model_opt_plots.btn_export.setEnabled(not running)
-        self.model_opt_plots.btn_reset.setEnabled(not running)
-        self.model_opt_plots.btn_process.setEnabled(not running)
-        self.model_opt_plots.btn_cancel.setEnabled(running)
-        self.model_opt_plots.btn_save.setEnabled(
-            bool(self._last_result) and bool(self._last_result.get("success", True)) and not running
-        )
-        self.btn_plot_prev.setEnabled(not running)
-        self.btn_plot_next.setEnabled(not running)
+        self._update_plot_nav()
+        self._update_fit_state()
 
     def _update_fit_state(self) -> None:
         fit_enabled = (
@@ -986,7 +949,20 @@ class KineticsTab(QWidget):
             and bool(self._datasets)
             and self._datasets_complete()
         )
-        self.model_opt_plots.btn_process.setEnabled(fit_enabled and not self._is_running)
+        if not self._datasets:
+            hint = "Import datasets first."
+        elif self._model is None:
+            hint = "Define and validate the mechanism in the Model tab first."
+        else:
+            hint = "Enter y0 / fixed concentrations for every dataset in the Model tab first."
+        result = self._last_result if isinstance(self._last_result, dict) else None
+        self.actions_bar.update_states(
+            running=self._is_running,
+            can_process=fit_enabled,
+            process_hint=hint,
+            has_result=result is not None,
+            result_ok=bool(result and result.get("success", True)),
+        )
         selected = self._selected_datasets()
         fit_selected_enabled = (
             self._model is not None

@@ -131,7 +131,7 @@ def test_concentration_fields_keep_small_values(qapp):
     widget.deleteLater()
 
 
-def test_mechanism_examples_parse_and_unfinished_buttons_are_hidden(qapp):
+def test_mechanism_examples_parse_and_plot_export_is_offered(qapp):
     from hmfit_gui_qt.widgets.kinetics_model_opt_plots import MECHANISM_TEMPLATES, KineticsModelOptPlotsWidget
 
     for _label, text in MECHANISM_TEMPLATES:
@@ -140,7 +140,8 @@ def test_mechanism_examples_parse_and_unfinished_buttons_are_hidden(qapp):
     widget._on_mechanism_template_chosen(2)
     assert widget.mechanism_text() == MECHANISM_TEMPLATES[1][1]
     assert widget.combo_mechanism_template.currentIndex() == 0
-    assert widget.btn_export_png.isHidden() and widget.btn_export_csv.isHidden()
+    # Plot export is wired by the tab's PlotController (as in Spectroscopy and NMR).
+    assert not widget.btn_export_png.isHidden() and not widget.btn_export_png.isEnabled()
     widget.deleteLater()
 
 

@@ -17,7 +17,7 @@ def test_legacy_config_with_incompatible_shared_rate_opens_but_cannot_fit():
     error = tab.model_opt_plots.mechanism_summary.toPlainText()
     assert all(s in error for s in ("k", "A -> B", "A + B -> C", "s⁻¹", "M^-1 s⁻¹"))
     assert tab._model is None
-    assert not tab.model_opt_plots.btn_process.isEnabled()
+    assert not tab.btn_process.isEnabled()
     tab.deleteLater()
     assert app is not None
 

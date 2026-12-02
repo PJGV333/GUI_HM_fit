@@ -184,7 +184,7 @@ def test_kinetics_table_marks_undefined(qapp):
     from hmfit_gui_qt.widgets.error_analysis_widget import UNDEFINED_MARK
     from hmfit_gui_qt.widgets.kinetics_model_opt_plots import KineticsModelOptPlotsWidget
 
-    w = KineticsModelOptPlotsWidget()
+    w = KineticsModelOptPlotsWidget().errors_panel
     w._apply_errors_output({
         "param_names": ["k1", "k2"], "k_hat": [1.0, 0.5], "median": [1.0, 0.5], "ci_2p5": [0.9, np.nan],
         "ci_97p5": [1.1, np.nan], "ci_16": None, "ci_84": None, "se": [0.05, np.nan], "perc_err": [5.0, np.nan],
