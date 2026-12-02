@@ -27,7 +27,11 @@ python -m pip install -r requirements_qt.txt -c constraints.txt
 python -m hmfit_gui_qt
 ```
 
-No compartir entornos, proyectos ni carpetas de salida. Guardar proyectos y XLSX exportados con sufijo de versión. 0.2.0 declara Python 3.9+ sin versiones fijadas, por lo que puede instalar dependencias distintas de las de la candidata; anotarlas. La comprobación de instalación de la candidata hecha por el agente se describe en el informe de consolidación; no se ensayó aquí la instalación de 0.2.0.
+No compartir entornos, proyectos ni carpetas de salida. Guardar proyectos y XLSX exportados con sufijo de versión.
+
+**Dependencias distintas.** 0.2.0 declara Python 3.9+ sin versiones fijadas. Ensayo del 2026-12-02 en Linux, Python 3.14.10: 0.2.0 resolvió NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2, PySide6 6.12.1 y Matplotlib 3.11.2; la candidata, con `constraints.txt`, NumPy 2.4.2, SciPy 1.17.1, pandas 3.0.1, PySide6 6.10.2 y Matplotlib 3.10.8. Una diferencia entre versiones puede deberse al código **o** a las bibliotecas. Para separar ambos efectos, instalar una tercera copia de 0.2.0 con `-c` apuntando al `constraints.txt` de la candidata y anotar las tres.
+
+**Comprobación de instalación hecha por el agente** (clones limpios, venv nuevos, sin red de la copia de trabajo): ambas instalaciones terminaron sin error y con `pip check` limpio. En ambas, la ventana principal se construyó en modo `offscreen` y `r09a-r1-11-me` (mismo XLSX) dio log β 2.57, igual a la referencia publicada. El SE difirió (0.00296 en 0.2.0, 0.00313 en la candidata; SD publicada 0.0031), dentro de los cambios de covarianza esperados de §6. Esto prueba que ambas versiones se instalan y ejecutan, no que sean equivalentes. Windows y la interacción manual con la GUI no se ensayaron.
 
 ## 3. Entradas reproducibles
 
