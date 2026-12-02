@@ -3,7 +3,8 @@
 Documento operativo para reanudar sin repetir investigaciones. Prevalecen los informes específicos citados.
 
 - **Punto de partida:** `fb0ab8a` (registro multistart IRLS aceptado; CI: cinco trabajos de regresión aprobados, aceptación científica fallida en tres golden).
-- **Checkpoints:** `d43fc7b` preregistro IRLS; `3d7d324` Etapa 2; `0eb4d7c` auditoría (optimalidad local RMN, xfail verificados, protocolo manual); `429e9b1` instalación aislada; `810d7c4` enmienda 1 del preregistro (presupuesto 220 h-CPU, decidida sin observar resultados).
+- **Checkpoints:** `d43fc7b` preregistro IRLS; `3d7d324` Etapa 2; `0eb4d7c` auditoría (optimalidad local RMN, xfail verificados, protocolo manual); `429e9b1` instalación aislada; `810d7c4` enmienda 1 del preregistro (presupuesto 220 h-CPU, decidida sin observar resultados). `5c660c2` campaña suspendida. **`96a737e` optimización Newton–Raphson integrada** (`INT` del procedimiento de equivalencia).
+- **Pruebas en `96a737e`:** suite local 847 aprobadas, 0 fallidas, 3 omitidas, 8 deseleccionadas, 16 xfail (6 min 17 s, un proceso, `nice 10`); aceptación científica separada: los 3 fallos golden conocidos.
 - **CI:** `3d7d324` y `0eb4d7c`: cinco trabajos de regresión aprobados; aceptación científica fallida (tres golden, conocido). Conclusión global: fallo.
 - **Estado de la campaña IRLS: SUSPENDIDA** el 2026-12-02 13:30 MST a petición del autor, para liberar la computadora (SIGTERM al grupo de procesos de la campaña; vigilante detenido antes). Sin resultados estadísticos consultados. Integridad verificada: sin líneas truncadas, filas inválidas, duplicados ni huecos; manifiesto con una única procedencia (`d43fc7b`, limpia); worktree intacto en `d43fc7b`. Las realizaciones en curso al detener (≤ 14) no se escribieron y se recalcularán al reanudar.
 
