@@ -116,3 +116,67 @@ def test_kinetics_import_config_clears_previous_results(qapp):
     assert tab.table_fit_summary.rowCount() == 0
     assert not tab.model_opt_plots.errors_panel.has_errors_context()
     tab.deleteLater()
+
+
+def _acid_tab(qapp, tmp_path):
+    import pandas as pd
+
+    from hmfit_core.acid_base import make_simple_acid_base_system
+    from hmfit_core.potentiometry import PotentiometryExperiment, simulate_pH_titration
+    from hmfit_gui_qt.tabs.acid_base_tab import AcidBaseTab
+
+    system = make_simple_acid_base_system(analytical_concentration=1.0e-2, pka=[5.0], base_charge=-1)
+    vols = np.linspace(0.0, 18.0, 30)
+    exp = PotentiometryExperiment(initial_volume=10.0, titrant_volumes=vols, analyte_concentration=1.0e-2,
+                                  titrant_concentration=1.0e-2, titrant_type="base")
+    pH = simulate_pH_titration(exp, system) + np.random.default_rng(1).normal(0, 2e-3, vols.size)
+    path = tmp_path / "pot.xlsx"
+    pd.DataFrame({"volume_mL": vols, "pH": pH}).to_excel(path, index=False, sheet_name="Pot")
+    tab = AcidBaseTab()
+    assert not tab.btn_process.isEnabled()          # no data
+    cfg = {"file_path": str(path), "sheet_name": "Pot", "data_type": "potentiometry",
+           "titrant_concentration": 1.0e-2, "initial_volume": 10.0, "titrant_type": "base"}
+    tab.load_config(cfg)
+    tab.spin_analyte_conc.setValue(1.0e-2)
+    tab._set_parameter_value("pKa1", "4.2")
+    return tab, cfg
+
+
+def test_potentiometry_shared_actions_plots_and_stale_results(qapp, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
+
+    from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
+
+    tab, cfg = _acid_tab(qapp, tmp_path)
+    assert isinstance(tab.actions_bar, ActionsBar) and isinstance(tab.diagnostics, DiagnosticsPanel)
+    assert tab._data_group.title() == "DATA / INPUT"
+    assert tab.diagnostics.chk_show_diag.isHidden()  # meaningless for this core
+    assert tab.btn_process.isEnabled() and not tab.btn_save.isEnabled()
+    assert not tab.btn_render_graphs.isEnabled() and not tab.btn_export_png.isEnabled()
+    tab.btn_process.click()
+    assert tab.btn_cancel.isEnabled() and tab.diagnostics.lbl_fit_status.text() == "Fit: running..."
+    assert _wait(qapp, lambda: tab._worker is None)
+    qapp.processEvents()
+    assert tab.btn_save.isEnabled() and tab.btn_render_graphs.isEnabled()
+    assert tab.diagnostics.lbl_fit_status.text().startswith("Fit: finished")
+
+    png, csv = tmp_path / "fit.png", tmp_path / "fit.csv"
+    assert tab.btn_export_png.isEnabled() and tab.btn_export_csv.isEnabled()
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(png), "")))
+    tab.btn_export_png.click()
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(csv), "")))
+    tab.btn_export_csv.click()
+    assert png.read_bytes()[:4] == b"\x89PNG" and "pH_observed" in csv.read_text()
+
+    # Importing a configuration removes the previous results.
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", staticmethod(lambda *a, **k: (str(tmp_path / "c.json"), "")))
+    import json
+
+    (tmp_path / "c.json").write_text(json.dumps(cfg))
+    tab.btn_import.click()
+    assert tab._last_result is None and not tab.btn_save.isEnabled() and not tab.btn_export_png.isEnabled()
+    assert tab.diagnostics.lbl_fit_status.text() == "Fit: -"
+
+    tab.reset_tab()
+    assert not tab.btn_process.isEnabled() and "pKa1" not in tab.log.toPlainText()
+    tab.deleteLater()
