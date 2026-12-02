@@ -188,8 +188,11 @@ def test_memory_refit_12_two_free_with_missing_signals_and_seeded_starts(tmp_pat
         for key in ['k','weights_used_for_fit','Chemical_Shifts','Calculated_Chemical_Shifts']:
             np.testing.assert_allclose(np.asarray(a[key],float),np.asarray(b[key],float),
                                        rtol=1e-9,atol=1e-11,equal_nan=True)
-        assert a['irls_diagnostics'] == b['irls_diagnostics']
+        # The replica skips only the non-destructive local-optimality diagnostic.
+        strip = lambda d: {k: v for k, v in d.items() if k != 'local_optimality'}
+        assert strip(a['irls_diagnostics']) == strip(b['irls_diagnostics'])
         assert a['weighted_ssq_fit'] == pytest.approx(b['weighted_ssq_fit'], rel=1e-10)
+    assert replica['irls_diagnostics']['local_optimality'] == {'status': 'not_run'}
 
 
 @pytest.mark.parametrize('bounds,initial,edge', [((1.0,2.0),2.0,2.0), ((4.0,5.0),4.0,4.0)])

@@ -42,6 +42,33 @@ El banco de literatura se repitió en `d67def2` con Python 3.14.10, NumPy 2.4.2 
 | HC2/HC3 | Desactivado por decisión de alcance | Véase salvaguarda abajo | Rechazo de resultados históricos | No aplicable en las rutas actuales sin formulación validada; no es una afirmación universal |
 | CI multiplataforma | Aprobada para `a7947b4` | `a7947b4` | [Linux, Windows y JAX aislado](https://github.com/PJGV333/GUI_HM_fit/actions/runs/43924668503) | No valida las etapas pendientes |
 
+## Campaña final de consolidación (2026-12-02): Etapas 2 y 3
+
+Seguimiento operativo y órdenes de reanudación: `CONSOLIDATION_RESUME.md`.
+
+**Etapa 2 (`3d7d324`).** Derivadas evaluadas y no integradas: el Jacobiano analítico cinético coincide con las diferencias finitas productivas (error relativo ≤ 1.6e−6, mismos nfev/njev y SE ≤ 1e−5 relativo) pero no da ventaja reproducible (aceleración 0.72–1.32). Las sensibilidades de equilibrio no aportan ventaja productiva y el adaptador rechaza soluciones productivas a escala mM/µM por la tolerancia absoluta del Newton–Raphson. Se corrigió un defecto real: con `Step by step` o `Non-cooperative`, el SE analítico de RMN y UV-Vis se calculaba para log β acumulada y se mostraba con las etiquetas escalonadas (1:2 RMN: 0.224 en vez de 0.036). Constantes y resultados `Free` sin cambio. Detalle: `DERIVATIVES_DESIGN.md`.
+
+**Salvaguarda de optimalidad local en RMN.** Tras el ajuste, un pulido Nelder–Mead diagnóstico desde la solución informada, con los pesos realmente usados, busca un objetivo menor; si lo encuentra (brecha relativa > 1e−6 y paso > 1e−3 log), el informe, las notas y el XLSX advierten que Powell se detuvo antes de un mínimo local. Nunca cambia constantes ni SE; «sin mejora» no certifica optimalidad. Las réplicas de full-refit la omiten (`local_optimality_check=False`) para no alterar coste ni estimador. Motivo: `validation/results/irls_campaign/powell_12_survey.json` (Powell informa éxito lejos del mínimo en 1:2). Pruebas: `tests/test_nmr_local_optimality.py`. Cambiar optimizador, tolerancias o adoptar el punto pulido es una decisión del autor no tomada.
+
+**Suite y aceptación (árbol de trabajo sobre `3d7d324`).** `QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 pytest -q -rfEs`: 804 aprobadas, 1 fallida, 3 omitidas, 8 deseleccionadas, 16 xfail (21 min 46 s con la campaña IRLS en paralelo). La fallida es el smoke de `coverage_campaign`: su salvaguarda de procedencia detectó que yo editaba archivos rastreados durante la ejecución; repetida sin ediciones pasa (y sin `OPENBLAS/OMP_NUM_THREADS=1` falla por el mismo motivo, porque la procedencia registra los hilos). No es un defecto, pero la suite debe ejecutarse sin editar el árbol y con esas variables, como en CI. Aceptación científica por separado (`-m scientific_acceptance`): **3 fallidas**, los tres golden con `RMS_enh ≤ 1.5·RMS_default`, umbral sin cambio. `pip check`: sin incompatibilidades.
+
+**Literatura.** `validation.literature_benchmark run`: 2 reproducidos, 4 parciales, 3 no reproducidos, 1 no soportado (sin cambio respecto al histórico; configuración sin `weights_mode`, es decir IRLS histórico). Nuevo diagnóstico `validation/stage_literature_unit_weights.py` → `validation/results/literature/unit_weights.json`: la misma comparación preregistrada por la ruta productiva con `weights_mode='unit'` (valor por defecto de proyectos nuevos) da **8 reproducidos**, 1 no reproducido (`r09a-qx-dil`, RMS +7.2 %, igual al cálculo independiente) y 1 no soportado. Fijado en `tests/test_literature_unit_weights.py` (9 pruebas). Criterios, referencias y baselines no se tocaron.
+
+### Clasificación final de los 16 xfail (todos estrictos; ninguno retirado ni añadido)
+
+| xfail | Clasificación | Evidencia |
+|---|---|---|
+| `test_acid_base::test_custom_model_dimensions_start_without_forced_roles` | Defecto pendiente de GUI (comportamiento esperado por decidir) | Diferido a Fase 4 GUI; no abierta |
+| `test_acid_base::test_gui_potentiometry_validation_warns_for_operational_ph` | Defecto pendiente de GUI (decisión del autor) | Ídem |
+| `test_literature_bc50::test_r09a_ratio_at_fixed_cation_is_15_4` | Discrepancia de referencia (redondeo publicado) | 15.4 = cociente de valores redondeados; HM fit 15.52 |
+| `test_bc50_tables_reproduce_preregistered[r09b-spec-r / -b / -d-x]` (3) | Discrepancia de referencia (redondeo de tabla impresa) | 2.7–4.6 % de celdas a 0.50–0.55 unidades impresas; `LITERATURE_BENCHMARK.md` §7.1 |
+| `test_literature_reproduces_published_fit[r09a-r1-5sp, r09b-r-qx, r09a-r1-11-3n, r09a-p2-058, r09a-p2-106, r09a-r1-3sp]` (6) | Limitación científica del estimador IRLS histórico (no defecto) | **Verificada** con la ruta productiva: con pesos unitarios los seis reproducen (`tests/test_literature_unit_weights.py`) |
+| `r09a-qx-dil` en `reproduces_published_fit` y `forward_model_at_published_constants` (2) | Discrepancia de referencia (datos impresos y RMS publicado incompatibles) | No reproduce tampoco con pesos unitarios: +7.2 % RMS |
+| `test_literature_reproduces_published_fit[r09b-d-qx]` | No soportado (desplazamientos límite fijos) | §6.3 |
+| `test_spectro_absgrp_equivalence::test_absgrp_shared_groups_reduce_optical_components` | Defecto pendiente del optimizador externo (Powell), no de los grupos | Desde (5, 3) Powell se detiene en un valle estrecho y curvo en (5.210, 2.928), RMS 2.18e−5; desde (5.2, 2.9) el mismo ajuste agrupado llega a (5.2009, 2.9023), RMS 5.22e−6 (pasa); un objetivo NNLS agrupado independiente pulido desde el punto de parada llega al mismo mínimo. Motivo del xfail actualizado; sigue estricto |
+
+El último caso y la encuesta RMN 1:2 muestran la misma limitación: **Powell puede detenerse antes del mínimo, incluso informando éxito**. En UV-Vis no hay aún advertencia de optimalidad local externa (sí la interior de E.3); propuesta para el autor: añadir el mismo pulido diagnóstico no destructivo en espectroscopía. No se implementó para no abrir el procesador espectroscópico durante el cierre.
+
 ## Línea base
 
 - Rama de partida `origin/fix/stable-phase3-optimizers`, tras `git fetch`: `0ed96a3911ac14fbe07a7e0ea0115c06aa93072b`. Árbol limpio. Rama de trabajo `fix/stability-consolidation-phase1-3`.

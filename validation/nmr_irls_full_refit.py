@@ -17,6 +17,8 @@ class IRLSRefitter:
     def __init__(self, config, data_frames=None):
         self.config = copy.deepcopy(dict(config))
         cfg = self.config
+        # The local-optimality diagnostic never changes the estimate; skip its cost per replica.
+        cfg['local_optimality_check'] = False
         if cfg.get('weights_mode') != 'irls':
             raise ValueError('Explicit IRLS weight mode required.')
         if str(cfg.get('optimizer', 'powell')).strip().lower() != 'powell':

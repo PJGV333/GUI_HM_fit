@@ -1,37 +1,87 @@
-# Protocolo de validación manual independiente — borrador
+# Protocolo de validación manual independiente
 
-**No es autorización de evaluación definitiva ni candidato congelado.** La consolidación sigue incompleta y hay tres criterios de aceptación científica espectroscópica no satisfechos. Este borrador se prepara para el autor, quien seleccionará los datos experimentales y realizará la validación independiente; no confundirlo con las pruebas automatizadas. Antes de usarlo como protocolo definitivo hay que fijar el commit candidato, verificar ambas instalaciones y registrar cualquier diferencia de estimador.
+**Para el autor.** Compara HM Fit 0.2.0 con la revisión candidata en datos reales de RMN y UV-Vis, complementados con controles sintéticos. Las pruebas automatizadas y las campañas Monte Carlo de la rama **no sustituyen** esta validación; la decisión de aceptación y la selección de casos experimentales adicionales (en particular UV-Vis, con el asesor) corresponden exclusivamente al autor.
 
-## Aislamiento y revisiones
+## 1. Revisiones
 
-La referencia pública Git `v0.2.0` apunta a `247c4df28a8d3c62f8c6e1d41cd13a4679474aee`. El estado de investigación comprobado localmente es `d67def2d75246054cc74690df5bef28fbad61b6d`, **no congelado ni aprobado como candidato**. Registrar el SHA exacto de la revisión finalmente elegida mediante `git rev-parse HEAD`, la plataforma, Python, paquetes (`python -m pip freeze`), fecha, fuentes de datos y hashes de archivos de entrada. Usar copias y entornos virtuales separados para evitar compartir configuración, dependencias o salidas. No sobrescribir los archivos originales ni migrar proyectos antiguos automáticamente.
+| Papel | Referencia | SHA |
+|---|---|---|
+| Versión pública | etiqueta `v0.2.0` | `247c4df28a8d3c62f8c6e1d41cd13a4679474aee` |
+| Candidata | rama `fix/stability-consolidation-phase1-3` | ver `STABILITY_CONSOLIDATION_REPORT.md`, sección «Dictamen» (commit congelado) |
 
-En cada copia, consultar su propio README e instalar `requirements_qt.txt` en su propio entorno. Para la rama actual, el README indica `python -m pip install -r requirements_qt.txt -c constraints.txt` y `python -m hmfit_gui_qt`. Las instrucciones de instalación y ejecución de 0.2.0 deben comprobarse en el README de esa revisión; aún no se ha ensayado aquí su instalación aislada. Guardar los proyectos y XLSX con nombres distintos por versión.
+Registrar en cada sesión: `git rev-parse HEAD`, sistema operativo, `python --version`, `python -m pip freeze`, fecha, hashes SHA-256 de cada archivo de entrada.
 
-## RMN: referencia publicada
+## 2. Instalación aislada (dos copias, dos entornos)
 
-- Caso `tests/data/literature/r09a-r1-11-me/`: datos en `data.csv`, modelo y referencia en `case.json`, procedencia en `tests/data/literature/SOURCES.md`. Fuente: Roelens, Vacca y Venturi, *Chem. Eur. J.* 15 (2009), 2635–2644, DOI 10.1002/chem.200802298, información complementaria S4–S5. Son datos publicados transcritos, no sintéticos; los PDF no se distribuyen en el repositorio.
-- Modelo R + G ⇌ RG, una señal Me asignada a G, 20 observaciones; concentraciones en mol/L, desplazamientos en ppm. Referencia publicada HypNMR: log β(RG) = 2.5700 ± 0.0031 y RMS 0.00018092984 ppm; desplazamientos límite G 3.1068 y RG 3.0036 ppm. Los datos y precisión originales prevalecen sobre esta síntesis.
-- Configuración del banco: Powell, Newton–Raphson, modelo `Free`, un arranque, sin cotas, parámetro libre inicial `log β = 2.7700` (valor publicado + 0.2). Ver `validation/literature_benchmark.py::gui_config` y `docs/LITERATURE_BENCHMARK.md`; preparar el XLSX con las hojas y columnas reconocidas por cada versión, verificar que las 20 filas se importan y registrar el archivo resultante. Si la opción unitaria no existe en 0.2.0, **no** asumir igualdad de estimador: anotar IRLS histórico y comparar por separado con IRLS explícito de la rama actual. El ajuste unitario actual es una comparación distinta.
-- Registrar máscaras, pesos finales realmente empleados, ciclos, estimaciones, desplazamientos límite, RMS no ponderado, SSE, grados de libertad, errores estándar y advertencias. El SE analítico con IRLS está condicionado a los pesos finales; full-refit IRLS permanece bloqueado, no reportar cobertura del procedimiento.
+```
+git clone https://github.com/PJGV333/GUI_HM_fit hmfit-020 && cd hmfit-020 && git checkout v0.2.0
+python -m venv .venv && . .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install -r requirements_qt.txt          # README de 0.2.0: sin archivo de restricciones
+python -m hmfit_gui_qt
+```
 
-## UV-Vis: sintético conocido
+```
+git clone https://github.com/PJGV333/GUI_HM_fit hmfit-cand && cd hmfit-cand && git checkout <SHA candidato>
+python -m venv .venv && . .venv/bin/activate
+python -m pip install -r requirements_qt.txt -c constraints.txt
+python -m hmfit_gui_qt
+```
 
-- Generador `tests/test_spectro_golden_regression.py::_build_dataset`; semillas 1 y 2, `tail_noise=0`, semilla 3 con `tail_noise=0.0015`. Son datos **sintéticos**, no de literatura. Modelo 1:1 con `log β=3`, diez concentraciones H = 0.001 M y G entre 0 y 0.002 M, 31 longitudes de onda entre 240 y 600 nm, ruido normal de escala 0.0002 en señal; el generador añade línea base. La hoja `Spectra` contiene λ por fila y puntos por columna; `Conc` contiene H/G.
-- Generar el mismo archivo una sola vez desde la raíz de la rama actual, por ejemplo `python -c 'from pathlib import Path; from tests.test_spectro_golden_regression import _build_dataset; _build_dataset(Path("golden_1.xlsx"), seed=1, tail_noise=0.0)'`, y conservar su hash antes de abrirlo en ambas versiones. Se verificó localmente la generación de semilla 1: hojas `Spectra` (31 filas × 10 señales, más índice) y `Conc` (10 × 2). Configuración base en `_base_config`: Newton–Raphson, Powell, un inicio `3.0`, cotas [0,6], EFA desactivado y todos los canales. Registrar también cada parámetro que la interfaz de cada versión aplique por defecto; los valores predeterminados distintos invalidan una comparación como si fuera el mismo estimador.
-- Variante histórica documentada: línea base 450–600 nm, `std`, potencia 1, normalizado, `soft_bound`, μ=0.01, cota relativa 0.005 y α=0.02. **No recomendada como configuración general**: E.4/E.5 documentan falta de optimalidad y sesgo para estos casos. No interpretar las constantes sin el estado de optimalidad interior y un examen de identificabilidad.
-- Exportar las matrices observada corregida, calculada, residuos y absortividades, y comparar de forma independiente `r=calculada−observada`, `SSE=sum(r²)`, `RMS=sqrt(SSE/N)` y `MAE=mean(|r|)`. Para el mismo conjunto MAE≤RMS; no comparar el RMS ponderado de una proyección distinta con el MAE del ajuste real. La rama actual y 0.2.0 pueden etiquetar o exportar magnitudes distintas. Documentar línea base, pesos y penalizaciones antes de interpretar LOF.
+No compartir entornos, proyectos ni carpetas de salida. Guardar proyectos y XLSX exportados con sufijo de versión. 0.2.0 declara Python 3.9+ sin versiones fijadas, por lo que puede instalar dependencias distintas de las de la candidata; anotarlas. La comprobación de instalación de la candidata hecha por el agente se describe en el informe de consolidación; no se ensayó aquí la instalación de 0.2.0.
 
-## Plantillas de registro
+## 3. Entradas reproducibles
 
-| RMN | Revisión / entorno | Caso y hash | Modelo / fijos / inicio / cotas | Pesos y ciclos | log β / δ límite | Residuos / RMS / SSE / dof | SE y método | Advertencias / observaciones |
+Desde la copia candidata: `python -m validation.manual_validation_inputs ../manual_inputs`. Genera un XLSX por caso y `manifest.json` con modelo (especies × componentes), mapa estequiométrico, valores iniciales, constantes fijas, referencia y SHA-256. **Generar una sola vez** (los XLSX incluyen marca de tiempo; su hash cambia en cada generación) y abrir esos mismos archivos en ambas versiones.
+
+### 3.1 RMN — datos experimentales publicados (no sintéticos)
+
+Fuente y procedencia: `tests/data/literature/SOURCES.md` (Roelens, Vacca, Venturi y col., *Chem. Eur. J.* 2009, 15, 2635–2644 y 8296–8302; información complementaria; referencias calculadas por los autores con HypNMR). Concentraciones en mol/L (`T_<reactivo>`), desplazamientos en ppm, hoja `data`. Inicio: log β publicado + 0.2; sin cotas; Powell; Newton–Raphson; `Free`.
+
+| Caso | Filas | Especies refinadas (log β publicado) | Fijas | Notas |
+|---|---:|---|---|---|
+| `r09a-r1-11-me` | 20 | RG 2.57 | — | 1:1, una señal; caso de partida recomendado |
+| `r09a-r1-11-3n` | 20 | RG 2.3781 | — | mismo dato, tres núcleos; mal ajuste deliberado |
+| `r09a-r1-3sp` | 40 | RQX 6.5296, RX 2.1429, QX 4.256 | — | tres reactivos |
+| `r09a-r1-5sp` | 40 | RQX 6.1213, RX 2.9461, R2 0.7825, R2X 4.5125, QX 4.0897 | — | modelo final del receptor 1 |
+| `r09a-qx-dil` | 25 | QX 4.0508 | — | dilución; discrepancia no resuelta (xfail) |
+| `r09a-p2-058` | 39 | PQX 7.1888, PX 3.5777, QX 4.0632, P2X 6.2558, P2QX 9.4656 | P2 0.1 | |
+| `r09a-p2-106` | 40 | PQX 7.1419, PX 3.61, QX 4.0724, P2X 6.0807, P2QX 9.5975 | P2 0.1 | |
+| `r09b-r-qx` | 40 | igual que `r09a-r1-5sp` | — | repetición publicada |
+| `r09b-b-qx` | 50 | BQX 4.7668, BQ 1.3733 | QX 4.0897 | dos titulaciones |
+
+No soportado: `r09b-d-qx` (desplazamientos límite fijos). Resultado automatizado actual de la rama: 2 reproducidos, 4 parciales, 3 no reproducidos, 1 no soportado (`docs/LITERATURE_BENCHMARK.md`). Una discrepancia con HypNMR no es por sí misma un defecto: clasificarla según estimador, ponderación, restricciones, convenciones químicas, datos transcritos o característica no soportada.
+
+### 3.2 UV-Vis — controles sintéticos (no experimentales)
+
+`uvvis_golden_{1,2,3}.xlsx`: generador `tests/test_spectro_golden_regression.py::_build_dataset`, semillas 1–3 (la 3 con `tail_noise=0.0015`); 1:1, log β verdadero 3.0, H 1 mM, G 0–2 mM en 10 puntos, 31 longitudes de onda 240–600 nm, ruido normal 2e−4 más una línea base del generador. Hojas `Spectra` (λ × puntos) y `Conc` (H, G). Configuración base en `manifest.json` (Powell, Newton–Raphson, inicio 3.0, cotas [0, 6], EFA desactivado). **El repositorio no contiene datos UV-Vis experimentales publicados**; los casos reales los aportarán el autor y su asesor.
+
+La variante histórica (línea base 450–600 nm, pesos `std`, `soft_bound`, μ=0.01, cota relativa 0.005, α=0.02) falla la aceptación científica `RMS_enh ≤ 1.5·RMS_default` en los tres golden y su solver interior no converge (E.4/E.5); no usarla como configuración general.
+
+## 4. Configuraciones que deben coincidir
+
+Anotar en ambas versiones: datos y máscara; modelo y mapa estequiométrico; `model_settings`; inicio, cotas, fijos; optimizador y multistart (semillas); **pesos** (0.2.0 usa IRLS histórico en RMN; la candidata crea proyectos nuevos con pesos unitarios y ofrece IRLS explícito); línea base, pesos espectrales, restricciones, penalizaciones (μ, α, cota) y solver interior en UV-Vis; método de incertidumbre. Si alguno difiere, es una comparación de **estimadores distintos**, no una regresión.
+
+## 5. Qué registrar
+
+| RMN | Revisión / entorno | Caso y SHA-256 | Modelo / fijos / inicio / cotas | Pesos, ciclos y motivo de parada | log β / δ límite | RMS no ponderado / SSE / dof | SE y método | Advertencias (cotas, optimalidad local, condicionamiento) |
 |---|---|---|---|---|---|---|---|---|
-| Versión pública | | | | | | | | |
-| Rama | | | | | | | | |
+| 0.2.0 | | | | | | | | |
+| Candidata | | | | | | | | |
 
-| UV-Vis | Revisión / entorno | Caso, semilla y hash | Modelo / inicio / cotas | Preprocesamiento y pesos | μ / α / restricciones | log β / absortividades | SSE / RMS / MAE / LOF | Optimalidad / avisos |
-|---|---|---|---|---|---|---|---|---|---|
-| Versión pública | | | | | | | | |
-| Rama | | | | | | | | |
+| UV-Vis | Revisión / entorno | Caso, semilla y SHA-256 | Modelo / inicio / cotas | Preprocesamiento y pesos | μ / α / restricciones | log β / absortividades | SSE / RMS / MAE / LOF (reales y ponderados) | Optimalidad interior / avisos |
+|---|---|---|---|---|---|---|---|---|
+| 0.2.0 | | | | | | | | |
+| Candidata | | | | | | | | |
 
-Si datos, modelo, máscara, unidades, pesos, restricciones o penalizaciones difieren, clasificar la discrepancia como comparación de estimadores distintos, no como regresión numérica. Con todos ellos iguales, comparar concentraciones, constantes, residuales, coeficientes y tolerancias junto con estados de parada; investigar discrepancias repetibles antes de atribuirlas a un programa. Conservar los resultados negativos y fallos. La decisión de aceptación y los casos experimentales definitivos corresponden exclusivamente al autor.
+Exportar matrices observada, calculada, residuos y absortividades; recalcular independientemente `r = calculada − observada`, `SSE`, `RMS = sqrt(SSE/N)` y `MAE` (MAE ≤ RMS para el mismo conjunto).
+
+## 6. Criterios de interpretación
+
+- **Mismo estimador y mismos datos:** constantes, residuos y coeficientes deberían coincidir dentro de las tolerancias del optimizador; investigar discrepancias repetibles antes de atribuirlas a un programa.
+- **Cambios esperados en la candidata** (no son regresiones): SE de RMN IRLS condicionados a los pesos realmente usados; SE con `Step by step` o `Non-cooperative` corregidos a las constantes escalonadas (antes se informaba el SE de β acumulada); SE no disponible cerca de una cota; advertencias de optimalidad interior UV-Vis y de parada prematura de Powell en RMN; pesos unitarios por defecto en RMN nuevos; `explicit_lm` y JAX retirados.
+- **No interpretar** una cobertura de full-refit IRLS como validada fuera de lo que indique `NMR_IRLS_FULL_REFIT.md`.
+- Conservar resultados negativos y fallos.
+
+## 7. Limitaciones conocidas que afectan la evaluación
+
+Véase la matriz de capacidades del informe de consolidación. En particular: Powell puede detenerse antes del mínimo en superficies 1:2 correlacionadas (incluso informando éxito); el Newton–Raphson de equilibrio usa tolerancia absoluta 1e−10, con error relativo de balance ~5e−5 a escala µM; los tres golden UV-Vis fallan la aceptación científica; las incertidumbres de estimadores restringidos o suavizados no están validadas.

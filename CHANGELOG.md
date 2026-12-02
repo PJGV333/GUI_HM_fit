@@ -6,6 +6,20 @@ All notable user-visible changes. Versions follow the GitHub releases
 
 ## [Unreleased]
 
+### Fixed
+- NMR and UV-Vis analytic standard errors with `Step by step` or `Non-cooperative`
+  model settings were computed for the cumulative log β and shown under the stepwise
+  or non-cooperative labels (1:2 NMR example: SE(log K2) 0.224 reported instead of
+  0.036). The covariance now follows the solver's transformation. Fitted constants and
+  `Free` results are unchanged. Evidence: `tests/test_model_settings_uncertainty.py`.
+
+### Added
+- NMR fits run a diagnostic Nelder–Mead polish from the reported solution, with the
+  weights actually used. If it finds a lower objective at a different point, the report,
+  notes and XLSX warn that Powell stopped before a local minimum. Constants and standard
+  errors are never changed by this check, and no improvement is not a proof of
+  optimality. Evidence: `tests/test_nmr_local_optimality.py`.
+
 ### Changed
 - Spectroscopy now reports a separate first-order optimality and feasibility
   diagnostic for the final absorptivity solve, including a warning when it is

@@ -436,6 +436,7 @@ def process_nmr_data(
     multi_start_max_workers: Optional[int] = None,
     weights_mode: str = "irls",
     data_frames=None,
+    local_optimality_check: bool = True,
 ) -> Dict[str, Any]:
     """
     Main entry point for processing NMR titration data and fitting binding constants.
@@ -1020,6 +1021,37 @@ def process_nmr_data(
             break
         old_best_rms = current_best_rms
     stage_times["optimization_s"] = time.perf_counter() - t_opt_start
+    # Non-destructive local optimality diagnostic (never changes k): polish the final
+    # objective, with the weights actually used, from the reported solution. Powell can
+    # stop before the minimum, even reporting success, on correlated 1:2 surfaces.
+    local_optimality = {"status": "not_run"}
+    if local_optimality_check and not param_opt_failed and free_idx.size:
+        saved_weights, saved_state = weights_per_signal, dict(iter_state)
+        weights_per_signal = weights_used_for_fit
+        try:
+            x_rep = np.asarray(k_opt_full, dtype=float)[free_idx]
+            f_rep = float(f_m(x_rep))
+            polish = optimize.minimize(
+                f_m, x_rep, method="Nelder-Mead", bounds=[bnds[i] for i in free_idx],
+                options={"xatol": 1e-7, "fatol": 1e-14, "maxfev": 200 * int(free_idx.size)},
+            )
+            gap = (f_rep - float(polish.fun)) / float(polish.fun) if float(polish.fun) > 0 else 0.0
+            step = float(np.max(np.abs(np.asarray(polish.x, dtype=float) - x_rep)))
+            improved = bool(np.isfinite(gap) and gap > 1e-6 and step > 1e-3)
+            local_optimality = {
+                "status": "improvement_found" if improved else "no_improvement_found",
+                "relative_objective_gap": float(gap), "max_abs_step_log10": step,
+                "evaluations": int(polish.nfev), "polish_converged": bool(polish.success),
+                "note": ("Diagnostic only; constants were not changed. 'no_improvement_found' "
+                         "is not a certificate of optimality."),
+            }
+        except Exception as exc:
+            if _is_fit_cancelled(exc):
+                raise
+            local_optimality = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
+        finally:
+            weights_per_signal = saved_weights
+            iter_state.clear(); iter_state.update(saved_state)
     irls_diagnostics = {
         "cycles": cycle_count,
         "stop_reason": irls_stop_reason,
@@ -1029,6 +1061,7 @@ def process_nmr_data(
         "all_optimizer_cycles_success": bool(optimizer_cycle_success) and all(optimizer_cycle_success),
         "optimizer_start_records": optimizer_start_records,
         "multistart_parallel_fallbacks": multistart_parallel_fallbacks,
+        "local_optimality": local_optimality,
     }
     log_progress(f"Objective evaluations (NMR f_m): {int(objective_eval_count_total)}")
     if param_opt_failed:
@@ -1146,6 +1179,15 @@ def process_nmr_data(
                 results_text += f"\n\n>>> WARNING: Poor conditioning ({summary}).\nHigh correlations might be present."
             if show_stability_diagnostics:
                 results_text += f"\n\n{full}"
+        local_note = None
+        if local_optimality.get("status") == "improvement_found":
+            local_note = (
+                "Optimizer stopped before a local minimum: a Nelder-Mead polish from the reported "
+                f"solution lowered the objective by {100 * local_optimality['relative_objective_gap']:.3g}% "
+                f"at a point up to {local_optimality['max_abs_step_log10']:.3g} log units away. Constants "
+                "and SE were not changed and should not be trusted; refit from other starts or multistart."
+            )
+            results_text += f"\n\n>>> WARNING: {local_note}"
         derived_noncoop = None
         if str(model_settings) in ("Non-cooperative", "Statistical") and np.asarray(k_opt_full).size == 1:
             try:
@@ -1221,7 +1263,9 @@ def process_nmr_data(
                 ["irls_cycles", cycle_count],
             ] + [[f"weight {name}", float(weight)] for name, weight in zip(signal_names, weights_used_for_fit)],
             "uncertainty_notes": ["Analytic uncertainty is conditional on the weights used in the final fit."]
-                                 + ([bound_note] if bound_note else []),
+                                 + ([bound_note] if bound_note else [])
+                                 + ([local_note] if local_note else []),
+            "local_optimality": local_optimality,
             "weights_used_for_fit": weights_used_for_fit.tolist(),
             "weights_mode": weights_mode,
             "irls_weights_final": weights_used_for_fit.tolist(),
