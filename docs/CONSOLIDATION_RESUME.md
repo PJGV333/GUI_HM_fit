@@ -5,8 +5,35 @@ Documento operativo para reanudar sin repetir investigaciones. Prevalecen los in
 - **Punto de partida:** `fb0ab8a` (registro multistart IRLS aceptado; CI: cinco trabajos de regresión aprobados, aceptación científica fallida en tres golden).
 - **Checkpoints:** `d43fc7b` preregistro IRLS; `3d7d324` Etapa 2; `0eb4d7c` auditoría (optimalidad local RMN, xfail verificados, protocolo manual); `429e9b1` instalación aislada; `810d7c4` enmienda 1 del preregistro (presupuesto 220 h-CPU, decidida sin observar resultados).
 - **CI:** `3d7d324` y `0eb4d7c`: cinco trabajos de regresión aprobados; aceptación científica fallida (tres golden, conocido). Conclusión global: fallo.
-- **Etapa actual:** campaña IRLS en ejecución (worktree congelado en `d43fc7b`, 14 procesos, grupo de procesos 10557, iniciada 2026-12-02 10:48). Fin previsto ≈ 2026-12-03 01:00 si la carga ajena no crece. Vigilante de presupuesto: `scratchpad/budget_watch.py` (no versionado) envía SIGTERM al grupo al llegar a 220 h-CPU sumando `seconds` y lo anota en `run.log`. Si la sesión se pierde, comprobar el presupuesto a mano con el mismo cálculo antes de reanudar.
-- **Pendiente tras la campaña:** `summarize` → `summary.json`, análisis según el preregistro, `NMR_IRLS_FULL_REFIT.md`, integración (solo si la regla §9 se cumple), Etapa 5 (matriz, dictamen y candidato), retirar el worktree.
+- **Estado de la campaña IRLS: SUSPENDIDA** el 2026-12-02 13:30 MST a petición del autor, para liberar la computadora (SIGTERM al grupo de procesos de la campaña; vigilante detenido antes). Sin resultados estadísticos consultados. Integridad verificada: sin líneas truncadas, filas inválidas, duplicados ni huecos; manifiesto con una única procedencia (`d43fc7b`, limpia); worktree intacto en `d43fc7b`. Las realizaciones en curso al detener (≤ 14) no se escribieron y se recalcularán al reanudar.
+
+| Celda | Completas / N | Avance |
+|---|---:|---:|
+| p11-homo | 44 / 400 | 11.0 % |
+| p11-hetero | 43 / 400 | 10.8 % |
+| p12-homo | 40 / 200 | 20.0 % |
+| p12-hetero | 39 / 200 | 19.5 % |
+| c11-common | 43 / 200 | 21.5 % |
+| c12-weak | 41 / 100 | 41.0 % |
+| **Total** | **250 / 1500** | **16.7 %** |
+
+Presupuesto consumido: 36.6 h-CPU (suma de `seconds`) de 220 (enmienda 1). Reanudar **solo con autorización del autor**, con el mismo código (`d43fc7b`); no mezclar con otra implementación sin estrategia de equivalencia aprobada.
+
+### Reanudar la campaña y su vigilante
+
+```
+R=/home/unison-pjgv/Documentos/GitHub/GUI_HM_fit/validation/results/irls_campaign
+cd /home/unison-pjgv/Documentos/GitHub/hmfit-irls-campaign      # worktree en d43fc7b; comprobar: git rev-parse HEAD; git status --short (vacío)
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 setsid nohup \
+  /home/unison-pjgv/Documentos/GitHub/GUI_HM_fit/.venv/bin/python -m validation.irls_refit_campaign run $R/raw --workers 14 \
+  >> $R/run.log 2>&1 &
+PGID=$!          # setsid: el PID del lanzador es el grupo de procesos de la campaña
+cd /home/unison-pjgv/Documentos/GitHub/GUI_HM_fit
+nohup .venv/bin/python -m validation.irls_campaign_budget_watch $R/raw $R/run.log $PGID --cap-h 220 \
+  >> $R/budget_watch.log 2>&1 &
+```
+
+Detener de forma ordenada: matar primero el vigilante y después `kill -TERM -<PGID>`; verificar con `ps -eo pid,pgid,args | awk '$2==<PGID>'`. El vigilante solo lee recuentos y `seconds`.
 
 ## Hecho en esta campaña
 
@@ -27,7 +54,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 setsid nohup \
   >> ../GUI_HM_fit/validation/results/irls_campaign/run.log 2>&1 &
 ```
 
-Si el worktree no existe: `git worktree add ../hmfit-irls-campaign <commit del preregistro>`. Resumen: `python -m validation.irls_refit_campaign summarize <raw> --json <summary.json>`. No editar el worktree mientras corre.
+Si el worktree no existe (comprobar que el commit sea exactamente `d43fc7b`): `git worktree add ../hmfit-irls-campaign <commit del preregistro>`. Resumen: `python -m validation.irls_refit_campaign summarize <raw> --json <summary.json>`. No editar el worktree mientras corre.
 
 - Etapa 2 (`3d7d324`): `validation/stage_derivatives_benchmark.py`, `validation/stage_equilibrium_derivatives_eval.py`, resultados en `validation/results/derivatives/`; decisión en `DERIVATIVES_DESIGN.md`. Corrección productiva en `hmfit_core/utils/errors.py` (`model_settings_log_beta_jacobian`) con `tests/test_model_settings_uncertainty.py`.
 - Salvaguarda no destructiva de optimalidad local en RMN (`local_optimality` en `export_data`, notas y `irls_diagnostics`; desactivable con `local_optimality_check=False`, que usa `IRLSRefitter` en réplicas): `tests/test_nmr_local_optimality.py`.
