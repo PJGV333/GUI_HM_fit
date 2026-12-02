@@ -91,3 +91,11 @@ python -m validation.irls_refit_campaign summarize validation/results/irls_campa
 ```
 
 El manifiesto registra commit, hash de cambios, versiones, plataforma, configuración numérica, hilos y contratos de celda; si la procedencia cambia durante la ejecución, no se escribe la realización.
+
+## 12. Enmienda 1 — presupuesto (2026-12-02 12:30 MST, sin observar resultados)
+
+**Qué se sabía al decidir:** solo número de filas por celda y el campo `seconds` de cada fila (tiempo de pared por realización en su proceso). No se leyó ninguna estimación, intervalo, fallo, cobertura ni diagnóstico. Tras 140 realizaciones (20.6 h-CPU sumando `seconds`), el coste medio por realización fue: p11-homo 201 s, p11-hetero 250 s, c11-common 180 s, c12-weak 595 s, p12-homo 692 s, p12-hetero 1394 s. Esto proyecta ≈ 192 h-CPU para completar N, frente a la estimación previa de 110 y el máximo de 160. La §7 subestimó el coste 1:2 por realización (tres métodos más dos refits de 199 réplicas, con hasta cinco ciclos IRLS cada uno). Además, la máquina tiene otra carga ajena que infla los tiempos de pared.
+
+**Consecuencia sin enmienda:** con el orden por realización, el tope de 160 h-CPU llegaría hacia la realización ≈ 190, antes de completar N en **todas** las celdas principales. Todo el resultado sería no confirmatorio por una razón de coste, sin relación con los resultados.
+
+**Cambio:** el máximo pasa a **220 h-CPU**, contadas como la suma de `seconds` de todas las filas escritas. Nada más cambia: diseño, semillas, N, métodos, B, criterios, regla de integración y tratamiento de fallos quedan como en §§1–10. La regla de parada sigue sin depender de los resultados. Si se alcanzan 220 h-CPU antes de N, se aplica la §10 sin otra ampliación.
