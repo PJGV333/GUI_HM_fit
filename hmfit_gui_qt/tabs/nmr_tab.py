@@ -32,7 +32,8 @@ from hmfit_gui_qt.plots.nmr_registry import build_nmr_registry
 from hmfit_gui_qt.plots.nmr_sources import build_nmr_plot_sources
 from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.widgets.channel_spec import ChannelSpecWidget
-from hmfit_gui_qt.widgets.log_console import LogConsole
+from hmfit_gui_qt.widgets.layout_utils import fit_left_panel_on_first_show
+from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
@@ -179,40 +180,17 @@ class NMRTab(QWidget):
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
         left_layout.addWidget(self.model_opt_plots, 1)
 
-        # Actions row (historical reference to previous UI buttons)
-        actions_group = QGroupBox("", left_container)
-        actions_layout = QHBoxLayout(actions_group)
-        actions_layout.setContentsMargins(6, 6, 6, 6)
-
-        self.btn_import = QPushButton("Import Config", actions_group)
+        # Main actions (shared component: same order and states in every module)
+        self.actions_bar = ActionsBar(left_container)
+        for attr in ("btn_import", "btn_export", "btn_reset", "btn_process", "btn_cancel", "btn_save"):
+            setattr(self, attr, getattr(self.actions_bar, attr))
         self.btn_import.clicked.connect(self._on_import_clicked)
-        actions_layout.addWidget(self.btn_import)
-
-        self.btn_export = QPushButton("Export Config", actions_group)
         self.btn_export.clicked.connect(self._on_export_clicked)
-        actions_layout.addWidget(self.btn_export)
-
-        actions_layout.addStretch(1)
-
-        self.btn_reset = QPushButton("Reset Calculation", actions_group)
         self.btn_reset.clicked.connect(self.reset_tab)
-        actions_layout.addWidget(self.btn_reset)
-
-        self.btn_process = QPushButton("Process Data", actions_group)
         self.btn_process.clicked.connect(self._on_process_clicked)
-        actions_layout.addWidget(self.btn_process)
-
-        self.btn_cancel = QPushButton("Cancel", actions_group)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
-        self.btn_cancel.setEnabled(False)
-        actions_layout.addWidget(self.btn_cancel)
-
-        self.btn_save = QPushButton("Save results", actions_group)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
-        self.btn_save.setEnabled(False)
-        actions_layout.addWidget(self.btn_save)
-
-        left_layout.addWidget(actions_group)
+        left_layout.addWidget(self.actions_bar)
 
         # ----- Right panel: main plot + diagnostics -----
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)
@@ -236,40 +214,17 @@ class NMRTab(QWidget):
         main_plot_layout.addWidget(self.canvas_main, 1)
         main_plot_layout.addWidget(NavigationToolbar(self.canvas_main, main_plot_panel))
 
-        diag_panel = QWidget(right_split)
-        diag_layout = QVBoxLayout(diag_panel)
-        diag_layout.setContentsMargins(0, 0, 0, 0)
-        diag_layout.addWidget(QLabel("Diagnostics / Log", diag_panel))
-
-        log_controls = QHBoxLayout()
-        self.chk_autoscroll = QCheckBox("Autoscroll", diag_panel)
-        self.chk_autoscroll.setChecked(True)
-        log_controls.addWidget(self.chk_autoscroll)
-        
-        self.chk_show_diag = QCheckBox("Show stability diagnostics", diag_panel)
-        self.chk_show_diag.setChecked(False)
-        log_controls.addWidget(self.chk_show_diag)
-
-        self.lbl_stability_light = QLabel("Stability: -", diag_panel)
-        self.lbl_stability_light.setStyleSheet("font-weight: bold; margin-left: 10px;")
-        log_controls.addWidget(self.lbl_stability_light)
-
-        log_controls.addStretch(1)
-        self.btn_clear_log = QPushButton("Clear log", diag_panel)
-        log_controls.addWidget(self.btn_clear_log)
-        diag_layout.addLayout(log_controls)
-
-        self.log = LogConsole(diag_panel)
-        self.log.setMinimumHeight(160)
-        self.chk_autoscroll.toggled.connect(self.log.set_autoscroll)
-        self.btn_clear_log.clicked.connect(self.log.clear)
-        diag_layout.addWidget(self.log, 1)
+        self.diagnostics = DiagnosticsPanel(right_split)
+        right_split.addWidget(self.diagnostics)
+        for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
+            setattr(self, attr, getattr(self.diagnostics, attr))
 
         right_split.setStretchFactor(0, 3)
         right_split.setStretchFactor(1, 2)
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
+        fit_left_panel_on_first_show(self, self._main_split, left_scroll)
 
         self._update_plot_nav()
 
@@ -325,6 +280,7 @@ class NMRTab(QWidget):
         self._file_path = str(path)
         self.lbl_file_status.setText(self._file_path)
         self._load_sheets()
+        self._refresh_action_states()
 
     def _load_sheets(self) -> None:
         if not self._file_path:
@@ -707,9 +663,17 @@ class NMRTab(QWidget):
             self._trigger_forward_preview_from_graph()
 
     # ---- Run / Cancel / Results ----
+    def _refresh_action_states(self) -> None:
+        result = self._last_result if isinstance(self._last_result, dict) else None
+        self.actions_bar.update_states(
+            running=self._is_running,
+            can_process=bool(self._file_path),
+            has_result=result is not None,
+            result_ok=bool(result and result.get("success", True)),
+        )
+
     def _set_running(self, running: bool) -> None:
         self._is_running = bool(running)
-        self.btn_process.setEnabled(not running)
         self.btn_choose_file.setEnabled(not running)
         self.combo_conc_sheet.setEnabled(not running)
         self.combo_shift_sheet.setEnabled(not running)
@@ -719,13 +683,7 @@ class NMRTab(QWidget):
         if self.equation_editor is not None:
             self.equation_editor.setEnabled(not running)
         self.model_opt_plots.setEnabled(not running)
-        self.btn_import.setEnabled(not running)
-        self.btn_export.setEnabled(not running)
-        self.btn_reset.setEnabled(not running)
-        self.btn_cancel.setEnabled(running)
-        self.btn_save.setEnabled(bool(self._last_result) and bool(self._last_result.get("success", True)) and not running)
-
-        self.btn_process.setText("Processing..." if running else "Process Data")
+        self._refresh_action_states()
         self._update_plot_nav()
 
     def _collect_config(self) -> dict[str, Any]:
@@ -910,12 +868,14 @@ class NMRTab(QWidget):
             QMessageBox.warning(self, "Config error", str(exc))
             return
 
-        self.log.append_text("Iniciando optimización…")
+        self.log.info("Iniciando optimización…")
         self._last_config = config
         self._last_result = None
         self._reset_plot_state()
-        self.btn_save.setEnabled(False)
         self.canvas_main.clear()
+        # Results of the previous configuration must not stay on screen.
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_running_status()
         if self._preview_worker is not None:
             self._preview_worker.request_cancel()
 
@@ -937,50 +897,18 @@ class NMRTab(QWidget):
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
-        self.log.append_text(str(msg))
+        self.log.progress(str(msg))
 
     def _on_fit_result(self, result: object) -> None:
         if not isinstance(result, dict):
             return
         self._last_result = result
-        self.btn_save.setEnabled(bool(result.get("success", True)))
+        self._refresh_action_states()
 
         self._build_plot_state_from_result(result)
         self._render_current_plot()
 
-        # Update Stability Light
-        indicator = result.get("stability_indicator")
-        if indicator:
-            label = indicator.get("label", "Unknown")
-            icon = indicator.get("icon", "")
-            cond = indicator.get("cond")
-            maxcorr = indicator.get("max_abs_corr")
-            reasons = indicator.get("reasons", [])
-
-            info_parts = []
-            if cond is not None:
-                try:
-                    info_parts.append(f"cond={float(cond):.2e}")
-                except Exception:
-                    info_parts.append("cond=n/a")
-            else:
-                info_parts.append("cond=n/a")
-            if maxcorr is not None:
-                try:
-                    info_parts.append(f"max|r|={float(maxcorr):.3f}")
-                except Exception:
-                    info_parts.append("max|r|=n/a")
-            info = f"({', '.join(info_parts)})"
-
-            reason_str = ""
-            if "singular" in reasons:
-                reason_str = " (singular)"
-            elif "high correlation" in reasons:
-                reason_str = " (high correlation)"
-
-            self.lbl_stability_light.setText(f"Stability: {icon} {label}{reason_str} {info}")
-        else:
-            self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.show_result_status(result)
 
         plot_sources = build_nmr_plot_sources(result)
         shifts = plot_sources.get("nmr_shifts_fit") or {}
@@ -994,7 +922,7 @@ class NMRTab(QWidget):
 
         results_text = result.get("results_text") or ""
         if results_text:
-            self.log.append_text("\n" + str(results_text).rstrip() + "\n")
+            self.log.result("\n" + str(results_text).rstrip() + "\n")
 
         stats = result.get("statistics") or {}
         rms = stats.get("RMS")
@@ -1010,7 +938,10 @@ class NMRTab(QWidget):
 
     @Slot(str)
     def _on_fit_error(self, message: str) -> None:
-        self.log.append_text(f"ERROR: {message}")
+        self.log.error(f"ERROR: {message}")
+        self._last_result = None
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_failed_status(str(message))
         QMessageBox.critical(self, "Fit error", str(message))
 
     def _on_fit_finished(self) -> None:
@@ -1169,13 +1100,14 @@ class NMRTab(QWidget):
         self._reset_plot_state()
         self.log.clear()
         self.chk_show_diag.setChecked(False)
-        self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.clear_result_status()
         self._last_result = None
         self._last_config = None
         self._last_fit_context = None
         self._graph_solver_inputs = None
         self._pending_graph_preview = False
-        self.btn_save.setEnabled(False)
+        self.model_opt_plots.set_errors_context(None)
+        self._refresh_action_states()
 
     def _update_errors_context_from_result(self, result: dict[str, Any]) -> None:
         if not result.get("success", True):

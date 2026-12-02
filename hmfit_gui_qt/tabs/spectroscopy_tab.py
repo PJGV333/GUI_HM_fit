@@ -31,7 +31,8 @@ from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.plots.spectroscopy_registry import build_spectroscopy_registry
 from hmfit_gui_qt.plots.spectroscopy_sources import build_spectroscopy_plot_sources
-from hmfit_gui_qt.widgets.log_console import LogConsole
+from hmfit_gui_qt.widgets.layout_utils import fit_left_panel_on_first_show
+from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.widgets.channel_spec import DEFAULT_CHANNEL_TOL, parse_channel_spec, parse_channels_spec
@@ -347,45 +348,21 @@ class SpectroscopyTab(QWidget):
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
         left_layout.addWidget(self.model_opt_plots, 1)
 
-        # Actions row (historical reference to previous UI buttons)
-        actions_group = QGroupBox("", left_container)
-        actions_layout = QHBoxLayout(actions_group)
-        actions_layout.setContentsMargins(6, 6, 6, 6)
-
-        self.btn_import = QPushButton("Import Config", actions_group)
+        # Main actions (shared component: same order and states in every module)
+        self.actions_bar = ActionsBar(left_container, extra=[("btn_render_graphs", "Render graphs")])
+        for attr in ("btn_import", "btn_export", "btn_reset", "btn_process", "btn_cancel", "btn_save",
+                     "btn_render_graphs"):
+            setattr(self, attr, getattr(self.actions_bar, attr))
         self.btn_import.clicked.connect(self._on_import_clicked)
-        actions_layout.addWidget(self.btn_import)
-
-        self.btn_export = QPushButton("Export Config", actions_group)
         self.btn_export.clicked.connect(self._on_export_clicked)
-        actions_layout.addWidget(self.btn_export)
-
-        actions_layout.addStretch(1)
-
-        self.btn_reset = QPushButton("Reset Calculation", actions_group)
         self.btn_reset.clicked.connect(self.reset_tab)
-        actions_layout.addWidget(self.btn_reset)
-
-        self.btn_process = QPushButton("Process Data", actions_group)
         self.btn_process.clicked.connect(self._on_process_clicked)
-        actions_layout.addWidget(self.btn_process)
-
-        self.btn_cancel = QPushButton("Cancel", actions_group)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
-        self.btn_cancel.setEnabled(False)
-        actions_layout.addWidget(self.btn_cancel)
-
-        self.btn_save = QPushButton("Save results", actions_group)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
-        self.btn_save.setEnabled(False)
-        actions_layout.addWidget(self.btn_save)
-
-        self.btn_render_graphs = QPushButton("Render graphs", actions_group)
         self.btn_render_graphs.clicked.connect(self._on_render_graphs_clicked)
+        self.btn_render_graphs.setToolTip("Draw the graphs of the last fit without optimizing again.")
         self.btn_render_graphs.setEnabled(False)
-        actions_layout.addWidget(self.btn_render_graphs)
-
-        left_layout.addWidget(actions_group)
+        left_layout.addWidget(self.actions_bar)
 
         # ----- Right panel: main plot + diagnostics -----
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)
@@ -410,40 +387,17 @@ class SpectroscopyTab(QWidget):
         main_plot_layout.addWidget(self.canvas_main, 1)
         main_plot_layout.addWidget(NavigationToolbar(self.canvas_main, main_plot_panel))
 
-        diag_panel = QWidget(right_split)
-        diag_layout = QVBoxLayout(diag_panel)
-        diag_layout.setContentsMargins(0, 0, 0, 0)
-        diag_layout.addWidget(QLabel("Diagnostics / Log", diag_panel))
-
-        log_controls = QHBoxLayout()
-        self.chk_autoscroll = QCheckBox("Autoscroll", diag_panel)
-        self.chk_autoscroll.setChecked(True)
-        log_controls.addWidget(self.chk_autoscroll)
-        
-        self.chk_show_diag = QCheckBox("Show stability diagnostics", diag_panel)
-        self.chk_show_diag.setChecked(False)
-        log_controls.addWidget(self.chk_show_diag)
-
-        self.lbl_stability_light = QLabel("Stability: -", diag_panel)
-        self.lbl_stability_light.setStyleSheet("font-weight: bold; margin-left: 10px;")
-        log_controls.addWidget(self.lbl_stability_light)
-
-        log_controls.addStretch(1)
-        self.btn_clear_log = QPushButton("Clear log", diag_panel)
-        log_controls.addWidget(self.btn_clear_log)
-        diag_layout.addLayout(log_controls)
-
-        self.log = LogConsole(diag_panel)
-        self.log.setMinimumHeight(160)
-        self.chk_autoscroll.toggled.connect(self.log.set_autoscroll)
-        self.btn_clear_log.clicked.connect(self.log.clear)
-        diag_layout.addWidget(self.log, 1)
+        self.diagnostics = DiagnosticsPanel(right_split)
+        right_split.addWidget(self.diagnostics)
+        for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
+            setattr(self, attr, getattr(self.diagnostics, attr))
 
         right_split.setStretchFactor(0, 3)
         right_split.setStretchFactor(1, 2)
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
+        fit_left_panel_on_first_show(self, self._main_split, left_scroll)
 
         self._update_plot_nav()
         self._apply_channels_mode_ui()
@@ -503,6 +457,7 @@ class SpectroscopyTab(QWidget):
         self._file_path = str(path)
         self.lbl_file_status.setText(self._file_path)
         self._load_sheets()
+        self._refresh_action_states()
 
     def _load_sheets(self) -> None:
         if not self._file_path:
@@ -797,8 +752,8 @@ class SpectroscopyTab(QWidget):
         self._last_config = None
         self._last_fit_context = None
         self.model_opt_plots.set_errors_context(None)
-        self.btn_save.setEnabled(False)
-        self.btn_render_graphs.setEnabled(False)
+        self.diagnostics.clear_result_status()
+        self._refresh_action_states()
 
     @Slot(object)
     def _on_equation_model_parsed(self, solver_inputs_obj: object) -> None:
@@ -921,7 +876,6 @@ class SpectroscopyTab(QWidget):
     # ---- Run / Cancel / Results ----
     def _set_running(self, running: bool) -> None:
         self._is_running = bool(running)
-        self.btn_process.setEnabled(not running)
         self.btn_choose_file.setEnabled(not running)
         self.combo_spectra_sheet.setEnabled(not running)
         self.combo_conc_sheet.setEnabled(not running)
@@ -945,23 +899,24 @@ class SpectroscopyTab(QWidget):
         if self.equation_editor is not None:
             self.equation_editor.setEnabled(not running)
         self.model_opt_plots.setEnabled(not running)
-        self.btn_import.setEnabled(not running)
-        self.btn_export.setEnabled(not running)
-        self.btn_reset.setEnabled(not running)
-        self.btn_cancel.setEnabled(running)
-        self.btn_save.setEnabled(bool(self._last_result) and bool(self._last_result.get("success", True)) and not running)
-        self.btn_render_graphs.setEnabled(
-            (not running)
-            and bool(self._last_result)
-            and (not self._result_has_rendered_graphs(self._last_result))
-        )
-
-        self.btn_process.setText("Processing..." if running else "Process Data")
+        self._refresh_action_states()
         if not running:
             # Restore EFA enable/disable according to Channels mode.
             self._apply_channels_mode_ui()
             self._update_preprocess_controls()
         self._update_plot_nav()
+
+    def _refresh_action_states(self) -> None:
+        result = self._last_result if isinstance(self._last_result, dict) else None
+        self.actions_bar.update_states(
+            running=self._is_running,
+            can_process=bool(self._file_path),
+            has_result=result is not None,
+            result_ok=bool(result and result.get("success", True)),
+        )
+        self.btn_render_graphs.setEnabled(
+            (not self._is_running) and result is not None and not self._result_has_rendered_graphs(result)
+        )
 
     def _collect_config(self) -> dict[str, Any]:
         if not self._file_path:
@@ -1139,7 +1094,7 @@ class SpectroscopyTab(QWidget):
         chunk = "\n".join(self._log_buffer)
         self._log_buffer.clear()
         self._log_flush_count += 1
-        self.log.append_text(chunk)
+        self.log.progress(chunk)
 
     def _append_log_message(self, msg: str, *, immediate: bool = False) -> None:
         text = str(msg)
@@ -1192,8 +1147,10 @@ class SpectroscopyTab(QWidget):
         self._last_config = config
         self._last_result = None
         self._reset_plot_state()
-        self.btn_save.setEnabled(False)
         self.canvas_main.clear()
+        # Results of the previous configuration must not stay on screen.
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_running_status()
 
         self._worker = FitWorker(run_spectroscopy_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -1255,48 +1212,17 @@ class SpectroscopyTab(QWidget):
         self._log_flush_timer.stop()
         self._flush_log_buffer()
         self._last_result = result
-        self.btn_save.setEnabled(bool(result.get("success", True)))
+        self._refresh_action_states()
 
         self._build_plot_state_from_result(result)
         self._render_current_plot()
 
-        # Update Stability Light
-        indicator = result.get("stability_indicator")
-        if indicator:
-            label = indicator.get("label", "Unknown")
-            icon = indicator.get("icon", "")
-            cond = indicator.get("cond")
-            maxcorr = indicator.get("max_abs_corr")
-            reasons = indicator.get("reasons", [])
-
-            info_parts = []
-            if cond is not None:
-                try:
-                    info_parts.append(f"cond={float(cond):.2e}")
-                except Exception:
-                    info_parts.append("cond=n/a")
-            else:
-                info_parts.append("cond=n/a")
-            if maxcorr is not None:
-                try:
-                    info_parts.append(f"max|r|={float(maxcorr):.3f}")
-                except Exception:
-                    info_parts.append("max|r|=n/a")
-            info = f"({', '.join(info_parts)})"
-
-            reason_str = ""
-            if "singular" in reasons:
-                reason_str = " (singular)"
-            elif "high correlation" in reasons:
-                reason_str = " (high correlation)"
-
-            self.lbl_stability_light.setText(f"Stability: {icon} {label}{reason_str} {info}")
-        else:
-            self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.show_result_status(result)
 
         results_text = result.get("results_text") or ""
         if results_text:
-            self._append_log_message("\n" + str(results_text).rstrip() + "\n", immediate=True)
+            self._flush_log_buffer()
+            self.log.result("\n" + str(results_text).rstrip() + "\n")
 
         stats = result.get("statistics") or {}
         rms = stats.get("RMS")
@@ -1309,9 +1235,9 @@ class SpectroscopyTab(QWidget):
             self._append_log_message("Finalizado.", immediate=True)
 
         if self._log_buffered_count > 0:
-            self._append_log_message(
-                f"[UI] Log buffering: buffered={self._log_buffered_count}, flushes={self._log_flush_count}",
-                immediate=True,
+            self._flush_log_buffer()
+            self.log.diagnostic(
+                f"[UI] Log buffering: buffered={self._log_buffered_count}, flushes={self._log_flush_count}"
             )
 
         graphs_ready = self._result_has_rendered_graphs(result)
@@ -1328,7 +1254,10 @@ class SpectroscopyTab(QWidget):
     def _on_fit_error(self, message: str) -> None:
         self._log_flush_timer.stop()
         self._flush_log_buffer()
-        self._append_log_message(f"ERROR: {message}", immediate=True)
+        self.log.error(f"ERROR: {message}")
+        self._last_result = None
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_failed_status(str(message))
         QMessageBox.critical(self, "Fit error", str(message))
 
     def _on_fit_finished(self) -> None:
@@ -1583,7 +1512,7 @@ class SpectroscopyTab(QWidget):
         self._reset_plot_state()
         self.log.clear()
         self.chk_show_diag.setChecked(False)
-        self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.clear_result_status()
         self._last_result = None
         self._last_config = None
         self._last_fit_context = None
@@ -1592,8 +1521,8 @@ class SpectroscopyTab(QWidget):
         self._render_quality = "preview"
         self._multi_start_parallel = False
         self._multi_start_max_workers = None
-        self.btn_save.setEnabled(False)
-        self.btn_render_graphs.setEnabled(False)
+        self.model_opt_plots.set_errors_context(None)
+        self._refresh_action_states()
 
     def _update_errors_context_from_result(self, result: dict[str, Any]) -> None:
         if not result.get("success", True):

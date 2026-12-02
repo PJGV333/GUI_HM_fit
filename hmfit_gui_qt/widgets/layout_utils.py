@@ -2,7 +2,8 @@
 """Small layout helpers shared by the module tabs."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QScrollArea, QSplitter
+from PySide6.QtCore import QEvent, QObject, QTimer
+from PySide6.QtWidgets import QScrollArea, QSplitter, QWidget
 
 
 def fit_left_panel(splitter: QSplitter, scroll: QScrollArea, *, max_fraction: float = 0.55) -> None:
@@ -29,4 +30,21 @@ def fit_left_panel(splitter: QSplitter, scroll: QScrollArea, *, max_fraction: fl
     splitter.setSizes([left, total - left] + [0] * (len(sizes) - 2))
 
 
-__all__ = ["fit_left_panel"]
+class _FitLeftPanelOnFirstShow(QObject):
+    def __init__(self, tab: QWidget, splitter: QSplitter, scroll: QScrollArea) -> None:
+        super().__init__(tab)
+        self._splitter, self._scroll, self._done = splitter, scroll, False
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 (Qt API)
+        if not self._done and event.type() == QEvent.Type.Show:
+            self._done = True
+            QTimer.singleShot(0, lambda: fit_left_panel(self._splitter, self._scroll))
+        return False
+
+
+def fit_left_panel_on_first_show(tab: QWidget, splitter: QSplitter, scroll: QScrollArea) -> None:
+    """Apply ``fit_left_panel`` once, when the module tab is first shown (all modules)."""
+    tab.installEventFilter(_FitLeftPanelOnFirstShow(tab, splitter, scroll))
+
+
+__all__ = ["fit_left_panel", "fit_left_panel_on_first_show"]
