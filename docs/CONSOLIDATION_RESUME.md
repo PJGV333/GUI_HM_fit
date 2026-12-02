@@ -3,9 +3,10 @@
 Documento operativo para reanudar sin repetir investigaciones. Prevalecen los informes específicos citados.
 
 - **Punto de partida:** `fb0ab8a` (registro multistart IRLS aceptado; CI: cinco trabajos de regresión aprobados, aceptación científica fallida en tres golden).
-- **Checkpoints:** `d43fc7b` preregistro IRLS; `3d7d324` Etapa 2 (derivadas evaluadas, no integradas; corrección del SE con `Step by step`/`Non-cooperative`).
-- **Etapa actual:** campaña IRLS en ejecución (worktree congelado en `d43fc7b`, 14 procesos, lanzada 2026-12-02 ~10:48); en paralelo, Etapas 3–4 sin tocar el worktree.
-- **Ritmo observado:** 48 realizaciones en ~34 min con la suite compitiendo por CPU; reevaluar sin carga. Regla preregistrada (§7, §10): parar en N o 160 h-CPU; resultados parciales = no confirmatorios.
+- **Checkpoints:** `d43fc7b` preregistro IRLS; `3d7d324` Etapa 2; `0eb4d7c` auditoría (optimalidad local RMN, xfail verificados, protocolo manual); `429e9b1` instalación aislada; `810d7c4` enmienda 1 del preregistro (presupuesto 220 h-CPU, decidida sin observar resultados).
+- **CI:** `3d7d324` y `0eb4d7c`: cinco trabajos de regresión aprobados; aceptación científica fallida (tres golden, conocido). Conclusión global: fallo.
+- **Etapa actual:** campaña IRLS en ejecución (worktree congelado en `d43fc7b`, 14 procesos, grupo de procesos 10557, iniciada 2026-12-02 10:48). Fin previsto ≈ 2026-12-03 01:00 si la carga ajena no crece. Vigilante de presupuesto: `scratchpad/budget_watch.py` (no versionado) envía SIGTERM al grupo al llegar a 220 h-CPU sumando `seconds` y lo anota en `run.log`. Si la sesión se pierde, comprobar el presupuesto a mano con el mismo cálculo antes de reanudar.
+- **Pendiente tras la campaña:** `summarize` → `summary.json`, análisis según el preregistro, `NMR_IRLS_FULL_REFIT.md`, integración (solo si la regla §9 se cumple), Etapa 5 (matriz, dictamen y candidato), retirar el worktree.
 
 ## Hecho en esta campaña
 
