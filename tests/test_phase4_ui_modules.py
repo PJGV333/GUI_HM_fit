@@ -180,3 +180,27 @@ def test_potentiometry_shared_actions_plots_and_stale_results(qapp, tmp_path, mo
     tab.reset_tab()
     assert not tab.btn_process.isEnabled() and "pKa1" not in tab.log.toPlainText()
     tab.deleteLater()
+
+
+@pytest.mark.parametrize("key", ["spectro", "nmr"])
+def test_import_config_clears_previous_results(qapp, tmp_path, key):
+    """Same rule in every module: after Import Config no result of the previous run stays."""
+    from tools.ui_audit.phase4_capture import make_inputs
+
+    from hmfit_gui_qt.tabs.nmr_tab import NMRTab
+    from hmfit_gui_qt.tabs.spectroscopy_tab import SpectroscopyTab
+
+    cfg = make_inputs(tmp_path)[key]
+    tab = (SpectroscopyTab if key == "spectro" else NMRTab)()
+    tab.load_config(cfg)
+    assert tab.btn_process.isEnabled() and not tab.btn_save.isEnabled()
+    tab.btn_process.click()
+    assert tab.btn_cancel.isEnabled() and not tab.btn_import.isEnabled()
+    assert _wait(qapp, lambda: tab._worker is None, timeout=300)
+    qapp.processEvents()
+    assert tab._last_result is not None and tab.btn_save.isEnabled()
+    tab.load_config(cfg)
+    assert tab._last_result is None and not tab.btn_save.isEnabled()
+    assert tab.diagnostics.lbl_fit_status.text() == "Fit: -"
+    assert not tab.model_opt_plots.errors_panel.has_errors_context()
+    tab.deleteLater()

@@ -1302,9 +1302,21 @@ class SpectroscopyTab(QWidget):
         except Exception as exc:
             QMessageBox.critical(self, "Config error", str(exc))
 
+    def _clear_results(self) -> None:
+        """Remove every result of the previous calculation from the screen."""
+        self.canvas_main.clear()
+        self._reset_plot_state()
+        self.diagnostics.clear_result_status()
+        self._last_result = None
+        self._last_config = None
+        self._last_fit_context = None
+        self.model_opt_plots.set_errors_context(None)
+        self._refresh_action_states()
+
     def load_config(self, config: dict[str, Any]) -> None:
         if self._worker is not None:
             raise RuntimeError("Cancel the running fit before importing config.")
+        self._clear_results()
         if str(config.get("optimizer") or "").strip().lower() == "explicit_lm":
             raise ValueError("explicit_lm is retired; choose a supported optimizer such as powell explicitly.")
 
