@@ -506,6 +506,33 @@ def _build_dC_all(Co, Ms, nas, param_idx):
     return _stack_rows(rows)               # (m × n_abs × p)
 
 
+def model_settings_log_beta_jacobian(res, n_complex, n_params):
+    """d(log10 beta of each complex)/d(solver parameter) implied by ``res.model_sett``.
+
+    The equilibrium solvers map their parameters to cumulative log10 beta according to
+    the model setting ('Step by step': cumulative sum; 'Non-cooperative' with one
+    parameter: stage order j times log10 K1, plus constants).  Uncertainties must use
+    this chain rule; without it the covariance of the cumulative constants would be
+    reported under the labels of the solver parameters.  Returns None for the identity
+    ('Free', or an unknown legacy setting that the solver also treats as identity).
+    """
+    mode = str(getattr(res, "model_sett", "Free") or "Free").strip()
+    n_complex, n_params = int(n_complex), int(n_params)
+    if mode == "Step by step" or (mode in ("Non-cooperative", "Statistical") and n_params == n_complex and n_params > 1):
+        if n_params != n_complex:
+            raise ValueError("Step-by-step parameter count does not match the complexes.")
+        return _onp.tril(_onp.ones((n_complex, n_complex), dtype=float))
+    if mode in ("Non-cooperative", "Statistical") and n_params == 1:
+        from .noncoop_utils import infer_noncoop_series
+
+        _, orders, columns = infer_noncoop_series(_onp.asarray(getattr(res, "modelo"), dtype=float))
+        B = _onp.zeros((n_complex, 1), dtype=float)
+        n_comp = int(_onp.asarray(getattr(res, "modelo")).shape[1]) - n_complex
+        B[_onp.asarray(columns, dtype=int) - n_comp, 0] = _onp.asarray(orders, dtype=float)
+        return B
+    return None
+
+
 def _coerce_spectro_group_map(group_map, n_abs):
     n_abs = int(max(n_abs, 0))
     if n_abs == 0:
@@ -575,6 +602,15 @@ def compute_errors_spectro_varpro(
     p = len(k)
     param_transform_onp = None
     base_param_idx = list(range(n_comp, nspec))
+    n_solver = len(base_param_idx) if param_transform is not None else p
+    settings_jac = model_settings_log_beta_jacobian(res, len(base_param_idx), n_solver)
+    if settings_jac is not None:
+        if param_transform is not None:
+            # user transform maps fit parameters to solver parameters; the setting
+            # maps solver parameters to cumulative log10 beta.
+            param_transform = settings_jac @ _onp.asarray(param_transform, dtype=float)
+        else:
+            param_transform = settings_jac
     if param_transform is not None:
         param_transform_onp = _onp.asarray(param_transform, dtype=float)
         if param_transform_onp.ndim != 2:
@@ -779,7 +815,8 @@ def compute_errors_nmr_varpro(
         warnings.warn("All parameters are fixed (p_free=0). SE/log10K and %error will be zero by definition.")
 
     param_idx = list(range(n_comp, nspec))
-    if len(param_idx) != p_total:
+    settings_jac = model_settings_log_beta_jacobian(res, len(param_idx), p_total)
+    if settings_jac is None and len(param_idx) != p_total:
         if p_total <= nspec:
             param_idx = list(range(nspec - p_total, nspec))
         else:
@@ -852,6 +889,8 @@ def compute_errors_nmr_varpro(
 
     # Precompute dC_all_abs (m × n_abs × p)
     dC_all_abs = _build_dC_all(Co, Ms, nas, param_idx)
+    if settings_jac is not None:  # chain rule to the solver parameters (e.g. step-by-step K)
+        dC_all_abs = np.tensordot(dC_all_abs, np.asarray(settings_jac, dtype=float), axes=(2, 0))
 
     for j in range(nP):
         mj_obs = mask[:, j]

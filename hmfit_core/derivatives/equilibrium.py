@@ -12,7 +12,6 @@ def newton_stoichiometric_sensitivity(solver, parameters, *, fixed_mask=None):
     This is not a projected experimental-residual Jacobian.
     """
     from hmfit_core.solvers import NewtonRaphson
-    from hmfit_core.utils.noncoop_utils import infer_noncoop_series
 
     if type(solver) is not NewtonRaphson or not solver.k_is_log10:
         raise ValueError('unsupported solver or parameter convention; use finite differences')
@@ -25,17 +24,20 @@ def newton_stoichiometric_sensitivity(solver, parameters, *, fixed_mask=None):
     n_complex = n_species - n_comp
     if n_complex <= 0 or not np.array_equal(M[:, :n_comp], np.eye(n_comp)):
         raise ValueError('unsupported component representation; use finite differences')
+    from hmfit_core.utils.errors import model_settings_log_beta_jacobian
+
     mode = solver.model_sett
     B = np.zeros((n_species, theta.size))
-    if mode == 'Free' and theta.size == n_complex:
-        B[n_comp:, :] = np.eye(n_complex)
-    elif (mode == 'Step by step' or (mode in ('Non-cooperative', 'Statistical') and theta.size > 1)) and theta.size == n_complex:
-        B[n_comp:, :] = np.tril(np.ones((n_complex, n_complex)))
-    elif mode in ('Non-cooperative', 'Statistical') and theta.size == 1:
-        _, orders, columns = infer_noncoop_series(M)
-        B[np.asarray(columns, int), 0] = np.asarray(orders, float)
-    else:
+    try:
+        chain = model_settings_log_beta_jacobian(solver, n_complex, theta.size)
+    except ValueError:
+        chain = None
+        mode = 'unsupported'
+    if chain is None and mode == 'Free' and theta.size == n_complex:
+        chain = np.eye(n_complex)
+    if chain is None or chain.shape != (n_complex, theta.size):
         raise ValueError('unsupported model transformation; use finite differences')
+    B[n_comp:, :] = chain
     beta = np.asarray(solver._prepare_K_numeric(theta), float)
     c = np.asarray(concentrations, float)
     if c.shape != (solver.ctot.shape[0], n_species) or not np.isfinite(c).all():

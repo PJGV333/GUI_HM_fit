@@ -1,0 +1,571 @@
+{
+ "python": "3.14.10",
+ "numpy": "2.4.2",
+ "scipy": "1.17.1",
+ "platform": "Linux-7.3.6-3-cachyos-x86_64-with-glibc2.44",
+ "reps": 5,
+ "cases": {
+  "consecutive_2k_moderate": {
+   "jacobian_error_at_start": {
+    "step_0.0001": 1.8683699692795388e-07,
+    "step_1e-05": 1.8037283933208066e-07
+   },
+   "jacobian_error_at_truth": {
+    "step_0.0001": 1.1882755652479013e-07,
+    "step_1e-05": 1.1353189529288306e-07
+   },
+   "fits": {
+    "fd": {
+     "x": [
+      0.07958565730859438,
+      -0.39850085739942076
+     ],
+     "ssq": 0.00036017149803701105,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 5,
+     "njev": 5,
+     "errors": [
+      0.004685947868087853,
+      0.0027444210453104506
+     ],
+     "ordinary_integrations": 32,
+     "sensitivity_integrations": 0,
+     "rhs_ordinary": 10914,
+     "rhs_sensitivity": 0,
+     "seconds_median": 1.4269687599999088,
+     "seconds_min": 1.4241770110002108,
+     "seconds_max": 1.4282356270005039,
+     "seconds_all": [
+      1.4269687599999088,
+      1.4254569489994537,
+      1.4274837029997798,
+      1.4241770110002108,
+      1.4282356270005039
+     ],
+     "python_peak_alloc_mb": 0.2528648376464844
+    },
+    "analytic": {
+     "x": [
+      0.07958565759415598,
+      -0.3985008577220141
+     ],
+     "ssq": 0.00036017149803700904,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 5,
+     "njev": 5,
+     "errors": [
+      0.004685946861157882,
+      0.0027444209140811103
+     ],
+     "ordinary_integrations": 12,
+     "sensitivity_integrations": 10,
+     "rhs_ordinary": 4106,
+     "rhs_sensitivity": 4934,
+     "seconds_median": 1.3572249989992997,
+     "seconds_min": 1.3548681850006687,
+     "seconds_max": 1.359461755000666,
+     "seconds_all": [
+      1.355021299999862,
+      1.3548681850006687,
+      1.3572249989992997,
+      1.357746240999404,
+      1.359461755000666
+     ],
+     "python_peak_alloc_mb": 0.2239980697631836
+    }
+   },
+   "max_abs_dx": 3.225933409289894e-10,
+   "relative_ssq_diff": 5.568941545985604e-15,
+   "max_relative_se_diff": 2.1488287944574176e-07,
+   "speedup_median": 1.0513870294549776
+  },
+  "consecutive_2k_difficult": {
+   "jacobian_error_at_start": {
+    "step_0.0001": 1.7820095881437745e-07,
+    "step_1e-05": 1.8773816441680196e-07
+   },
+   "jacobian_error_at_truth": {
+    "step_0.0001": 2.1534742397067218e-07,
+    "step_1e-05": 2.1145741072684937e-07
+   },
+   "fits": {
+    "fd": {
+     "x": [
+      -0.24336383802635853,
+      -0.4262299683740422
+     ],
+     "ssq": 0.0017021201874221055,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 5,
+     "njev": 5,
+     "errors": [
+      0.04238209719539588,
+      0.04157279076315212
+     ],
+     "ordinary_integrations": 16,
+     "sensitivity_integrations": 0,
+     "rhs_ordinary": 4020,
+     "rhs_sensitivity": 0,
+     "seconds_median": 0.5357103930000449,
+     "seconds_min": 0.5346172879999358,
+     "seconds_max": 0.5367745809999178,
+     "seconds_all": [
+      0.5353673910003636,
+      0.5362120139998297,
+      0.5367745809999178,
+      0.5357103930000449,
+      0.5346172879999358
+     ],
+     "python_peak_alloc_mb": 0.13799190521240234
+    },
+    "analytic": {
+     "x": [
+      -0.2433639200953279,
+      -0.4262298449719886
+     ],
+     "ssq": 0.001702120187422047,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 5,
+     "njev": 5,
+     "errors": [
+      0.04238213056783728,
+      0.041572823870268345
+     ],
+     "ordinary_integrations": 6,
+     "sensitivity_integrations": 5,
+     "rhs_ordinary": 1508,
+     "rhs_sensitivity": 1877,
+     "seconds_median": 0.5197549410004285,
+     "seconds_min": 0.5181125729995983,
+     "seconds_max": 0.5213867409993327,
+     "seconds_all": [
+      0.5191806740003813,
+      0.5197549410004285,
+      0.5205481439998039,
+      0.5213867409993327,
+      0.5181125729995983
+     ],
+     "python_peak_alloc_mb": 0.12004661560058594
+    }
+   },
+   "max_abs_dx": 1.234020535756386e-07,
+   "relative_ssq_diff": 3.439646491878326e-14,
+   "max_relative_se_diff": 7.963650169827922e-07,
+   "speedup_median": 1.030698028514948
+  },
+  "consecutive_3k_global": {
+   "jacobian_error_at_start": {
+    "step_0.0001": 1.6433227857102085e-06,
+    "step_1e-05": 1.638166231791937e-06
+   },
+   "jacobian_error_at_truth": {
+    "step_0.0001": 3.2792873930790567e-07,
+    "step_1e-05": 3.1890291198070925e-07
+   },
+   "fits": {
+    "fd": {
+     "x": [
+      0.17427287599018573,
+      -0.22067905259146578,
+      -0.5853304707495033
+     ],
+     "ssq": 0.0006064939131742208,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 7,
+     "njev": 6,
+     "errors": [
+      0.015514214535289521,
+      0.020975979077937728,
+      0.00971399307049736
+     ],
+     "ordinary_integrations": 78,
+     "sensitivity_integrations": 0,
+     "rhs_ordinary": 31104,
+     "rhs_sensitivity": 0,
+     "seconds_median": 4.126563171000271,
+     "seconds_min": 4.121115457000087,
+     "seconds_max": 4.131960099000025,
+     "seconds_all": [
+      4.126563171000271,
+      4.122271446000013,
+      4.121115457000087,
+      4.131619494999541,
+      4.131960099000025
+     ],
+     "python_peak_alloc_mb": 0.5056037902832031
+    },
+    "analytic": {
+     "x": [
+      0.17427286910013834,
+      -0.22067903670711111,
+      -0.5853304674358667
+     ],
+     "ssq": 0.000606493913174213,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 7,
+     "njev": 6,
+     "errors": [
+      0.015514219990550518,
+      0.02097599176400478,
+      0.009713998204747366
+     ],
+     "ordinary_integrations": 24,
+     "sensitivity_integrations": 18,
+     "rhs_ordinary": 9996,
+     "rhs_sensitivity": 9876,
+     "seconds_median": 3.121052210000016,
+     "seconds_min": 3.1018070459995215,
+     "seconds_max": 3.1273446760005754,
+     "seconds_all": [
+      3.1018070459995215,
+      3.1089294670000527,
+      3.1273446760005754,
+      3.121052210000016,
+      3.12283325000044
+     ],
+     "python_peak_alloc_mb": 0.3820829391479492
+    }
+   },
+   "max_abs_dx": 1.58843546649301e-08,
+   "relative_ssq_diff": 1.2692353966684922e-14,
+   "max_relative_se_diff": 6.047902223719525e-07,
+   "speedup_median": 1.3221705031971411
+  },
+  "consecutive_fixed_k2": {
+   "jacobian_error_at_start": {
+    "step_0.0001": 1.8695799066731489e-07,
+    "step_1e-05": 1.8648678968914891e-07
+   },
+   "jacobian_error_at_truth": {
+    "step_0.0001": 1.1882755652479013e-07,
+    "step_1e-05": 1.1353189529288306e-07
+   },
+   "fits": {
+    "fd": {
+     "x": [
+      0.07930097858974249,
+      -0.3979400086720376
+     ],
+     "ssq": 0.0003602002916152777,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 5,
+     "njev": 5,
+     "errors": [
+      0.0021015865506054574,
+      0.0
+     ],
+     "ordinary_integrations": 22,
+     "sensitivity_integrations": 0,
+     "rhs_ordinary": 7214,
+     "rhs_sensitivity": 0,
+     "seconds_median": 0.9630735989994719,
+     "seconds_min": 0.9592531239995878,
+     "seconds_max": 0.9651044069996715,
+     "seconds_all": [
+      0.9651044069996715,
+      0.9630735989994719,
+      0.9635735840001871,
+      0.9608404880000307,
+      0.9592531239995878
+     ],
+     "python_peak_alloc_mb": 0.17525672912597656
+    },
+    "analytic": {
+     "x": [
+      0.0793009786676844,
+      -0.3979400086720376
+     ],
+     "ssq": 0.00036020029161527503,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 5,
+     "njev": 5,
+     "errors": [
+      0.0021015863317257063,
+      0.0
+     ],
+     "ordinary_integrations": 12,
+     "sensitivity_integrations": 10,
+     "rhs_ordinary": 3958,
+     "rhs_sensitivity": 4809,
+     "seconds_median": 1.3381318050005575,
+     "seconds_min": 1.3296530860006897,
+     "seconds_max": 1.343466358999649,
+     "seconds_all": [
+      1.343466358999649,
+      1.339455712999552,
+      1.3355972119998114,
+      1.3296530860006897,
+      1.3381318050005575
+     ],
+     "python_peak_alloc_mb": 0.2064838409423828
+    }
+   },
+   "max_abs_dx": 7.794191680954299e-11,
+   "relative_ssq_diff": 7.374495202870682e-15,
+   "max_relative_se_diff": 1.0414976773917416e-07,
+   "speedup_median": 0.719715050042526
+  },
+  "reversible": {
+   "jacobian_error_at_start": {
+    "step_0.0001": 1.2605075995158314e-07,
+    "step_1e-05": 1.2831962864819638e-07
+   },
+   "jacobian_error_at_truth": {
+    "step_0.0001": 3.5110309949525813e-07,
+    "step_1e-05": 3.48500360126073e-07
+   },
+   "fits": {
+    "fd": {
+     "x": [
+      -0.16994478247704375,
+      -0.2799599667838564
+     ],
+     "ssq": 0.0003725996003707642,
+     "success": true,
+     "status": 2,
+     "message": "`ftol` termination condition is satisfied.",
+     "nfev": 19,
+     "njev": 10,
+     "errors": [
+      1452.5312591246666,
+      1452.531256956748
+     ],
+     "ordinary_integrations": 80,
+     "sensitivity_integrations": 0,
+     "rhs_ordinary": 21910,
+     "rhs_sensitivity": 0,
+     "seconds_median": 2.77822033800021,
+     "seconds_min": 2.7629889919999187,
+     "seconds_max": 2.8433684850006102,
+     "seconds_all": [
+      2.77822033800021,
+      2.7741255950004415,
+      2.8091085259993633,
+      2.8433684850006102,
+      2.7629889919999187
+     ],
+     "python_peak_alloc_mb": 0.35817909240722656
+    },
+    "analytic": {
+     "x": [
+      -0.30196478121587916,
+      -0.15360114056735757
+     ],
+     "ssq": 0.00037259961846814696,
+     "success": true,
+     "status": 2,
+     "message": "`ftol` termination condition is satisfied.",
+     "nfev": 19,
+     "njev": 10,
+     "errors": [
+      11213607.516939273,
+      11213607.51938615
+     ],
+     "ordinary_integrations": 40,
+     "sensitivity_integrations": 20,
+     "rhs_ordinary": 11445,
+     "rhs_sensitivity": 7856,
+     "seconds_median": 2.7562264300004244,
+     "seconds_min": 2.753089472999818,
+     "seconds_max": 2.7827770499998223,
+     "seconds_all": [
+      2.753089472999818,
+      2.7827770499998223,
+      2.753693740000017,
+      2.7605774789999487,
+      2.7562264300004244
+     ],
+     "python_peak_alloc_mb": 0.4003314971923828
+    }
+   },
+   "max_abs_dx": 0.1320199987388354,
+   "relative_ssq_diff": 4.857059087653215e-08,
+   "max_relative_se_diff": 7719.045586406309,
+   "speedup_median": 1.007979717399264
+  },
+  "second_order": {
+   "rejected": "linear projection is rank deficient or near rank change",
+   "fd_fit": {
+    "x": [
+     0.3011178628853019
+    ],
+    "success": true,
+    "nfev": 5,
+    "seconds": 1.4457843740001408,
+    "ordinary_integrations": 22
+   }
+  },
+  "arrhenius_3T": {
+   "jacobian_error_at_start": {
+    "step_0.0001": 1.4469537641946305e-07,
+    "step_1e-05": 6.600202760387424e-08
+   },
+   "jacobian_error_at_truth": {
+    "step_0.0001": 1.7292824894549867e-07,
+    "step_1e-05": 7.65362137590143e-08
+   },
+   "fits": {
+    "fd": {
+     "x": [
+      3.3056739615640254,
+      20027.299975080634
+     ],
+     "ssq": 0.0006504312258066015,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 4,
+     "njev": 4,
+     "errors": [
+      35.66311088993283,
+      45.000481413465636
+     ],
+     "ordinary_integrations": 39,
+     "sensitivity_integrations": 0,
+     "rhs_ordinary": 9938,
+     "rhs_sensitivity": 0,
+     "seconds_median": 1.35924900199916,
+     "seconds_min": 1.3579172580002705,
+     "seconds_max": 1.3690247840004304,
+     "seconds_all": [
+      1.35924900199916,
+      1.3579172580002705,
+      1.3587130790001538,
+      1.3678201530001388,
+      1.3690247840004304
+     ],
+     "python_peak_alloc_mb": 0.29370880126953125
+    },
+    "analytic": {
+     "x": [
+      3.305673957872781,
+      20027.29995326236
+     ],
+     "ssq": 0.0006504312258066057,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 4,
+     "njev": 4,
+     "errors": [
+      35.66308509376517,
+      45.00044726637445
+     ],
+     "ordinary_integrations": 15,
+     "sensitivity_integrations": 12,
+     "rhs_ordinary": 3814,
+     "rhs_sensitivity": 4714,
+     "seconds_median": 1.2354200930003572,
+     "seconds_min": 1.233183156999985,
+     "seconds_max": 1.2401452559997779,
+     "seconds_all": [
+      1.233183156999985,
+      1.2354200930003572,
+      1.2344187669996245,
+      1.2401452559997779,
+      1.2382752539997455
+     ],
+     "python_peak_alloc_mb": 0.2543373107910156
+    }
+   },
+   "max_abs_dx": 2.1818272216478363e-05,
+   "relative_ssq_diff": 6.334210431449894e-15,
+   "max_relative_se_diff": 7.588161306794245e-07,
+   "speedup_median": 1.1002322284544284
+  },
+  "eyring_3T": {
+   "jacobian_error_at_start": {
+    "step_0.0001": 3.251164670556537e-06,
+    "step_1e-05": 9.038710371149425e-08
+   },
+   "jacobian_error_at_truth": {
+    "step_0.0001": 2.2424043382968056e-06,
+    "step_1e-05": 1.083369444047216e-07
+   },
+   "fits": {
+    "fd": {
+     "x": [
+      84093.52999365143,
+      -9.728779424315514
+     ],
+     "ssq": 0.0006502283842401066,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 5,
+     "njev": 5,
+     "errors": [
+      256.90557255559213,
+      0.7382081975527862
+     ],
+     "ordinary_integrations": 48,
+     "sensitivity_integrations": 0,
+     "rhs_ordinary": 8276,
+     "rhs_sensitivity": 0,
+     "seconds_median": 1.1883094060003714,
+     "seconds_min": 1.183139900000242,
+     "seconds_max": 1.1941172569995615,
+     "seconds_all": [
+      1.183139900000242,
+      1.1941172569995615,
+      1.1929239999999481,
+      1.1883094060003714,
+      1.1837979860001724
+     ],
+     "python_peak_alloc_mb": 0.35840797424316406
+    },
+    "analytic": {
+     "x": [
+      84093.540444764,
+      -9.728749355306247
+     ],
+     "ssq": 0.0006502283842389213,
+     "success": true,
+     "status": 1,
+     "message": "`gtol` termination condition is satisfied.",
+     "nfev": 5,
+     "njev": 5,
+     "errors": [
+      256.9082038423843,
+      0.7382157615777738
+     ],
+     "ordinary_integrations": 18,
+     "sensitivity_integrations": 15,
+     "rhs_ordinary": 3048,
+     "rhs_sensitivity": 4017,
+     "seconds_median": 1.068842921000396,
+     "seconds_min": 1.0617613559998063,
+     "seconds_max": 1.069295491000048,
+     "seconds_all": [
+      1.069295491000048,
+      1.0617613559998063,
+      1.0690882819999388,
+      1.068842921000396,
+      1.0636914599999727
+     ],
+     "python_peak_alloc_mb": 0.2951936721801758
+    }
+   },
+   "max_abs_dx": 0.010451112568262033,
+   "relative_ssq_diff": 1.822987528549185e-12,
+   "max_relative_se_diff": 1.0246465716119531e-05,
+   "speedup_median": 1.1117717885881298
+  }
+ }
+}
