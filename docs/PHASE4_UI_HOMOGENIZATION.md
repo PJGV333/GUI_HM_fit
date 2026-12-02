@@ -154,8 +154,14 @@ each module; each folder holds the `snapshot.json` used for the comparison.
 
 ## 9. Test results
 
-Recorded at the end of the phase (single process, `OPENBLAS_NUM_THREADS=1`,
-`OMP_NUM_THREADS=1`, clean tree): see the final commit message / PR description.
+End of the phase, single process, `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`,
+clean tree at `d93f352`:
+
+- Regression suite (`pytest tests`, default markers): **830 passed**, 3 skipped,
+  16 xfailed, 0 failed (5 min 43 s).
+- Scientific acceptance (`-m scientific_acceptance`): **3 failed**, the three known
+  failures, unchanged:
+  `test_spectro_golden_scientific_fit_quality[1-0.0]`, `[2-0.0]`, `[3-0.0015]`.
 
 ## 10. Pending limitations
 
