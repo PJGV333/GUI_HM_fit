@@ -18,7 +18,10 @@ All notable user-visible changes. Versions follow the GitHub releases
   path that performs the same floating-point operations; cases it does not handle use the
   original code unchanged. NMR fits and IRLS refits are about 2.1–2.4× faster and full-refit
   bootstraps reuse exactly identical equilibrium solutions (2.3–2.9× per realization in
-  pilots). Results were bitwise identical in every tested case. Evidence: `docs/NR_PERFORMANCE.md`.
+  pilots). Results were bitwise identical (binary representation) in every tested case. The fast
+  path checks NumPy's private linear-algebra interfaces at import and otherwise uses the original
+  solver; the cache is active only in the thread running the bootstrap. Evidence:
+  `docs/NR_PERFORMANCE.md`.
 
 ### Added
 - NMR fits run a diagnostic Nelder–Mead polish from the reported solution, with the

@@ -13,25 +13,64 @@ from typing import Optional
 from numpy.linalg import LinAlgError
 try:  # private NumPy entry points used by numpy.linalg.solve itself (same LAPACK kernel)
     from numpy.linalg import _umath_linalg as _np_umath_linalg
-    from numpy.linalg._linalg import _raise_linalgerror_singular as _np_raise_singular
-except ImportError:  # pragma: no cover - other NumPy layouts use the reference path only
+except ImportError:  # pragma: no cover - layout without the private module
     _np_umath_linalg = None
+try:
+    from numpy.linalg._linalg import _raise_linalgerror_singular as _np_raise_singular
+except ImportError:  # pragma: no cover
     _np_raise_singular = None
+
+
+def _probe_fast_linalg(umath, raise_singular):
+    """Return the private ``solve1`` gufunc if it behaves exactly as numpy.linalg.solve uses it.
+
+    Checks that it exists, accepts ``signature='dd->d'``, gives the same bytes as
+    ``numpy.linalg.solve`` on non-trivial 2x2 and 3x3 systems, and raises ``LinAlgError``
+    for a singular matrix under the same ``errstate`` handler.  Any failure -> ``None``
+    (the solver then always uses the reference implementation).
+    """
+    try:
+        solve1 = getattr(umath, "solve1", None)
+        if umath is None or raise_singular is None or not callable(solve1) or not callable(raise_singular):
+            return None
+        for a, b in ((onp.array([[3.0, 1.1], [0.7, 2.9]]), onp.array([1.0, -2.0])),
+                     (onp.array([[4.0, 1.0, 0.3], [1.0, 3.0, 0.5], [0.3, 0.5, 2.0]]), onp.array([1.0, 0.1, -0.7]))):
+            with onp.errstate(call=raise_singular, invalid='call', over='ignore', divide='ignore', under='ignore'):
+                got = solve1(a, b, signature='dd->d')
+            want = onp.linalg.solve(a, b)
+            if not (isinstance(got, onp.ndarray) and got.dtype == want.dtype and got.shape == want.shape
+                    and got.tobytes() == want.tobytes()):
+                return None
+        try:
+            with onp.errstate(call=raise_singular, invalid='call', over='ignore', divide='ignore', under='ignore'):
+                solve1(onp.zeros((2, 2)), onp.ones(2), signature='dd->d')
+        except LinAlgError:
+            return solve1
+        return None
+    except Exception:  # incompatible signature or behaviour
+        return None
+
+
+_FAST_SOLVE1 = _probe_fast_linalg(_np_umath_linalg, _np_raise_singular)
 from ..utils.np_backend import xp as np  # backend conmutable (JAX/NumPy)
 from ..utils.noncoop_utils import infer_noncoop_series
 from ..graph.hmgraph import HMGraph
 
 # ------------------------------------------------------------------
 # Exact-key cache of equilibrium solutions, active only inside
-# ``equilibrium_solution_cache()`` (used by full-refit bootstraps, whose replicas share
-# the totals and model and revisit identical constants).  The key is every input that
-# determines the numerical problem, byte for byte; no rounding.  Exceptions are not cached.
+# ``equilibrium_solution_cache()`` and only in the thread that opened it (used by
+# full-refit bootstraps, whose replicas share totals and model and revisit identical
+# constants).  The key is every input that determines the numerical problem, byte for
+# byte, plus the numerical path; no rounding.  Exceptions are not cached.
 import contextlib as _contextlib
 import threading as _threading
 from collections import OrderedDict as _OrderedDict
 
-_CACHE_LOCK = _threading.RLock()
-_ACTIVE_CACHE = None
+_THREAD_STATE = _threading.local()  # .cache: the cache active in this thread, if any
+
+
+def _active_cache():
+    return getattr(_THREAD_STATE, "cache", None)
 
 
 def _array_key(a):
@@ -39,8 +78,16 @@ def _array_key(a):
     return (a.dtype.str, a.shape, a.tobytes())
 
 
+_ENTRY_OVERHEAD = 400  # estimated bytes of Python objects per entry (tuples, bytes header, LRU node)
+
+
 class EquilibriumSolutionCache:
-    """Byte-bounded LRU of (absorbing, all-species) concentration matrices."""
+    """LRU of (absorbing, all-species) concentration matrices for one thread.
+
+    ``max_bytes`` bounds an *estimate* of the cache's own data: stored arrays, keys and
+    per-problem keys plus a fixed per-entry overhead.  It is not a strict limit on the
+    memory of the process.
+    """
 
     def __init__(self, max_bytes=64 * 2**20):
         self.max_bytes = int(max_bytes)
@@ -48,36 +95,52 @@ class EquilibriumSolutionCache:
         self.hits = 0
         self.misses = 0
         self._entries = _OrderedDict()
-        self._problems = {}
+        self._problems = {}  # problem key -> [canonical key, number of entries, estimated bytes]
 
-    def _problem(self, solver):
-        key = (_array_key(solver.ctot), _array_key(solver.modelo), _array_key(solver.nas),
-               float(solver.tol), int(solver.max_iter), float(solver.max_step), int(solver.max_backtrack))
-        return self._problems.setdefault(key, key)  # one stored copy per problem
+    @staticmethod
+    def problem_key(solver):
+        return (_array_key(solver.ctot), _array_key(solver.modelo), _array_key(solver.nas),
+                float(solver.tol), int(solver.max_iter), float(solver.max_step), int(solver.max_backtrack),
+                bool(solver.fast_path and _FAST_SOLVE1 is not None))
 
     def get(self, solver, K_num):
-        key = (self._problem(solver), _array_key(K_num))
-        with _CACHE_LOCK:
-            hit = self._entries.get(key)
-            if hit is None:
-                self.misses += 1
-                return key, None
-            self._entries.move_to_end(key)
-            self.hits += 1
-            return key, hit
+        key = (self.problem_key(solver), _array_key(K_num))
+        hit = self._entries.get(key)
+        if hit is None:
+            self.misses += 1
+            return key, None
+        self._entries.move_to_end(key)
+        self.hits += 1
+        return key, hit
 
     def put(self, key, C, full):
+        if key in self._entries:
+            return
+        problem, k_key = key
         C = onp.array(C, dtype=float, copy=True)
         full = onp.array(full, dtype=float, copy=True)
-        size = C.nbytes + full.nbytes + len(key[1][2]) + 128
-        with _CACHE_LOCK:
-            if key in self._entries or size > self.max_bytes:
-                return
-            self._entries[key] = (C, full, size)
-            self.bytes += size
-            while self.bytes > self.max_bytes:
-                _, (_, _, old) = self._entries.popitem(last=False)
-                self.bytes -= old
+        record = self._problems.get(problem)
+        new_problem = record is None
+        if new_problem:
+            p_bytes = sum(len(part[2]) for part in problem[:3]) + _ENTRY_OVERHEAD
+            record = [problem, 0, p_bytes]
+        size = C.nbytes + full.nbytes + len(k_key[2]) + _ENTRY_OVERHEAD
+        if size + (record[2] if new_problem else 0) > self.max_bytes:
+            return
+        if new_problem:
+            self._problems[problem] = record
+            self.bytes += record[2]
+        record[1] += 1
+        self._entries[(record[0], k_key)] = (C, full, size)
+        self.bytes += size
+        while self.bytes > self.max_bytes and self._entries:
+            (old_problem, _), (_, _, old_size) = self._entries.popitem(last=False)
+            self.bytes -= old_size
+            rec = self._problems[old_problem]
+            rec[1] -= 1
+            if rec[1] == 0:
+                del self._problems[old_problem]
+                self.bytes -= rec[2]
 
     def __len__(self):
         return len(self._entries)
@@ -85,17 +148,19 @@ class EquilibriumSolutionCache:
 
 @_contextlib.contextmanager
 def equilibrium_solution_cache(max_bytes=64 * 2**20):
-    """Activate an exact-key solution cache for the enclosed solves (nesting reuses it)."""
-    global _ACTIVE_CACHE
-    with _CACHE_LOCK:
-        previous = _ACTIVE_CACHE
-        cache = previous if previous is not None else EquilibriumSolutionCache(max_bytes)
-        _ACTIVE_CACHE = cache
+    """Activate an exact-key solution cache for solves made *in this thread*.
+
+    A nested context in the same thread reuses the outer cache; other threads are not
+    affected and get their own cache if they open a context.  The previous state is
+    restored on exit, also after an exception.
+    """
+    previous = _active_cache()
+    cache = previous if previous is not None else EquilibriumSolutionCache(max_bytes)
+    _THREAD_STATE.cache = cache
     try:
         yield cache
     finally:
-        with _CACHE_LOCK:
-            _ACTIVE_CACHE = previous
+        _THREAD_STATE.cache = previous
 
 
 def pinv_cs(A, rcond=1e-12):
@@ -252,7 +317,7 @@ class NewtonRaphson:
     # ------------------ Núcleo NR por corrida ------------------
 
     #: Use the overhead-reduced Newton path (bit-identical on the paths it handles).
-    fast_path = _np_umath_linalg is not None
+    fast_path = _FAST_SOLVE1 is not None
     #: When a list, each solve appends {"path", "iterations", "residual"} (diagnostics/tests).
     solve_log = None
 
@@ -293,7 +358,9 @@ class NewtonRaphson:
             cand = onp.empty(n_comp, dtype=float)
             d_trial = onp.empty(n_comp, dtype=float)
             c_spec_trial = onp.empty(self.nspec, dtype=float)
-            solve1 = _np_umath_linalg.solve1
+            solve1 = _FAST_SOLVE1
+            if solve1 is None:
+                return None
             log, matmul, exp, multiply, subtract, maximum = (
                 onp.log, onp.matmul, onp.exp, onp.multiply, onp.subtract, onp.maximum)
             isfinite, sqrt = math.isfinite, math.sqrt
@@ -534,7 +601,8 @@ class NewtonRaphson:
         if K_num.size != self.nspec:
             raise ValueError(f"K_num tiene tamaño {K_num.size}, pero nspec={self.nspec}.")
 
-        cache = _ACTIVE_CACHE
+        # The cache is bypassed when per-solve diagnostics are requested (they need solves).
+        cache = _active_cache() if self.solve_log is None else None
         cache_key = None
         if cache is not None:
             cache_key, hit = cache.get(self, K_num)
@@ -543,7 +611,9 @@ class NewtonRaphson:
                 c_calculada = full_hit.copy()
                 if self.graph is not None:
                     self.graph.set_last_solution(c_calculada)
-                return np.asarray(C_hit.copy(), dtype=float), np.asarray(c_calculada, dtype=float)
+                # same aliasing as a solve: without non-absorbing species C *is* c_calculada
+                C_out = C_hit.copy() if self.nas.size > 0 else c_calculada
+                return np.asarray(C_out, dtype=float), np.asarray(c_calculada, dtype=float)
 
         nspec = self.nspec
         c_calculada = onp.zeros((self.n_reacciones, nspec), dtype=float)

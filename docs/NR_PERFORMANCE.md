@@ -1,6 +1,6 @@
 # Newton–Raphson: overhead-reduced path and exact solution cache
 
-**Branch:** `perf/nr-fast-path`, derived from `fix/stability-consolidation-phase1-3`. Not merged. The IRLS confirmatory campaign stays suspended at `d43fc7b` and has **not** been run with this code. Mixing its rows with rows from this implementation requires an equivalence and provenance strategy approved by the author (proposal in §6).
+**Status:** integrated into `fix/stability-consolidation-phase1-3` from `perf/nr-fast-path` with the author's approval, after the safety review of §7. Not merged into main. The IRLS confirmatory campaign stays suspended at `d43fc7b` and has **not** been run with this code. Mixing its rows with rows from this implementation requires an equivalence and provenance strategy approved by the author (proposal in §6).
 
 ## 1. Motivation
 
@@ -17,7 +17,7 @@ The solver's cost is NumPy dispatch overhead on 2×2–3×3 systems (`norm`, `al
 
 **The fast path reproduces the reference along the damped-Newton steps accepted by backtracking.** It performs the same floating-point operations in the same order:
 - the same equations, initial point, tolerance, step limit and backtracking;
-- the same LAPACK kernel (`_umath_linalg.solve1`, which `numpy.linalg.solve` itself calls, under the same `errstate`);
+- the same LAPACK kernel (`_umath_linalg.solve1`, which `numpy.linalg.solve` itself calls, under the same `errstate`). These are private NumPy interfaces, so they are checked at import (§7.1);
 - `sqrt(x·x)` in place of `numpy.linalg.norm(x, 2)`, which is how NumPy computes that norm for real 1-D arrays;
 - `clip(c, 1e-300, ∞)` is omitted because it is the identity: concentrations are kept ≥ 1e-14.
 
@@ -28,13 +28,21 @@ The solver's cost is NumPy dispatch overhead on 2×2–3×3 systems (`norm`, `al
 - non-convergence;
 - any exception.
 
-The path can be turned off with `NewtonRaphson.fast_path = False`. If NumPy's private entry points do not exist, it is off automatically.
+The path can be turned off with `NewtonRaphson.fast_path = False`. If NumPy's private entry points are missing or behave differently, it is off automatically (§7.1).
 
 **What it does not change:** balance equations, formulation, tolerances, initial conditions, line search, convergence criteria, fallbacks and outer objectives. No new dependencies (no JAX, Numba or C++).
 
 ## 3. Equivalence (`validation/stage_nr_fast_equivalence.py` → `validation/results/nr_fast/equivalence.json`)
 
-Reference and fast path are compared on the same inputs. Required bitwise identity:
+Reference and fast path are compared on the same inputs.
+
+**Two kinds of equivalence are distinguished in this document:**
+- **Binary identity:** same dtype, shape and bytes of arrays, and the same IEEE-754 bit pattern of scalars, so −0.0 ≠ 0.0.
+- **Numerical equality:** equal values, e.g. `numpy.array_equal`.
+
+Everything claimed "bitwise" here is binary identity. The first version of the harnesses (results of §§3 and 5) compared numerical equality. In these outputs that coincides with binary identity, because concentrations are positive or +0.0 from underflow, never −0.0, and NaN only occurs in exceptions. Even so, the comparison was redone in binary (§7.3).
+
+Required binary identity:
 - absorbing-species and all-species concentration matrices;
 - final balance-residual norm and iteration count per point;
 - exception type and message;
@@ -74,11 +82,13 @@ The equilibrium solution depends only on the problem and the constants, not on t
 
 The problem part of the key is stored once per problem.
 
-**Behaviour:**
-- Hits return copies and update `graph.set_last_solution` with the same aliasing as a real solve.
+**Behaviour** (after the review of §7.2):
+- Hits return copies and update `graph.set_last_solution` with the same aliasing as a real solve. With no non-absorbing species, the absorbing matrix *is* the full matrix, as in a solve.
 - Exceptions are not cached.
-- LRU bounded at 64 MB (≈ 2.2 KB per entry for 12 points and 4 species); thread-safe lock.
-- Inactive outside the context.
+- The cache is active only in the thread that opened the context.
+- It is bypassed when per-solve diagnostics are on.
+- The key includes the numerical path (fast or reference).
+- LRU limited by an **estimate** of the cache's own data: entries, problem keys and a fixed per-entry overhead; 64 MB by default, ≈ 2.2 KB per entry for 12 points and 4 species. It is not a strict limit on the memory of the process.
 
 Tests in `tests/test_nr_solution_cache.py`:
 - identity, including new instances;
@@ -131,10 +141,73 @@ Setup:
 - Full suite (`OPENBLAS/OMP_NUM_THREADS=1`): **827 passed, 0 failed, 3 skipped, 8 deselected, 16 xfail** (the same 16, no unexpected passes). 5 min 55 s, against 16–22 min earlier on a loaded machine.
 - Scientific acceptance run separately: the **3 known failures** remain, threshold unchanged.
 
-## 6. Decision and proposals for the author
+## 6. Decision
 
-- **Proposed for integration** into the consolidation branch: fast path on by default, plus the cache limited to `bootstrap_full_refit`. Both are bitwise identical on everything tested and keep the estimator.
-- **IRLS campaign:** at about 2.3–3× per realization, the remaining work (≈ 155 CPU-h counted by `seconds`) would fall to an estimated ~55–65 CPU-h. Continuing with this code needs the author's authorization and one of these:
-  1. **Equivalence before mixing:** re-run with the new code, in a new directory and from a frozen worktree of the new commit, a pre-fixed sample of already completed realizations (e.g. reps 0–4 of each cell, 30 realizations). Require byte-for-byte identity of the `methods` records (excluding `seconds`), then document an amendment that admits both provenances. If any record differs, do not mix.
-  2. **Restart:** run the whole campaign with the new code in a new directory, keeping the existing 250 realizations as a non-confirmatory record.
-- **Not proposed now:** vectorizing points or warm-starting (they change rounding, so they are not bitwise identical), Numba/JAX/C++, or more workers on this machine.
+- **Integrated** into the consolidation branch, with the author's approval and after the review of §7:
+  - fast path on by default;
+  - cache limited to `bootstrap_full_refit`, without widening its scope.
+- **IRLS campaign:** stays suspended. With this code the remaining work (≈ 155 CPU-h counted by `seconds`) would fall to about 55–65 CPU-h.
+- **Cross-provenance equivalence procedure:** prepared and fixed, not run: `IRLS_PROVENANCE_EQUIVALENCE.md`.
+- **Not proposed:** vectorizing points or warm-starting (they change rounding), Numba, JAX or C++, or more workers on this machine.
+
+## 7. Safety review before integration (author's conditions)
+
+### 7.1 NumPy compatibility
+
+`_probe_fast_linalg` runs at import. It only enables the fast path if all of the following hold:
+- `_umath_linalg.solve1` and `_raise_linalgerror_singular` exist;
+- `solve1` accepts `signature='dd->d'`;
+- it returns the same bytes as `numpy.linalg.solve` on 2×2 and 3×3 systems;
+- it raises `LinAlgError` for a singular matrix under the same `errstate`.
+
+Otherwise `_FAST_SOLVE1 = None` and every solve uses the reference implementation. No new dependencies.
+
+Tests (`tests/test_nr_fast_path.py`):
+- missing module, missing function, missing handler, no `signature` keyword, wrong values, and no error on singular systems: all rejected;
+- the real interfaces are accepted;
+- with the interfaces unavailable, solves go through the reference and are identical in binary.
+
+### 7.2 Cache scope and safety
+
+The original design had a process-wide active cache: a bootstrap in one thread would have activated it for another thread's solves. Results would still have been identical, but the scope was not limited.
+
+It is now thread-local (`threading.local`):
+- each context is visible only in the thread that opens it;
+- a nested context in the same thread reuses the outer cache;
+- state is restored on exit, also after an exception.
+
+HM fit runs each bootstrap's replicas in the thread that calls `bootstrap_full_refit`. That holds in the GUI and the campaign (one process per worker), so the scope covers exactly the bootstrap.
+
+Memory accounting now includes the per-problem keys and a fixed overhead per entry, and drops a problem when its last entry is evicted.
+
+New tests (`tests/test_nr_solution_cache.py`, 14 tests):
+- concurrent contexts in two threads, opened at the same time, isolated;
+- nested contexts, and restoration after an exception (also nested);
+- an ordinary fit in another thread is unaffected;
+- invalidation for one ulp in the totals, tolerance, iterations, step, backtracking, non-absorbing species, model setting, in-place change of `ctot`, and the numerical path;
+- diagnostics kept (the cache is bypassed);
+- aliasing without non-absorbing species;
+- accounting consistency and eviction of problems;
+- the campaign's whole bootstrap identical in binary with and without the cache.
+
+### 7.3 Final equivalence and benchmark
+
+**Estimator unchanged.** Neither the fast path nor the cache touches:
+- the estimator, tolerances, initial conditions, stop states or objective functions;
+- the original solver (`_solve_single_nr_reference`).
+
+**Binary equivalence:** the fast path's operations did not change in this review; only the interface lookup and the comparison did. So the 53 826-point run was not repeated. A reduced run with binary comparison was done instead (`equivalence_binary_n40.json`):
+- 43 groups, 1839 vectors and 18 999 points;
+- 325 points through the reference fallback and 315 exceptions;
+- **0 differences**.
+
+**Benchmark after the corrections** (`benchmark_quick_after_safety.json`, `combined_bootstrap_pilot_after_safety.txt`; binary comparison of every output except timing fields, **no differences**):
+
+| Workload | Speedup |
+|---|---:|
+| Solver | 2.57× / 2.52× |
+| NMR IRLS fits | 2.29× / 2.38× |
+| IRLS replicas | 2.21× / 2.36× |
+| Bootstrap realization with cache, p11 / p12 | 2.76× / 2.34× |
+
+The advantages are preserved.

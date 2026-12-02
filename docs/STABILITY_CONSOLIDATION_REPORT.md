@@ -54,6 +54,23 @@ Seguimiento operativo y órdenes de reanudación: `CONSOLIDATION_RESUME.md`.
 
 **Literatura.** `validation.literature_benchmark run`: 2 reproducidos, 4 parciales, 3 no reproducidos, 1 no soportado (sin cambio respecto al histórico; configuración sin `weights_mode`, es decir IRLS histórico). Nuevo diagnóstico `validation/stage_literature_unit_weights.py` → `validation/results/literature/unit_weights.json`: la misma comparación preregistrada por la ruta productiva con `weights_mode='unit'` (valor por defecto de proyectos nuevos) da **8 reproducidos**, 1 no reproducido (`r09a-qx-dil`, RMS +7.2 %, igual al cálculo independiente) y 1 no soportado. Fijado en `tests/test_literature_unit_weights.py` (9 pruebas). Criterios, referencias y baselines no se tocaron.
 
+### Campaña IRLS suspendida y optimización Newton–Raphson integrada
+
+**Campaña.** Suspendida a petición del autor el 2026-12-02 13:30, con 250/1500 realizaciones (16.7 %) y 36.6 h-CPU consumidas, integridad verificada y worktree `d43fc7b` intacto. No se ha consultado ningún resultado estadístico. Todo el dictamen sobre full-refit IRLS queda **pendiente**: la capacidad sigue siendo experimental y está bloqueada en Errors.
+
+**Rendimiento** (`NR_PERFORMANCE.md`). El solver de equilibrio ocupaba ~92 % del tiempo de los ajustes RMN. Se integró desde `perf/nr-fast-path`:
+- un camino rápido que realiza las mismas operaciones de punto flotante;
+- una caché exacta de soluciones limitada a `bootstrap_full_refit` y al hilo que la abre.
+
+Garantías:
+- el solver original se conserva y resuelve todo lo que el camino rápido no cubre;
+- las interfaces privadas de NumPy se verifican al importar y, si fallan, se usa el original;
+- sin dependencias nuevas.
+
+Identidad binaria en todo lo ensayado (53 826 puntos y una repetición binaria de 18 999), y salidas completas idénticas en binario en todos los benchmarks. Ganancias: ajustes RMN 2.1–2.4×, réplicas IRLS 2.2–2.4×, realizaciones bootstrap 2.3–2.8×; sin ventaja en UV-Vis 1:1, donde el solver no domina.
+
+**Pendiente:** un procedimiento de equivalencia entre procedencias, preparado y sin ejecutar (`IRLS_PROVENANCE_EQUIVALENCE.md`), condiciona cualquier uso del código nuevo en la campaña.
+
 ### Clasificación final de los 16 xfail (todos estrictos; ninguno retirado ni añadido)
 
 | xfail | Clasificación | Evidencia |

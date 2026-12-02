@@ -1,9 +1,11 @@
-"""Overhead-reduced Newton-Raphson path: bitwise identity with the reference solver.
+"""Overhead-reduced Newton-Raphson path: binary identity with the reference solver.
 
-Identity is required on the tested inputs (validation/stage_nr_fast_equivalence.py runs
-the larger set); it is evidence, not a proof for every input.  Paths the fast solver does
-not handle (Gauss-Newton fallback, singular Jacobian, non-convergence, non-finite values)
-must reproduce the reference exactly because the reference re-solves those points.
+Identity means the same dtype, shape and bytes of every returned array (and the same
+IEEE-754 bits for scalars), not numerical closeness.  It is required on the tested inputs
+(validation/stage_nr_fast_equivalence.py runs the larger set); it is evidence, not a
+proof for every input.  Paths the fast solver does not handle (Gauss-Newton fallback,
+singular Jacobian, non-convergence, non-finite values) reproduce the reference exactly
+because the reference re-solves those points.
 """
 import numpy as np
 import pytest
@@ -12,8 +14,16 @@ from hmfit_core.solvers import NewtonRaphson
 from hmfit_core.solvers import nr_conc
 from validation import stage_nr_fast_equivalence as eq
 
+TOT = np.column_stack([np.full(6, 1e-3), np.linspace(0, 3e-3, 6)])
+M12 = np.asarray(eq.M12, float).T
 
-def test_fast_path_is_default():
+
+def _bits(a, b):
+    return all(eq.same_bits(x, y) for x, y in zip(a, b))
+
+
+def test_fast_path_enabled_when_numpy_is_compatible():
+    assert nr_conc._FAST_SOLVE1 is not None
     assert NewtonRaphson.fast_path is True
 
 
@@ -25,25 +35,62 @@ def test_bitwise_identity_on_reduced_case_set():
     assert any(r["exceptions"] for r in rows)
 
 
+def test_same_bits_is_binary_not_numerical():
+    assert not eq.same_bits(np.array([0.0]), np.array([-0.0]))
+    assert not eq.same_bits(0.0, -0.0)
+    assert not eq.same_bits(np.array([1.0]), np.array([1.0], dtype=np.float32))
+    assert eq.same_bits(np.array([np.nan]), np.array([np.nan]))
+
+
+class _Umath:
+    def __init__(self, solve1):
+        self.solve1 = solve1
+
+
+def _good_solve1(a, b, signature):
+    return np.linalg.solve(a, b)
+
+
+@pytest.mark.parametrize("umath,raiser", [
+    (None, nr_conc._np_raise_singular),                                   # private module absent
+    (object(), nr_conc._np_raise_singular),                               # no solve1
+    (nr_conc._np_umath_linalg, None),                                     # no singular handler
+    (_Umath(lambda a, b: np.linalg.solve(a, b)), nr_conc._np_raise_singular),  # no 'signature' keyword
+    (_Umath(lambda a, b, signature: np.zeros_like(b)), nr_conc._np_raise_singular),  # wrong values
+    (_Umath(lambda a, b, signature: np.linalg.lstsq(a, b, rcond=None)[0]), nr_conc._np_raise_singular),  # no error when singular
+])
+def test_probe_rejects_absent_or_incompatible_interfaces(umath, raiser):
+    assert nr_conc._probe_fast_linalg(umath, raiser) is None
+
+
+def test_probe_accepts_the_real_interfaces():
+    assert nr_conc._probe_fast_linalg(nr_conc._np_umath_linalg, nr_conc._np_raise_singular) is not None
+
+
+def test_unavailable_interfaces_use_reference_solver(monkeypatch):
+    k = np.array([3.5, 6.5])
+    ref = NewtonRaphson(TOT, M12, nas=[1]); ref.fast_path = False
+    want = ref.concentraciones(k)
+    monkeypatch.setattr(nr_conc, "_FAST_SOLVE1", None)
+    s = NewtonRaphson(TOT, M12, nas=[1]); s.fast_path = True; s.solve_log = []
+    got = s.concentraciones(k)
+    assert _bits(want, got) and {x["path"] for x in s.solve_log} == {"reference"}
+
+
 def test_singular_jacobian_falls_back_to_reference(monkeypatch):
-    totals = np.column_stack([np.full(6, 1e-3), np.linspace(0, 3e-3, 6)])
-    model = np.asarray(eq.M12, float).T
-    ref = NewtonRaphson(totals, model, nas=[1]); ref.fast_path = False
+    ref = NewtonRaphson(TOT, M12, nas=[1]); ref.fast_path = False
     want = ref.concentraciones(np.array([3.5, 6.5]))
 
-    class Failing:
-        @staticmethod
-        def solve1(*a, **k):
-            raise np.linalg.LinAlgError("Singular matrix")
+    def failing(*a, **k):
+        raise np.linalg.LinAlgError("Singular matrix")
 
-    monkeypatch.setattr(nr_conc, "_np_umath_linalg", Failing)
-    fast = NewtonRaphson(totals, model, nas=[1]); fast.solve_log = []
+    monkeypatch.setattr(nr_conc, "_FAST_SOLVE1", failing)
+    fast = NewtonRaphson(TOT, M12, nas=[1]); fast.solve_log = []
     got = fast.concentraciones(np.array([3.5, 6.5]))
     # points already converged at the start never call the linear solver
     assert all(x["path"] == "reference" for x in fast.solve_log if x["iterations"] > 0)
     assert any(x["path"] == "reference" for x in fast.solve_log)
-    for a, b in zip(want, got):
-        assert np.array_equal(a, b)
+    assert _bits(want, got)
 
 
 @pytest.mark.parametrize("k", [np.inf, np.nan, 400.0])

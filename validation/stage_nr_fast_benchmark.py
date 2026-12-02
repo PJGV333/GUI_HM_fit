@@ -15,6 +15,7 @@ import contextlib
 import io
 import json
 import statistics
+import struct
 import tempfile
 import time
 from pathlib import Path
@@ -27,7 +28,8 @@ TIMING_KEYS = ("time", "timing", "seconds", "elapsed", "stage_times", "perf")
 
 
 def diff_paths(a, b, path="", out=None, limit=20):
-    """Paths where a and b differ (bitwise for floats; NaN equals NaN)."""
+    """Paths where a and b differ in their binary representation (arrays: dtype, shape and
+    bytes; floats: IEEE-754 bit pattern, so -0.0 != 0.0 and NaN payloads count)."""
     out = [] if out is None else out
     if len(out) >= limit:
         return out
@@ -51,16 +53,13 @@ def diff_paths(a, b, path="", out=None, limit=20):
         x, y = np.asarray(a), np.asarray(b)
         if x.shape != y.shape or x.dtype != y.dtype:
             out.append(f"{path} (shape/dtype)")
-        elif x.dtype.kind in "fc":
-            if not np.array_equal(x, y, equal_nan=True):
-                out.append(path)
         elif x.dtype == object:
             diff_paths(x.tolist(), y.tolist(), path, out, limit)
-        elif not np.array_equal(x, y):
+        elif x.tobytes() != y.tobytes():
             out.append(path)
         return out
-    if isinstance(a, float) and isinstance(b, float):
-        if not (a == b or (a != a and b != b)):
+    if isinstance(a, float) or isinstance(b, float):
+        if type(a) is not type(b) or struct.pack("<d", a) != struct.pack("<d", b):
             out.append(path)
         return out
     if callable(a) or callable(b):
@@ -201,9 +200,13 @@ def _summary(name, out):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
+    ap.add_argument("--quick", action="store_true", help="solver, one 1:2 IRLS fit and IRLS replicas only")
     a = ap.parse_args(argv)
+    quick = ("solver 1:1", "solver 1:2", "NMR fit p12-hetero irls", "IRLS refit replicas", "NMR fit p11-hetero irls")
     rows = []
     for name, fn, rep in workloads():
+        if a.quick and not name.startswith(quick):
+            continue
         r, outs = timed_pair(fn, rep)
         r.update(name=name, headline=_summary(name, outs))
         rows.append(r)

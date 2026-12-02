@@ -2,7 +2,7 @@
 
 For every case the same ``NewtonRaphson`` problem is solved twice, with
 ``fast_path=False`` (reference) and ``fast_path=True``, and the following must be
-*bitwise* identical: free and complex concentrations (both returned arrays), the final
+*bitwise* identical (dtype, shape and bytes of arrays; IEEE-754 bit pattern of floats): free and complex concentrations (both returned arrays), the final
 balance-residual norm and iteration count of every titration point, the exception type
 and message, and whether the point needed the reference fallback.  The balance residual
 relative to the totals is also recorded.  Identity on these inputs is evidence, not a
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import struct
 import time
 
 import numpy as np
@@ -80,6 +81,16 @@ def cases(n_k: int, rng: np.random.Generator):
     return out
 
 
+def same_bits(a, b) -> bool:
+    """Binary identity: dtype, shape and bytes for arrays; IEEE-754 bit pattern for floats."""
+    if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
+        a, b = np.asarray(a), np.asarray(b)
+        return a.dtype == b.dtype and a.shape == b.shape and a.tobytes() == b.tobytes()
+    if isinstance(a, float) or isinstance(b, float):
+        return type(a) is type(b) and struct.pack("<d", a) == struct.pack("<d", b)
+    return a == b
+
+
 def _run(solver, k):
     solver.solve_log = []
     try:
@@ -107,12 +118,12 @@ def compare_case(name, model, setting, totals, ks):
         t0 = time.perf_counter(); b, lb = _run(fast, k); t_fast += time.perf_counter() - t0
         same = a[0] == b[0]
         if same and a[0] == "ok":
-            same = np.array_equal(a[1], b[1]) and np.array_equal(a[2], b[2]) and a[1].dtype == b[1].dtype
+            same = same_bits(a[1], b[1]) and same_bits(a[2], b[2])
         elif same:
             same = a[1:] == b[1:]
         # per-point trace up to the first exception: iterations and residual bitwise equal
         same = same and len(la) == len(lb) and all(
-            x["iterations"] == y["iterations"] and x["residual"] == y["residual"] for x, y in zip(la, lb))
+            x["iterations"] == y["iterations"] and same_bits(x["residual"], y["residual"]) for x, y in zip(la, lb))
         if not same:
             row["mismatch"] += 1
             row["first_mismatch"] = row["first_mismatch"] or {"k": np.asarray(k).tolist()}

@@ -35,9 +35,11 @@ nohup .venv/bin/python -m validation.irls_campaign_budget_watch $R/raw $R/run.lo
 
 Detener de forma ordenada: matar primero el vigilante y después `kill -TERM -<PGID>`; verificar con `ps -eo pid,pgid,args | awk '$2==<PGID>'`. El vigilante solo lee recuentos y `seconds`.
 
-## Rama experimental `perf/nr-fast-path` (rendimiento Newton–Raphson)
+## Optimización Newton–Raphson (integrada)
 
-Camino rápido de Newton–Raphson bit a bit idéntico en lo ensayado y caché exacta limitada a `bootstrap_full_refit`; informe y propuesta en `NR_PERFORMANCE.md`. No fusionada. La campaña IRLS sigue suspendida con `d43fc7b`; no reanudar con el código nuevo ni combinar filas sin la estrategia de equivalencia aprobada por el autor (§6 de ese informe).
+Camino rápido de Newton–Raphson y caché exacta limitada a bootstrap, integrados desde `perf/nr-fast-path` tras la revisión de seguridad (`NR_PERFORMANCE.md` §7). La campaña IRLS sigue **suspendida** con `d43fc7b`.
+
+Hay un procedimiento de equivalencia entre procedencias preparado y sin ejecutar: `IRLS_PROVENANCE_EQUIVALENCE.md`. Sus comandos usan `INT` = el commit integrado indicado en «Checkpoints». No ejecutarlo, no combinar filas, no reanudar y no cambiar el preregistro sin autorización del autor.
 
 ## Hecho en esta campaña
 
