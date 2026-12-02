@@ -40,3 +40,5 @@ nmr_configT4.json
 hmfit_crash.log
 # Unreferenced local NMR config (hmfit_confignmrT2.json stays tracked: default input of tools/run_nmr_from_json.py)
 nmr_configT3.json
+validation/results/irls_campaign/raw/
+validation/results/irls_campaign/run.log

@@ -1,0 +1,790 @@
+{
+ "lin_3.5_6.5_2sig (campaign)": {
+  "truth": [
+   3.5,
+   6.5
+  ],
+  "summary": {
+   "powell_reported_success": 10,
+   "n": 10,
+   "maxfev_exhausted": 0,
+   "false_success_gap>1e-4": 3,
+   "median_gap": 9.337844442125487e-08,
+   "max_dx": 0.06399892501393856,
+   "median_dx": 0.00016704438511472297
+  },
+  "rows": [
+   {
+    "seed": 0,
+    "powell_nfev": 120,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.545665675683626,
+     6.534522915299231
+    ],
+    "powell_f": 0.0015177444204108987,
+    "ref_x": [
+     3.5456325315428523,
+     6.534506088284063
+    ],
+    "ref_f": 0.0015177444086129752,
+    "relative_gap": 7.77332687107446e-09,
+    "max_abs_dx": 3.314414077371097e-05
+   },
+   {
+    "seed": 1,
+    "powell_nfev": 117,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.373353450938248,
+     6.349927169599783
+    ],
+    "powell_f": 0.0010982624768604515,
+    "ref_x": [
+     3.373346109807299,
+     6.349923728029783
+    ],
+    "ref_f": 0.0010982624761511895,
+    "relative_gap": 6.458038548373679e-10,
+    "max_abs_dx": 7.341130948912422e-06
+   },
+   {
+    "seed": 2,
+    "powell_nfev": 115,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.2987492949003365,
+     6.330168685040938
+    ],
+    "powell_f": 0.0014242337968221428,
+    "ref_x": [
+     3.298583185661509,
+     6.330078915518956
+    ],
+    "ref_f": 0.0014242336425080721,
+    "relative_gap": 1.0834884522914479e-07,
+    "max_abs_dx": 0.00016610923882742767
+   },
+   {
+    "seed": 3,
+    "powell_nfev": 117,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.299710830508041,
+     6.358393032027716
+    ],
+    "powell_f": 0.0016242013635813452,
+    "ref_x": [
+     3.2989058196254426,
+     6.357937094521731
+    ],
+    "ref_f": 0.001624199149021763,
+    "relative_gap": 1.3634778612825471e-06,
+    "max_abs_dx": 0.0008050108825985447
+   },
+   {
+    "seed": 4,
+    "powell_nfev": 121,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.555556267881943,
+     6.504684747902154
+    ],
+    "powell_f": 0.001697722721669975,
+    "ref_x": [
+     3.5555667600089604,
+     6.504686787579741
+    ],
+    "ref_f": 0.0016977227184383672,
+    "relative_gap": 1.9034955833774347e-09,
+    "max_abs_dx": 1.049212701742519e-05
+   },
+   {
+    "seed": 5,
+    "powell_nfev": 120,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.4855072310416424,
+     6.488749882616462
+    ],
+    "powell_f": 0.0016148077838794644,
+    "ref_x": [
+     3.485415999233528,
+     6.48870322988558
+    ],
+    "ref_f": 0.0016148077125848759,
+    "relative_gap": 4.415051280126647e-08,
+    "max_abs_dx": 9.123180811432263e-05
+   },
+   {
+    "seed": 6,
+    "powell_nfev": 64,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.819155428911954,
+     6.801183599690024
+    ],
+    "powell_f": 0.0018535930523367748,
+    "ref_x": [
+     3.8831543539258924,
+     6.862181428771697
+    ],
+    "ref_f": 0.0018513392346199773,
+    "relative_gap": 0.0012173985591896752,
+    "max_abs_dx": 0.06399892501393856
+   },
+   {
+    "seed": 7,
+    "powell_nfev": 1390,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.411315669579115,
+     6.4486935027508
+    ],
+    "powell_f": 0.0012772057933798555,
+    "ref_x": [
+     3.3612014807019195,
+     6.401653487447005
+    ],
+    "ref_f": 0.001273384716428959,
+    "relative_gap": 0.00300072468406265,
+    "max_abs_dx": 0.05011418887719543
+   },
+   {
+    "seed": 8,
+    "powell_nfev": 901,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.5354585936084293,
+     6.566222101254777
+    ],
+    "powell_f": 0.0013476999024834842,
+    "ref_x": [
+     3.5434511957572674,
+     6.5777814625525
+    ],
+    "ref_f": 0.0013462579591155622,
+    "relative_gap": 0.0010710750923763612,
+    "max_abs_dx": 0.011559361297723392
+   },
+   {
+    "seed": 9,
+    "powell_nfev": 117,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.4870380803332575,
+     6.476881483273853
+    ],
+    "powell_f": 0.0017113136869420583,
+    "ref_x": [
+     3.4868701008018554,
+     6.476777495596654
+    ],
+    "ref_f": 0.0017113135527613106,
+    "relative_gap": 7.840804361336495e-08,
+    "max_abs_dx": 0.00016797953140201827
+   }
+  ]
+ },
+ "geom_3.5_6.0_3sig": {
+  "truth": [
+   3.5,
+   6.0
+  ],
+  "summary": {
+   "powell_reported_success": 0,
+   "n": 10,
+   "maxfev_exhausted": 10,
+   "false_success_gap>1e-4": 0,
+   "median_gap": 0.01846052116996899,
+   "max_dx": 0.027756868582819116,
+   "median_dx": 0.024229858991949627
+  },
+  "rows": [
+   {
+    "seed": 0,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.5212247480594616,
+     6.02509839383863
+    ],
+    "powell_f": 0.0015359213666885092,
+    "ref_x": [
+     3.5105260335051773,
+     6.001238406028362
+    ],
+    "ref_f": 0.0014992649513825486,
+    "relative_gap": 0.024449591296159978,
+    "max_abs_dx": 0.023859987810268102
+   },
+   {
+    "seed": 1,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.4965468591923754,
+     6.019192249801778
+    ],
+    "powell_f": 0.0016121773429268443,
+    "ref_x": [
+     3.483808101344594,
+     5.991964039618804
+    ],
+    "ref_f": 0.0015682372817168522,
+    "relative_gap": 0.028018758208507855,
+    "max_abs_dx": 0.027228210182974166
+   },
+   {
+    "seed": 2,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.522008773033467,
+     6.038410844396902
+    ],
+    "powell_f": 0.0018014323128991367,
+    "ref_x": [
+     3.509138936057748,
+     6.012775214522278
+    ],
+    "ref_f": 0.0017702150256039058,
+    "relative_gap": 0.017634743149116172,
+    "max_abs_dx": 0.025635629874623866
+   },
+   {
+    "seed": 3,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.5009079315095213,
+     6.008687374524384
+    ],
+    "powell_f": 0.001942118911279437,
+    "ref_x": [
+     3.4934844508146865,
+     5.988540522951203
+    ],
+    "ref_f": 0.001915156500666793,
+    "relative_gap": 0.01407843724690716,
+    "max_abs_dx": 0.0201468515731813
+   },
+   {
+    "seed": 4,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.5215420113929894,
+     6.03230910056327
+    ],
+    "powell_f": 0.0019499014629902193,
+    "ref_x": [
+     3.509294325776018,
+     6.006704606477209
+    ],
+    "ref_f": 0.0019198838237787761,
+    "relative_gap": 0.01563513314694287,
+    "max_abs_dx": 0.025604494086061358
+   },
+   {
+    "seed": 5,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.487768604773494,
+     6.004261994584359
+    ],
+    "powell_f": 0.0015689762055275175,
+    "ref_x": [
+     3.4751647565070156,
+     5.97650512600154
+    ],
+    "ref_f": 0.0015224879058602407,
+    "relative_gap": 0.030534429527050877,
+    "max_abs_dx": 0.027756868582819116
+   },
+   {
+    "seed": 6,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.522749852238692,
+     6.040297300888962
+    ],
+    "powell_f": 0.0016958494410033874,
+    "ref_x": [
+     3.512404229381106,
+     6.017321147560526
+    ],
+    "ref_f": 0.0016637616363034283,
+    "relative_gap": 0.01928629919082181,
+    "max_abs_dx": 0.022976153328436055
+   },
+   {
+    "seed": 7,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.5324502851231054,
+     6.042934903232539
+    ],
+    "powell_f": 0.0014174392802882233,
+    "ref_x": [
+     3.520284349214488,
+     6.018335173058908
+    ],
+    "ref_f": 0.0013803961677698881,
+    "relative_gap": 0.026835131379841837,
+    "max_abs_dx": 0.02459973017363115
+   },
+   {
+    "seed": 8,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.4970895295391182,
+     6.02331555116174
+    ],
+    "powell_f": 0.0020659061614724306,
+    "ref_x": [
+     3.487052466324603,
+     5.9999094109222355
+    ],
+    "ref_f": 0.002036837179894365,
+    "relative_gap": 0.01427162753361233,
+    "max_abs_dx": 0.023406140239504047
+   },
+   {
+    "seed": 9,
+    "powell_nfev": 2000,
+    "powell_success": false,
+    "powell_message": "Maximum number of function evaluations has been exceeded.",
+    "powell_x": [
+     3.551595558254244,
+     6.080010007478573
+    ],
+    "powell_f": 0.0018909449064067009,
+    "ref_x": [
+     3.5410778080329237,
+     6.0579948496332445
+    ],
+    "ref_f": 0.0018666301016308777,
+    "relative_gap": 0.013026043432268208,
+    "max_abs_dx": 0.02201515784532848
+   }
+  ]
+ },
+ "lin_3.5_6.0_2sig_20mM": {
+  "truth": [
+   3.5,
+   6.0
+  ],
+  "summary": {
+   "powell_reported_success": 10,
+   "n": 10,
+   "maxfev_exhausted": 0,
+   "false_success_gap>1e-4": 9,
+   "median_gap": 0.01595187940919096,
+   "max_dx": 12.014419809580332,
+   "median_dx": 0.6185352313965424
+  },
+  "rows": [
+   {
+    "seed": 0,
+    "powell_nfev": 77,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.741165548769389,
+     6.299710461216925
+    ],
+    "powell_f": 0.001542108624043776,
+    "ref_x": [
+     2.975394511495037,
+     4.933913818778949
+    ],
+    "ref_f": 0.001503137824661378,
+    "relative_gap": 0.025926298136484727,
+    "max_abs_dx": 1.3657966424379762
+   },
+   {
+    "seed": 1,
+    "powell_nfev": 73,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.748947795277259,
+     6.299793750802501
+    ],
+    "powell_f": 0.0015295048481842673,
+    "ref_x": [
+     3.5716951164667057,
+     6.077234116691569
+    ],
+    "ref_f": 0.0015243127372777325,
+    "relative_gap": 0.0034061979405928255,
+    "max_abs_dx": 0.22255963411093216
+   },
+   {
+    "seed": 2,
+    "powell_nfev": 78,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.743497595543003,
+     6.30007330017492
+    ],
+    "powell_f": 0.0018543075970063245,
+    "ref_x": [
+     3.825070267215883,
+     6.396933860728955
+    ],
+    "ref_f": 0.0018535341460159168,
+    "relative_gap": 0.00041728445740818465,
+    "max_abs_dx": 0.09686056055403558
+   },
+   {
+    "seed": 3,
+    "powell_nfev": 75,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.7537193799034205,
+     6.299978621303926
+    ],
+    "powell_f": 0.001705125929642401,
+    "ref_x": [
+     3.7409792982188765,
+     6.284713444011112
+    ],
+    "ref_f": 0.0017050932005066627,
+    "relative_gap": 1.919492478696938e-05,
+    "max_abs_dx": 0.015265177292813625
+   },
+   {
+    "seed": 4,
+    "powell_nfev": 71,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.7721070002561214,
+     6.2990607429398
+    ],
+    "powell_f": 0.001794895107975425,
+    "ref_x": [
+     2.9337666226972314,
+     4.596149583421134
+    ],
+    "ref_f": 0.0016196174761785975,
+    "relative_gap": 0.10822162292937576,
+    "max_abs_dx": 1.7029111595186661
+   },
+   {
+    "seed": 5,
+    "powell_nfev": 79,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.7266800826732607,
+     6.299717213933391
+    ],
+    "powell_f": 0.001572957491994027,
+    "ref_x": [
+     3.4903989004108587,
+     5.99988838183779
+    ],
+    "ref_f": 0.0015636110683114161,
+    "relative_gap": 0.005977460681897195,
+    "max_abs_dx": 0.29982883209560107
+   },
+   {
+    "seed": 6,
+    "powell_nfev": 78,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.730638598625535,
+     6.299422641289855
+    ],
+    "powell_f": 0.0020559262735879357,
+    "ref_x": [
+     2.838328991595805,
+     -4.591969817172165
+    ],
+    "ref_f": 0.0019380234278511053,
+    "relative_gap": 0.0608366462667389,
+    "max_abs_dx": 10.89139245846202
+   },
+   {
+    "seed": 7,
+    "powell_nfev": 74,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.7338538597553104,
+     6.300033863901803
+    ],
+    "powell_f": 0.0014820147814529475,
+    "ref_x": [
+     3.7777797297785987,
+     6.352570571970782
+    ],
+    "ref_f": 0.0014817740037323948,
+    "relative_gap": 0.00016249287674519053,
+    "max_abs_dx": 0.05253670806897848
+   },
+   {
+    "seed": 8,
+    "powell_nfev": 74,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.7287066478433846,
+     6.300420055163638
+    ],
+    "powell_f": 0.0015290430218543292,
+    "ref_x": [
+     4.5858299982920885,
+     7.237661685861122
+    ],
+    "ref_f": 0.0014794017563173167,
+    "relative_gap": 0.033554959175244425,
+    "max_abs_dx": 0.9372416306974838
+   },
+   {
+    "seed": 9,
+    "powell_nfev": 313,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     4.570450583549814,
+     7.215110549380213
+    ],
+    "powell_f": 0.0023886343963548285,
+    "ref_x": [
+     2.857673100022452,
+     -4.799309260200118
+    ],
+    "ref_f": 0.0017140072189616702,
+    "relative_gap": 0.3935964620976573,
+    "max_abs_dx": 12.014419809580332
+   }
+  ]
+ },
+ "geom_4.0_6.5_2sig": {
+  "truth": [
+   4.0,
+   6.5
+  ],
+  "summary": {
+   "powell_reported_success": 10,
+   "n": 10,
+   "maxfev_exhausted": 0,
+   "false_success_gap>1e-4": 7,
+   "median_gap": 0.0007322953798606369,
+   "max_dx": 2.688369944784665,
+   "median_dx": 0.0017856054366045537
+  },
+  "rows": [
+   {
+    "seed": 0,
+    "powell_nfev": 1035,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     4.015946485404238,
+     6.524317817482285
+    ],
+    "powell_f": 0.00148667927010522,
+    "ref_x": [
+     4.006477551308412,
+     6.5131320151729994
+    ],
+    "ref_f": 0.001485090017854803,
+    "relative_gap": 0.0010701386658786838,
+    "max_abs_dx": 0.011185802309285897
+   },
+   {
+    "seed": 1,
+    "powell_nfev": 996,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.9742679920709376,
+     6.467874428154127
+    ],
+    "powell_f": 0.0015578853119820814,
+    "ref_x": [
+     3.9722426018861445,
+     6.4669459155333255
+    ],
+    "ref_f": 0.0015566132372749042,
+    "relative_gap": 0.000817206661690717,
+    "max_abs_dx": 0.0020253901847930855
+   },
+   {
+    "seed": 2,
+    "powell_nfev": 1664,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.985788837301176,
+     6.4783148663524734
+    ],
+    "powell_f": 0.0018599427999513134,
+    "ref_x": [
+     3.9857696626494326,
+     6.478281651111329
+    ],
+    "ref_f": 0.0018599427828997475,
+    "relative_gap": 9.167790526731778e-09,
+    "max_abs_dx": 3.3215241144191054e-05
+   },
+   {
+    "seed": 3,
+    "powell_nfev": 609,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     4.146902538416895,
+     6.703166055016189
+    ],
+    "powell_f": 0.0020127420675591676,
+    "ref_x": [
+     4.165903771588438,
+     6.725953934329585
+    ],
+    "ref_f": 0.0020105631670440803,
+    "relative_gap": 0.0010837264656999857,
+    "max_abs_dx": 0.022787879313395543
+   },
+   {
+    "seed": 4,
+    "powell_nfev": 964,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.976334978985219,
+     6.47258023129807
+    ],
+    "powell_f": 0.00155294992879042,
+    "ref_x": [
+     3.9739389087905295,
+     6.47103945987249
+    ],
+    "ref_f": 0.0015518006220179774,
+    "relative_gap": 0.000740627859104892,
+    "max_abs_dx": 0.002396070194689681
+   },
+   {
+    "seed": 5,
+    "powell_nfev": 1518,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     4.030244460613418,
+     6.542708456004503
+    ],
+    "powell_f": 0.0016600955496446966,
+    "ref_x": [
+     4.030249572460443,
+     6.54271565425972
+    ],
+    "ref_f": 0.0016600955494418554,
+    "relative_gap": 1.221864831535413e-10,
+    "max_abs_dx": 7.198255216778193e-06
+   },
+   {
+    "seed": 6,
+    "powell_nfev": 971,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.9290697900376643,
+     6.392898717304229
+    ],
+    "powell_f": 0.0019588378569824834,
+    "ref_x": [
+     3.9279398640460226,
+     6.393439203445046
+    ],
+    "ref_f": 0.001957575557773582,
+    "relative_gap": 0.0006448278350681402,
+    "max_abs_dx": 0.0011299259916417448
+   },
+   {
+    "seed": 7,
+    "powell_nfev": 1415,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     4.002998311891587,
+     6.4943338699193065
+    ],
+    "powell_f": 0.0014044269318845331,
+    "ref_x": [
+     4.002998082618101,
+     6.494333547220361
+    ],
+    "ref_f": 0.0014044269318761926,
+    "relative_gap": 5.938805003324887e-12,
+    "max_abs_dx": 3.2269894578718095e-07
+   },
+   {
+    "seed": 8,
+    "powell_nfev": 1591,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.2315500493019425,
+     3.809450176371843
+    ],
+    "powell_f": 0.005379952121569846,
+    "ref_x": [
+     3.9943938804557027,
+     6.497820121156508
+    ],
+    "ref_f": 0.0016259783015304353,
+    "relative_gap": 2.308747796022875,
+    "max_abs_dx": 2.688369944784665
+   },
+   {
+    "seed": 9,
+    "powell_nfev": 961,
+    "powell_success": true,
+    "powell_message": "Optimization terminated successfully.",
+    "powell_x": [
+     3.987278578324975,
+     6.461762248979263
+    ],
+    "powell_f": 0.0016649033033387867,
+    "ref_x": [
+     3.9870447505413944,
+     6.463308069667679
+    ],
+    "ref_f": 0.0016636988470956912,
+    "relative_gap": 0.0007239629006163817,
+    "max_abs_dx": 0.001545820688416022
+   }
+  ]
+ }
+}
