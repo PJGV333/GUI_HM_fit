@@ -35,6 +35,10 @@ nohup .venv/bin/python -m validation.irls_campaign_budget_watch $R/raw $R/run.lo
 
 Detener de forma ordenada: matar primero el vigilante y después `kill -TERM -<PGID>`; verificar con `ps -eo pid,pgid,args | awk '$2==<PGID>'`. El vigilante solo lee recuentos y `seconds`.
 
+## Rama experimental `perf/nr-fast-path` (rendimiento Newton–Raphson)
+
+Camino rápido de Newton–Raphson bit a bit idéntico en lo ensayado y caché exacta limitada a `bootstrap_full_refit`; informe y propuesta en `NR_PERFORMANCE.md`. No fusionada. La campaña IRLS sigue suspendida con `d43fc7b`; no reanudar con el código nuevo ni combinar filas sin la estrategia de equivalencia aprobada por el autor (§6 de ese informe).
+
 ## Hecho en esta campaña
 
 - `validation/irls_refit_campaign.py`: campaña reanudable (procedencia de `coverage_campaign`), métodos A/B/C, diagnóstico de parada prematura de Powell; `tests/test_irls_refit_campaign.py` (reanudación con línea truncada, rechazo de contrato y procedencia).

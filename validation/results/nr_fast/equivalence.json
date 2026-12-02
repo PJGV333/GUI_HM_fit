@@ -1,0 +1,732 @@
+{
+ "total_mismatches": 0,
+ "rows": [
+  {
+   "case": "1:1 Free scale=1",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 15
+   },
+   "points": 1308,
+   "fast_points": 1308,
+   "fallback_points": 0,
+   "iterations_max": 9,
+   "max_rel_balance_residual": 1.3774829055179794e-10,
+   "first_mismatch": null,
+   "seconds_reference": 0.8628307860199129,
+   "seconds_fast": 0.7356181280010787
+  },
+  {
+   "case": "1:1 Step by step scale=1",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 13
+   },
+   "points": 1332,
+   "fast_points": 1332,
+   "fallback_points": 0,
+   "iterations_max": 9,
+   "max_rel_balance_residual": 1.5396423025393347e-10,
+   "first_mismatch": null,
+   "seconds_reference": 0.7906681480162661,
+   "seconds_fast": 0.6702617329901841
+  },
+  {
+   "case": "1:1 Non-cooperative scale=1",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 10
+   },
+   "points": 1368,
+   "fast_points": 1368,
+   "fallback_points": 0,
+   "iterations_max": 9,
+   "max_rel_balance_residual": 1.4816111670867826e-10,
+   "first_mismatch": null,
+   "seconds_reference": 0.6655479019937047,
+   "seconds_fast": 0.5341334090007877
+  },
+  {
+   "case": "1:1 Free scale=0.001",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 16
+   },
+   "points": 1296,
+   "fast_points": 1296,
+   "fallback_points": 0,
+   "iterations_max": 8,
+   "max_rel_balance_residual": 1.522944408386892e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.8732840100165049,
+   "seconds_fast": 0.7666976879845606
+  },
+  {
+   "case": "1:1 Step by step scale=0.001",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 13
+   },
+   "points": 1332,
+   "fast_points": 1332,
+   "fallback_points": 0,
+   "iterations_max": 8,
+   "max_rel_balance_residual": 1.2245092984291411e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.7635465760031366,
+   "seconds_fast": 0.6457476440227765
+  },
+  {
+   "case": "1:1 Non-cooperative scale=0.001",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 12
+   },
+   "points": 1344,
+   "fast_points": 1344,
+   "fallback_points": 0,
+   "iterations_max": 8,
+   "max_rel_balance_residual": 1.391435318527645e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.7297161719870928,
+   "seconds_fast": 0.6103670840348059
+  },
+  {
+   "case": "1:1 Free scale=1e-06",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 13
+   },
+   "points": 1332,
+   "fast_points": 1332,
+   "fallback_points": 0,
+   "iterations_max": 8,
+   "max_rel_balance_residual": 0.00014838836614631572,
+   "first_mismatch": null,
+   "seconds_reference": 0.6033617950015469,
+   "seconds_fast": 0.49011157697532326
+  },
+  {
+   "case": "1:1 Step by step scale=1e-06",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 8
+   },
+   "points": 1392,
+   "fast_points": 1392,
+   "fallback_points": 0,
+   "iterations_max": 8,
+   "max_rel_balance_residual": 0.000124300692477493,
+   "first_mismatch": null,
+   "seconds_reference": 0.4255382889859902,
+   "seconds_fast": 0.32868485201106523
+  },
+  {
+   "case": "1:1 Non-cooperative scale=1e-06",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 12
+   },
+   "points": 1344,
+   "fast_points": 1344,
+   "fallback_points": 0,
+   "iterations_max": 8,
+   "max_rel_balance_residual": 0.00011430872008721664,
+   "first_mismatch": null,
+   "seconds_reference": 0.5622559770017688,
+   "seconds_fast": 0.4632962819741806
+  },
+  {
+   "case": "1:2 Free scale=1",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 10
+   },
+   "points": 1368,
+   "fast_points": 1368,
+   "fallback_points": 0,
+   "iterations_max": 27,
+   "max_rel_balance_residual": 1.8071341090220016e-10,
+   "first_mismatch": null,
+   "seconds_reference": 0.7921983860178443,
+   "seconds_fast": 0.5834871730294253
+  },
+  {
+   "case": "1:2 Step by step scale=1",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 15
+   },
+   "points": 1316,
+   "fast_points": 1305,
+   "fallback_points": 11,
+   "iterations_max": 48,
+   "max_rel_balance_residual": 1.544258609875726e-10,
+   "first_mismatch": null,
+   "seconds_reference": 0.9454596480100008,
+   "seconds_fast": 0.7609462780164904
+  },
+  {
+   "case": "1:2 Non-cooperative scale=1",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 12
+   },
+   "points": 1344,
+   "fast_points": 1340,
+   "fallback_points": 4,
+   "iterations_max": 46,
+   "max_rel_balance_residual": 1.2762135792598883e-10,
+   "first_mismatch": null,
+   "seconds_reference": 0.8312824109489156,
+   "seconds_fast": 0.6637424449800164
+  },
+  {
+   "case": "1:2 Free scale=0.001",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 14
+   },
+   "points": 1320,
+   "fast_points": 1317,
+   "fallback_points": 3,
+   "iterations_max": 59,
+   "max_rel_balance_residual": 1.5379982845013102e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.927977055995143,
+   "seconds_fast": 0.7408424949935579
+  },
+  {
+   "case": "1:2 Step by step scale=0.001",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 11
+   },
+   "points": 1360,
+   "fast_points": 1355,
+   "fallback_points": 5,
+   "iterations_max": 49,
+   "max_rel_balance_residual": 1.8523696894943986e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.7544903010057169,
+   "seconds_fast": 0.5877480650051439
+  },
+  {
+   "case": "1:2 Non-cooperative scale=0.001",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 12
+   },
+   "points": 1344,
+   "fast_points": 1338,
+   "fallback_points": 6,
+   "iterations_max": 44,
+   "max_rel_balance_residual": 1.6370207173328766e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.8037354829903052,
+   "seconds_fast": 0.652673330019752
+  },
+  {
+   "case": "1:2 Free scale=1e-06",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 14
+   },
+   "points": 1323,
+   "fast_points": 1323,
+   "fallback_points": 0,
+   "iterations_max": 75,
+   "max_rel_balance_residual": 0.0001910433746154795,
+   "first_mismatch": null,
+   "seconds_reference": 0.8442719699924055,
+   "seconds_fast": 0.6614751210145187
+  },
+  {
+   "case": "1:2 Step by step scale=1e-06",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 11
+   },
+   "points": 1360,
+   "fast_points": 1357,
+   "fallback_points": 3,
+   "iterations_max": 44,
+   "max_rel_balance_residual": 0.00018199137795553923,
+   "first_mismatch": null,
+   "seconds_reference": 0.7094542940394604,
+   "seconds_fast": 0.5579100800096057
+  },
+  {
+   "case": "1:2 Non-cooperative scale=1e-06",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 11
+   },
+   "points": 1356,
+   "fast_points": 1349,
+   "fallback_points": 7,
+   "iterations_max": 57,
+   "max_rel_balance_residual": 0.00015520278006707626,
+   "first_mismatch": null,
+   "seconds_reference": 0.7548293239851773,
+   "seconds_fast": 0.602928182008327
+  },
+  {
+   "case": "2:1 Free scale=1",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 32
+   },
+   "points": 1104,
+   "fast_points": 1104,
+   "fallback_points": 0,
+   "iterations_max": 31,
+   "max_rel_balance_residual": 8.682499164081037e-11,
+   "first_mismatch": null,
+   "seconds_reference": 1.65862006599491,
+   "seconds_fast": 1.4967013559798943
+  },
+  {
+   "case": "2:1 Step by step scale=1",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 32
+   },
+   "points": 1104,
+   "fast_points": 1104,
+   "fallback_points": 0,
+   "iterations_max": 41,
+   "max_rel_balance_residual": 1.3601949566677262e-10,
+   "first_mismatch": null,
+   "seconds_reference": 1.646130417004315,
+   "seconds_fast": 1.499831255980098
+  },
+  {
+   "case": "2:1 Free scale=0.001",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 24
+   },
+   "points": 1200,
+   "fast_points": 1200,
+   "fallback_points": 0,
+   "iterations_max": 27,
+   "max_rel_balance_residual": 1.351257036602202e-07,
+   "first_mismatch": null,
+   "seconds_reference": 1.3377196599940362,
+   "seconds_fast": 1.148239813021064
+  },
+  {
+   "case": "2:1 Step by step scale=0.001",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 31
+   },
+   "points": 1116,
+   "fast_points": 1116,
+   "fallback_points": 0,
+   "iterations_max": 20,
+   "max_rel_balance_residual": 1.3501168347369863e-07,
+   "first_mismatch": null,
+   "seconds_reference": 1.596690222977486,
+   "seconds_fast": 1.4518742859982012
+  },
+  {
+   "case": "2:1 Free scale=1e-06",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 24
+   },
+   "points": 1200,
+   "fast_points": 1200,
+   "fallback_points": 0,
+   "iterations_max": 13,
+   "max_rel_balance_residual": 0.00012324646795274272,
+   "first_mismatch": null,
+   "seconds_reference": 1.0292163239937508,
+   "seconds_fast": 0.8796656420126965
+  },
+  {
+   "case": "2:1 Step by step scale=1e-06",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 31
+   },
+   "points": 1116,
+   "fast_points": 1116,
+   "fallback_points": 0,
+   "iterations_max": 21,
+   "max_rel_balance_residual": 0.00011355966669239191,
+   "first_mismatch": null,
+   "seconds_reference": 1.1972080940104206,
+   "seconds_fast": 1.0845752749737585
+  },
+  {
+   "case": "1:3 Free scale=1",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 11
+   },
+   "points": 1356,
+   "fast_points": 1342,
+   "fallback_points": 14,
+   "iterations_max": 56,
+   "max_rel_balance_residual": 1.7775335647840508e-10,
+   "first_mismatch": null,
+   "seconds_reference": 0.9237867430128972,
+   "seconds_fast": 0.6763049149885774
+  },
+  {
+   "case": "1:3 Step by step scale=1",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 24
+   },
+   "points": 1213,
+   "fast_points": 1187,
+   "fallback_points": 26,
+   "iterations_max": 102,
+   "max_rel_balance_residual": 1.968553431375142e-10,
+   "first_mismatch": null,
+   "seconds_reference": 1.3280101049895165,
+   "seconds_fast": 1.135851614020794
+  },
+  {
+   "case": "1:3 Non-cooperative scale=1",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 17
+   },
+   "points": 1302,
+   "fast_points": 1284,
+   "fallback_points": 18,
+   "iterations_max": 73,
+   "max_rel_balance_residual": 1.337080446361938e-10,
+   "first_mismatch": null,
+   "seconds_reference": 0.990887677995488,
+   "seconds_fast": 0.7911251620025723
+  },
+  {
+   "case": "1:3 Free scale=0.001",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 10
+   },
+   "points": 1370,
+   "fast_points": 1364,
+   "fallback_points": 6,
+   "iterations_max": 46,
+   "max_rel_balance_residual": 1.824757206230973e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.8477800479995494,
+   "seconds_fast": 0.5985245850242791
+  },
+  {
+   "case": "1:3 Step by step scale=0.001",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 28
+   },
+   "points": 1192,
+   "fast_points": 1162,
+   "fallback_points": 30,
+   "iterations_max": 70,
+   "max_rel_balance_residual": 1.880259489664242e-07,
+   "first_mismatch": null,
+   "seconds_reference": 1.2350400060204265,
+   "seconds_fast": 1.0442469099834852
+  },
+  {
+   "case": "1:3 Non-cooperative scale=0.001",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 14
+   },
+   "points": 1329,
+   "fast_points": 1308,
+   "fallback_points": 21,
+   "iterations_max": 76,
+   "max_rel_balance_residual": 1.3602812894098967e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.9128526049971697,
+   "seconds_fast": 0.7353819470226881
+  },
+  {
+   "case": "1:3 Free scale=1e-06",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 22
+   },
+   "points": 1226,
+   "fast_points": 1217,
+   "fallback_points": 9,
+   "iterations_max": 39,
+   "max_rel_balance_residual": 0.00019124795093486397,
+   "first_mismatch": null,
+   "seconds_reference": 1.156196812989947,
+   "seconds_fast": 0.9644298349849123
+  },
+  {
+   "case": "1:3 Step by step scale=1e-06",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 22
+   },
+   "points": 1271,
+   "fast_points": 1248,
+   "fallback_points": 23,
+   "iterations_max": 43,
+   "max_rel_balance_residual": 0.0001903272871490436,
+   "first_mismatch": null,
+   "seconds_reference": 1.1203060919688141,
+   "seconds_fast": 0.9428601669969794
+  },
+  {
+   "case": "1:3 Non-cooperative scale=1e-06",
+   "setting": "Non-cooperative",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 21
+   },
+   "points": 1282,
+   "fast_points": 1267,
+   "fallback_points": 15,
+   "iterations_max": 100,
+   "max_rel_balance_residual": 0.00018990258130937077,
+   "first_mismatch": null,
+   "seconds_reference": 1.1129955269861966,
+   "seconds_fast": 0.9475333550108189
+  },
+  {
+   "case": "2:2-family Free scale=1",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 27
+   },
+   "points": 1164,
+   "fast_points": 1125,
+   "fallback_points": 39,
+   "iterations_max": 110,
+   "max_rel_balance_residual": 1.3795016240436554e-10,
+   "first_mismatch": null,
+   "seconds_reference": 1.819874474003882,
+   "seconds_fast": 1.532931217985606
+  },
+  {
+   "case": "2:2-family Step by step scale=1",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 34
+   },
+   "points": 1080,
+   "fast_points": 1024,
+   "fallback_points": 56,
+   "iterations_max": 111,
+   "max_rel_balance_residual": 1.4524405012039666e-10,
+   "first_mismatch": null,
+   "seconds_reference": 1.9461857290189073,
+   "seconds_fast": 1.7832102439751907
+  },
+  {
+   "case": "2:2-family Free scale=0.001",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 39
+   },
+   "points": 1039,
+   "fast_points": 836,
+   "fallback_points": 203,
+   "iterations_max": 126,
+   "max_rel_balance_residual": 1.5191535949121357e-07,
+   "first_mismatch": null,
+   "seconds_reference": 2.5862430610432057,
+   "seconds_fast": 2.349151086022175
+  },
+  {
+   "case": "2:2-family Step by step scale=0.001",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 39
+   },
+   "points": 1032,
+   "fast_points": 886,
+   "fallback_points": 146,
+   "iterations_max": 97,
+   "max_rel_balance_residual": 1.3178403201596217e-07,
+   "first_mismatch": null,
+   "seconds_reference": 2.3585684260106063,
+   "seconds_fast": 2.1479604020132683
+  },
+  {
+   "case": "2:2-family Free scale=1e-06",
+   "setting": "Free",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 88
+   },
+   "points": 718,
+   "fast_points": 519,
+   "fallback_points": 199,
+   "iterations_max": 148,
+   "max_rel_balance_residual": 0.00015363993506072783,
+   "first_mismatch": null,
+   "seconds_reference": 4.465248151002015,
+   "seconds_fast": 4.362717551961396
+  },
+  {
+   "case": "2:2-family Step by step scale=1e-06",
+   "setting": "Step by step",
+   "n_k": 124,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 75
+   },
+   "points": 769,
+   "fast_points": 643,
+   "fallback_points": 126,
+   "iterations_max": 125,
+   "max_rel_balance_residual": 0.00014506417582745872,
+   "first_mismatch": null,
+   "seconds_reference": 3.5590381189795153,
+   "seconds_fast": 3.422451046997594
+  },
+  {
+   "case": "R,Q,X 5 complexes Free scale=1e-3",
+   "setting": "Free",
+   "n_k": 120,
+   "mismatch": 0,
+   "exceptions": {},
+   "points": 2400,
+   "fast_points": 2400,
+   "fallback_points": 0,
+   "iterations_max": 10,
+   "max_rel_balance_residual": 1.2690003379708936e-07,
+   "first_mismatch": null,
+   "seconds_reference": 0.5906640909961425,
+   "seconds_fast": 0.24775587001204258
+  },
+  {
+   "case": "1:2 Free zero totals rows",
+   "setting": "Free",
+   "n_k": 120,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 18
+   },
+   "points": 1304,
+   "fast_points": 1304,
+   "fallback_points": 0,
+   "iterations_max": 13,
+   "max_rel_balance_residual": 1.683416408116041e-07,
+   "first_mismatch": null,
+   "seconds_reference": 1.0195338379817258,
+   "seconds_fast": 0.9052728289861989
+  },
+  {
+   "case": "1:1 Free ill-conditioned equivalence",
+   "setting": "Free",
+   "n_k": 120,
+   "mismatch": 0,
+   "exceptions": {},
+   "points": 1800,
+   "fast_points": 1800,
+   "fallback_points": 0,
+   "iterations_max": 25,
+   "max_rel_balance_residual": 7.061468680171443e-08,
+   "first_mismatch": null,
+   "seconds_reference": 0.9386412280000513,
+   "seconds_fast": 0.38809271301943227
+  },
+  {
+   "case": "1:1 non-finite K",
+   "setting": "Free",
+   "n_k": 3,
+   "mismatch": 0,
+   "exceptions": {
+    "ValueError: Non-convergent model": 3
+   },
+   "points": 0,
+   "fast_points": 0,
+   "fallback_points": 0,
+   "iterations_max": 0,
+   "max_rel_balance_residual": 0.0,
+   "first_mismatch": null,
+   "seconds_reference": 0.00027067799965152517,
+   "seconds_fast": 4.668999827117659e-05
+  }
+ ]
+}

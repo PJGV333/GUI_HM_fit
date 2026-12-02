@@ -1,0 +1,262 @@
+{
+ "rows": [
+  {
+   "seconds_reference": 0.6448502589992131,
+   "seconds_fast": 0.25025548299890943,
+   "speedup": 2.5767677545831162,
+   "repeats": 5,
+   "differences": [],
+   "name": "solver 1:1 (300 calls)",
+   "headline": {}
+  },
+  {
+   "seconds_reference": 0.8573510800015356,
+   "seconds_fast": 0.3435893049972947,
+   "speedup": 2.4952787165720602,
+   "repeats": 5,
+   "differences": [],
+   "name": "solver 1:2 (300 calls)",
+   "headline": {}
+  },
+  {
+   "seconds_reference": 0.18467031099862652,
+   "seconds_fast": 0.08789804400294088,
+   "speedup": 2.100960414914897,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR fit p11-hetero unit",
+   "headline": {
+    "k": [
+     3.487466
+    ],
+    "se": [
+     0.012324
+    ],
+    "status": {
+     "stop_reason": "unit_weights",
+     "cycles": 1,
+     "optimizer_success": true
+    },
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 0.6684898630010139,
+   "seconds_fast": 0.2978372949983168,
+   "speedup": 2.2444800373465377,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR fit p11-hetero irls",
+   "headline": {
+    "k": [
+     3.506498
+    ],
+    "se": [
+     0.005352
+    ],
+    "status": {
+     "stop_reason": "weights_stable",
+     "cycles": 4,
+     "optimizer_success": true
+    },
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 0.8164909890001582,
+   "seconds_fast": 0.36444524100079434,
+   "speedup": 2.2403667194501207,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR fit p12-hetero unit",
+   "headline": {
+    "k": [
+     2.897811,
+     6.057182
+    ],
+    "se": [
+     0.43546,
+     0.303615
+    ],
+    "status": {
+     "stop_reason": "unit_weights",
+     "cycles": 1,
+     "optimizer_success": true
+    },
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 12.12666665800134,
+   "seconds_fast": 5.299197770000319,
+   "speedup": 2.288396694052921,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR fit p12-hetero irls",
+   "headline": {
+    "k": [
+     3.445301,
+     6.443797
+    ],
+    "se": [
+     0.094757,
+     0.087522
+    ],
+    "status": {
+     "stop_reason": "max_cycles",
+     "cycles": 5,
+     "optimizer_success": false
+    },
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 0.4461302909985534,
+   "seconds_fast": 0.20472403800158645,
+   "speedup": 2.179178836806141,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR fit c12-weak unit",
+   "headline": {
+    "k": [
+     3.568359,
+     5.313537
+    ],
+    "se": [
+     0.491869,
+     3.318475
+    ],
+    "status": {
+     "stop_reason": "unit_weights",
+     "cycles": 1,
+     "optimizer_success": true
+    },
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 1.924271627998678,
+   "seconds_fast": 0.8254725269980554,
+   "speedup": 2.3311152885930158,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR fit c12-weak irls",
+   "headline": {
+    "k": [
+     3.569112,
+     5.233153
+    ],
+    "se": [
+     0.41249,
+     3.121699
+    ],
+    "status": {
+     "stop_reason": "weights_stable",
+     "cycles": 2,
+     "optimizer_success": true
+    },
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 18.535604467000667,
+   "seconds_fast": 7.97442828199928,
+   "speedup": 2.3243803582560503,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR literature r09a-r1-5sp (5 constants, IRLS)",
+   "headline": {
+    "k": [
+     6.122497,
+     2.946332,
+     0.766986,
+     4.486327,
+     4.090533
+    ]
+   }
+  },
+  {
+   "seconds_reference": 2.456745701998443,
+   "seconds_fast": 1.1438519750008709,
+   "speedup": 2.1477828912229424,
+   "repeats": 3,
+   "differences": [],
+   "name": "IRLS refit replicas p11-hetero (10)",
+   "headline": {}
+  },
+  {
+   "seconds_reference": 5.327237648001756,
+   "seconds_fast": 2.3678100090000953,
+   "speedup": 2.2498585730074687,
+   "repeats": 3,
+   "differences": [],
+   "name": "IRLS refit replicas p12-hetero (4)",
+   "headline": {}
+  },
+  {
+   "seconds_reference": 10.502924250002252,
+   "seconds_fast": 4.745849938000902,
+   "speedup": 2.213075505380688,
+   "repeats": 3,
+   "differences": [],
+   "name": "bootstrap pilot p11-hetero (B=10, all methods)",
+   "headline": {}
+  },
+  {
+   "seconds_reference": 0.4530987619982625,
+   "seconds_fast": 0.4095871680001437,
+   "speedup": 1.1062328056090456,
+   "repeats": 3,
+   "differences": [],
+   "name": "UV-Vis golden 1 (1:1, default)",
+   "headline": {
+    "k": [
+     3.233751
+    ],
+    "se": [
+     0.013895
+    ],
+    "status": {},
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 0.3658062219983549,
+   "seconds_fast": 0.4176773350009171,
+   "speedup": 0.875810563188811,
+   "repeats": 3,
+   "differences": [],
+   "name": "UV-Vis golden 3 (1:1, default)",
+   "headline": {
+    "k": [
+     3.231086
+    ],
+    "se": [
+     0.051662
+    ],
+    "status": {},
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 1.715973275997385,
+   "seconds_fast": 1.0541617190028774,
+   "speedup": 1.6278083761384443,
+   "repeats": 3,
+   "differences": [],
+   "name": "UV-Vis 1:2 step-by-step (36 wavelengths)",
+   "headline": {
+    "k": [
+     5.201204,
+     2.902933
+    ],
+    "se": [
+     0.000929,
+     0.001999
+    ],
+    "status": {},
+    "success": true
+   }
+  }
+ ]
+}

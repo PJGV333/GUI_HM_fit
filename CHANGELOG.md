@@ -13,6 +13,13 @@ All notable user-visible changes. Versions follow the GitHub releases
   0.036). The covariance now follows the solver's transformation. Fitted constants and
   `Free` results are unchanged. Evidence: `tests/test_model_settings_uncertainty.py`.
 
+### Performance
+- Equilibrium solver (Newton–Raphson) runs about 2–2.6× faster through a reduced-overhead
+  path that performs the same floating-point operations; cases it does not handle use the
+  original code unchanged. NMR fits and IRLS refits are about 2.1–2.4× faster and full-refit
+  bootstraps reuse exactly identical equilibrium solutions (2.3–2.9× per realization in
+  pilots). Results were bitwise identical in every tested case. Evidence: `docs/NR_PERFORMANCE.md`.
+
 ### Added
 - NMR fits run a diagnostic Nelder–Mead polish from the reported solution, with the
   weights actually used. If it finds a lower objective at a different point, the report,

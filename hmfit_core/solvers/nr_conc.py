@@ -6,13 +6,98 @@
 #  - Búsqueda de línea (Armijo) y paso máximo
 #  - Cálculo interno en NumPy real (onp), salida en backend (np)
 
+import math
+
 import numpy as onp
 from typing import Optional
+from numpy.linalg import LinAlgError
+try:  # private NumPy entry points used by numpy.linalg.solve itself (same LAPACK kernel)
+    from numpy.linalg import _umath_linalg as _np_umath_linalg
+    from numpy.linalg._linalg import _raise_linalgerror_singular as _np_raise_singular
+except ImportError:  # pragma: no cover - other NumPy layouts use the reference path only
+    _np_umath_linalg = None
+    _np_raise_singular = None
 from ..utils.np_backend import xp as np  # backend conmutable (JAX/NumPy)
 from ..utils.noncoop_utils import infer_noncoop_series
 from ..graph.hmgraph import HMGraph
 
 # ------------------------------------------------------------------
+# Exact-key cache of equilibrium solutions, active only inside
+# ``equilibrium_solution_cache()`` (used by full-refit bootstraps, whose replicas share
+# the totals and model and revisit identical constants).  The key is every input that
+# determines the numerical problem, byte for byte; no rounding.  Exceptions are not cached.
+import contextlib as _contextlib
+import threading as _threading
+from collections import OrderedDict as _OrderedDict
+
+_CACHE_LOCK = _threading.RLock()
+_ACTIVE_CACHE = None
+
+
+def _array_key(a):
+    a = onp.asarray(a)
+    return (a.dtype.str, a.shape, a.tobytes())
+
+
+class EquilibriumSolutionCache:
+    """Byte-bounded LRU of (absorbing, all-species) concentration matrices."""
+
+    def __init__(self, max_bytes=64 * 2**20):
+        self.max_bytes = int(max_bytes)
+        self.bytes = 0
+        self.hits = 0
+        self.misses = 0
+        self._entries = _OrderedDict()
+        self._problems = {}
+
+    def _problem(self, solver):
+        key = (_array_key(solver.ctot), _array_key(solver.modelo), _array_key(solver.nas),
+               float(solver.tol), int(solver.max_iter), float(solver.max_step), int(solver.max_backtrack))
+        return self._problems.setdefault(key, key)  # one stored copy per problem
+
+    def get(self, solver, K_num):
+        key = (self._problem(solver), _array_key(K_num))
+        with _CACHE_LOCK:
+            hit = self._entries.get(key)
+            if hit is None:
+                self.misses += 1
+                return key, None
+            self._entries.move_to_end(key)
+            self.hits += 1
+            return key, hit
+
+    def put(self, key, C, full):
+        C = onp.array(C, dtype=float, copy=True)
+        full = onp.array(full, dtype=float, copy=True)
+        size = C.nbytes + full.nbytes + len(key[1][2]) + 128
+        with _CACHE_LOCK:
+            if key in self._entries or size > self.max_bytes:
+                return
+            self._entries[key] = (C, full, size)
+            self.bytes += size
+            while self.bytes > self.max_bytes:
+                _, (_, _, old) = self._entries.popitem(last=False)
+                self.bytes -= old
+
+    def __len__(self):
+        return len(self._entries)
+
+
+@_contextlib.contextmanager
+def equilibrium_solution_cache(max_bytes=64 * 2**20):
+    """Activate an exact-key solution cache for the enclosed solves (nesting reuses it)."""
+    global _ACTIVE_CACHE
+    with _CACHE_LOCK:
+        previous = _ACTIVE_CACHE
+        cache = previous if previous is not None else EquilibriumSolutionCache(max_bytes)
+        _ACTIVE_CACHE = cache
+    try:
+        yield cache
+    finally:
+        with _CACHE_LOCK:
+            _ACTIVE_CACHE = previous
+
+
 def pinv_cs(A, rcond=1e-12):
     A = onp.asarray(A)
     try:
@@ -166,7 +251,113 @@ class NewtonRaphson:
 
     # ------------------ Núcleo NR por corrida ------------------
 
+    #: Use the overhead-reduced Newton path (bit-identical on the paths it handles).
+    fast_path = _np_umath_linalg is not None
+    #: When a list, each solve appends {"path", "iterations", "residual"} (diagnostics/tests).
+    solve_log = None
+
     def _solve_single_nr(self, ctot_row, K_num):
+        """Solve one titration point.
+
+        The fast path performs the same floating-point operations, in the same order, as
+        :meth:`_solve_single_nr_reference` along the damped-Newton steps that are accepted
+        by the backtracking line search.  Any other situation (singular Jacobian, the
+        Gauss-Newton fallback, non-finite values, non-convergence or an exception) makes it
+        return ``None`` and the reference solves the point from the start, so those cases
+        keep their original behaviour exactly.
+        """
+        if self.fast_path:
+            out = self._solve_single_nr_fast(ctot_row, K_num)
+            if out is not None:
+                return out
+        return self._solve_single_nr_reference(ctot_row, K_num)
+
+    def _solve_single_nr_fast(self, ctot_row, K_num):
+        try:
+            K_flat = K_num.ravel()
+            for v in K_flat.tolist():
+                if not math.isfinite(v):
+                    return None
+            n_comp = self.n_componentes
+            M = self.modelo
+            MT = self.mt
+            tol, max_iter = self.tol, self.max_iter
+            max_step, max_backtrack = self.max_step, self.max_backtrack
+            c = onp.maximum(ctot_row[:n_comp].astype(float).copy(), 1e-14)
+            ctot_comp = onp.asarray(ctot_row[:n_comp], dtype=float)
+            log_c = onp.empty(n_comp, dtype=float)
+            exp_arg = onp.empty(self.nspec, dtype=float)
+            c_spec = onp.empty(self.nspec, dtype=float)
+            residuals = onp.empty(n_comp, dtype=float)
+            term = onp.empty((n_comp, self.nspec), dtype=float)
+            cand = onp.empty(n_comp, dtype=float)
+            d_trial = onp.empty(n_comp, dtype=float)
+            c_spec_trial = onp.empty(self.nspec, dtype=float)
+            solve1 = _np_umath_linalg.solve1
+            log, matmul, exp, multiply, subtract, maximum = (
+                onp.log, onp.matmul, onp.exp, onp.multiply, onp.subtract, onp.maximum)
+            isfinite, sqrt = math.isfinite, math.sqrt
+
+            # Concentrations are kept >= 1e-14 (initial maximum and every candidate), so the
+            # reference's clip(c, 1e-300, inf) is the identity and is omitted.
+            def eval_state(c_vec, c_spec_out, residual_out):
+                log(c_vec, out=log_c)
+                matmul(MT, log_c, out=exp_arg)
+                exp(exp_arg, out=exp_arg)
+                multiply(exp_arg, K_num, out=c_spec_out)
+                subtract(ctot_comp, M @ c_spec_out, out=residual_out)
+
+            eval_state(c, c_spec, residuals)
+            prev = sqrt(residuals.dot(residuals))  # numpy.linalg.norm(x, 2) for real 1-D x
+            if not isfinite(prev):
+                return None
+            it = 0
+            while prev > tol and it < max_iter:
+                multiply(M, c_spec, out=term)
+                jacobian = (term @ M.T) / c[None, :]
+                for v in jacobian.ravel().tolist():
+                    if not isfinite(v):
+                        return None
+                with onp.errstate(call=_np_raise_singular, invalid='call', over='ignore',
+                                  divide='ignore', under='ignore'):
+                    delta = solve1(jacobian, residuals, signature='dd->d')
+                for v in delta.tolist():
+                    if not isfinite(v):
+                        return None
+                ndelta = sqrt(delta.dot(delta))
+                if ndelta > max_step:
+                    delta *= (max_step / max(ndelta, 1e-18))
+                alpha = 1.0
+                accepted = False
+                for _ in range(max_backtrack):
+                    cand[:] = c
+                    cand += alpha * delta
+                    maximum(cand, 1e-14, out=cand)
+                    eval_state(cand, c_spec_trial, d_trial)
+                    cur = sqrt(d_trial.dot(d_trial))
+                    if cur < prev:
+                        accepted = True
+                        break
+                    alpha *= 0.5
+                if not accepted:
+                    return None  # Gauss-Newton fallback: reference path
+                c[:] = cand
+                residuals[:] = d_trial
+                c_spec[:] = c_spec_trial
+                prev = cur
+                it += 1
+            if prev > tol:
+                return None
+            for v in c_spec.tolist():
+                if not isfinite(v):
+                    return None
+        except (LinAlgError, FloatingPointError, ValueError, TypeError):
+            return None
+        if self.solve_log is not None:
+            self.solve_log.append({"path": "fast", "iterations": it, "residual": prev})
+        return c, prev, c_spec
+
+    def _solve_single_nr_reference(self, ctot_row, K_num):
         """
         Resuelve c (componentes) por NR amortiguado para una corrida.
         Retorna (c_final, ||res||, c_spec_final).
@@ -324,6 +515,8 @@ class NewtonRaphson:
         if prev > self.tol or not onp.all(onp.isfinite(c_spec)):
             _raise_non_convergent()
 
+        if self.solve_log is not None:
+            self.solve_log.append({"path": "reference", "iterations": it, "residual": prev})
         return c, prev, c_spec
 
     # ------------------ API llamado por la GUI ------------------
@@ -341,6 +534,17 @@ class NewtonRaphson:
         if K_num.size != self.nspec:
             raise ValueError(f"K_num tiene tamaño {K_num.size}, pero nspec={self.nspec}.")
 
+        cache = _ACTIVE_CACHE
+        cache_key = None
+        if cache is not None:
+            cache_key, hit = cache.get(self, K_num)
+            if hit is not None:
+                C_hit, full_hit, _ = hit
+                c_calculada = full_hit.copy()
+                if self.graph is not None:
+                    self.graph.set_last_solution(c_calculada)
+                return np.asarray(C_hit.copy(), dtype=float), np.asarray(c_calculada, dtype=float)
+
         nspec = self.nspec
         c_calculada = onp.zeros((self.n_reacciones, nspec), dtype=float)
 
@@ -356,6 +560,9 @@ class NewtonRaphson:
             C_np = onp.delete(c_calculada, self.nas, axis=1)
         else:
             C_np = c_calculada
+
+        if cache_key is not None:
+            cache.put(cache_key, C_np, c_calculada)
 
         # salida en backend
         return np.asarray(C_np, dtype=float), np.asarray(c_calculada, dtype=float)

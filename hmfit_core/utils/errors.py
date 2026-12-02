@@ -1496,6 +1496,18 @@ def bootstrap_full_refit(
     if gc_every <= 0:
         raise ValueError("gc_every must be >= 1.")
 
+    # Replicas share totals and model and revisit identical constants: reuse exact
+    # equilibrium solutions (bitwise-identical results; see hmfit_core/solvers/nr_conc.py).
+    from hmfit_core.solvers.nr_conc import equilibrium_solution_cache
+
+    with equilibrium_solution_cache():
+        return _bootstrap_full_refit_loop(
+            theta_hat, make_data_star_fn, refit_fn, B, seed, wild, max_iter, tol, fail_policy,
+            progress_cb, cancel_cb, gc_collect, gc_every)
+
+
+def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, wild, max_iter, tol,
+                               fail_policy, progress_cb, cancel_cb, gc_collect, gc_every):
     rng = _onp.random.default_rng(seed)
     samples_list = []
     n_fail = 0
