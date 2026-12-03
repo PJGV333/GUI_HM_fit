@@ -216,7 +216,10 @@ class ParameterTableStyler(QObject):
         return checked if checked_means_fixed else not checked
 
     def refresh(self) -> None:
-        if self._busy:
+        import shiboken6
+
+        # model signals can still arrive while the table is being destroyed
+        if self._busy or not shiboken6.isValid(self._table) or not shiboken6.isValid(self):
             return
         self._busy = True
         try:
