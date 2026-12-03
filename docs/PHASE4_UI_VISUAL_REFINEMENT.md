@@ -206,3 +206,23 @@ The four modules, the console, the tables, the plots and both themes are covered
 - **Matplotlib toolbar.** Its icons are Matplotlib's own. They adapt to the palette but are not the HM fit icon set.
 - **Display scaling.** It was checked with the 16 / 32 px icon pixmaps and the window sizes above. A 200 % desktop scale was not tried on a physical display; the offscreen captures run at 1×.
 - **Not done.** IRLS was not resumed, and the cross-provenance check was not run, as instructed.
+
+## 12. Test results (recorded on a clean tree at `0994f38`)
+
+Command: `pytest` from the repository root, default markers (`not slow and not scientific_acceptance`), single process, `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`, `QT_QPA_PLATFORM=offscreen`.
+
+| Run | Result |
+|---|---|
+| Regression suite (root, default markers) | **871 passed**, 3 skipped, 16 xfailed, 8 deselected (6 min 56 s). No tracebacks on stderr |
+| Scientific acceptance (`-m scientific_acceptance`) | **3 failed**: the three known `test_spectro_golden_scientific_fit_quality` cases (`[1-0.0]`, `[2-0.0]`, `[3-0.0015]`), unchanged since Phase 4.1 |
+
+How the count was reached:
+
+- The comparable root count at the end of Phase 4.1 was 856 (847 + 9).
+- Phase 4.2 adds 15 tests: the Reset rule, 13 visual-system, table, console, diagnostics, plot and theme-teardown tests, and the 2 comparator tests.
+- Total: 856 + 15 = 871.
+
+Two defects found by the root run were fixed before these numbers were recorded:
+
+- Widgets deleted with earlier tabs stayed connected to the theme signal (`follow_theme`).
+- Table model signals arrived during a table's teardown.
