@@ -219,7 +219,7 @@ Command: `pytest` from the repository root, default markers (`not slow and not s
 How the count was reached:
 
 - The comparable root count at the end of Phase 4.1 was 856 (847 + 9).
-- Phase 4.2 adds 15 tests: the Reset rule, 13 visual-system, table, console, diagnostics, plot and theme-teardown tests, and the 2 comparator tests.
+- Phase 4.2 adds 15 tests: the Reset rule, 12 visual-system, table, console, diagnostics, plot and theme-teardown tests, and the 2 comparator tests.
 - Total: 856 + 15 = 871.
 
 Two defects found by the root run were fixed before these numbers were recorded:
