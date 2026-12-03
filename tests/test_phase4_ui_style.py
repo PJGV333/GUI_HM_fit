@@ -236,3 +236,48 @@ def test_diagnostics_run_lifecycle_in_the_log(qapp, tmp_path):
     panel.set_running_status("NMR")
     panel.set_failed_status("boom")
     assert panel.fit_chip.kind() == "error" and "Fit #2 failed" in panel.log.export_text()
+
+
+def test_plots_pair_colours_follow_theme_and_export_in_publication_style(qapp, tmp_path, monkeypatch):
+    import numpy as np
+    from matplotlib.colors import to_hex
+    from PySide6.QtWidgets import QFileDialog
+
+    from hmfit_gui_qt.plots.plot_registry import PlotBuildResult, PlotSeries
+    from hmfit_gui_qt.style.plots import pair_key
+    from hmfit_gui_qt.style.theme import apply_theme, current_tokens
+    from hmfit_gui_qt.tabs.nmr_tab import NMRTab
+
+    assert pair_key("s1 obs") == pair_key("s1 fit") == "s1"
+    apply_theme(qapp, "dark")
+    try:
+        tab = NMRTab()
+        ctrl = tab._plot_controller
+        x = [0.0, 1.0, 2.0]
+        build = PlotBuildResult(series=[
+            PlotSeries(x=x, y=[1.0, 2.0, 3.0], label="s1 obs", mode="markers", style={"markersize": 8}),
+            PlotSeries(x=x, y=[1.1, 2.1, 2.9], label="s1 fit", mode="lines", style={"linewidth": 2.0, "linestyle": ":"}),
+            PlotSeries(x=x, y=[3.0, 2.0, 1.0], label="s2 obs", mode="markers", style={}),
+        ], title="Chemical shifts fit", x_label="[G]", y_label="Δδ (ppm)")
+        ctrl._draw_plot(build)
+        lines = tab.canvas_main.ax.get_lines()
+        assert to_hex(lines[0].get_color()) == to_hex(lines[1].get_color()) != to_hex(lines[2].get_color())
+        assert lines[1].get_linestyle() == "-"                       # fitted: a solid line
+        np.testing.assert_array_equal(lines[1].get_ydata(), [1.1, 2.1, 2.9])   # same data
+        assert to_hex(tab.canvas_main.figure.get_facecolor()) == current_tokens().plot_bg
+
+        from hmfit_gui_qt.plots.plot_registry import PlotPreset
+
+        ctrl._plot_state.available_plots = [PlotPreset(id="nmr_shifts_fit", title="Chemical shifts fit")]
+        ctrl._plot_state.active_plot_index = 0
+        ctrl._plot_state.last_builds["nmr_shifts_fit"] = build
+        out = tmp_path / "plot.png"
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(out), "")))
+        ctrl._on_export_plot_png()
+        from matplotlib.image import imread
+
+        img = imread(str(out))
+        assert img[2, 2, :3].min() > 0.98                               # white page, not the dark theme
+        assert to_hex(tab.canvas_main.figure.get_facecolor()) == current_tokens().plot_bg   # screen restored
+    finally:
+        apply_theme(qapp, "light")

@@ -55,6 +55,15 @@ class PlotController:
         self._hover_cid: int | None = None
         self._hover_annotation = None
         self._hover_targets: list[tuple[Any, str]] = []
+        from hmfit_gui_qt.style.theme import theme_manager
+
+        theme_manager().changed.connect(self._on_theme_changed)
+
+    def _on_theme_changed(self, _tokens) -> None:
+        plot = self._active_plot()
+        build = self._plot_state.last_builds.get(plot.id) if plot else None
+        if build is not None:
+            self._draw_plot(build)
 
     def wire_controls(self) -> None:
         self._model_opt_plots.combo_preset.currentIndexChanged.connect(self._on_plot_preset_changed)
@@ -148,7 +157,7 @@ class PlotController:
                 build = descriptor.build(plot.title, data, self._plot_state.controls)
             except Exception as exc:
                 self._canvas.show_message(f"Plot render failed: {exc}")
-                self._log.append_text(f"Plot render failed: {exc}")
+                self._log.error(f"Plot render failed: {exc}")
                 if plot.id in self._plot_state.last_builds:
                     del self._plot_state.last_builds[plot.id]
             else:
@@ -260,35 +269,68 @@ class PlotController:
 
         return PlotBuildResult(series=series, title=title, x_label=x_label, y_label=y_label)
 
-    def _draw_plot(self, build: PlotBuildResult) -> None:
+    def _draw_plot(self, build: PlotBuildResult, *, tokens=None, publication: bool = False) -> None:
+        """Draw a build. ``tokens`` default to the screen theme; ``publication`` (export)
+        leaves out the on-screen hints. The data drawn is the same in both cases."""
+        from hmfit_gui_qt.style.plots import (
+            SeriesColors,
+            resolve_color,
+            style_axes,
+            style_figure,
+            style_grid,
+            style_legend,
+        )
+        from hmfit_gui_qt.style.theme import current_tokens
+
+        t = tokens or current_tokens()
         ax = self._canvas.ax
+        self._canvas._message = None
         ax.clear()
+        style_figure(self._canvas.figure, t)
         if not build.series:
             self._disable_hover_labels()
             self._canvas.show_message("No data for this plot")
             return
 
+        colors = SeriesColors()
         drawn_series: list[tuple[Any, str]] = []
         for series in build.series:
             label = series.label if series.show_legend else f"_{series.label}"
             mode = series.mode
             style = dict(series.style or {})
+            if "color" in style:
+                style["color"] = resolve_color(style["color"], t)
+            else:
+                style["color"] = colors.color_for(series.label)
             if mode == "markers":
+                # observed data: light-filled markers with a coloured edge
+                style.setdefault("markersize", 6)
+                size = float(style["markersize"])
+                style["markersize"] = min(size, 6.0)
+                style.setdefault("markeredgewidth", 1.0)
+                style.setdefault("markerfacecolor", "none" if len(build.series) > 12 else t.plot_axes_bg)
+                style.setdefault("markeredgecolor", style["color"])
                 line = ax.plot(series.x, series.y, linestyle="None", marker="o", label=label, **style)[0]
             elif mode == "lines+markers":
                 style.setdefault("marker", "o")
                 line = ax.plot(series.x, series.y, label=label, **style)[0]
             else:
+                if style.get("linestyle") == ":" and "fit" in str(series.label).lower():
+                    style["linestyle"] = "-"          # fitted curve: solid line over the markers
+                    style["linewidth"] = min(float(style.get("linewidth", 1.6)), 1.6)
                 line = ax.plot(series.x, series.y, label=label, **style)[0]
             if series.show_legend:
                 drawn_series.append((line, str(series.label)))
 
+        style_axes(ax, t)
         ax.set_title(build.title)
         ax.set_xlabel(build.x_label)
         ax.set_ylabel(build.y_label)
-        ax.grid(True, alpha=0.3)
+        style_grid(ax, t)
+        if "resid" in str(build.y_label or "").lower() or "resid" in str(build.title or "").lower():
+            ax.axhline(0.0, color=t.plot_spine, linewidth=0.9, zorder=1.5)
         legend_external = False
-        use_hover_labels = len(drawn_series) >= self._HOVER_LEGEND_THRESHOLD
+        use_hover_labels = len(drawn_series) >= self._HOVER_LEGEND_THRESHOLD and not publication
         if drawn_series:
             if use_hover_labels:
                 self._enable_hover_labels(ax, drawn_series)
@@ -300,11 +342,12 @@ class PlotController:
                     ha="left",
                     va="top",
                     fontsize=8,
-                    color="#6b7280",
+                    color=t.text_muted if not publication else t.plot_text,
                 )
             else:
                 self._disable_hover_labels()
                 legend_external = self._apply_legend_layout(ax, build)
+                style_legend(ax.get_legend(), t)
         else:
             self._disable_hover_labels()
         self._apply_axis_label_layout(ax)
@@ -370,7 +413,7 @@ class PlotController:
         fig.subplots_adjust(left=0.12, right=0.98, top=0.92, bottom=bottom)
         if self._layout_fallback_count < 3:
             self._layout_fallback_count += 1
-            self._log.append_text(
+            self._log.diagnostic(
                 "Plot layout fallback applied (labels/legend were too dense for tight layout)."
             )
 
@@ -764,7 +807,7 @@ class PlotController:
 
         self._plot_state.overrides[plot.id] = overrides
         self.render_current_plot()
-        self._log.append_text(f"Applied plot edits for {plot.id}.")
+        self._log.info(f"Applied plot edits for {plot.id}.")
 
     def _on_plot_edit_reset(self) -> None:
         plot = self._active_plot()
@@ -785,7 +828,7 @@ class PlotController:
             if plot.id in self._plot_state.overrides:
                 del self._plot_state.overrides[plot.id]
             self.render_current_plot()
-        self._log.append_text(f"Reset plot edits for {plot.id}.")
+        self._log.info(f"Reset plot edits for {plot.id}.")
 
     def _on_export_plot_png(self) -> None:
         plot = self._active_plot()
@@ -796,12 +839,21 @@ class PlotController:
         )
         if not path:
             return
+        build = self._plot_state.last_builds.get(plot.id)
         try:
-            self._canvas.figure.savefig(path, dpi=300, bbox_inches="tight")
-            self._log.append_text(f"Exported: {path}")
+            if build is not None:
+                # Publication style whatever the screen theme: light colours, white background.
+                from hmfit_gui_qt.style.plots import publication_tokens
+
+                self._draw_plot(build, tokens=publication_tokens(), publication=True)
+            self._canvas.figure.savefig(path, dpi=300, bbox_inches="tight", facecolor="white")
+            self._log.info(f"Exported: {path}")
         except Exception as exc:
-            self._log.append_text(f"Export failed: {exc}")
+            self._log.error(f"Export failed: {exc}")
             QMessageBox.warning(self._model_opt_plots, "Export failed", str(exc))
+        finally:
+            if build is not None:
+                self._draw_plot(build)
 
     def _on_export_plot_csv(self) -> None:
         plot = self._active_plot()
@@ -811,11 +863,11 @@ class PlotController:
         data = self._plot_state.plot_data.get(plot.id) or {}
         build = self._plot_state.last_builds.get(plot.id)
         if not descriptor or build is None:
-            self._log.append_text("No data to export.")
+            self._log.info("No data to export.")
             return
         payload = descriptor.export_csv(data, self._plot_state.controls, build)
         if not payload:
-            self._log.append_text("CSV export not available for this preset.")
+            self._log.info("CSV export not available for this preset.")
             return
 
         header, rows = payload
@@ -832,7 +884,7 @@ class PlotController:
                 writer.writerow(header)
                 for row in rows:
                     writer.writerow(row)
-            self._log.append_text(f"Exported: {path}")
+            self._log.info(f"Exported: {path}")
         except Exception as exc:
-            self._log.append_text(f"Export failed: {exc}")
+            self._log.error(f"Export failed: {exc}")
             QMessageBox.warning(self._model_opt_plots, "Export failed", str(exc))
