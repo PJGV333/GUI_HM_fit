@@ -65,6 +65,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from hmfit_gui_qt.style.tables import style_table
 from hmfit_gui_qt.workers.errors_worker import ErrorsWorker
 
 
@@ -261,6 +262,7 @@ class ErrorAnalysisWidget(QWidget):
 
         layout.addWidget(QLabel("Results", self))
         self.table_error_results = QTableWidget(self)
+        style_table(self.table_error_results)
         self.table_error_results.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table_error_results.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.table_error_results.setAlternatingRowColors(True)
@@ -277,6 +279,7 @@ class ErrorAnalysisWidget(QWidget):
         self.lbl_error_corr = QLabel("Correlation matrix", self)
         layout.addWidget(self.lbl_error_corr)
         self.table_error_corr = QTableWidget(self)
+        style_table(self.table_error_corr)
         self.table_error_corr.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table_error_corr.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.table_error_corr.setAlternatingRowColors(True)
@@ -607,11 +610,43 @@ class ErrorAnalysisWidget(QWidget):
         else:
             self._clear_corr_table()
 
+        self._apply_result_states(output)
         self._render_extra_tables(list(output.get("extra_tables") or []))
         self.text_error_summary.setPlainText(str(output.get("summary") or ""))
         self._errors_last_output = output
         self._refresh_idle_state()
         self.output_ready.emit(output)
+
+    def _apply_result_states(self, output: dict[str, Any]) -> None:
+        """Status column (fitted / fixed / at bound / undefined) from the core's own flags.
+
+        Display only: the output (and the exported workbook) is not changed.
+        """
+        from hmfit_gui_qt.style.tables import STATE_TOOLTIPS, apply_row_state, fit_columns, row_state
+
+        table = self.table_error_results
+        headers = [table.horizontalHeaderItem(c).text() if table.horizontalHeaderItem(c) else ""
+                   for c in range(table.columnCount())]
+        if any(h.strip().lower() == "status" for h in headers):
+            return
+        ctx = self._errors_context or {}
+
+        def as_list(value):
+            return list(value) if value is not None else None
+
+        status = as_list(output.get("param_status"))
+        fixed = as_list(ctx.get("fixed_mask"))
+        bound = as_list(ctx.get("active_bound_mask"))
+        col = table.columnCount()
+        table.setColumnCount(col + 1)
+        table.setHorizontalHeaderItem(col, QTableWidgetItem("Status"))
+        fit_columns(table, min_chars=6)
+        for row in range(table.rowCount()):
+            state = row_state(row, param_status=status, fixed_mask=fixed, active_bound_mask=bound)
+            item = QTableWidgetItem(state)
+            item.setToolTip(STATE_TOOLTIPS.get(state, ""))
+            table.setItem(row, col, item)
+            apply_row_state(table, row, state, extra_tooltip=self._row_reason(row) or "")
 
     def _pka_equilibria(self) -> dict[str, str]:
         eq = list((self._errors_context or {}).get("pka_equilibria") or [])
@@ -693,6 +728,7 @@ class ErrorAnalysisWidget(QWidget):
             rows = list(table_def.get("rows") or [])
             row_headers = [str(value) for value in (table_def.get("row_headers") or [])]
             table = QTableWidget(self.tabs_error_extra)
+            style_table(table)
             table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
             table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
             table.setAlternatingRowColors(True)

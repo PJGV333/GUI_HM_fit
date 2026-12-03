@@ -51,6 +51,7 @@ from hmfit_gui_qt.widgets.kinetics_model_opt_plots import (
     KineticsModelOptPlotsWidget,
     KineticsParamState,
 )
+from hmfit_gui_qt.style.tables import apply_row_state, row_state, style_table
 from hmfit_gui_qt.style.theme import set_text_kind
 from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
@@ -208,10 +209,8 @@ class KineticsTab(QWidget):
         self.table_fit_summary.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.table_fit_summary.setAlternatingRowColors(True)
         self.table_fit_summary.verticalHeader().setVisible(False)
-        header = self.table_fit_summary.horizontalHeader()
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        for col in range(1, self.table_fit_summary.columnCount()):
-            header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)
+        # Columns fit their contents; numbers right-aligned (shared table style).
+        style_table(self.table_fit_summary, stretch="last")
         self.table_fit_summary.setMinimumHeight(120)
         summary_layout.addWidget(self.table_fit_summary, 1)
         self.diagnostics = DiagnosticsPanel(right_split, summary_widget=summary_group)
@@ -303,10 +302,16 @@ class KineticsTab(QWidget):
                     align = int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
                 else:
                     text = self._format_summary_number(row.get(col))
-                    align = int(Qt.AlignmentFlag.AlignCenter)
+                    align = int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 item = QTableWidgetItem(text)
                 item.setTextAlignment(align)
                 self.table_fit_summary.setItem(i, j, item)
+        errors = result.get("parameter_errors") or {}
+        fixed_mask = result.get("fixed_mask")
+        if fixed_mask is None:
+            fixed_mask = errors.get("fixed")
+        for i in range(len(rows)):
+            apply_row_state(self.table_fit_summary, i, row_state(i, fixed_mask=fixed_mask))
 
     # ---- Dataset management ----
     def _on_import(self) -> None:

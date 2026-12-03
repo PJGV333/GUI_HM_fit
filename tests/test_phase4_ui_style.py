@@ -121,3 +121,47 @@ def test_left_panel_fits_content_and_actions_stay_visible(qapp, tmp_path):
         pump(0.05)
         assert group._collapse_inner.isVisible()
     win.close()
+
+
+def test_result_states_come_from_core_flags_and_keep_values(qapp):
+    import numpy as np
+
+    from hmfit_gui_qt.style.tables import AT_BOUND, FITTED, FIXED, UNDEFINED
+    from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget
+
+    w = ErrorAnalysisWidget(lambda payload, **_k: {})
+    w.set_errors_context({"param_names": ["K1", "K2", "K3", "K4"], "fixed_mask": [False, True, False, False],
+                          "active_bound_mask": [True, False, False, False]})
+    w._apply_errors_output({
+        "param_names": ["K1", "K2", "K3", "K4"], "k_hat": [1.0, 2.0, 3.0, 4.123456789],
+        "se_log10": [0.1, 0.0, np.nan, 0.01], "median": [1.0, 2.0, 3.0, 4.0], "ci_2p5": [0.9, 2.0, np.nan, 4.0],
+        "ci_97p5": [1.1, 2.0, np.nan, 4.2], "perc_err": [1.0, 0.0, np.nan, 2.0], "corr": None, "summary": "",
+        "param_status": ["", "fixed", "nonidentifiable", ""],
+    })
+    t = w.table_error_results
+    status_col = t.columnCount() - 1
+    assert t.horizontalHeaderItem(status_col).text() == "Status"
+    assert [t.item(r, status_col).text() for r in range(4)] == [AT_BOUND, FIXED, UNDEFINED, FITTED]
+    assert t.item(3, 1).text() == "4.12346"          # value text unchanged by the styling
+    assert t.item(2, 7).text() == "—"                # undefined SE is never invented
+    assert "Fixed parameter" in t.item(1, 0).toolTip() and not t.item(1, 0).icon().isNull()
+
+
+def test_parameter_table_marks_fixed_rows_as_the_user_toggles(qapp):
+    from PySide6.QtCore import Qt
+
+    from hmfit_gui_qt.style.tables import style_parameter_table
+    from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsWidget
+
+    w = ModelOptPlotsWidget()
+    w.set_param_row_count_override(2)
+    table = w.params_table
+    assert table.rowCount() == 2
+    styler = style_parameter_table(table)
+    fixed_col = [table.horizontalHeaderItem(c).text() for c in range(table.columnCount())].index("Fixed")
+    table.item(0, fixed_col).setCheckState(Qt.CheckState.Checked)
+    assert styler.is_fixed(0) and not styler.is_fixed(1)
+    assert table.item(0, 0).font().italic() and not table.item(0, 0).icon().isNull()
+    assert table.item(0, 1).text() == table.item(0, 1).text().strip()   # text untouched
+    table.item(0, fixed_col).setCheckState(Qt.CheckState.Unchecked)
+    assert not table.item(0, 0).font().italic()

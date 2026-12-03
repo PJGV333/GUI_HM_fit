@@ -316,6 +316,17 @@ def decorate_module(tab: QWidget) -> None:
 
             make_collapsible(group)
         mark_section(group)
+    from PySide6.QtWidgets import QTableWidget
+
+    from hmfit_gui_qt.style.tables import style_parameter_table, style_table
+
+    for table in tab.findChildren(QTableWidget):
+        style_table(table)
+    for holder in (tab, mop):
+        for attr in ("params_table", "parameters_table"):
+            table = getattr(holder, attr, None) if holder is not None else None
+            if isinstance(table, QTableWidget):
+                style_parameter_table(table)
     path_label = getattr(tab, "lbl_file_status", None)
     if isinstance(path_label, QLabel):
         from hmfit_gui_qt.widgets.layout_utils import make_path_label
