@@ -165,7 +165,7 @@ class KineticsTab(QWidget):
             setattr(self, attr, getattr(self.actions_bar, attr))
         self.btn_import.clicked.connect(self._on_import_config)
         self.btn_export.clicked.connect(self._on_export_config)
-        self.btn_reset.clicked.connect(self.reset_tab)
+        self.actions_bar.connect_reset(self.reset_tab, self._has_work)
         self.btn_process.clicked.connect(self._on_process_clicked)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
@@ -886,6 +886,10 @@ class KineticsTab(QWidget):
         self._update_fit_state()
 
     # ---- Reset / Save ----
+    def _has_work(self) -> bool:
+        """Data, model or results that Reset Calculation would discard."""
+        return bool(bool(self._datasets) or self._model is not None or bool(self.model_opt_plots.mechanism_text().strip()) or self._last_result is not None)
+
     def reset_tab(self) -> None:
         """Return the module to its initial state, as Reset Calculation does in every module."""
         if self._worker is not None:

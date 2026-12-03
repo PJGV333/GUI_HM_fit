@@ -186,7 +186,7 @@ class NMRTab(QWidget):
             setattr(self, attr, getattr(self.actions_bar, attr))
         self.btn_import.clicked.connect(self._on_import_clicked)
         self.btn_export.clicked.connect(self._on_export_clicked)
-        self.btn_reset.clicked.connect(self.reset_tab)
+        self.actions_bar.connect_reset(self.reset_tab, self._has_work)
         self.btn_process.clicked.connect(self._on_process_clicked)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
@@ -1089,6 +1089,10 @@ class NMRTab(QWidget):
             msg = "\n".join(missing)
             self.log.append_text("WARNING:\n" + msg)
             QMessageBox.warning(self, "Config partially applied", msg)
+
+    def _has_work(self) -> bool:
+        """Data, model or results that Reset Calculation would discard."""
+        return bool(bool(self._file_path) or self._last_result is not None)
 
     def reset_tab(self) -> None:
         if self._worker is not None:

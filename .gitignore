@@ -31,6 +31,8 @@ ENV/
 !tests/**/*.xlsx
 *.png
 !docs/assets/*.png
+# Phase 4 interface captures (before/after evidence of the UI work)
+!docs/ui/phase4/**/*.png
 nmr_configT4.json
 
 # Investigation figures (regenerable via validation.make_bias_figures)

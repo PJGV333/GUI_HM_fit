@@ -204,3 +204,46 @@ def test_import_config_clears_previous_results(qapp, tmp_path, key):
     assert tab.diagnostics.lbl_fit_status.text() == "Fit: -"
     assert not tab.model_opt_plots.errors_panel.has_errors_context()
     tab.deleteLater()
+
+
+def test_reset_asks_only_when_work_would_be_lost(qapp, tmp_path, monkeypatch):
+    """One rule in the four modules: confirm Reset Calculation only when there is work to lose."""
+    from tools.ui_audit.phase4_capture import make_inputs
+
+    import hmfit_gui_qt.widgets.module_panels as panels
+    from hmfit_gui_qt.tabs.acid_base_tab import AcidBaseTab
+    from hmfit_gui_qt.tabs.kinetics_tab import KineticsTab
+    from hmfit_gui_qt.tabs.nmr_tab import NMRTab
+    from hmfit_gui_qt.tabs.spectroscopy_tab import SpectroscopyTab
+
+    asked: list[bool] = []
+    answer = {"value": False}
+
+    def fake_confirm(parent):
+        asked.append(True)
+        return answer["value"]
+
+    monkeypatch.setattr(panels, "confirm_reset", fake_confirm)
+    inputs = make_inputs(tmp_path)
+    for cls, load in (
+        (SpectroscopyTab, lambda t: t.load_config(inputs["spectro"])),
+        (NMRTab, lambda t: t.load_config(inputs["nmr"])),
+        (AcidBaseTab, lambda t: t.load_config(inputs["acid"])),
+        (KineticsTab, None),
+    ):
+        tab = cls()
+        asked.clear()
+        tab.btn_reset.click()                      # nothing to lose: no question
+        assert asked == []
+        if load is None:
+            tab = _kinetics_tab(qapp)
+        else:
+            load(tab)
+        assert tab._has_work()
+        answer["value"] = False
+        tab.btn_reset.click()                      # declined: the work stays
+        assert asked == [True] and tab._has_work()
+        answer["value"] = True
+        tab.btn_reset.click()                      # accepted: initial state
+        assert asked == [True, True] and not tab._has_work()
+        tab.deleteLater()

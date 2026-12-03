@@ -9,7 +9,7 @@
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -61,6 +62,19 @@ class ActionsBar(QGroupBox):
         self.btn_cancel.setEnabled(False)
         self.btn_save.setEnabled(False)
 
+    def connect_reset(self, reset: Callable[[], None], has_work: Callable[[], bool]) -> None:
+        """Reset Calculation with one rule in every module: confirm only when work would be lost.
+
+        ``has_work`` reports loaded data, a defined model or results; with nothing to lose the
+        module is reset at once. ``reset`` itself never asks (tests and Import Config call it).
+        """
+        def on_clicked() -> None:
+            if has_work() and not confirm_reset(self):
+                return
+            reset()
+
+        self.btn_reset.clicked.connect(on_clicked)
+
     def update_states(self, *, running: bool, can_process: bool = True, process_hint: str = "",
                       has_result: bool = False, result_ok: bool = False) -> None:
         """One rule for every module.
@@ -78,6 +92,26 @@ class ActionsBar(QGroupBox):
         self.btn_process.setToolTip("" if (running or can_process) else (process_hint or NO_DATA_TOOLTIP))
         self.btn_cancel.setEnabled(running)
         self.btn_save.setEnabled(idle and bool(has_result) and bool(result_ok))
+
+
+RESET_CONFIRM_TEXT = (
+    "Reset Calculation returns the module to its initial state.\n\n"
+    "The loaded data, the model, the settings and the results of this module will be "
+    "cleared. Configurations and results already saved to disk are not affected."
+)
+
+
+def confirm_reset(parent: QWidget | None) -> bool:
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Warning)
+    box.setWindowTitle("Reset Calculation")
+    box.setText("Discard the current work in this module?")
+    box.setInformativeText(RESET_CONFIRM_TEXT)
+    reset_button = box.addButton("Reset", QMessageBox.ButtonRole.DestructiveRole)
+    box.addButton(QMessageBox.StandardButton.Cancel)
+    box.setDefaultButton(QMessageBox.StandardButton.Cancel)
+    box.exec()
+    return box.clickedButton() is reset_button
 
 
 def format_stability(indicator: dict[str, Any] | None) -> str:
@@ -171,4 +205,4 @@ class DiagnosticsPanel(QWidget):
         return summary
 
 
-__all__ = ["ActionsBar", "DiagnosticsPanel", "format_stability", "PROCESS_TEXT", "PROCESS_RUNNING_TEXT"]
+__all__ = ["ActionsBar", "DiagnosticsPanel", "confirm_reset", "format_stability", "PROCESS_TEXT", "PROCESS_RUNNING_TEXT"]

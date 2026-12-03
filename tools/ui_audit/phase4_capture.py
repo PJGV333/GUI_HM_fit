@@ -16,6 +16,13 @@ scope), no message boxes (recorded instead).
 
     QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 nice -n 10 \
       python -m tools.ui_audit.phase4_capture OUT_DIR [--sizes 1366x768,1920x1080]
+          [--theme default|light|dark] [--details]
+
+``--theme``: ``light``/``dark`` use the application's theme (``hmfit_gui_qt.style``) when
+it exists; before it existed, ``dark`` applies a generic dark desktop palette to show how
+the interface looked under a dark system theme. ``--details`` also saves close-ups of the
+console, the Errors panel and the Optimization tab after the fit, and records whether the
+left panel needs a horizontal scroll bar at each size.
 """
 from __future__ import annotations
 
@@ -154,8 +161,53 @@ def kinetics_datasets():
 
 
 # --------------------------------------------------------------------------- driver
+def apply_theme(app, theme: str) -> str:
+    """Theme for the run; returns how it was applied (recorded in the snapshot)."""
+    if theme == "default":
+        return "default"
+    try:
+        from hmfit_gui_qt.style import theme as app_theme
+    except ImportError:
+        app_theme = None
+    if app_theme is not None:
+        app_theme.apply_theme(app, theme)
+        return f"application theme: {theme}"
+    if theme == "dark":
+        from PySide6.QtGui import QColor, QPalette
+
+        pal = QPalette()
+        for role, color in ((QPalette.ColorRole.Window, "#2b2b2b"), (QPalette.ColorRole.WindowText, "#e6e6e6"),
+                            (QPalette.ColorRole.Base, "#1e1e1e"), (QPalette.ColorRole.AlternateBase, "#262626"),
+                            (QPalette.ColorRole.Text, "#e6e6e6"), (QPalette.ColorRole.Button, "#333333"),
+                            (QPalette.ColorRole.ButtonText, "#e6e6e6"), (QPalette.ColorRole.Highlight, "#3d6fb4"),
+                            (QPalette.ColorRole.HighlightedText, "#ffffff"), (QPalette.ColorRole.ToolTipBase, "#333333"),
+                            (QPalette.ColorRole.ToolTipText, "#e6e6e6")):
+            pal.setColor(role, QColor(color))
+        app.setStyle("Fusion")
+        app.setPalette(pal)
+        return "generic dark desktop palette (no application theme yet)"
+    return "default"
+
+
+def left_panel_metrics(tab) -> dict[str, Any]:
+    """Horizontal scroll bar of the module's left panel (the first scroll area in the splitter)."""
+    from PySide6.QtWidgets import QScrollArea, QSplitter
+
+    for splitter in tab.findChildren(QSplitter):
+        if splitter.orientation().name == "Horizontal" and splitter.count() >= 2:
+            first = splitter.widget(0)
+            if isinstance(first, QScrollArea):
+                bar = first.horizontalScrollBar()
+                content = first.widget()
+                return {"hscroll": bool(bar.isVisible() and bar.maximum() > 0),
+                        "panel_width": first.width(),
+                        "content_min_width": content.minimumSizeHint().width() if content else None,
+                        "splitter_sizes": splitter.sizes()}
+    return {}
+
+
 class Driver:
-    def __init__(self, out: Path, sizes: list[tuple[int, int]]):
+    def __init__(self, out: Path, sizes: list[tuple[int, int]], theme: str = "default", details: bool = False):
         from PySide6.QtCore import QCoreApplication, QSettings
         from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -164,7 +216,8 @@ class Driver:
         self.settings_dir = tempfile.mkdtemp()
         QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, self.settings_dir)
         self.app = QApplication.instance() or QApplication([])
-        self.out, self.sizes = out, sizes
+        self.theme_applied = apply_theme(self.app, theme)
+        self.out, self.sizes, self.details = out, sizes, details
         self.out.mkdir(parents=True, exist_ok=True)
         self.messages: list[dict[str, str]] = []
         self.worker_configs: list[Any] = []
@@ -192,6 +245,11 @@ class Driver:
         from hmfit_gui_qt import main_window
 
         main_window.MainWindow.check_for_updates_on_startup = lambda self: None
+        if theme != "default":
+            # The window must not override the theme of the run from (temporary) settings.
+            from PySide6.QtCore import QSettings as _QS
+
+            _QS().setValue("ui/theme", theme)
         self.win = main_window.MainWindow()
         self.win.show()
         self.tabs = self.win.centralWidget()
@@ -264,6 +322,12 @@ def run_module(d: Driver, index: int, key: str, setup, record: dict[str, Any]) -
     setup(tab)
     d.pump(0.3)
     rec["states"]["loaded"] = d.action_states(tab)
+    if d.details:
+        rec["left_panel"] = {}
+        for size in d.sizes:
+            d.win.resize(*size)
+            d.pump(0.2)
+            rec["left_panel"][f"{size[0]}x{size[1]}"] = left_panel_metrics(tab)
     for i, label in enumerate(rec["sub_tabs"]):
         st.setCurrentIndex(i)
         d.pump(0.1)
@@ -307,6 +371,31 @@ def run_module(d: Driver, index: int, key: str, setup, record: dict[str, Any]) -
         st.setCurrentIndex(rec["sub_tabs"].index("Errors"))
         d.pump(0.2)
         rec["screenshots"]["errors"] = d.shots(f"{key}_05_errors")
+    if d.details:
+        size = d.sizes[-1]
+        d.win.resize(*size)
+        d.pump(0.2)
+        details = {}
+        diag = getattr(tab, "diagnostics", None)
+        if diag is not None:
+            details["console"] = diag
+        details["errors_panel"] = panel
+        if "Optimization" in rec["sub_tabs"]:
+            st.setCurrentIndex(rec["sub_tabs"].index("Optimization"))
+            d.pump(0.2)
+            details["optimization"] = st.currentWidget()
+        names = []
+        for i, (name, widget) in enumerate(details.items()):
+            if name == "errors_panel" and "Errors" in rec["sub_tabs"]:
+                st.setCurrentIndex(rec["sub_tabs"].index("Errors"))
+                d.pump(0.2)
+            elif name == "optimization":
+                st.setCurrentIndex(rec["sub_tabs"].index("Optimization"))
+                d.pump(0.2)
+            path = d.out / f"{key}_{6 + i:02d}_detail_{name}.png"
+            widget.grab().save(str(path))
+            names.append(path.name)
+        rec["screenshots"]["details"] = names
     record[key] = rec
 
 
@@ -341,15 +430,18 @@ def main(argv=None) -> int:
     ap.add_argument("out", type=Path)
     ap.add_argument("--sizes", default="1366x768,1920x1080")
     ap.add_argument("--modules", default="spectro,nmr,acid,kinetics")
+    ap.add_argument("--theme", default="default", choices=("default", "light", "dark"))
+    ap.add_argument("--details", action="store_true")
     a = ap.parse_args(argv)
     sizes = [tuple(int(v) for v in s.split("x")) for s in a.sizes.split(",")]
     with tempfile.TemporaryDirectory() as td:
         with contextlib.redirect_stdout(io.StringIO()):
             inputs = make_inputs(Path(td))
-        d = Driver(a.out, sizes)
+        d = Driver(a.out, sizes, theme=a.theme, details=a.details)
         order = {"spectro": 0, "nmr": 1, "acid": 2, "kinetics": 3}
         record: dict[str, Any] = {"sizes": [list(s) for s in sizes],
-                                  "tabs": [d.tabs.tabText(i) for i in range(d.tabs.count())]}
+                                  "tabs": [d.tabs.tabText(i) for i in range(d.tabs.count())],
+                                  "theme": d.theme_applied}
         for key in a.modules.split(","):
             setup = setup_kinetics if key == "kinetics" else setup_config(inputs, key)
             try:
