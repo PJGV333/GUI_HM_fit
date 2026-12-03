@@ -39,6 +39,21 @@ class MplCanvas(FigureCanvasQTAgg):
         else:
             self.draw_idle()
 
+    def resizeEvent(self, event) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        # Plots are laid out for the canvas size at draw time; lay them out again for the
+        # new size so titles and tick labels are not clipped after the window is resized.
+        if self._message is None and self.ax.has_data() and self.ax.axison:
+            import warnings
+
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                try:
+                    self.figure.tight_layout(pad=1.2)
+                except Exception:
+                    pass
+            self.draw_idle()
+
     def clear(self) -> None:
         """Empty state: a short message instead of blank 0-1 axes."""
         self.show_message(EMPTY_MESSAGE)
