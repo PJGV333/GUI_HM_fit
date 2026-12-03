@@ -98,7 +98,7 @@ class KineticsTab(QWidget):
         self._wire_plot_controls()
         self._reset_plot_state()
         self._clear_fit_summary()
-        self.log.append_text("Listo. Carga datasets para comenzar.")
+        self.log.info("Ready. Import datasets to begin.")
         self._set_running(False)
 
     # ---- UI ----
@@ -211,6 +211,7 @@ class KineticsTab(QWidget):
         self.table_fit_summary.verticalHeader().setVisible(False)
         # Columns fit their contents; numbers right-aligned (shared table style).
         style_table(self.table_fit_summary, stretch="last")
+        self.table_fit_summary.horizontalHeader().setStretchLastSection(False)
         self.table_fit_summary.setMinimumHeight(120)
         summary_layout.addWidget(self.table_fit_summary, 1)
         self.diagnostics = DiagnosticsPanel(right_split, summary_widget=summary_group)
@@ -510,7 +511,6 @@ class KineticsTab(QWidget):
             QMessageBox.warning(self, title, str(exc))
             return
 
-        self.log.info("Iniciando optimizacion...")
         self._last_config = config
         self._last_result = None
         self._reset_plot_state()
@@ -518,7 +518,7 @@ class KineticsTab(QWidget):
         # Results of the previous configuration must not stay on screen.
         self._clear_fit_summary()
         self.model_opt_plots.set_errors_context(None)
-        self.diagnostics.set_running_status()
+        self.diagnostics.set_running_status("Kinetics", self._run_summary(config))
 
         self._worker = FitWorker(_run_kinetics_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -628,7 +628,7 @@ class KineticsTab(QWidget):
         if self._worker is None:
             return
         self._worker.request_cancel()
-        self.log.append_text("Cancel requested...")
+        self.log.info("Cancel requested…")
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
@@ -655,18 +655,8 @@ class KineticsTab(QWidget):
 
         results_text = result.get("results_text") or ""
         if results_text:
-            self.log.result("\n" + str(results_text).rstrip() + "\n")
-        # (the warnings are already part of results_text: not repeated here)
-
-        stats = result.get("statistics") or {}
-        rms = stats.get("RMS")
-        if rms is not None:
-            try:
-                self.log.append_text(f"Finalizado. RMS={float(rms):.6g}")
-            except Exception:
-                self.log.append_text("Finalizado.")
-        else:
-            self.log.append_text("Finalizado.")
+            self.log.result(str(results_text).rstrip())
+        self.diagnostics.finish_run(result)
 
         self._update_errors_context_from_result(result)
         self._update_fit_state()
@@ -887,6 +877,17 @@ class KineticsTab(QWidget):
         self._update_fit_state()
 
     # ---- Reset / Save ----
+    def _run_summary(self, config: dict) -> list[tuple[str, str]]:
+        from hmfit_gui_qt.widgets.module_panels import summary_items
+
+        return summary_items(config, [
+            ("datasets", lambda c: len(c.get("datasets") or []) or None),
+            ("parameters", lambda c: ", ".join(str(n) for n in (c.get("param_names") or [])) or None),
+            ("method", lambda c: " · ".join(str(x) for x in (c.get("method"), c.get("backend")) if x)),
+            ("NNLS", "nnls"),
+            ("multi-start", lambda c: c.get("multi_start_runs") or None),
+        ])
+
     def _has_work(self) -> bool:
         """Data, model or results that Reset Calculation would discard."""
         return bool(bool(self._datasets) or self._model is not None or bool(self.model_opt_plots.mechanism_text().strip()) or self._last_result is not None)
@@ -915,7 +916,7 @@ class KineticsTab(QWidget):
         self.diagnostics.clear_result_status()
         self.model_opt_plots.set_errors_context(None)
         self.log.clear()
-        self.log.info("Listo. Carga datasets para comenzar.")
+        self.log.info("Ready. Import datasets to begin.")
         self._update_fit_state()
 
     def _on_save_results_clicked(self) -> None:

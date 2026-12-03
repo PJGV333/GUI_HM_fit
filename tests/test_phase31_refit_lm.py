@@ -43,7 +43,7 @@ def test_error_tab_marks_bound_se_undefined(technique):
         assert np.isnan(out['se_log10'][0])
         assert out['se_log10'][1] == 0  # fixed parameters keep phase 1 convention
         assert out['param_status'][0] == 'bound'
-        assert 'límite' in out['summary']
+        assert 'parameter at a bound; SE not valid' in out['summary']  # English since Phase 4.2
     finally:
         widget.deleteLater()
         app.processEvents()

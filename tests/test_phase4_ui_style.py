@@ -165,3 +165,74 @@ def test_parameter_table_marks_fixed_rows_as_the_user_toggles(qapp):
     assert table.item(0, 1).text() == table.item(0, 1).text().strip()   # text untouched
     table.item(0, fixed_col).setCheckState(Qt.CheckState.Unchecked)
     assert not table.item(0, 0).font().italic()
+
+
+def test_console_filters_never_hide_warnings_and_export_keeps_everything(qapp, tmp_path):
+    from hmfit_gui_qt.widgets.log_console import LogConsole, MessageKind
+
+    log = LogConsole()
+    log.begin_run("Spectroscopy", [("data", "run3.xlsx"), ("optimizer", "powell")])
+    log.progress("Iteration 1")
+    log.diagnostic("[UI] Log buffering: buffered=3")
+    log.warning("Residuals are serially correlated")
+    log.error("ERROR: singular matrix")
+    log.result("Constant  log10(K)\nK1        3.1")
+    log.end_run("warnings", "finished with 1 warning · 2.0 s")
+    log.set_show_progress(False)
+    log.set_show_diagnostics(False)
+    view = log.toPlainText()
+    assert "Iteration 1" not in view and "buffering" not in view
+    assert "Residuals are serially correlated" in view and "singular matrix" in view and "K1        3.1" in view
+    assert "Fit #1 · Spectroscopy" in view and "run3.xlsx" in view
+    # result continuation (and wrapped) lines hang under the text column
+    block = log.document().begin()
+    while block.isValid() and not block.text().startswith("K1"):
+        block = block.next()
+    assert block.isValid() and block.blockFormat().leftMargin() > 0 and block.blockFormat().textIndent() == 0
+    assert "K1        3.1" in log.export_text().splitlines()[-2]
+    # filters never delete: the record and the export keep every message
+    assert len(log.entries()) == 5
+    exported = log.export_text()
+    for text in ("Iteration 1", "buffering", "Residuals", "singular", "K1", "Fit #1", "finished with 1 warning"):
+        assert text in exported
+    log.set_show_timestamps(False)
+    assert log.toPlainText().splitlines()[-2].startswith("WARN") or "WARN" in log.toPlainText()
+
+
+def test_console_size_limit_keeps_view_and_record_consistent(qapp):
+    from hmfit_gui_qt.widgets.log_console import LogConsole
+
+    log = LogConsole()
+    log.MAX_ENTRIES, log.TRIM = 50, 10
+    for i in range(61):
+        log.progress(f"line {i}")
+    kept = [t for _k, t in log.entries()]
+    assert len(kept) <= 50 and kept[-1] == "line 60"
+    view = log.toPlainText()
+    assert "older messages were removed" in view
+    assert f"line {int(kept[0].split()[1]) - 1}" not in view.replace(kept[0], "")
+
+
+def test_diagnostics_run_lifecycle_in_the_log(qapp, tmp_path):
+    from hmfit_gui_qt.widgets.module_panels import DiagnosticsPanel
+
+    panel = DiagnosticsPanel()
+    panel.set_running_status("NMR", [("data", "d.xlsx")])
+    assert panel.fit_chip.kind() == "running"
+    result = {"success": True, "warnings": ["a bound is active"], "statistics": {"RMS": 0.0012},
+              "uncertainty_notes": ["SE are conditional on the fixed parameters"],
+              "stability_indicator": {"label": "Stable", "icon": "\u2705", "status": "ok", "cond": 2.0,
+                                      "max_abs_corr": 0.1}}
+    summary = panel.show_result_status(result)
+    panel.finish_run(result)
+    assert panel.fit_chip.kind() == "warning"
+    assert panel.stability_chip.kind() == "finished" and "\u2705" not in panel.lbl_stability_light.text()
+    text = panel.log.export_text()
+    assert "Fit #1 · NMR" in text and "a bound is active" in text and "RMS 0.0012" in text
+    if summary["notes"]:
+        assert panel.uncertainty_chip.isVisibleTo(panel) and "Uncertainty notes" in text
+    saved = panel.save_log(str(tmp_path / "log.txt"))
+    assert saved and "Fit #1 · NMR" in (tmp_path / "log.txt").read_text(encoding="utf-8")
+    panel.set_running_status("NMR")
+    panel.set_failed_status("boom")
+    assert panel.fit_chip.kind() == "error" and "Fit #2 failed" in panel.log.export_text()

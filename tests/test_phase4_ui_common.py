@@ -74,8 +74,12 @@ def test_log_console_records_message_kinds_without_changing_text(qapp):
     log.append_text("Warning: first volume is zero")
     assert [k for k, _ in log.entries()] == [MessageKind.INFO, MessageKind.PROGRESS, MessageKind.RESULT,
                                             MessageKind.DIAGNOSTIC, MessageKind.ERROR, MessageKind.WARNING]
-    assert log.toPlainText().splitlines() == ["Ready.", "Run 1/1...", "Fit complete.", "[UI] buffering",
-                                             "ERROR: bad file", "Warning: first volume is zero"]
+    texts = ["Ready.", "Run 1/1...", "Fit complete.", "[UI] buffering", "ERROR: bad file",
+             "Warning: first volume is zero"]
+    assert log.messages_text().splitlines() == texts            # the record keeps the text as written
+    view = log.toPlainText().splitlines()                        # the view adds time + a readable tag
+    assert [line.split(None, 2)[1] for line in view] == ["INFO", "RUN", "RESULT", "DIAG", "ERROR", "WARN"]
+    assert [line.split(None, 2)[2] for line in view] == texts
     log.clear()
     assert log.entries() == [] and log.toPlainText() == ""
 
@@ -90,6 +94,7 @@ def test_diagnostics_panel_status_lifecycle(qapp):
     panel.show_result_status({"success": True, "warnings": ["w"],
                               "stability_indicator": {"label": "Stable", "icon": "", "cond": 1.0, "max_abs_corr": 0.0}})
     assert "1 warning" in panel.lbl_fit_status.text() and "- w" in panel.lbl_fit_status.toolTip()
-    assert panel.lbl_stability_light.text().startswith("Stability:  Stable (cond=1.00e+00")
+    # the core's icon (a green check for "Stable") is not shown: conditioning is not validity
+    assert panel.lbl_stability_light.text().startswith("Stability: Stable (cond=1.00e+00")
     panel.set_failed_status("boom")
     assert panel.lbl_fit_status.text() == "Fit: failed" and panel.lbl_stability_light.text() == "Stability: -"

@@ -39,7 +39,7 @@ def normalize_update_channel(channel: str | None, *, fallback: str = UPDATE_CHAN
 
 def channel_display_name(channel: str) -> str:
     normalized = normalize_update_channel(channel)
-    return "Beta" if normalized == UPDATE_CHANNEL_BETA else "Estable"
+    return "Beta" if normalized == UPDATE_CHANNEL_BETA else "Stable"
 
 
 def _normalize_tag(version: str) -> str:

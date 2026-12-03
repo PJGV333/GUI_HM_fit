@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import json
 import re
 from pathlib import Path
@@ -88,7 +90,7 @@ class NMRTab(QWidget):
         )
         self._wire_plot_controls()
         self._reset_plot_state()
-        self.log.append_text("Listo. Carga un archivo para comenzar.")
+        self.log.info("Ready. Choose a data file to begin.")
         self._set_running(False)
 
     # ---- UI ----
@@ -868,14 +870,13 @@ class NMRTab(QWidget):
             QMessageBox.warning(self, "Config error", str(exc))
             return
 
-        self.log.info("Iniciando optimización…")
         self._last_config = config
         self._last_result = None
         self._reset_plot_state()
         self.canvas_main.clear()
         # Results of the previous configuration must not stay on screen.
         self.model_opt_plots.set_errors_context(None)
-        self.diagnostics.set_running_status()
+        self.diagnostics.set_running_status("NMR", self._run_summary(config))
         if self._preview_worker is not None:
             self._preview_worker.request_cancel()
 
@@ -893,7 +894,7 @@ class NMRTab(QWidget):
         if self._worker is None:
             return
         self._worker.request_cancel()
-        self.log.append_text("Cancel requested…")
+        self.log.info("Cancel requested…")
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
@@ -922,17 +923,8 @@ class NMRTab(QWidget):
 
         results_text = result.get("results_text") or ""
         if results_text:
-            self.log.result("\n" + str(results_text).rstrip() + "\n")
-
-        stats = result.get("statistics") or {}
-        rms = stats.get("RMS")
-        if rms is not None:
-            try:
-                self.log.append_text(f"Finalizado. RMS={float(rms):.6g}")
-            except Exception:
-                self.log.append_text("Finalizado.")
-        else:
-            self.log.append_text("Finalizado.")
+            self.log.result(str(results_text).rstrip())
+        self.diagnostics.finish_run(result)
 
         self._update_errors_context_from_result(result)
 
@@ -1089,6 +1081,18 @@ class NMRTab(QWidget):
             msg = "\n".join(missing)
             self.log.append_text("WARNING:\n" + msg)
             QMessageBox.warning(self, "Config partially applied", msg)
+
+    def _run_summary(self, config: dict) -> list[tuple[str, str]]:
+        from hmfit_gui_qt.widgets.module_panels import summary_items
+
+        return summary_items(config, [
+            ("data", lambda c: os.path.basename(str(c.get("file_path") or ""))),
+            ("model", lambda c: str(c.get("equation_text") or "").strip().replace("\n", "; ")[:90]),
+            ("signals", lambda c: len(c.get("signal_names") or []) or None),
+            ("optimizer", lambda c: " · ".join(str(x) for x in (c.get("optimizer"), c.get("algorithm")) if x)),
+            ("weights", "weights_mode"),
+            ("multi-start", lambda c: c.get("multi_start_runs") or None),
+        ])
 
     def _has_work(self) -> bool:
         """Data, model or results that Reset Calculation would discard."""

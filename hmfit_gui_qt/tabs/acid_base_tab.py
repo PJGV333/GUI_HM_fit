@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import json
 import math
 import re
@@ -266,7 +268,7 @@ class AcidBaseTab(QWidget):
         self._sync_advanced_ui(False)
         self._set_running(False)
         self.canvas_main.show_message("Import a CSV or Excel file to begin")
-        self.log.append_text("Ready. Import potentiometry, spectroscopy, or NMR CSV/TXT/XLSX data.")
+        self.log.info("Ready. Import potentiometry, spectroscopy, or NMR CSV/TXT/XLSX data.")
 
     def _build_ui(self) -> None:
         outer = QVBoxLayout(self)
@@ -593,8 +595,8 @@ class AcidBaseTab(QWidget):
 
         mode_row = QHBoxLayout()
         mode_row.addWidget(QLabel("Model definition", tab))
-        self.radio_model_matrix = QRadioButton("Matriz estequiometrica", tab)
-        self.radio_model_equations = QRadioButton("Editor de ecuaciones", tab)
+        self.radio_model_matrix = QRadioButton("Stoichiometric matrix", tab)
+        self.radio_model_equations = QRadioButton("Equation editor", tab)
         self.radio_model_matrix.setChecked(True)
         self.radio_model_matrix.toggled.connect(self._sync_model_mode_ui)
         self.radio_model_equations.toggled.connect(self._sync_model_mode_ui)
@@ -3588,8 +3590,7 @@ class AcidBaseTab(QWidget):
             self.errors_panel.set_errors_context(None)
         self.canvas_main.clear()
         self._update_plot_nav()
-        self.diagnostics.set_running_status()
-        self.log.info("Starting acid-base fit...")
+        self.diagnostics.set_running_status("Acid-base / Potentiometry", self._run_summary(config))
 
         self._worker = FitWorker(run_acid_base_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -3604,11 +3605,11 @@ class AcidBaseTab(QWidget):
     def _on_cancel_clicked(self) -> None:
         if self._worker is not None:
             self._worker.request_cancel()
-            self.log.append_text("Cancel requested.")
+            self.log.info("Cancel requested…")
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
-        self.log.append_text(str(msg))
+        self.log.stream(str(msg))
 
     @Slot(object)
     def _on_fit_result(self, result: object) -> None:
@@ -3617,9 +3618,10 @@ class AcidBaseTab(QWidget):
         self._last_result = result
         text = str(result.get("results_text") or "")
         if text:
-            self.log.result(text)
+            self.log.result(text.rstrip())
         export_data = result.get("export_data") if isinstance(result.get("export_data"), dict) else {}
         self.diagnostics.show_result_status(result, indicator=export_data.get("stability_indicator"))
+        self.diagnostics.finish_run(result)
         self._build_plot_pages(result)
         self._update_errors_context_from_result(result)
         self._plot_index = 0
@@ -3684,7 +3686,7 @@ class AcidBaseTab(QWidget):
             return
         summary = str(output.get("summary") or "").strip()
         if summary:
-            self.log.append_text(summary)
+            self.log.result("Error analysis\n" + summary)
         if not isinstance(self._last_result, dict):
             return
         export_data = self._last_result.setdefault("export_data", {})
@@ -4064,6 +4066,18 @@ class AcidBaseTab(QWidget):
                     fit_widget.blockSignals(False)
         finally:
             self.table_basic_pka.blockSignals(False)
+
+    def _run_summary(self, config: dict) -> list[tuple[str, str]]:
+        from hmfit_gui_qt.widgets.module_panels import summary_items
+
+        return summary_items(config, [
+            ("data", lambda c: os.path.basename(str(c.get("file_path") or ""))),
+            ("data type", "data_type"),
+            ("component", "component_name"),
+            ("pKa fitted", lambda c: sum(1 for x in (c.get("pka_fit_mask") or []) if x) or None),
+            ("titrant", lambda c: " · ".join(str(x) for x in (c.get("titrant_type"), c.get("titrant_concentration"))
+                                              if x not in (None, ""))),
+        ])
 
     def _has_work(self) -> bool:
         """Data, model or results that Reset Calculation would discard."""

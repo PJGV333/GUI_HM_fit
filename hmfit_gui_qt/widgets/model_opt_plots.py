@@ -212,8 +212,8 @@ class ModelOptPlotsWidget(QWidget):
         if self._enable_equation_editor:
             mode_row = QHBoxLayout()
             mode_row.addWidget(QLabel("Model definition", model_tab))
-            self.radio_mode_matrix = QRadioButton("Matriz estequiometrica", model_tab)
-            self.radio_mode_equations = QRadioButton("Editor de ecuaciones", model_tab)
+            self.radio_mode_matrix = QRadioButton("Stoichiometric matrix", model_tab)
+            self.radio_mode_equations = QRadioButton("Equation editor", model_tab)
             self.radio_mode_matrix.setChecked(True)
             self.radio_mode_matrix.toggled.connect(self._sync_model_mode_ui)
             self.radio_mode_equations.toggled.connect(self._sync_model_mode_ui)
@@ -267,8 +267,8 @@ class ModelOptPlotsWidget(QWidget):
             equations_layout.setContentsMargins(0, 0, 0, 0)
             equations_layout.addWidget(
                 QLabel(
-                    "Define el modelo con ecuaciones. "
-                    "La matriz se actualiza automaticamente al validar.",
+                    "Define the model with equations. "
+                    "The matrix is updated when the model is validated.",
                     equations_page,
                 )
             )
@@ -315,7 +315,7 @@ class ModelOptPlotsWidget(QWidget):
 
         self.chk_multistart = QCheckBox("Multi-start", opt_tab)
         self.edit_multistart = QLineEdit(opt_tab)
-        self.edit_multistart.setPlaceholderText("runs o rango de semillas (ej. 10 o 1-10)")
+        self.edit_multistart.setPlaceholderText("runs or seed range (e.g. 10 or 1-10)")
         self.edit_multistart.setEnabled(False)
         self.chk_multistart.toggled.connect(self.edit_multistart.setEnabled)
         multi_widget = QWidget(opt_tab)
@@ -1219,7 +1219,7 @@ class ModelOptPlotsWidget(QWidget):
                 corr = np.asarray(corr, dtype=float).copy()
                 corr[bound_mask, :] = np.nan
                 corr[:, bound_mask] = np.nan
-            summary += "\nWARNING: parámetro en el límite; SE no válido: " + ", ".join(
+            summary += "\nWARNING: parameter at a bound; SE not valid: " + ", ".join(
                 param_names[i] for i in np.flatnonzero(bound_mask))
         perc_err = np.asarray(perc_err, dtype=float).reshape(-1)
         if perc_err.size == se_log10.size:

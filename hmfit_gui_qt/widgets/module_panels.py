@@ -10,24 +10,27 @@
 """
 from __future__ import annotations
 
+import time
 from typing import Any, Callable
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QBoxLayout,
     QCheckBox,
+    QFrame,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QMessageBox,
     QPushButton,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
-from hmfit_gui_qt.style.icons import set_icon
-from hmfit_gui_qt.style.theme import mark_section, set_role
-from hmfit_gui_qt.style.tokens import ACTION_MIN_HEIGHT, PANEL_MARGIN, SPACE_M
+from hmfit_gui_qt.style.icons import icon, set_icon
+from hmfit_gui_qt.style.theme import mark_section, set_chip, set_role, set_text_kind
+from hmfit_gui_qt.style.tokens import ACTION_MIN_HEIGHT, ICON_SIZE, SPACE_L, SPACE_M, SPACE_S
 from hmfit_gui_qt.widgets.fit_status import summarize_fit
 from hmfit_gui_qt.widgets.log_console import LogConsole
 
@@ -191,12 +194,25 @@ def confirm_reset(parent: QWidget | None) -> bool:
     return box.clickedButton() is reset_button
 
 
+def stability_kind(indicator: dict[str, Any] | None) -> str:
+    """Chip kind of the numerical stability indicator (never 'valid', never green)."""
+    status = str((indicator or {}).get("status") or "").lower()
+    if status == "critical":
+        return "error"
+    if status in {"warn", "warning"}:
+        return "warning"
+    return "finished" if indicator else "neutral"
+
+
 def format_stability(indicator: dict[str, Any] | None) -> str:
-    """Text of the stability indicator (shared by every module)."""
+    """Text of the stability indicator (shared by every module).
+
+    The core's own icon (a green check for "Stable") is not shown: numerical conditioning
+    is a diagnostic, not a proof of validity, so the chip uses neutral colours instead.
+    """
     if not indicator:
         return "Stability: -"
     label = indicator.get("label", "Unknown")
-    icon = indicator.get("icon", "")
     parts = []
     for key, name, fmt in (("cond", "cond", "{:.2e}"), ("max_abs_corr", "max|r|", "{:.3f}")):
         value = indicator.get(key)
@@ -206,81 +222,250 @@ def format_stability(indicator: dict[str, Any] | None) -> str:
             parts.append(f"{name}=n/a")
     reasons = indicator.get("reasons", []) or []
     reason = " (singular)" if "singular" in reasons else (" (high correlation)" if "high correlation" in reasons else "")
-    return f"Stability: {icon} {label}{reason} ({', '.join(parts)})"
+    return f"Stability: {label}{reason} ({', '.join(parts)})"
+
+
+CHIP_ICONS = {"neutral": None, "running": "running", "finished": "finished", "warning": "warning",
+              "error": "error", "note": "info"}
+CHIP_ICON_ROLES = {"running": "info", "finished": "text_muted", "warning": "warning", "error": "error",
+                   "note": "diagnostic"}
+
+
+class StatusChip(QFrame):
+    """Icon + text status badge; the kind is shown by the icon and the words, not colour only."""
+
+    def __init__(self, text: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(6, 2, 8, 2)
+        layout.setSpacing(5)
+        self.icon_label = QLabel(self)
+        self.icon_label.setFixedSize(ICON_SIZE, ICON_SIZE)
+        layout.addWidget(self.icon_label)
+        self.label = QLabel(text, self)
+        self.label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(self.label)
+        self._kind = ""
+        self._icon_name: str | None = None
+        self.set_state("neutral", text)
+        from hmfit_gui_qt.style.theme import theme_manager
+
+        theme_manager().changed.connect(self._refresh_icon)
+
+    def kind(self) -> str:
+        return self._kind
+
+    def _refresh_icon(self, *_args) -> None:
+        name = self._icon_name or CHIP_ICONS.get(self._kind)
+        if name:
+            self.icon_label.setPixmap(icon(name, CHIP_ICON_ROLES.get(self._kind, "text")).pixmap(ICON_SIZE, ICON_SIZE))
+            self.icon_label.show()
+        else:
+            self.icon_label.clear()
+            self.icon_label.hide()
+
+    def set_state(self, kind: str, text: str, tooltip: str | None = None, icon_name: str | None = None) -> None:
+        self._kind = kind
+        self._icon_name = icon_name
+        self.label.setText(text)
+        if tooltip is not None:
+            self.label.setToolTip(tooltip)
+            self.setToolTip(tooltip)
+        set_chip(self, kind)
+        self._refresh_icon()
+
+
+def _elapsed_text(seconds: float) -> str:
+    if seconds < 60:
+        return f"{seconds:.1f} s"
+    minutes, sec = divmod(int(round(seconds)), 60)
+    return f"{minutes} min {sec:02d} s"
 
 
 class DiagnosticsPanel(QWidget):
-    """Diagnostics / Log area of a module."""
+    """Diagnostics / Log area of a module: status chips, console options and the console."""
 
     def __init__(self, parent: QWidget | None = None, *, stability_toggle: bool = True,
                  summary_widget: QWidget | None = None) -> None:
         super().__init__(parent)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(0, SPACE_S, 0, 0)
+        layout.setSpacing(SPACE_S)
+
+        header = QHBoxLayout()
         self.lbl_title = QLabel("Diagnostics / Log", self)
         self.lbl_title.setProperty("hmHeading", "panel")
-        layout.addWidget(self.lbl_title)
+        header.addWidget(self.lbl_title)
+        header.addStretch(1)
+        self.btn_copy_log = QToolButton(self)
+        self.btn_save_log = QToolButton(self)
+        self.btn_clear_log = QToolButton(self)
+        for button, text, name, tip in (
+            (self.btn_copy_log, "Copy", "copy", "Copy the whole log (all messages, regardless of the filters)."),
+            (self.btn_save_log, "Save…", "save", "Save the whole log to a text file."),
+            (self.btn_clear_log, "Clear log", "clear", "Remove every message from this console."),
+        ):
+            button.setText(text)
+            button.setToolTip(tip)
+            button.setAutoRaise(True)
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+            set_icon(button, name)
+            header.addWidget(button)
+        layout.addLayout(header)
+
         if summary_widget is not None:
             summary_widget.setParent(self)
             layout.addWidget(summary_widget, 1)
 
         status_row = QHBoxLayout()
-        self.lbl_fit_status = QLabel("Fit: -", self)
-        self.lbl_fit_status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        status_row.addWidget(self.lbl_fit_status)
-        self.lbl_stability_light = QLabel("Stability: -", self)
-        self.lbl_stability_light.setStyleSheet("font-weight: bold; margin-left: 10px;")
-        status_row.addWidget(self.lbl_stability_light)
+        status_row.setSpacing(SPACE_M)
+        self.fit_chip = StatusChip("Fit: -", self)
+        self.stability_chip = StatusChip("Stability: -", self)
+        self.uncertainty_chip = StatusChip("Uncertainty: see notes", self)
+        self.uncertainty_chip.setVisible(False)
+        self.lbl_fit_status = self.fit_chip.label
+        self.lbl_stability_light = self.stability_chip.label
+        for chip in (self.fit_chip, self.stability_chip, self.uncertainty_chip):
+            status_row.addWidget(chip)
         status_row.addStretch(1)
         layout.addLayout(status_row)
 
         controls = QHBoxLayout()
+        controls.setSpacing(SPACE_L)
         self.chk_autoscroll = QCheckBox("Autoscroll", self)
         self.chk_autoscroll.setChecked(True)
-        controls.addWidget(self.chk_autoscroll)
+        self.chk_timestamps = QCheckBox("Times", self)
+        self.chk_timestamps.setChecked(True)
+        self.chk_show_progress = QCheckBox("Progress", self)
+        self.chk_show_progress.setChecked(True)
+        self.chk_show_progress.setToolTip("Show the messages streamed while a calculation runs.")
+        self.chk_show_technical = QCheckBox("Technical details", self)
+        self.chk_show_technical.setChecked(True)
+        self.chk_show_technical.setToolTip(
+            "Show technical diagnostics (DIAG). Warnings, errors and results are always shown; "
+            "Copy and Save always include everything.")
         self.chk_show_diag = QCheckBox("Show stability diagnostics", self)
         self.chk_show_diag.setChecked(False)
-        self.chk_show_diag.setToolTip("Append the full stability diagnostics to the fit report.")
+        self.chk_show_diag.setToolTip("Append the full stability diagnostics to the fit report (next fit).")
         self.chk_show_diag.setVisible(bool(stability_toggle))
-        controls.addWidget(self.chk_show_diag)
+        lbl_show = QLabel("Show:", self)
+        set_text_kind(lbl_show, "muted")
+        for widget in (self.chk_autoscroll, self.chk_timestamps, lbl_show, self.chk_show_progress,
+                       self.chk_show_technical, self.chk_show_diag):
+            controls.addWidget(widget)
         controls.addStretch(1)
-        self.btn_clear_log = QPushButton("Clear log", self)
-        controls.addWidget(self.btn_clear_log)
         layout.addLayout(controls)
 
         self.log = LogConsole(self)
         self.log.setMinimumHeight(160)
         self.chk_autoscroll.toggled.connect(self.log.set_autoscroll)
+        self.chk_timestamps.toggled.connect(self.log.set_show_timestamps)
+        self.chk_show_progress.toggled.connect(self.log.set_show_progress)
+        self.chk_show_technical.toggled.connect(self.log.set_show_diagnostics)
         self.btn_clear_log.clicked.connect(self.log.clear)
+        self.btn_copy_log.clicked.connect(self.copy_log)
+        self.btn_save_log.clicked.connect(self.save_log)
         layout.addWidget(self.log, 1)
+        self._run_started: float | None = None
+
+    # ---- log actions ----
+    def copy_log(self) -> None:
+        from PySide6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText(self.log.export_text())
+
+    def save_log(self, path: str | None = None) -> str | None:
+        if not path:
+            from PySide6.QtWidgets import QFileDialog
+
+            path, _ = QFileDialog.getSaveFileName(self, "Save log", "hmfit_log.txt", "Text (*.txt *.log)")
+        if not path:
+            return None
+        try:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(self.log.export_text())
+        except Exception as exc:
+            self.log.error(f"Could not save the log: {exc}")
+            return None
+        self.log.info(f"Log saved to {path}")
+        return path
 
     # ---- result status ----
     def clear_result_status(self) -> None:
-        self.lbl_fit_status.setText("Fit: -")
-        self.lbl_fit_status.setToolTip("")
-        self.lbl_stability_light.setText("Stability: -")
+        self.fit_chip.set_state("neutral", "Fit: -", "")
+        self.stability_chip.set_state("neutral", "Stability: -", "")
+        self.uncertainty_chip.setVisible(False)
 
-    def set_running_status(self) -> None:
+    def set_running_status(self, title: str | None = None, summary: list[tuple[str, str]] | None = None) -> None:
         self.clear_result_status()
-        self.lbl_fit_status.setText("Fit: running...")
+        self.fit_chip.set_state("running", "Fit: running...", "A calculation is running; Cancel stops it.")
+        self._run_started = time.monotonic()
+        if title:
+            self.log.begin_run(title, summary)
+
+    def _elapsed(self) -> str:
+        if self._run_started is None:
+            return ""
+        return _elapsed_text(time.monotonic() - self._run_started)
 
     def set_failed_status(self, message: str = "") -> None:
+        elapsed = self._elapsed()
         self.clear_result_status()
-        self.lbl_fit_status.setText("Fit: failed")
-        self.lbl_fit_status.setToolTip(str(message or ""))
+        self.fit_chip.set_state("error", "Fit: failed", str(message or ""))
+        if self._run_started is not None:
+            self.log.end_run("failed", "failed" + (f" · {elapsed}" if elapsed else ""))
+        self._run_started = None
 
     def show_result_status(self, result: dict[str, Any] | None,
                            indicator: dict[str, Any] | None = None) -> dict[str, Any]:
         summary = summarize_fit(result)
-        self.lbl_fit_status.setText(summary["label"])
         tips = [f"- {w}" for w in summary["warnings"]]
         if summary["notes"]:
             tips += ["Uncertainty notes:"] + [f"- {n}" for n in summary["notes"]]
-        self.lbl_fit_status.setToolTip("\n".join(tips))
+        kind = {"failed": "error", "warnings": "warning"}.get(summary["status"], "finished")
+        self.fit_chip.set_state(kind, summary["label"], "\n".join(tips))
         if indicator is None and isinstance(result, dict):
             indicator = result.get("stability_indicator")
-        self.lbl_stability_light.setText(format_stability(indicator))
+        kind = stability_kind(indicator)
+        # an "info" mark rather than a check: good conditioning is not a proof of validity
+        self.stability_chip.set_state(kind, format_stability(indicator),
+                                      "Numerical conditioning of the fitted parameters (a diagnostic, "
+                                      "not a validation).", icon_name="info" if kind == "finished" else None)
+        notes = summary["notes"]
+        self.uncertainty_chip.setVisible(bool(notes))
+        if notes:
+            self.uncertainty_chip.set_state("note", "Uncertainty: conditional (see notes)",
+                                            "\n".join(f"- {n}" for n in notes))
         return summary
+
+    def finish_run(self, result: dict[str, Any] | None) -> None:
+        """Close the run in the log (after the fit report): warnings and uncertainty notes
+        as their own entries, then a footer with the outcome, RMS and elapsed time."""
+        if self._run_started is None:
+            return
+        summary = summarize_fit(result)
+        elapsed = self._elapsed()
+        # What the fit report (results_text, already in the log) states is not repeated.
+        report = str(result.get("results_text") or "") if isinstance(result, dict) else ""
+        warnings = [w for w in summary["warnings"] if str(w) not in report]
+        notes = [n for n in summary["notes"] if str(n) not in report]
+        if warnings:
+            self.log.warning(f"Warnings reported by the fit ({len(warnings)}):\n"
+                             + "\n".join(f"• {w}" for w in warnings))
+        if notes:
+            self.log.result("Uncertainty notes:\n" + "\n".join(f"• {n}" for n in notes))
+        parts = [summary["label"].replace("Fit: ", "", 1)]
+        stats = (result or {}).get("statistics") if isinstance(result, dict) else None
+        rms = stats.get("RMS") if isinstance(stats, dict) else None
+        try:
+            if rms is not None:
+                parts.append(f"RMS {float(rms):.6g}")
+        except Exception:
+            pass
+        if elapsed:
+            parts.append(elapsed)
+        self.log.end_run(summary["status"], " · ".join(parts))
+        self._run_started = None
 
 
 # Icons of the controls the four modules share by name (composition: no per-module code).
@@ -337,4 +522,21 @@ def decorate_module(tab: QWidget) -> None:
         nxt.setLayoutDirection(Qt.LayoutDirection.RightToLeft)  # chevron after the text
 
 
-__all__ = ["decorate_module", "MODULE_ICONS","ActionsBar", "DiagnosticsPanel", "confirm_reset", "format_stability", "PROCESS_TEXT", "PROCESS_RUNNING_TEXT"]
+def summary_items(config: dict[str, Any] | None, spec: list[tuple[str, Any]]) -> list[tuple[str, str]]:
+    """Run-header lines from a configuration: (label, key or callable); absent keys are skipped."""
+    items: list[tuple[str, str]] = []
+    config = config or {}
+    for label, getter in spec:
+        try:
+            value = getter(config) if callable(getter) else config.get(getter)
+        except Exception:
+            value = None
+        if value is None or (isinstance(value, str) and not value.strip()):
+            continue
+        if isinstance(value, bool):
+            value = "yes" if value else "no"
+        items.append((label, str(value)))
+    return items
+
+
+__all__ = ["summary_items", "StatusChip", "decorate_module", "MODULE_ICONS","ActionsBar", "DiagnosticsPanel", "confirm_reset", "format_stability", "PROCESS_TEXT", "PROCESS_RUNNING_TEXT"]

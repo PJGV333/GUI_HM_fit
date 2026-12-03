@@ -111,15 +111,15 @@ class MainWindow(QMainWindow):
         self._build_view_menu()
         help_menu = self.menuBar().addMenu("Help")
 
-        check_updates_action = QAction("Buscar actualizaciones...", self)
+        check_updates_action = QAction("Check for updates...", self)
         check_updates_action.triggered.connect(self.check_for_updates_manual)
         help_menu.addAction(check_updates_action)
 
-        channel_action = QAction("Canal de actualizaciones...", self)
+        channel_action = QAction("Update channel...", self)
         channel_action.triggered.connect(self._choose_update_channel)
         help_menu.addAction(channel_action)
 
-        open_releases_action = QAction("Abrir página de releases", self)
+        open_releases_action = QAction("Open the releases page", self)
         open_releases_action.triggered.connect(self._open_releases_page)
         help_menu.addAction(open_releases_action)
 
@@ -133,7 +133,7 @@ class MainWindow(QMainWindow):
         self._distribution_status_action.setEnabled(False)
         help_menu.addAction(self._distribution_status_action)
 
-        show_version_action = QAction(f"Versión actual: {VERSION}", self)
+        show_version_action = QAction(f"Current version: {VERSION}", self)
         show_version_action.setEnabled(False)
         help_menu.addAction(show_version_action)
 
@@ -141,9 +141,9 @@ class MainWindow(QMainWindow):
 
     def _refresh_update_status_actions(self) -> None:
         if self._channel_status_action is not None:
-            self._channel_status_action.setText(f"Canal actual: {channel_display_name(self._update_channel)}")
+            self._channel_status_action.setText(f"Current channel: {channel_display_name(self._update_channel)}")
         if self._distribution_status_action is not None:
-            self._distribution_status_action.setText(f"Instalación: {self._distribution_label()}")
+            self._distribution_status_action.setText(f"Installation: {self._distribution_label()}")
 
     def _distribution_label(self) -> str:
         if self._runtime_context.package_kind == PACKAGE_KIND_FLATPAK:
@@ -154,11 +154,11 @@ class MainWindow(QMainWindow):
         if self._runtime_context.package_kind == PACKAGE_KIND_APPIMAGE:
             return "AppImage"
         if self._runtime_context.package_kind == PACKAGE_KIND_WINDOWS_INSTALLER:
-            return "Windows instalada"
+            return "Windows (installed)"
         if self._runtime_context.package_kind == PACKAGE_KIND_WINDOWS_PORTABLE:
             return "Windows portable"
         if self._runtime_context.package_kind == PACKAGE_KIND_UNKNOWN:
-            return "No detectada"
+            return "Not detected"
         return self._runtime_context.package_kind
 
     def _is_repo_configured(self) -> bool:
@@ -166,7 +166,7 @@ class MainWindow(QMainWindow):
 
     def _open_releases_page(self) -> None:
         if not self._is_repo_configured():
-            QMessageBox.information(self, "Actualizador", "El repositorio GitHub de HM Fit no está configurado.")
+            QMessageBox.information(self, "Updater", "The HM Fit GitHub repository is not configured.")
             return
 
         url = RELEASES_URL
@@ -181,20 +181,20 @@ class MainWindow(QMainWindow):
 
     def check_for_updates_manual(self) -> None:
         if not self._is_repo_configured():
-            QMessageBox.information(self, "Actualizador", "El repositorio GitHub de HM Fit no está configurado.")
+            QMessageBox.information(self, "Updater", "The HM Fit GitHub repository is not configured.")
             return
         self._start_update_check(silent=False)
 
     def _choose_update_channel(self) -> None:
         options = [
-            "Estable: solo releases finales",
-            "Beta: incluye prereleases y betas",
+            "Stable: final releases only",
+            "Beta: includes pre-releases and betas",
         ]
         current_index = 1 if self._update_channel == "beta" else 0
         choice, accepted = QInputDialog.getItem(
             self,
-            "Canal de actualizaciones",
-            "Selecciona el canal que prefieres para HM Fit:",
+            "Update channel",
+            "Choose the update channel for HM Fit:",
             options,
             current_index,
             False,
@@ -212,14 +212,14 @@ class MainWindow(QMainWindow):
 
         QMessageBox.information(
             self,
-            "Canal guardado",
-            f"HM Fit usará el canal {channel_display_name(new_channel)} en la próxima verificación.",
+            "Channel saved",
+            f"HM Fit will use the {channel_display_name(new_channel)} channel at the next check.",
         )
 
     def _start_update_check(self, *, silent: bool) -> None:
         if self._update_check_worker is not None:
             if not silent:
-                QMessageBox.information(self, "Actualización", "Ya hay una verificación de actualización en curso.")
+                QMessageBox.information(self, "Update", "An update check is already running.")
             return
 
         worker = ReleaseCheckWorker(
@@ -293,15 +293,15 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         active_workers = [
-            ("verificación de actualización", self._update_check_worker),
-            ("descarga de actualización", self._download_worker),
-            ("instalación Flatpak", self._flatpak_worker),
+            ("update check", self._update_check_worker),
+            ("update download", self._download_worker),
+            ("Flatpak installation", self._flatpak_worker),
         ]
         known_workers = {id(worker) for _label, worker in active_workers if worker is not None}
         for thread in self.findChildren(QThread):
             if id(thread) in known_workers:
                 continue
-            active_workers.append(("cálculo en segundo plano", thread))
+            active_workers.append(("background calculation", thread))
         running = [(label, worker) for label, worker in active_workers if self._worker_thread_is_running(worker)]
         if not running:
             super().closeEvent(event)
@@ -316,11 +316,11 @@ class MainWindow(QMainWindow):
         if still_running:
             QMessageBox.information(
                 self,
-                "Operación en curso",
+                "Operation in progress",
                 (
-                    "HM Fit está cerrando una operación en segundo plano: "
+                    "HM Fit is finishing a background operation: "
                     + ", ".join(still_running)
-                    + ".\n\nIntenta cerrar de nuevo en unos segundos."
+                    + ".\n\nTry closing again in a few seconds."
                 ),
             )
             event.ignore()
@@ -332,31 +332,31 @@ class MainWindow(QMainWindow):
     def _on_update_up_to_date_signal(self, message: str) -> None:
         if self._update_check_silent:
             return
-        QMessageBox.information(self, "Actualización", message)
+        QMessageBox.information(self, "Update", message)
 
     @Slot(str)
     def _on_update_error_signal(self, message: str) -> None:
         if self._update_check_silent:
             return
-        QMessageBox.warning(self, "Actualización", message)
+        QMessageBox.warning(self, "Update", message)
 
     def _update_action_text(self) -> str:
         package_kind = self._runtime_context.package_kind
         if package_kind == PACKAGE_KIND_FLATPAK:
-            return "¿Deseas actualizar ahora la instalación Flatpak?"
+            return "Update the Flatpak installation now?"
         if package_kind == PACKAGE_KIND_WINDOWS_INSTALLER:
-            return "¿Deseas descargar e instalar la actualización ahora?"
+            return "Download and install the update now?"
         if package_kind == PACKAGE_KIND_WINDOWS_PORTABLE:
-            return "¿Deseas descargar la actualización portable ahora?"
+            return "Download the portable update now?"
         if package_kind == PACKAGE_KIND_APPIMAGE:
-            return "¿Deseas descargar y reemplazar la AppImage actual ahora?"
-        return "¿Deseas descargar la actualización ahora?"
+            return "Download and replace the current AppImage now?"
+        return "Download the update now?"
 
     @Slot(object)
     def _on_update_available(self, release_payload: dict[str, Any]) -> None:
         self._pending_release = dict(release_payload)
 
-        release_name = str(release_payload.get("release_name") or release_payload.get("tag_name") or "Nueva versión")
+        release_name = str(release_payload.get("release_name") or release_payload.get("tag_name") or "New version")
         tag_name = str(release_payload.get("tag_name") or "")
         published_at = str(release_payload.get("published_at") or "")
         asset_name = str(release_payload.get("asset_name") or "").strip()
@@ -364,23 +364,23 @@ class MainWindow(QMainWindow):
         size_mb = asset_size / (1024 * 1024) if asset_size > 0 else 0.0
 
         details = [
-            f"Canal: {channel_display_name(str(release_payload.get('channel') or self._update_channel))}",
-            f"Instalación detectada: {self._distribution_label()}",
-            f"Versión actual: {VERSION}",
-            f"Versión disponible: {tag_name}",
+            f"Channel: {channel_display_name(str(release_payload.get('channel') or self._update_channel))}",
+            f"Detected installation: {self._distribution_label()}",
+            f"Current version: {VERSION}",
+            f"Available version: {tag_name}",
             f"Release: {release_name}",
         ]
         if asset_name:
-            details.append(f"Archivo: {asset_name}")
+            details.append(f"File: {asset_name}")
         if size_mb > 0:
-            details.append(f"Tamaño aprox.: {size_mb:.2f} MB")
+            details.append(f"Approx. size: {size_mb:.2f} MB")
         if published_at:
-            details.append(f"Publicado: {published_at}")
+            details.append(f"Published: {published_at}")
 
-        text = "Hay una actualización disponible.\n\n" + "\n".join(details) + "\n\n" + self._update_action_text()
+        text = "An update is available.\n\n" + "\n".join(details) + "\n\n" + self._update_action_text()
         answer = QMessageBox.question(
             self,
-            "Actualización disponible",
+            "Update available",
             text,
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.Yes,
@@ -392,13 +392,13 @@ class MainWindow(QMainWindow):
 
     def _start_update_download(self, release_payload: dict[str, Any]) -> None:
         if self._download_worker is not None:
-            QMessageBox.information(self, "Actualización", "Ya hay una descarga en curso.")
+            QMessageBox.information(self, "Update", "A download is already running.")
             return
 
         download_url = str(release_payload.get("asset_url") or "").strip()
         asset_name = str(release_payload.get("asset_name") or "").strip()
         if not download_url or not asset_name:
-            QMessageBox.warning(self, "Actualización", "No se encontró un archivo compatible para esta instalación.")
+            QMessageBox.warning(self, "Update", "No compatible file was found for this installation.")
             return
 
         worker = AssetDownloadWorker(download_url=download_url, file_name=asset_name, parent=self)
@@ -408,12 +408,12 @@ class MainWindow(QMainWindow):
         worker.completed.connect(self._on_download_completed, Qt.ConnectionType.QueuedConnection)
         worker.error.connect(self._on_download_error, Qt.ConnectionType.QueuedConnection)
         self._download_thread.finished.connect(self._on_download_finished, Qt.ConnectionType.QueuedConnection)
-        self.statusBar().showMessage("Descargando actualización...")
+        self.statusBar().showMessage("Downloading update...")
         worker.start()
 
     def _start_flatpak_update(self, bundle_path: Path) -> None:
         if self._flatpak_worker is not None:
-            QMessageBox.information(self, "Actualización", "Ya hay una actualización Flatpak en curso.")
+            QMessageBox.information(self, "Update", "A Flatpak update is already running.")
             return
 
         worker = FlatpakUpdateWorker(bundle_path=str(bundle_path), app_id=FLATPAK_APP_ID, parent=self)
@@ -422,7 +422,7 @@ class MainWindow(QMainWindow):
         worker.completed.connect(self._on_flatpak_update_completed, Qt.ConnectionType.QueuedConnection)
         worker.error.connect(self._on_flatpak_update_error, Qt.ConnectionType.QueuedConnection)
         self._flatpak_thread.finished.connect(self._on_flatpak_update_finished, Qt.ConnectionType.QueuedConnection)
-        self.statusBar().showMessage("Instalando actualización Flatpak...")
+        self.statusBar().showMessage("Installing the Flatpak update...")
         worker.start()
 
     @Slot()
@@ -437,11 +437,11 @@ class MainWindow(QMainWindow):
         self._refresh_update_status_actions()
         answer = QMessageBox.question(
             self,
-            "Flatpak actualizado",
+            "Flatpak updated",
             (
-                "La instalación Flatpak se actualizó correctamente.\n\n"
-                "Reinicia HM Fit para cargar la nueva versión.\n"
-                "¿Deseas cerrar la aplicación ahora?"
+                "The Flatpak installation was updated.\n\n"
+                "Restart HM Fit to load the new version.\n"
+                "Close the application now?"
             ),
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.Yes,
@@ -454,7 +454,7 @@ class MainWindow(QMainWindow):
     @Slot(str)
     def _on_flatpak_update_error(self, message: str) -> None:
         self.statusBar().clearMessage()
-        QMessageBox.warning(self, "Flatpak", f"No se pudo actualizar la instalación Flatpak:\n{message}")
+        QMessageBox.warning(self, "Flatpak", f"Could not update the Flatpak installation:\n{message}")
 
     @Slot()
     def _on_download_finished(self) -> None:
@@ -466,15 +466,15 @@ class MainWindow(QMainWindow):
     def _on_download_progress(self, downloaded: int, total: int) -> None:
         if total > 0:
             percent = (downloaded / total) * 100.0
-            self.statusBar().showMessage(f"Descargando actualización... {percent:.1f}%")
+            self.statusBar().showMessage(f"Downloading update... {percent:.1f}%")
         else:
             mb = downloaded / (1024 * 1024)
-            self.statusBar().showMessage(f"Descargando actualización... {mb:.2f} MB")
+            self.statusBar().showMessage(f"Downloading update... {mb:.2f} MB")
 
     @Slot(str)
     def _on_download_error(self, message: str) -> None:
         self.statusBar().clearMessage()
-        QMessageBox.warning(self, "Actualización", f"No se pudo descargar la actualización:\n{message}")
+        QMessageBox.warning(self, "Update", f"Could not download the update:\n{message}")
 
     @Slot(str)
     def _on_download_completed(self, file_path: str) -> None:
@@ -499,17 +499,17 @@ class MainWindow(QMainWindow):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
         QMessageBox.information(
             self,
-            "Actualización descargada",
-            f"Archivo descargado en:\n{path}\n\nÁbrelo manualmente para completar la actualización.",
+            "Update downloaded",
+            f"File downloaded to:\n{path}\n\nOpen it to complete the update.",
         )
 
     def _prompt_windows_installer(self, installer_path: Path) -> None:
         answer = QMessageBox.question(
             self,
-            "Instalador listo",
+            "Installer ready",
             (
-                f"Se descargó el instalador:\n{installer_path}\n\n"
-                "¿Deseas ejecutarlo ahora? HM Fit se cerrará para completar la instalación."
+                f"The installer was downloaded to:\n{installer_path}\n\n"
+                "Run it now? HM Fit will close to complete the installation."
             ),
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.Yes,
@@ -521,7 +521,7 @@ class MainWindow(QMainWindow):
         try:
             subprocess.Popen([str(installer_path)], cwd=str(installer_path.parent))
         except Exception as exc:
-            QMessageBox.critical(self, "Actualización", f"No se pudo iniciar el instalador:\n{exc}")
+            QMessageBox.critical(self, "Update", f"Could not start the installer:\n{exc}")
             return
 
         app = QApplication.instance()
@@ -536,10 +536,10 @@ class MainWindow(QMainWindow):
 
         answer = QMessageBox.question(
             self,
-            "Actualización portable",
+            "Portable update",
             (
-                f"Se descargó una nueva versión en:\n{portable_path}\n\n"
-                "¿Deseas reemplazar el ejecutable actual y reiniciar HM Fit ahora?"
+                f"A new version was downloaded to:\n{portable_path}\n\n"
+                "Replace the current executable and restart HM Fit now?"
             ),
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.Yes,
@@ -570,7 +570,7 @@ class MainWindow(QMainWindow):
                 creationflags=creationflags,
             )
         except Exception as exc:
-            QMessageBox.critical(self, "Actualización", f"No se pudo preparar el reemplazo automático:\n{exc}")
+            QMessageBox.critical(self, "Update", f"Could not prepare the automatic replacement:\n{exc}")
             return
 
         app = QApplication.instance()
@@ -580,10 +580,10 @@ class MainWindow(QMainWindow):
     def _prompt_flatpak_install(self, bundle_path: Path) -> None:
         answer = QMessageBox.question(
             self,
-            "Bundle Flatpak lista",
+            "Flatpak bundle ready",
             (
-                f"Se descargó el bundle Flatpak en:\n{bundle_path}\n\n"
-                "¿Deseas instalar la actualización ahora sobre la instalación actual?"
+                f"The Flatpak bundle was downloaded to:\n{bundle_path}\n\n"
+                "Install the update over the current installation now?"
             ),
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.Yes,
@@ -602,10 +602,10 @@ class MainWindow(QMainWindow):
 
         answer = QMessageBox.question(
             self,
-            "AppImage lista",
+            "AppImage ready",
             (
-                f"Se descargó una nueva AppImage en:\n{appimage_path}\n\n"
-                "¿Deseas reemplazar la AppImage actual y reiniciar HM Fit ahora?"
+                f"A new AppImage was downloaded to:\n{appimage_path}\n\n"
+                "Replace the current AppImage and restart HM Fit now?"
             ),
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.Yes,
@@ -645,7 +645,7 @@ class MainWindow(QMainWindow):
                 start_new_session=True,
             )
         except Exception as exc:
-            QMessageBox.critical(self, "Actualización", f"No se pudo preparar el reemplazo automático:\n{exc}")
+            QMessageBox.critical(self, "Update", f"Could not prepare the automatic replacement:\n{exc}")
             return
 
         app = QApplication.instance()

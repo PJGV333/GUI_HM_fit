@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import json
 import numpy as np
 from pathlib import Path
@@ -133,7 +135,7 @@ class SpectroscopyTab(QWidget):
         )
         self._wire_plot_controls()
         self._reset_plot_state()
-        self.log.append_text("Listo. Carga un archivo para comenzar.")
+        self.log.info("Ready. Choose a data file to begin.")
         self._set_running(False)
 
     # ---- UI ----
@@ -326,16 +328,16 @@ class SpectroscopyTab(QWidget):
         self.combo_baseline_mode.currentIndexChanged.connect(self._update_preprocess_controls)
         self.combo_weighting_mode.currentIndexChanged.connect(self._update_preprocess_controls)
         self.combo_eps_solver_mode.currentIndexChanged.connect(self._update_preprocess_controls)
-        self.combo_baseline_mode.setToolTip("Resta una línea base por espectro (off/range/auto).")
-        self.edit_baseline_start.setToolTip("Baseline range: inicio en nm.")
-        self.edit_baseline_end.setToolTip("Baseline range: fin en nm.")
-        self.spin_baseline_auto_q.setToolTip("Baseline auto: cuantíl de λ con menor variación.")
-        self.combo_weighting_mode.setToolTip("Reduce la influencia de longitudes con señal ~0.")
-        self.edit_weighting_power.setToolTip("Exponente aplicado a pesos espectrales.")
-        self.combo_eps_solver_mode.setToolTip("Soft bound permite ε ligeramente negativa hasta -δ.")
-        self.edit_eps_mu.setToolTip("Penalización suave para ε negativas.")
-        self.edit_delta_rel.setToolTip("δ relativo para límite inferior suave de ε.")
-        self.edit_alpha_smooth.setToolTip("Suaviza ε(λ) penalizando curvatura (2ª derivada).")
+        self.combo_baseline_mode.setToolTip("Subtracts a baseline from each spectrum (off / range / auto).")
+        self.edit_baseline_start.setToolTip("Baseline range: start (nm).")
+        self.edit_baseline_end.setToolTip("Baseline range: end (nm).")
+        self.spin_baseline_auto_q.setToolTip("Baseline auto: quantile of the wavelengths with the least variation.")
+        self.combo_weighting_mode.setToolTip("Reduces the influence of wavelengths with signal ~0.")
+        self.edit_weighting_power.setToolTip("Exponent applied to the spectral weights.")
+        self.combo_eps_solver_mode.setToolTip("Soft bound lets ε go slightly negative, down to -δ.")
+        self.edit_eps_mu.setToolTip("Soft penalty for negative ε.")
+        self.edit_delta_rel.setToolTip("Relative δ of the soft lower bound of ε.")
+        self.edit_alpha_smooth.setToolTip("Smooths ε(λ) by penalising curvature (2nd derivative).")
         self._update_preprocess_controls()
 
         left_layout.addWidget(self._data_group)
@@ -1101,7 +1103,7 @@ class SpectroscopyTab(QWidget):
         if immediate or self._is_critical_log_message(text):
             self._log_flush_timer.stop()
             self._flush_log_buffer()
-            self.log.append_text(text)
+            self.log.stream(text)
             return
         for line in text.splitlines():
             line_text = line.rstrip()
@@ -1143,14 +1145,13 @@ class SpectroscopyTab(QWidget):
         self._log_buffer.clear()
         self._log_buffered_count = 0
         self._log_flush_count = 0
-        self._append_log_message("Iniciando optimización…", immediate=True)
         self._last_config = config
         self._last_result = None
         self._reset_plot_state()
         self.canvas_main.clear()
         # Results of the previous configuration must not stay on screen.
         self.model_opt_plots.set_errors_context(None)
-        self.diagnostics.set_running_status()
+        self.diagnostics.set_running_status("Spectroscopy", self._run_summary(config))
 
         self._worker = FitWorker(run_spectroscopy_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -1184,7 +1185,7 @@ class SpectroscopyTab(QWidget):
         cfg["_progress_throttle_ms"] = 80
         cfg["_progress_batch_size"] = 20
 
-        self._append_log_message("Generando graficos diferidos...", immediate=True)
+        self.log.info("Rendering the deferred graphs (no new fit)...")
         self._worker = FitWorker(run_spectroscopy_fit, config=cfg, parent=self)
         self._thread = self._worker.thread()
         self._thread.finished.connect(self._on_fit_thread_finished, Qt.ConnectionType.QueuedConnection)
@@ -1199,7 +1200,7 @@ class SpectroscopyTab(QWidget):
         if self._worker is None:
             return
         self._worker.request_cancel()
-        self._append_log_message("Cancel requested…", immediate=True)
+        self.log.info("Cancel requested…")
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
@@ -1220,33 +1221,21 @@ class SpectroscopyTab(QWidget):
         self.diagnostics.show_result_status(result)
 
         results_text = result.get("results_text") or ""
+        self._flush_log_buffer()
         if results_text:
-            self._flush_log_buffer()
-            self.log.result("\n" + str(results_text).rstrip() + "\n")
-
-        stats = result.get("statistics") or {}
-        rms = stats.get("RMS")
-        if rms is not None:
-            try:
-                self._append_log_message(f"Finalizado. RMS={float(rms):.6g}", immediate=True)
-            except Exception:
-                self._append_log_message("Finalizado.", immediate=True)
-        else:
-            self._append_log_message("Finalizado.", immediate=True)
-
+            self.log.result(str(results_text).rstrip())
         if self._log_buffered_count > 0:
             self._flush_log_buffer()
             self.log.diagnostic(
                 f"[UI] Log buffering: buffered={self._log_buffered_count}, flushes={self._log_flush_count}"
             )
+        self.diagnostics.finish_run(result)
 
         graphs_ready = self._result_has_rendered_graphs(result)
         self.btn_render_graphs.setEnabled((not self._is_running) and (not graphs_ready))
         if not graphs_ready:
-            self._append_log_message(
-                "Graficos diferidos disponibles: usa 'Render graphs' para generarlos sin reoptimizar.",
-                immediate=True,
-            )
+            self.log.info("Graphs were not rendered during the fit: use 'Render graphs' to draw them "
+                          "without fitting again.")
 
         self._update_errors_context_from_result(result)
 
@@ -1487,6 +1476,17 @@ class SpectroscopyTab(QWidget):
             msg = "\n".join(missing)
             self.log.append_text("WARNING:\n" + msg)
             QMessageBox.warning(self, "Config partially applied", msg)
+
+    def _run_summary(self, config: dict) -> list[tuple[str, str]]:
+        from hmfit_gui_qt.widgets.module_panels import summary_items
+
+        return summary_items(config, [
+            ("data", lambda c: os.path.basename(str(c.get("file_path") or ""))),
+            ("model", lambda c: str(c.get("equation_text") or "").strip().replace("\n", "; ")[:90]),
+            ("optimizer", lambda c: " · ".join(str(x) for x in (c.get("optimizer"), c.get("algorithm")) if x)),
+            ("weighting", "weighting_mode"),
+            ("multi-start", lambda c: c.get("multi_start_runs") or None),
+        ])
 
     def _has_work(self) -> bool:
         """Data, model or results that Reset Calculation would discard."""

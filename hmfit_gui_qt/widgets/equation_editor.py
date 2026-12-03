@@ -59,7 +59,7 @@ class EquationEditorWidget(QtWidgets.QWidget):
         self.editor.setFont(font)
         layout.addWidget(self.editor, 1)
 
-        self.lbl_status = QtWidgets.QLabel("Escribe ecuaciones para validar el modelo.", self)
+        self.lbl_status = QtWidgets.QLabel("Type the equations to validate the model.", self)
         self.lbl_status.setWordWrap(True)
         layout.addWidget(self.lbl_status)
 

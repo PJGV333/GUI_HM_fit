@@ -84,8 +84,9 @@ def build_stylesheet(t: Tokens) -> str:
         ("error", t.error, t.error_bg, t.error),
         ("note", t.diagnostic, t.diagnostic_bg, t.diagnostic),
     ):
-        chips += (f'QLabel[hmChip="{kind}"] {{ color: {fg}; background: {bg}; border: 1px solid {border}; '
-                  f'border-radius: {r}px; padding: 2px 8px; }}\n')
+        chips += (f'QFrame[hmChip="{kind}"] {{ background: {bg}; border: 1px solid {border}; '
+                  f'border-radius: {r}px; }}\n'
+                  f'QFrame[hmChip="{kind}"] QLabel {{ color: {fg}; background: transparent; border: none; }}\n')
     texts = "".join(
         f'QLabel[hmText="{kind}"] {{ color: {color}; }}\n'
         for kind, color in (("muted", t.text_muted), ("info", t.info), ("warning", t.warning),
