@@ -18,9 +18,9 @@ class MplCanvas(FigureCanvasQTAgg):
         if parent is not None:
             self.setParent(parent)
         self._message: str | None = None
-        from hmfit_gui_qt.style.theme import theme_manager
+        from hmfit_gui_qt.style.theme import follow_theme
 
-        theme_manager().changed.connect(self._on_theme_changed)
+        follow_theme(self, self._on_theme_changed)
         self.clear()
 
     @staticmethod

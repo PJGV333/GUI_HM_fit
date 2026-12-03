@@ -281,3 +281,26 @@ def test_plots_pair_colours_follow_theme_and_export_in_publication_style(qapp, t
         assert to_hex(tab.canvas_main.figure.get_facecolor()) == current_tokens().plot_bg   # screen restored
     finally:
         apply_theme(qapp, "light")
+
+
+def test_theme_change_skips_deleted_widgets(qapp):
+    """Widgets that follow the theme and were deleted are never touched afterwards."""
+    import shiboken6
+    from PySide6.QtWidgets import QTableWidget, QTableWidgetItem
+
+    from hmfit_gui_qt.style.tables import style_parameter_table
+    from hmfit_gui_qt.style.theme import apply_theme
+    from hmfit_gui_qt.widgets.log_console import LogConsole
+    from hmfit_gui_qt.widgets.module_panels import DiagnosticsPanel
+    from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas
+
+    table = QTableWidget(1, 2)
+    table.setHorizontalHeaderLabels(["Name", "Fixed"])
+    table.setItem(0, 0, QTableWidgetItem("k1"))
+    style_parameter_table(table)
+    widgets = [table, LogConsole(), DiagnosticsPanel(), MplCanvas()]
+    for w in widgets:
+        shiboken6.delete(w)
+    qapp.processEvents()
+    apply_theme(qapp, "dark")
+    apply_theme(qapp, "light")

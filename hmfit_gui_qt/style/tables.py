@@ -180,9 +180,9 @@ class ParameterTableStyler(QObject):
         model.rowsInserted.connect(lambda *_a: self.refresh())
         model.modelReset.connect(lambda *_a: self.refresh())
         model.headerDataChanged.connect(lambda *_a: self.refresh())
-        from hmfit_gui_qt.style.theme import theme_manager
+        from hmfit_gui_qt.style.theme import follow_theme
 
-        theme_manager().changed.connect(self._on_theme_changed)
+        follow_theme(table, self._on_theme_changed)
         self.refresh()
 
     def _on_theme_changed(self, _tokens) -> None:

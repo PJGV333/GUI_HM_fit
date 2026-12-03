@@ -55,9 +55,9 @@ class PlotController:
         self._hover_cid: int | None = None
         self._hover_annotation = None
         self._hover_targets: list[tuple[Any, str]] = []
-        from hmfit_gui_qt.style.theme import theme_manager
+        from hmfit_gui_qt.style.theme import follow_theme
 
-        theme_manager().changed.connect(self._on_theme_changed)
+        follow_theme(canvas, self._on_theme_changed)
 
     def _on_theme_changed(self, _tokens) -> None:
         plot = self._active_plot()

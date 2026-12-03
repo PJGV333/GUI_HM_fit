@@ -26,7 +26,7 @@ from hmfit_gui_qt.update_utils import (
     normalize_update_channel,
 )
 from hmfit_gui_qt.style.icons import icon as themed_icon
-from hmfit_gui_qt.style.theme import MODES, SETTINGS_KEY as THEME_SETTINGS_KEY, ensure_theme, theme_manager
+from hmfit_gui_qt.style.theme import MODES, SETTINGS_KEY as THEME_SETTINGS_KEY, ensure_theme, follow_theme, theme_manager
 from hmfit_gui_qt.widgets.module_panels import decorate_module
 from hmfit_gui_qt.version import FLATPAK_APP_ID, GITHUB_OWNER, GITHUB_REPO, RELEASES_URL, VERSION
 from hmfit_gui_qt.workers.updater_worker import AssetDownloadWorker, FlatpakUpdateWorker, ReleaseCheckWorker
@@ -73,7 +73,7 @@ class MainWindow(QMainWindow):
             tabs.addTab(tab, title)
         self._tabs = tabs
         self._refresh_tab_icons()
-        theme_manager().changed.connect(lambda _tokens: self._refresh_tab_icons())
+        follow_theme(self, lambda _tokens: self._refresh_tab_icons())
 
         self.setCentralWidget(tabs)
         self.resize(1200, 800)

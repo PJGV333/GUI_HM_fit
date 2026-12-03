@@ -193,6 +193,34 @@ def theme_manager() -> ThemeManager:
     return _manager
 
 
+def follow_theme(owner: QObject, callback) -> None:
+    """Call ``callback(tokens)`` on every theme change while ``owner`` exists.
+
+    The connection is removed when ``owner`` is destroyed, and a callback whose owner is
+    already gone is skipped, so deleted widgets are never touched.
+    """
+    import shiboken6
+
+    signal = theme_manager().changed
+
+    def slot(tokens) -> None:
+        if shiboken6.isValid(owner):
+            try:
+                callback(tokens)
+            except RuntimeError:          # a child deleted in the middle of a teardown
+                pass
+
+    signal.connect(slot)
+
+    def drop(*_args) -> None:
+        try:
+            signal.disconnect(slot)
+        except (RuntimeError, TypeError):
+            pass
+
+    owner.destroyed.connect(drop)
+
+
 def apply_theme(app: QApplication | None = None, mode: str = SYSTEM) -> Tokens:
     return theme_manager().apply(app, mode)
 

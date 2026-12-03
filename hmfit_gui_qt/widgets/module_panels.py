@@ -248,9 +248,9 @@ class StatusChip(QFrame):
         self._kind = ""
         self._icon_name: str | None = None
         self.set_state("neutral", text)
-        from hmfit_gui_qt.style.theme import theme_manager
+        from hmfit_gui_qt.style.theme import follow_theme
 
-        theme_manager().changed.connect(self._refresh_icon)
+        follow_theme(self, self._refresh_icon)
 
     def kind(self) -> str:
         return self._kind

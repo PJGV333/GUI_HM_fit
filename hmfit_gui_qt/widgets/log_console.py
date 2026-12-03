@@ -112,9 +112,9 @@ class LogConsole(QTextEdit):
         font = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont)
         font.setPointSize(max(9, self.font().pointSize()))   # follows the desktop; never shrunk below 9 pt
         self.setFont(font)
-        from hmfit_gui_qt.style.theme import theme_manager
+        from hmfit_gui_qt.style.theme import follow_theme
 
-        theme_manager().changed.connect(self._on_theme_changed)
+        follow_theme(self, self._on_theme_changed)
         self._apply_colours()
 
     # ---- theme ----
