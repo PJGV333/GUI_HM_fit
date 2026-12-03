@@ -32,7 +32,7 @@ from hmfit_gui_qt.plots.nmr_registry import build_nmr_registry
 from hmfit_gui_qt.plots.nmr_sources import build_nmr_plot_sources
 from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.widgets.channel_spec import ChannelSpecWidget
-from hmfit_gui_qt.widgets.layout_utils import fit_left_panel_on_first_show
+from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
@@ -190,7 +190,7 @@ class NMRTab(QWidget):
         self.btn_process.clicked.connect(self._on_process_clicked)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
-        left_layout.addWidget(self.actions_bar)
+        # pinned below the scroll area by setup_left_panel
 
         # ----- Right panel: main plot + diagnostics -----
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)
@@ -224,7 +224,7 @@ class NMRTab(QWidget):
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
-        fit_left_panel_on_first_show(self, self._main_split, left_scroll)
+        setup_left_panel(self, self._main_split, left_scroll, self.actions_bar)
 
         self._update_plot_nav()
 

@@ -31,7 +31,7 @@ from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.plots.spectroscopy_registry import build_spectroscopy_registry
 from hmfit_gui_qt.plots.spectroscopy_sources import build_spectroscopy_plot_sources
-from hmfit_gui_qt.widgets.layout_utils import fit_left_panel_on_first_show
+from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
@@ -362,7 +362,7 @@ class SpectroscopyTab(QWidget):
         self.btn_render_graphs.clicked.connect(self._on_render_graphs_clicked)
         self.btn_render_graphs.setToolTip("Draw the graphs of the last fit without optimizing again.")
         self.btn_render_graphs.setEnabled(False)
-        left_layout.addWidget(self.actions_bar)
+        # pinned below the scroll area by setup_left_panel
 
         # ----- Right panel: main plot + diagnostics -----
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)
@@ -397,7 +397,7 @@ class SpectroscopyTab(QWidget):
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
-        fit_left_panel_on_first_show(self, self._main_split, left_scroll)
+        setup_left_panel(self, self._main_split, left_scroll, self.actions_bar)
 
         self._update_plot_nav()
         self._apply_channels_mode_ui()

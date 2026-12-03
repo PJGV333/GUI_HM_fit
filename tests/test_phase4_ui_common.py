@@ -18,10 +18,10 @@ def test_actions_bar_order_and_state_rule(qapp):
     from hmfit_gui_qt.widgets.module_panels import ActionsBar
 
     bar = ActionsBar(extra=[("btn_render_graphs", "Render graphs")])
-    layout = bar.layout()
-    texts = [layout.itemAt(i).widget().text() for i in range(layout.count()) if layout.itemAt(i).widget()]
-    assert texts == ["Import Config", "Export Config", "Reset Calculation", "Process Data", "Cancel",
-                     "Save results", "Render graphs"]
+    texts = [b.text() for b in bar.buttons_in_order()]
+    # files on the left, calculation on the right (Phase 4.2)
+    assert texts == ["Import Config", "Export Config", "Save results", "Reset Calculation", "Process Data",
+                     "Cancel", "Render graphs"]
 
     def state():
         return {n: getattr(bar, n).isEnabled() for n in ("btn_import", "btn_export", "btn_reset", "btn_process",

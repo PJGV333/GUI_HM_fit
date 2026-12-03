@@ -1,8 +1,9 @@
 """Panels shared by the four module tabs (composition, no technique-specific logic).
 
-* ``ActionsBar``: Import Config, Export Config | Reset Calculation, Process Data, Cancel,
-  Save results (+ optional technique buttons), always in this order, with one rule for
-  their enabled state (``update_states``).
+* ``ActionsBar``: files - Import Config, Export Config, Save results - on the left and the
+  calculation - Reset Calculation, Process Data (primary), Cancel (+ optional technique
+  buttons) - on the right, always in this order, with one rule for their enabled state
+  (``update_states``). The two groups wrap into two rows on narrow panels.
 * ``DiagnosticsPanel``: "Diagnostics / Log" header, an optional technique summary widget,
   the fit status line, the stability indicator, Autoscroll / Show stability diagnostics /
   Clear log and the ``LogConsole``.
@@ -11,8 +12,9 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QCheckBox,
     QGroupBox,
     QHBoxLayout,
@@ -40,9 +42,20 @@ class ActionsBar(QGroupBox):
     def __init__(self, parent: QWidget | None = None, *, extra: list[tuple[str, str]] | None = None) -> None:
         super().__init__("", parent)
         self.setProperty("hmActions", True)
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, SPACE_M, 0, 0)
-        layout.setSpacing(SPACE_M)
+        # Two groups: configuration (left) and calculation (right). They share one row when
+        # the panel is wide enough and wrap into two rows when it is not, so the bar never
+        # forces the left panel wider than its content (see _arrange).
+        self._config_box = QWidget(self)
+        self._calc_box = QWidget(self)
+        config_row = QHBoxLayout(self._config_box)
+        calc_row = QHBoxLayout(self._calc_box)
+        for row in (config_row, calc_row):
+            row.setContentsMargins(0, 0, 0, 0)
+            row.setSpacing(SPACE_M)
+        self._layout = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
+        self._layout.setContentsMargins(0, SPACE_M, 0, 0)
+        self._layout.setSpacing(SPACE_M)
+        self._one_row: bool | None = None
         self.btn_import = QPushButton("Import Config", self)
         self.btn_export = QPushButton("Export Config", self)
         self.btn_reset = QPushButton("Reset Calculation", self)
@@ -64,21 +77,63 @@ class ActionsBar(QGroupBox):
         set_role(self.btn_process, "primary")
         self.btn_process.setDefault(False)
         self.btn_process.setAutoDefault(False)
-        for button in (self.btn_import, self.btn_export):
-            layout.addWidget(button)
-        layout.addStretch(1)
-        for button in (self.btn_reset, self.btn_process, self.btn_cancel, self.btn_save):
-            layout.addWidget(button)
+        # Files (left): Import Config, Export Config, Save results.
+        # Calculation (right): Reset Calculation, Process Data, Cancel (+ technique extras).
+        for button in (self.btn_import, self.btn_export, self.btn_save):
+            button.setParent(self._config_box)
+            config_row.addWidget(button)
+        for button in (self.btn_reset, self.btn_process, self.btn_cancel):
+            button.setParent(self._calc_box)
+            calc_row.addWidget(button)
         self.extra_buttons: dict[str, QPushButton] = {}
         for attr, text in extra or []:
-            button = QPushButton(text, self)
+            button = QPushButton(text, self._calc_box)
             button.setMinimumHeight(ACTION_MIN_HEIGHT)
             set_role(button, "action")
-            layout.addWidget(button)
+            calc_row.addWidget(button)
             self.extra_buttons[attr] = button
             setattr(self, attr, button)
         self.btn_cancel.setEnabled(False)
         self.btn_save.setEnabled(False)
+        self._arrange(True)
+
+    # ---- adaptive arrangement ----
+    def buttons_in_order(self) -> list[QPushButton]:
+        return [self.btn_import, self.btn_export, self.btn_save, self.btn_reset, self.btn_process,
+                self.btn_cancel, *self.extra_buttons.values()]
+
+    def _one_row_width(self) -> int:
+        m = self._layout.contentsMargins()
+        return (self._config_box.sizeHint().width() + self._calc_box.sizeHint().width()
+                + 3 * SPACE_M + m.left() + m.right())
+
+    def _arrange(self, one_row: bool) -> None:
+        if one_row == self._one_row:
+            return
+        self._one_row = one_row
+        while self._layout.count():
+            self._layout.takeAt(0)
+        if one_row:
+            self._layout.setDirection(QBoxLayout.Direction.LeftToRight)
+            self._layout.addWidget(self._config_box)
+            self._layout.addStretch(1)
+            self._layout.addWidget(self._calc_box)
+        else:
+            self._layout.setDirection(QBoxLayout.Direction.TopToBottom)
+            self._layout.addWidget(self._config_box, 0, Qt.AlignmentFlag.AlignLeft)
+            self._layout.addWidget(self._calc_box, 0, Qt.AlignmentFlag.AlignRight)
+        self.updateGeometry()
+
+    def minimumSizeHint(self):  # noqa: N802 (Qt API) - the two-row arrangement
+        m = self._layout.contentsMargins()
+        width = max(self._config_box.minimumSizeHint().width(), self._calc_box.minimumSizeHint().width())
+        height = (self._config_box.minimumSizeHint().height() + self._calc_box.minimumSizeHint().height()
+                  + SPACE_M + m.top() + m.bottom())
+        return QSize(width + m.left() + m.right(), height)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        self._arrange(event.size().width() >= self._one_row_width())
+        super().resizeEvent(event)
 
     def connect_reset(self, reset: Callable[[], None], has_work: Callable[[], bool]) -> None:
         """Reset Calculation with one rule in every module: confirm only when work would be lost.
@@ -256,7 +311,16 @@ def decorate_module(tab: QWidget) -> None:
                 set_icon(widget, name)
     group = getattr(tab, "_data_group", None)
     if isinstance(group, QGroupBox):
+        if getattr(group, "_collapse_button", None) is None:
+            from hmfit_gui_qt.widgets.layout_utils import make_collapsible
+
+            make_collapsible(group)
         mark_section(group)
+    path_label = getattr(tab, "lbl_file_status", None)
+    if isinstance(path_label, QLabel):
+        from hmfit_gui_qt.widgets.layout_utils import make_path_label
+
+        make_path_label(path_label)
     nxt = getattr(tab, "btn_plot_next", None)
     if isinstance(nxt, QPushButton):
         nxt.setLayoutDirection(Qt.LayoutDirection.RightToLeft)  # chevron after the text

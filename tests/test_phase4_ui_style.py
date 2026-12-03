@@ -74,3 +74,50 @@ def test_actions_bar_marks_primary_and_running_cancel(qapp):
     assert bar.btn_process.text() == "Processing..."
     bar.update_states(running=False)
     assert bar.btn_cancel.property("hmRole") == "action"
+
+
+def test_left_panel_fits_content_and_actions_stay_visible(qapp, tmp_path):
+    """No horizontal scroll bar at 1366x768 with data loaded; actions pinned outside the scroll."""
+    import time
+
+    from tools.ui_audit.phase4_capture import left_panel_metrics, make_inputs
+
+    from hmfit_gui_qt import main_window
+
+    original = main_window.MainWindow.check_for_updates_on_startup
+    main_window.MainWindow.check_for_updates_on_startup = lambda self: None
+    try:
+        win = main_window.MainWindow()
+    finally:
+        main_window.MainWindow.check_for_updates_on_startup = original
+    win.resize(1366, 768)
+    win.show()
+
+    def pump(seconds=0.3):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            qapp.processEvents()
+            time.sleep(0.01)
+
+    inputs = make_inputs(tmp_path)
+    tabs = win.centralWidget()
+    for index, key in ((0, "spectro"), (1, "nmr"), (2, "acid"), (3, None)):
+        tabs.setCurrentIndex(index)
+        tab = tabs.widget(index)
+        if key:
+            tab.load_config(inputs[key])
+        pump()
+        metrics = left_panel_metrics(tab)
+        assert metrics["hscroll"] is False, (index, metrics)
+        assert metrics["panel_width"] <= 0.55 * sum(metrics["splitter_sizes"]) + 1
+        assert not tab._left_scroll.isAncestorOf(tab.actions_bar)
+        assert tab.actions_bar.isVisible() and tab.btn_process.isVisible()
+        # DATA / INPUT folds without disabling or losing anything
+        group = tab._data_group
+        group._collapse_button.click()
+        pump(0.05)
+        assert not group._collapse_inner.isVisible() and group.isVisible()
+        group._collapse_button.click()
+        pump(0.05)
+        assert group._collapse_inner.isVisible()
+    win.close()

@@ -31,6 +31,7 @@ _PATHS: dict[str, str] = {
     "filter": '<path d="M2.5 3h11L9.2 8.2v4.4l-2.4 1.1V8.2z"/>',
     "prev": '<path d="M10 3L5 8l5 5"/>',
     "next": '<path d="M6 3l5 5-5 5"/>',
+    "collapse": '<path d="M3 6l5 5 5-5"/>',
     "warning": '<path d="M8 2.2l6.2 11.3H1.8z"/><path d="M8 6.5v3.2M8 11.6v.2"/>',
     "error": '<circle cx="8" cy="8" r="6"/><path d="M5.9 5.9l4.2 4.2M10.1 5.9l-4.2 4.2"/>',
     "info": '<circle cx="8" cy="8" r="6"/><path d="M8 7.2V11M8 5v.2"/>',

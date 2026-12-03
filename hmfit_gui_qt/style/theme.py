@@ -111,8 +111,6 @@ QGroupBox[hmActions="true"] {{
   border: none; border-top: 1px solid {t.border}; margin-top: 0px; padding-top: 6px; background: transparent;
 }}
 QLabel[hmHeading="panel"] {{ color: {t.heading}; font-weight: 600; padding: 2px 0px; }}
-QGroupBox[hmSection="true"] {{ font-weight: 600; }}
-QGroupBox[hmSection="true"] * {{ font-weight: normal; }}
 {chips}{texts}
 QSplitter::handle {{ background: {t.window}; }}
 QSplitter::handle:hover {{ background: {t.border}; }}
@@ -244,9 +242,15 @@ def set_chip(label: QWidget, kind: str | None) -> None:
 
 
 def mark_section(group: QWidget) -> None:
-    """Top-level section of a module panel (DATA / INPUT): bold title."""
+    """Top-level section of a module panel (DATA / INPUT): bold title, normal contents."""
     group.setProperty("hmSection", True)
-    repolish(group)
+    title_font = group.font()
+    title_font.setBold(True)
+    group.setFont(title_font)
+    for child in group.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
+        normal = child.font()
+        normal.setBold(False)
+        child.setFont(normal)
 
 
 __all__ = [

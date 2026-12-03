@@ -57,7 +57,7 @@ from hmfit_core.acid_base_model_utils import (
 from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget
 from hmfit_gui_qt.style.theme import set_text_kind
-from hmfit_gui_qt.widgets.layout_utils import fit_left_panel_on_first_show
+from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel, format_stability
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
@@ -306,7 +306,7 @@ class AcidBaseTab(QWidget):
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
-        fit_left_panel_on_first_show(self, self._main_split, left_scroll)
+        setup_left_panel(self, self._main_split, left_scroll, self.actions_bar)
 
     def _build_data_input_group(self, parent: QWidget, layout: QVBoxLayout) -> None:
         self._data_group = QGroupBox("DATA / INPUT", parent)
@@ -977,7 +977,7 @@ class AcidBaseTab(QWidget):
         self.btn_process.clicked.connect(self._on_process_clicked)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
-        layout.addWidget(self.actions_bar)
+        # pinned below the scroll area by setup_left_panel
 
     def _build_right_panel(self) -> None:
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)

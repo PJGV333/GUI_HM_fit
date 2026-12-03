@@ -196,6 +196,8 @@ def left_panel_metrics(tab) -> dict[str, Any]:
     for splitter in tab.findChildren(QSplitter):
         if splitter.orientation().name == "Horizontal" and splitter.count() >= 2:
             first = splitter.widget(0)
+            if first is not None and not isinstance(first, QScrollArea):
+                first = first.findChild(QScrollArea)
             if isinstance(first, QScrollArea):
                 bar = first.horizontalScrollBar()
                 content = first.widget()
