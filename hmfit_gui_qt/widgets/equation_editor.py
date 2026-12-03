@@ -4,6 +4,7 @@ from typing import Any
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
+from hmfit_gui_qt.style.theme import set_text_kind
 from hmfit_core.utils.graph_gui_parser import normalize_equilibria_text, parse_multiline_equilibria
 
 
@@ -78,15 +79,15 @@ class EquationEditorWidget(QtWidgets.QWidget):
         text = self.editor.toPlainText()
         normalized_text = normalize_equilibria_text(text)
         if normalized_text and normalized_text == self._last_normalized_text and self._last_solver_inputs is not None:
-            self.lbl_status.setText("Modelo valido (cache).")
-            self.lbl_status.setStyleSheet("color: #26a269;")
+            self.lbl_status.setText("Model parsed (cached).")
+            set_text_kind(self.lbl_status, "info")
             self.model_parsed.emit(dict(self._last_solver_inputs))
             return
         self._parse_seq += 1
         seq = self._parse_seq
 
-        self.lbl_status.setText("Analizando modelo…")
-        self.lbl_status.setStyleSheet("color: #1c71d8;")
+        self.lbl_status.setText("Parsing model…")
+        set_text_kind(self.lbl_status, "muted")
 
         worker = _ParserWorker(seq=seq, text=text, normalized_text=normalized_text)
         worker.signals.parsed_finished.connect(
@@ -105,8 +106,8 @@ class EquationEditorWidget(QtWidgets.QWidget):
             return
         self._last_normalized_text = str(normalized_text or "")
         self._last_solver_inputs = dict(solver_inputs)
-        self.lbl_status.setText("Modelo valido.")
-        self.lbl_status.setStyleSheet("color: #26a269;")
+        self.lbl_status.setText("Model parsed.")
+        set_text_kind(self.lbl_status, "info")
         self.model_parsed.emit(dict(solver_inputs))
 
     @QtCore.Slot(int, str)
@@ -117,7 +118,7 @@ class EquationEditorWidget(QtWidgets.QWidget):
         self._last_normalized_text = ""
         self._last_solver_inputs = None
         self.lbl_status.setText(str(message))
-        self.lbl_status.setStyleSheet("color: #c01c28;")
+        set_text_kind(self.lbl_status, "error")
 
     def set_text(self, text: str) -> None:
         self.editor.setPlainText(text)

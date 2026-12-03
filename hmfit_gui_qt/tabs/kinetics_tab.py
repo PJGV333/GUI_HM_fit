@@ -51,6 +51,7 @@ from hmfit_gui_qt.widgets.kinetics_model_opt_plots import (
     KineticsModelOptPlotsWidget,
     KineticsParamState,
 )
+from hmfit_gui_qt.style.theme import set_text_kind
 from hmfit_gui_qt.widgets.layout_utils import fit_left_panel_on_first_show
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
@@ -143,7 +144,7 @@ class KineticsTab(QWidget):
         data_layout.addLayout(row2)
 
         self.lbl_dataset_status = QLabel("", self._data_group)
-        self.lbl_dataset_status.setStyleSheet("color: #B00020;")
+        set_text_kind(self.lbl_dataset_status, "warning")
         self.lbl_dataset_status.setWordWrap(True)
         data_layout.addWidget(self.lbl_dataset_status)
 
@@ -196,7 +197,7 @@ class KineticsTab(QWidget):
         summary_layout = QVBoxLayout(summary_group)
         summary_layout.setContentsMargins(6, 6, 6, 6)
         self.lbl_fit_metrics = QLabel("RMS: -   SSQ: -   nfev: -   stability: -   cond: -", summary_group)
-        self.lbl_fit_metrics.setStyleSheet("font-weight: 600;")
+        self.lbl_fit_metrics.setProperty("hmHeading", "panel")
         summary_layout.addWidget(self.lbl_fit_metrics)
         self.table_fit_summary = QTableWidget(summary_group)
         self.table_fit_summary.setColumnCount(6)
@@ -211,11 +212,6 @@ class KineticsTab(QWidget):
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         for col in range(1, self.table_fit_summary.columnCount()):
             header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)
-        self.table_fit_summary.setStyleSheet(
-            "QTableWidget { background: #11141d; alternate-background-color: #1a1f2c; "
-            "color: #e8ecf1; border: 1px solid #303648; } "
-            "QHeaderView::section { background: #1f2433; color: #e8ecf1; }"
-        )
         self.table_fit_summary.setMinimumHeight(120)
         summary_layout.addWidget(self.table_fit_summary, 1)
         self.diagnostics = DiagnosticsPanel(right_split, summary_widget=summary_group)

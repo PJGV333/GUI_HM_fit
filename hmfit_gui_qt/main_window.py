@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QSettings, QThread, QTimer, Qt, QUrl, Slot
-from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QDesktopServices
 from PySide6.QtWidgets import QApplication, QInputDialog, QMainWindow, QMessageBox, QTabWidget
 
 from hmfit_gui_qt.tabs.acid_base_tab import AcidBaseTab
@@ -25,6 +25,9 @@ from hmfit_gui_qt.update_utils import (
     detect_runtime_context,
     normalize_update_channel,
 )
+from hmfit_gui_qt.style.icons import icon as themed_icon
+from hmfit_gui_qt.style.theme import MODES, SETTINGS_KEY as THEME_SETTINGS_KEY, ensure_theme, theme_manager
+from hmfit_gui_qt.widgets.module_panels import decorate_module
 from hmfit_gui_qt.version import FLATPAK_APP_ID, GITHUB_OWNER, GITHUB_REPO, RELEASES_URL, VERSION
 from hmfit_gui_qt.workers.updater_worker import AssetDownloadWorker, FlatpakUpdateWorker, ReleaseCheckWorker
 
@@ -36,6 +39,7 @@ class MainWindow(QMainWindow):
         super().__init__()
 
         self._settings = QSettings()
+        ensure_theme(QApplication.instance())
         self._github_owner = GITHUB_OWNER
         self._github_repo = GITHUB_REPO
         self._runtime_context = detect_runtime_context()
@@ -60,18 +64,52 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(f"HM Fit {VERSION}")
 
         tabs = QTabWidget(self)
-        tabs.addTab(SpectroscopyTab(parent=tabs), "Spectroscopy")
-        tabs.addTab(NMRTab(parent=tabs), "NMR")
-        tabs.addTab(AcidBaseTab(parent=tabs), "Acid-base / Potentiometry")
-        tabs.addTab(KineticsTab(parent=tabs), "Kinetics")
+        tabs.setDocumentMode(True)
+        self._module_icons = ("spectroscopy", "nmr", "potentiometry", "kinetics")
+        for cls, title in ((SpectroscopyTab, "Spectroscopy"), (NMRTab, "NMR"),
+                           (AcidBaseTab, "Acid-base / Potentiometry"), (KineticsTab, "Kinetics")):
+            tab = cls(parent=tabs)
+            decorate_module(tab)
+            tabs.addTab(tab, title)
+        self._tabs = tabs
+        self._refresh_tab_icons()
+        theme_manager().changed.connect(lambda _tokens: self._refresh_tab_icons())
 
         self.setCentralWidget(tabs)
         self.resize(1200, 800)
         self._build_menu()
         QTimer.singleShot(1200, self.check_for_updates_on_startup)
 
+    def _refresh_tab_icons(self) -> None:
+        for index, name in enumerate(self._module_icons):
+            self._tabs.setTabIcon(index, themed_icon(name, "accent"))
+
+    def _build_view_menu(self) -> None:
+        view_menu = self.menuBar().addMenu("View")
+        theme_menu = view_menu.addMenu("Theme")
+        group = QActionGroup(self)
+        group.setExclusive(True)
+        labels = {"system": "Follow system", "light": "Light", "dark": "Dark"}
+        current = theme_manager().mode()
+        self._theme_actions: dict[str, QAction] = {}
+        for mode in MODES:
+            action = QAction(labels[mode], self, checkable=True)
+            action.setChecked(mode == current)
+            action.triggered.connect(lambda _checked=False, m=mode: self.set_theme(m))
+            group.addAction(action)
+            theme_menu.addAction(action)
+            self._theme_actions[mode] = action
+
+    def set_theme(self, mode: str) -> None:
+        theme_manager().apply(QApplication.instance(), mode)
+        self._settings.setValue(THEME_SETTINGS_KEY, mode)
+        action = getattr(self, "_theme_actions", {}).get(mode)
+        if action is not None:
+            action.setChecked(True)
+
     def _build_menu(self) -> None:
-        help_menu = self.menuBar().addMenu("Ayuda")
+        self._build_view_menu()
+        help_menu = self.menuBar().addMenu("Help")
 
         check_updates_action = QAction("Buscar actualizaciones...", self)
         check_updates_action.triggered.connect(self.check_for_updates_manual)

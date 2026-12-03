@@ -23,6 +23,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from hmfit_gui_qt.style.icons import set_icon
+from hmfit_gui_qt.style.theme import mark_section, set_role
+from hmfit_gui_qt.style.tokens import ACTION_MIN_HEIGHT, PANEL_MARGIN, SPACE_M
 from hmfit_gui_qt.widgets.fit_status import summarize_fit
 from hmfit_gui_qt.widgets.log_console import LogConsole
 
@@ -36,8 +39,10 @@ class ActionsBar(QGroupBox):
 
     def __init__(self, parent: QWidget | None = None, *, extra: list[tuple[str, str]] | None = None) -> None:
         super().__init__("", parent)
+        self.setProperty("hmActions", True)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(6, 6, 6, 6)
+        layout.setContentsMargins(0, SPACE_M, 0, 0)
+        layout.setSpacing(SPACE_M)
         self.btn_import = QPushButton("Import Config", self)
         self.btn_export = QPushButton("Export Config", self)
         self.btn_reset = QPushButton("Reset Calculation", self)
@@ -48,6 +53,17 @@ class ActionsBar(QGroupBox):
         self.btn_export.setToolTip("Save the current configuration (JSON).")
         self.btn_reset.setToolTip("Return the module to its initial state: data, model, settings and results are cleared.")
         self.btn_save.setToolTip("Save the results of the last successful calculation.")
+        # Configuration actions (secondary) on the left; the calculation on the right, with
+        # Process Data as the primary action and Cancel highlighted while a fit runs.
+        for button, name in ((self.btn_import, "import"), (self.btn_export, "export"), (self.btn_reset, "reset"),
+                             (self.btn_process, "process"), (self.btn_cancel, "cancel"), (self.btn_save, "save")):
+            set_icon(button, name)
+            button.setMinimumHeight(ACTION_MIN_HEIGHT)
+            set_role(button, "action")
+        set_icon(self.btn_process, "process", "accent_text")
+        set_role(self.btn_process, "primary")
+        self.btn_process.setDefault(False)
+        self.btn_process.setAutoDefault(False)
         for button in (self.btn_import, self.btn_export):
             layout.addWidget(button)
         layout.addStretch(1)
@@ -56,6 +72,8 @@ class ActionsBar(QGroupBox):
         self.extra_buttons: dict[str, QPushButton] = {}
         for attr, text in extra or []:
             button = QPushButton(text, self)
+            button.setMinimumHeight(ACTION_MIN_HEIGHT)
+            set_role(button, "action")
             layout.addWidget(button)
             self.extra_buttons[attr] = button
             setattr(self, attr, button)
@@ -91,6 +109,10 @@ class ActionsBar(QGroupBox):
         self.btn_process.setText(PROCESS_RUNNING_TEXT if running else PROCESS_TEXT)
         self.btn_process.setToolTip("" if (running or can_process) else (process_hint or NO_DATA_TOOLTIP))
         self.btn_cancel.setEnabled(running)
+        # Not only colour: while running Cancel turns into a filled red button with a stop
+        # icon and Process Data reads "Processing...".
+        set_role(self.btn_cancel, "danger" if running else "action")
+        set_icon(self.btn_cancel, "cancel", "accent_text" if running else "text")
         self.btn_save.setEnabled(idle and bool(has_result) and bool(result_ok))
 
 
@@ -141,6 +163,7 @@ class DiagnosticsPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         self.lbl_title = QLabel("Diagnostics / Log", self)
+        self.lbl_title.setProperty("hmHeading", "panel")
         layout.addWidget(self.lbl_title)
         if summary_widget is not None:
             summary_widget.setParent(self)
@@ -205,4 +228,38 @@ class DiagnosticsPanel(QWidget):
         return summary
 
 
-__all__ = ["ActionsBar", "DiagnosticsPanel", "confirm_reset", "format_stability", "PROCESS_TEXT", "PROCESS_RUNNING_TEXT"]
+# Icons of the controls the four modules share by name (composition: no per-module code).
+MODULE_ICONS = {
+    "btn_choose_file": "folder",
+    "btn_import_dataset": "import",
+    "btn_validate": "validate",
+    "btn_plot_prev": "prev",
+    "btn_plot_next": "next",
+    "btn_export_png": "image",
+    "btn_export_csv": "table",
+    "btn_render_graphs": "chart",
+    "btn_error_compute": "compute",
+    "btn_error_export": "table",
+}
+
+
+def decorate_module(tab: QWidget) -> None:
+    """Shared visual treatment of a module tab: section heading and action icons."""
+    mop = getattr(tab, "model_opt_plots", None)
+    holders = [tab, mop, getattr(mop, "errors_panel", None), getattr(tab, "errors_panel", None)]
+    for holder in holders:
+        if holder is None:
+            continue
+        for attr, name in MODULE_ICONS.items():
+            widget = getattr(holder, attr, None)
+            if isinstance(widget, QPushButton):
+                set_icon(widget, name)
+    group = getattr(tab, "_data_group", None)
+    if isinstance(group, QGroupBox):
+        mark_section(group)
+    nxt = getattr(tab, "btn_plot_next", None)
+    if isinstance(nxt, QPushButton):
+        nxt.setLayoutDirection(Qt.LayoutDirection.RightToLeft)  # chevron after the text
+
+
+__all__ = ["decorate_module", "MODULE_ICONS","ActionsBar", "DiagnosticsPanel", "confirm_reset", "format_stability", "PROCESS_TEXT", "PROCESS_RUNNING_TEXT"]

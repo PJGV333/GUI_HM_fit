@@ -56,6 +56,7 @@ from hmfit_core.acid_base_model_utils import (
 )
 from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget
+from hmfit_gui_qt.style.theme import set_text_kind
 from hmfit_gui_qt.widgets.layout_utils import fit_left_panel_on_first_show
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel, format_stability
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
@@ -576,7 +577,7 @@ class AcidBaseTab(QWidget):
         pka_layout.addWidget(self.table_basic_pka)
         self.lbl_pka_order_warning = QLabel("", self.basic_pka_group)
         self.lbl_pka_order_warning.setWordWrap(True)
-        self.lbl_pka_order_warning.setStyleSheet("color: #b35900;")
+        set_text_kind(self.lbl_pka_order_warning, "warning")
         self.lbl_pka_order_warning.setVisible(False)
         pka_layout.addWidget(self.lbl_pka_order_warning)
         layout.addWidget(chemical_group)
@@ -3287,8 +3288,7 @@ class AcidBaseTab(QWidget):
         if warnings:
             lines.extend([f"Warning: {msg}" for msg in warnings])
         self.lbl_pot_validation.setText("\n".join(lines) if lines else "Pre-fit checks: no issues detected yet.")
-        color = "#a40000" if errors else ("#8f5c00" if warnings else "#444444")
-        self.lbl_pot_validation.setStyleSheet(f"color: {color};")
+        set_text_kind(self.lbl_pot_validation, "error" if errors else ("warning" if warnings else "muted"))
 
     def _refresh_potentiometry_preview(self) -> None:
         existing_mask = self._current_preview_mask() if hasattr(self, "table_pot_preview") else []
