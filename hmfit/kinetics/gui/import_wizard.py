@@ -49,7 +49,7 @@ class ImportWizard(QDialog):
         fixed_species: Sequence[str] | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Import Dataset")
+        self.setWindowTitle("Import kinetics data")
         self._dynamic_species = list(dynamic_species or [])
         self._fixed_species = list(fixed_species or [])
         self._dataset: KineticsFitDataset | None = None
@@ -78,6 +78,13 @@ class ImportWizard(QDialog):
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
 
+        self._step_title = QLabel("", self)
+        self._step_title.setStyleSheet("font-weight: 700; font-size: 11pt;")
+        layout.addWidget(self._step_title)
+        self._step_hint = QLabel("", self)
+        self._step_hint.setWordWrap(True)
+        layout.addWidget(self._step_hint)
+
         self._stack = QStackedWidget(self)
         layout.addWidget(self._stack, 1)
 
@@ -94,10 +101,12 @@ class ImportWizard(QDialog):
         self._btn_next = QPushButton("Next", self)
         self._btn_next.clicked.connect(self._on_next)
         nav_layout.addWidget(self._btn_next)
-        self._btn_finish = QPushButton("Finish", self)
+        self._btn_finish = QPushButton("Import", self)
+        self._btn_finish.setDefault(True)
         self._btn_finish.clicked.connect(self._on_finish)
         nav_layout.addWidget(self._btn_finish)
         self._btn_cancel = QPushButton("Cancel", self)
+        self._btn_cancel.setAutoDefault(False)
         self._btn_cancel.clicked.connect(self.reject)
         nav_layout.addWidget(self._btn_cancel)
         layout.addLayout(nav_layout)
@@ -260,12 +269,11 @@ class ImportWizard(QDialog):
         )
         layout.addWidget(self._metadata_editor)
         self._metadata_warning = QLabel(
-            "Initial concentrations (y0) are required. "
-            "Validate the mechanism to enable y0/fixed fields. "
-            "Missing values will be requested when you finish.",
+            "Initial concentrations are still missing. You can enter them now or after "
+            "importing, next to the dataset.",
             widget,
         )
-        self._metadata_warning.setStyleSheet("color: #B00020;")
+        self._metadata_warning.setStyleSheet("color: palette(link);")
         self._metadata_warning.setWordWrap(True)
         self._metadata_warning.setVisible(False)
         layout.addWidget(self._metadata_warning)
@@ -282,12 +290,16 @@ class ImportWizard(QDialog):
         technique = self._current_technique()
         is_spec = technique in {"spec_full", "spec_channels"}
         self._sheet_label.setText("Spectra sheet" if is_spec else "Integrals sheet")
+        # Sheet choices only mean something for workbooks (shown once one is chosen).
+        is_book = Path(self._current_path() or "").suffix.lower() in {".xlsx", ".xls"}
+        self._sheet_label.setVisible(is_book)
+        self._sheet_combo.setVisible(is_book)
 
-        show_conc = technique == "spec_full"
+        show_conc = technique == "spec_full" and is_book
         self._conc_sheet_label.setVisible(show_conc)
         self._conc_sheet_combo.setVisible(show_conc)
 
-        show_shift = technique == "nmr_full"
+        show_shift = technique == "nmr_full" and is_book
         self._shift_sheet_label.setVisible(show_shift)
         self._shift_sheet_combo.setVisible(show_shift)
 
@@ -351,8 +363,37 @@ class ImportWizard(QDialog):
                 )
         self.accept()
 
+    _STEP_TEXT = (
+        ("Kind of data", "What does each column of the file contain?"),
+        ("File", "Choose the file. The table shows how it is read: time in the first "
+                 "column and one signal per column. Adjust the options if it looks wrong."),
+        ("Channels", "Signals to fit. All are selected; untick any you want to leave out."),
+        ("Details", "Name and units of the dataset. Initial concentrations can be entered "
+                    "now or later, next to the dataset, once the mechanism is validated."),
+    )
+
+    def load_paths(self, paths: Sequence[str]) -> None:
+        """Read ``paths`` as if chosen with Browse (also used by scripted walkthroughs)."""
+        paths = [str(p) for p in paths if str(p)]
+        if not paths:
+            return
+        self._paths = list(paths)
+        display = paths[0] if len(paths) == 1 else f"{len(paths)} files selected"
+        self._path_edit.setText(display)
+        suffix = Path(paths[0]).suffix.lower()
+        if suffix == ".tsv":
+            self._delimiter_edit.setText("\\t")
+        elif suffix in {".csv", ".txt"}:
+            self._delimiter_edit.setText("")
+        self._populate_sheets(paths[0])
+        self._reload_data()
+
     def _update_nav(self) -> None:
         idx = self._stack.currentIndex()
+        if hasattr(self, "_step_title") and 0 <= idx < len(self._STEP_TEXT):
+            title, hint = self._STEP_TEXT[idx]
+            self._step_title.setText(f"Step {idx + 1} of {self._stack.count()} · {title}")
+            self._step_hint.setText(hint)
         is_last = idx == self._stack.count() - 1
         self._btn_back.setEnabled(idx > 0)
         self._btn_next.setEnabled(idx < self._stack.count() - 1)
@@ -360,7 +401,8 @@ class ImportWizard(QDialog):
             has_dataset = self._dataset is not None
             complete = self._metadata_complete() if has_dataset else False
             self._btn_finish.setEnabled(has_dataset)
-            self._metadata_warning.setVisible(has_dataset and not complete)
+            has_species = bool(self._dynamic_species or self._fixed_species)
+            self._metadata_warning.setVisible(has_dataset and has_species and not complete)
         else:
             self._btn_finish.setEnabled(False)
             self._metadata_warning.setVisible(False)
@@ -383,16 +425,7 @@ class ImportWizard(QDialog):
         )
         if not paths:
             return
-        self._paths = list(paths)
-        display = paths[0] if len(paths) == 1 else f"{len(paths)} files selected"
-        self._path_edit.setText(display)
-        suffix = Path(paths[0]).suffix.lower()
-        if suffix == ".tsv":
-            self._delimiter_edit.setText("\\t")
-        elif suffix in {".csv", ".txt"}:
-            self._delimiter_edit.setText("")
-        self._populate_sheets(paths[0])
-        self._reload_data()
+        self.load_paths(paths)
 
     def _populate_sheets(self, path: str) -> None:
         self._sheet_combo.clear()
@@ -413,6 +446,7 @@ class ImportWizard(QDialog):
             self._sheet_combo.setEnabled(False)
             self._conc_sheet_combo.setEnabled(False)
             self._shift_sheet_combo.setEnabled(False)
+        self._apply_technique_ui()
 
     def _reload_data(self) -> None:
         path = self._current_path()
@@ -468,28 +502,7 @@ class ImportWizard(QDialog):
         )
 
     def _load_shift_axis(self, path: str, sheet: str, expected: int) -> np.ndarray | None:
-        if not sheet:
-            return None
-        if Path(path).suffix.lower() not in {".xlsx", ".xls"}:
-            return None
-        try:
-            import pandas as pd
-        except Exception:
-            return None
-        try:
-            df = pd.read_excel(path, sheet_name=sheet, header=0)
-        except Exception:
-            return None
-        if expected <= 0:
-            return None
-        labels = [str(c) for c in df.columns]
-        axis = _parse_axis(labels)
-        if axis is not None and axis.size == expected:
-            return axis
-        col = pd.to_numeric(df.iloc[:, 0], errors="coerce").dropna()
-        if col.size == expected:
-            return np.asarray(col.to_numpy(), dtype=float)
-        return None
+        return load_shift_axis(path, sheet, expected)
 
     def _update_preview(self, t, D, labels) -> None:
         max_rows = min(50, D.shape[0])
@@ -500,12 +513,15 @@ class ImportWizard(QDialog):
         headers = ["t"] + labels[:max_cols]
         self._preview.setHorizontalHeaderLabels(headers)
 
+        right = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         for row in range(max_rows):
-            self._preview.setItem(row, 0, QTableWidgetItem(f"{t[row]:.6g}"))
+            item = QTableWidgetItem(f"{t[row]:.6g}")
+            item.setTextAlignment(right)
+            self._preview.setItem(row, 0, item)
             for col in range(max_cols):
-                self._preview.setItem(
-                    row, col + 1, QTableWidgetItem(f"{D[row, col]:.6g}")
-                )
+                item = QTableWidgetItem(f"{D[row, col]:.6g}")
+                item.setTextAlignment(right)
+                self._preview.setItem(row, col + 1, item)
 
     def _populate_channels(self, labels: Sequence[str]) -> None:
         technique = self._current_technique()
@@ -532,9 +548,13 @@ class ImportWizard(QDialog):
         labels,
     ) -> None:
         technique = self._current_technique()
-        name = Path(path).stem
-        time_unit, x_unit, signal_unit = _default_units(technique)
         settings = self._loader_settings(path)
+        # File and sheet name the run at first (two sheets of one workbook stay apart);
+        # the user can rename it afterwards.
+        name = Path(path).stem
+        if settings["kind"] == "xlsx" and settings["sheet"]:
+            name = f"{name} · {settings['sheet']}"
+        time_unit, x_unit, signal_unit = _default_units(technique)
         dataset = KineticsFitDataset(
             t=t,
             D=D,
@@ -634,9 +654,13 @@ class ImportWizard(QDialog):
         labels_sel = [labels[idx] for idx in indices]
         x_sel = x[indices] if x is not None else None
         technique = self._current_technique()
-        name = Path(path).stem
-        time_unit, x_unit, signal_unit = _default_units(technique)
         settings = self._loader_settings(path)
+        # File and sheet name the run at first (two sheets of one workbook stay apart);
+        # the user can rename it afterwards.
+        name = Path(path).stem
+        if settings["kind"] == "xlsx" and settings["sheet"]:
+            name = f"{name} · {settings['sheet']}"
+        time_unit, x_unit, signal_unit = _default_units(technique)
         dataset = KineticsFitDataset(
             t=t,
             D=D_sel,
@@ -663,9 +687,12 @@ class ImportWizard(QDialog):
         )
         if parents:
             dataset.channel_parents = list(parents)
+        default_name = dataset.name
         self._metadata_editor.apply_to_dataset(dataset)
-        if multi:
-            dataset.name = name
+        if multi or not str(dataset.name or "").strip():
+            dataset.name = default_name
+        # Every channel of the source, to change later which ones enter the fit.
+        dataset.gui_source = {"D": np.asarray(D), "x": x, "labels": [str(lbl) for lbl in labels]}
         return dataset
 
     def _selected_channel_indices(self) -> list[int]:
@@ -740,3 +767,29 @@ def _parse_axis(labels: Sequence[str]) -> np.ndarray | None:
         except ValueError:
             return None
     return np.asarray(axis, dtype=float)
+
+
+def load_shift_axis(path: str, sheet: str, expected: int) -> np.ndarray | None:
+    """Chemical-shift axis from ``sheet`` of an Excel file, or None."""
+    if not sheet:
+        return None
+    if Path(path).suffix.lower() not in {".xlsx", ".xls"}:
+        return None
+    try:
+        import pandas as pd
+    except Exception:
+        return None
+    try:
+        df = pd.read_excel(path, sheet_name=sheet, header=0)
+    except Exception:
+        return None
+    if expected <= 0:
+        return None
+    labels = [str(c) for c in df.columns]
+    axis = _parse_axis(labels)
+    if axis is not None and axis.size == expected:
+        return axis
+    col = pd.to_numeric(df.iloc[:, 0], errors="coerce").dropna()
+    if col.size == expected:
+        return np.asarray(col.to_numpy(), dtype=float)
+    return None

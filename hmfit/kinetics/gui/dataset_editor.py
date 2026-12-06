@@ -49,6 +49,7 @@ class DatasetEditorWidget(QWidget):
         self.temperature_spin.setDecimals(6)
         self.temperature_spin.setRange(-1e6, 1e6)
         self.temperature_spin.setValue(298.15)
+        self.temperature_spin.setSuffix(" K")
         self._form.addRow("Temperature", self.temperature_spin)
 
         self.time_unit_edit = QLineEdit(self)
@@ -68,14 +69,14 @@ class DatasetEditorWidget(QWidget):
         self.signal_unit_edit.setToolTip("Signal unit: absorbance, intensity, or a.u.")
         self._form.addRow("Signal unit", self.signal_unit_edit)
 
-        self._y0_label = QLabel("y0 (dynamic species)", self)
+        self._y0_label = QLabel("Initial concentrations", self)
         self._y0_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._y0_label.setToolTip(
             "Initial concentrations (y0) are required for all dynamic species."
         )
         self._form.addRow(self._y0_label)
 
-        self._fixed_label = QLabel("fixed_conc (fixed species)", self)
+        self._fixed_label = QLabel("Constant concentrations", self)
         self._fixed_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._fixed_label.setToolTip(
             "Fixed concentrations are required when the mechanism defines fixed species."
@@ -83,8 +84,9 @@ class DatasetEditorWidget(QWidget):
         self._form.addRow(self._fixed_label)
 
         self._empty_species_label = QLabel(
-            "Load a mechanism to edit y0/fixed species.", self
+            "Concentrations are entered next to the dataset once the mechanism is validated.", self
         )
+        self._empty_species_label.setWordWrap(True)
         self._form.addRow(self._empty_species_label)
 
         self._rebuild_species_fields()
@@ -156,6 +158,8 @@ class DatasetEditorWidget(QWidget):
         self._y0_fields.clear()
         self._fixed_fields.clear()
 
+        self._y0_label.setVisible(bool(self._dynamic_species))
+        self._fixed_label.setVisible(bool(self._fixed_species))
         if not self._dynamic_species and not self._fixed_species:
             self._empty_species_label.setVisible(True)
             return
@@ -166,12 +170,12 @@ class DatasetEditorWidget(QWidget):
             for species in self._dynamic_species:
                 spin = _make_spinbox(self)
                 self._y0_fields[species] = spin
-                self._form.addRow(f"y0[{species}]", spin)
+                self._form.addRow(f"[{species}]₀", spin)
         if self._fixed_species:
             for species in self._fixed_species:
                 spin = _make_spinbox(self)
                 self._fixed_fields[species] = spin
-                self._form.addRow(f"fixed[{species}]", spin)
+                self._form.addRow(f"[{species}]", spin)
 
 
 class DatasetEditorDialog(QDialog):

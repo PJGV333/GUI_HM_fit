@@ -261,9 +261,18 @@ def test_plots_pair_colours_follow_theme_and_export_in_publication_style(qapp, t
         ], title="Chemical shifts fit", x_label="[G]", y_label="Δδ (ppm)")
         ctrl._draw_plot(build)
         lines = tab.canvas_main.ax.get_lines()
-        assert to_hex(lines[0].get_color()) == to_hex(lines[1].get_color()) != to_hex(lines[2].get_color())
-        assert lines[1].get_linestyle() == "-"                       # fitted: a solid line
+        from hmfit_gui_qt.style.plots import fit_color
+
+        # Observed: markers only. Fit: a dashed line without markers, in a shade of the
+        # observed colour (paired, but distinguishable), drawn above the markers.
+        assert lines[0].get_linestyle() == "None" and lines[0].get_marker() not in (None, "None", "")
+        assert to_hex(lines[1].get_color()) == fit_color(lines[0].get_markeredgecolor(), current_tokens())
+        assert to_hex(lines[0].get_markeredgecolor()) != to_hex(lines[2].get_markeredgecolor())
+        assert lines[1].get_linestyle() == "--" and lines[1].get_marker() in ("None", None, "")
+        assert lines[1].get_zorder() > lines[0].get_zorder()
         np.testing.assert_array_equal(lines[1].get_ydata(), [1.1, 2.1, 2.9])   # same data
+        legend = tab.canvas_main.ax.get_legend()
+        assert [t.get_text() for t in legend.get_texts()] == ["s1", "s2", "Observed", "Fit"]
         assert to_hex(tab.canvas_main.figure.get_facecolor()) == current_tokens().plot_bg
 
         from hmfit_gui_qt.plots.plot_registry import PlotPreset

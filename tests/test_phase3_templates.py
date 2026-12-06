@@ -21,7 +21,7 @@ def test_synthetic_templates_reach_noise_minimum(label, text):
     rng = np.random.default_rng(73)
     data = []
     for temp in temps:
-        y = {sp: (.01 if sp in ("A", "E") else .02 if sp in ("B", "S") else 0.) for sp in model.dynamic_species}
+        y = {sp: (.01 if sp in ("A", "E", "H") else .02 if sp in ("B", "S", "G") else 0.) for sp in model.dynamic_species}
         fixed = {sp: .02 for sp in model.fixed_species}
         data.append(KineticsFitDataset(t=t, y0=y, fixed_conc=fixed, temperature=temp,
                     D=np.zeros((len(t), 4)), time_unit="s", concentration_unit="M"))

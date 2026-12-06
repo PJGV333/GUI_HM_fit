@@ -49,6 +49,103 @@ def resolve_color(color, tokens) -> str | None:
     return color
 
 
+# ---- Observed vs fitted --------------------------------------------------------------
+# What the instrument measured is drawn as discrete markers (never joined); what the model
+# predicts is an independent dashed line without markers, in a shade of the same hue moved
+# towards the text colour (darker on light backgrounds, lighter on dark ones) and drawn
+# above the markers, so it can be followed even through their centres.
+ROLE_OBSERVED = "observed"
+ROLE_FIT = "fit"
+FIT_LINEWIDTH = 1.3
+FIT_DASHES = (5.0, 2.2)          # in units of the line width: readable dashes
+FIT_SHADE = 0.38                 # share of the text colour mixed into the fit line
+OBSERVED_TINT = 0.55             # share of the background mixed into the marker fill
+OBSERVED_MARKERSIZE = 5.5
+# Several runs on one plot: one marker fill per run (the colour names the channel).
+RUN_FILLS = ("tint", "none", "solid")
+_FIT_SUFFIX = re.compile(r"\s*(fit|fitted|calc|model)\s*$", re.IGNORECASE)
+_OBS_SUFFIX = re.compile(r"\s*(obs|observed|exp|data)\s*$", re.IGNORECASE)
+STYLE_KEYS = ("role", "legend_label", "run", "run_index")
+
+
+def _rgb(color) -> tuple[float, float, float]:
+    from matplotlib.colors import to_rgb
+
+    return to_rgb(color)
+
+
+def mix(color, other, weight: float) -> str:
+    """``color`` moved towards ``other`` by ``weight`` (0 keeps ``color``)."""
+    from matplotlib.colors import to_hex
+
+    a, b = _rgb(color), _rgb(other)
+    w = max(0.0, min(1.0, float(weight)))
+    return to_hex(tuple((1.0 - w) * x + w * y for x, y in zip(a, b)))
+
+
+def series_role(mode: str, label: str, style: dict | None = None) -> str | None:
+    """'observed', 'fit' or None for one series (an explicit ``style['role']`` wins)."""
+    role = (style or {}).get("role")
+    if role in (ROLE_OBSERVED, ROLE_FIT):
+        return role
+    text = str(label or "").lstrip("_")
+    if mode == "markers":
+        return ROLE_OBSERVED
+    if mode == "lines" and _FIT_SUFFIX.search(text):
+        return ROLE_FIT
+    return None
+
+
+def observed_style(color: str, tokens, *, run_index: int = 0) -> dict:
+    fill = RUN_FILLS[int(run_index) % len(RUN_FILLS)]
+    face = {"tint": mix(color, tokens.plot_axes_bg, OBSERVED_TINT), "none": "none", "solid": color}[fill]
+    return {
+        "linestyle": "None",
+        "markersize": OBSERVED_MARKERSIZE,
+        "markeredgewidth": 1.0,
+        "markeredgecolor": color,
+        "markerfacecolor": face,
+        "zorder": 2.0,
+    }
+
+
+def fit_color(color: str, tokens) -> str:
+    return mix(color, tokens.plot_text, FIT_SHADE)
+
+
+def fit_style(color: str, tokens) -> dict:
+    return {
+        "color": fit_color(color, tokens),
+        "linewidth": FIT_LINEWIDTH,
+        "linestyle": (0, FIT_DASHES),
+        "marker": "None",
+        "dash_capstyle": "butt",
+        "zorder": 3.0,
+    }
+
+
+def legend_label_for(label: str) -> str:
+    """'410 obs' -> '410': the legend names the signal; the key says observed / fit."""
+    text = str(label or "").lstrip("_")
+    return _OBS_SUFFIX.sub("", text).strip() or text
+
+
+def key_handles(tokens, *, runs: list[tuple[str, int]] | None = None):
+    """Legend entries explaining the visual code: run fills, then Observed and Fit."""
+    from matplotlib.lines import Line2D
+
+    neutral = tokens.plot_spine
+    handles, labels = [], []
+    for name, index in runs or []:
+        handles.append(Line2D([], [], marker="o", **observed_style(neutral, tokens, run_index=index)))
+        labels.append(str(name))
+    handles.append(Line2D([], [], marker="o", **observed_style(neutral, tokens)))
+    labels.append("Observed")
+    handles.append(Line2D([], [], **fit_style(neutral, tokens)))
+    labels.append("Fit")
+    return handles, labels
+
+
 def style_figure(figure, tokens) -> None:
     figure.set_facecolor(tokens.plot_bg)
 
@@ -91,6 +188,8 @@ def publication_tokens():
 
 
 __all__ = [
+    "FIT_DASHES", "FIT_LINEWIDTH", "ROLE_FIT", "ROLE_OBSERVED", "RUN_FILLS", "STYLE_KEYS", "fit_color",
+    "fit_style", "key_handles", "legend_label_for", "mix", "observed_style", "series_role",
     "FIT_ACCENT", "SERIES_COLORS", "SeriesColors", "pair_key", "publication_tokens", "resolve_color",
     "style_axes", "style_figure", "style_grid", "style_legend",
 ]

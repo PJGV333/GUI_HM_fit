@@ -14,7 +14,9 @@ def test_legacy_config_with_incompatible_shared_rate_opens_but_cannot_fit():
     tab._apply_config({"mechanism_text": text, "params": {"k": {"value": 2.0}}})
     assert tab.model_opt_plots.mechanism_text() == text
     assert tab.model_opt_plots.get_params_state().values == [2.0]
-    error = tab.model_opt_plots.mechanism_summary.toPlainText()
+    import html
+
+    error = html.unescape(tab.model_opt_plots.mechanism_builder.lbl_state.text())   # shown in the editor
     assert all(s in error for s in ("k", "A -> B", "A + B -> C", "s⁻¹", "M^-1 s⁻¹"))
     assert tab._model is None
     assert not tab.btn_process.isEnabled()

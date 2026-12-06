@@ -137,9 +137,10 @@ def test_mechanism_examples_parse_and_plot_export_is_offered(qapp):
     for _label, text in MECHANISM_TEMPLATES:
         KineticsModel(parse_mechanism(text))
     widget = KineticsModelOptPlotsWidget()
-    widget._on_mechanism_template_chosen(2)
+    widget.use_template(1)
     assert widget.mechanism_text() == MECHANISM_TEMPLATES[1][1]
-    assert widget.combo_mechanism_template.currentIndex() == 0
+    # The template stays editable: the reaction table shows its steps.
+    assert widget.mechanism_builder.table.rowCount() == 2
     # Plot export is wired by the tab's PlotController (as in Spectroscopy and NMR).
     assert not widget.btn_export_png.isHidden() and not widget.btn_export_png.isEnabled()
     widget.deleteLater()

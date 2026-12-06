@@ -8,6 +8,7 @@ import numpy as np
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QStyledItemDelegate,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
@@ -27,6 +28,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSpinBox,
     QTabWidget,
+    QToolButton,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -38,29 +40,8 @@ from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget
 from hmfit_gui_qt.widgets.scientific_spinbox import ScientificDoubleSpinBox
 
 
-MECHANISM_PLACEHOLDER = (
-    "One reaction per line, rate constants after ';'. Example:\n"
-    "species: A, B, C\n"
-    "A -> B ; k1\n"
-    "B -> C ; k2\n"
-    "\n"
-    "Reversible step:  A + B <-> C ; kf, kr\n"
-    "Constant species: fixed: H2O      Comments: # text\n"
-    "Use 'Insert example...' above for complete mechanisms."
-)
+from hmfit_gui_qt.widgets.mechanism_builder import MECHANISM_TEMPLATES, MechanismBuilder  # noqa: E402
 
-MECHANISM_TEMPLATES = [
-    ("First order: A -> B", "species: A, B\nA -> B ; k1\n"),
-    ("Consecutive: A -> B -> C", "species: A, B, C\nA -> B ; k1\nB -> C ; k2\n"),
-    ("Reversible: A <-> B", "species: A, B\nA <-> B ; kf, kr\n"),
-    ("Second order: A + B -> P", "species: A, B, P\nA + B -> P ; k\n"),
-    ("Pseudo-first order (B constant): A + B -> P", "species: A, B, P\nfixed: B\nA + B -> P ; k\n"),
-    ("Binding then reaction: A + B <-> C -> D", "species: A, B, C, D\nA + B <-> C ; kf, kr\nC -> D ; k2\n"),
-    ("Michaelis-Menten: E + S <-> ES -> E + P",
-     "species: E, S, ES, P\nE + S <-> ES ; k1, km1\nES -> E + P ; kcat\n"),
-    ("Arrhenius (datasets at several temperatures)",
-     "species: A, B\nA -> B ; k1\narrhenius: k1(A=A1, Ea=Ea1)\n"),
-]
 
 def _coerce_float(value: object, *, default: float = 0.0) -> float:
     try:
@@ -87,6 +68,20 @@ def _coerce_int(value: object, *, default: int = 0) -> int:
         return int(value)  # type: ignore[arg-type]
     except Exception:
         return int(default)
+
+
+class _CompactNumberDelegate(QStyledItemDelegate):
+    """Show numbers with 6 significant digits; the cell keeps (and edits) the full text."""
+
+    def displayText(self, value, locale):  # noqa: N802 (Qt API)
+        text = str(value or "")
+        try:
+            number = float(text)
+        except (TypeError, ValueError):
+            return text
+        if not np.isfinite(number):
+            return text
+        return f"{number:.6g}"
 
 
 @dataclass(frozen=True)
@@ -116,72 +111,100 @@ class KineticsModelOptPlotsWidget(QWidget):
         self.tabs = QTabWidget(self)
         outer.addWidget(self.tabs, 1)
 
-        # --- Model tab ---
+        # --- Mechanism tab ---
         model_tab = QWidget(self.tabs)
-        self.tabs.addTab(model_tab, "Model")
+        self.tabs.addTab(model_tab, "Mechanism")
         model_layout = QVBoxLayout(model_tab)
+        model_layout.setSpacing(6)
 
-        template_row = QHBoxLayout()
-        template_row.addWidget(QLabel("Mechanism", model_tab))
-        self.combo_mechanism_template = QComboBox(model_tab)
-        self.combo_mechanism_template.addItem("Insert example...", "")
-        for label, text in MECHANISM_TEMPLATES:
-            self.combo_mechanism_template.addItem(label, text)
-        self.combo_mechanism_template.setToolTip(
-            "Replace the mechanism text with a worked example, then edit it and press Validate."
+        # Hypotheses: alternative mechanisms explored on the same runs and conditions.
+        hyp_row = QHBoxLayout()
+        hyp_row.setSpacing(6)
+        lbl_hyp = QLabel("Hypothesis", model_tab)
+        lbl_hyp.setProperty("hmHeading", "panel")
+        hyp_row.addWidget(lbl_hyp)
+        self.combo_hypothesis = QComboBox(model_tab)
+        self.combo_hypothesis.setToolTip(
+            "Mechanisms compared on the same runs and concentrations. Each keeps its own "
+            "mechanism and parameter estimates."
         )
-        self.combo_mechanism_template.activated.connect(self._on_mechanism_template_chosen)
-        template_row.addWidget(self.combo_mechanism_template, 1)
-        model_layout.addLayout(template_row)
+        self.combo_hypothesis.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.combo_hypothesis.setMinimumContentsLength(12)
+        hyp_row.addWidget(self.combo_hypothesis, 1)
+        self.btn_hypothesis_duplicate = QPushButton("Duplicate", model_tab)
+        self.btn_hypothesis_duplicate.setToolTip(
+            "Copy this hypothesis to try a variant; runs and concentrations are shared."
+        )
+        hyp_row.addWidget(self.btn_hypothesis_duplicate)
+        self.btn_hypothesis_menu = QToolButton(model_tab)
+        self.btn_hypothesis_menu.setText("⋯")
+        self.btn_hypothesis_menu.setAutoRaise(True)
+        self.btn_hypothesis_menu.setToolTip("Rename or remove the hypothesis")
+        self.btn_hypothesis_menu.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        hyp_row.addWidget(self.btn_hypothesis_menu)
+        model_layout.addLayout(hyp_row)
 
-        self.mechanism_edit = QPlainTextEdit(model_tab)
-        self.mechanism_edit.setPlaceholderText(MECHANISM_PLACEHOLDER)
-        model_layout.addWidget(self.mechanism_edit, 2)
+        self.mechanism_builder = MechanismBuilder(model_tab)
+        self.mechanism_builder.validate_requested.connect(self.validate_requested.emit)
+        model_layout.addWidget(self.mechanism_builder)
+        model_layout.addStretch(1)
+        # Former names, used by the module tab and the tests.
+        self.mechanism_edit = self.mechanism_builder.text_edit
+        self.btn_validate = self.mechanism_builder.btn_validate
+        self.lbl_mechanism_state = self.mechanism_builder.lbl_state
 
-        validate_row = QHBoxLayout()
-        self.btn_validate = QPushButton("Validate", model_tab)
-        self.btn_validate.clicked.connect(self.validate_requested.emit)
-        validate_row.addWidget(self.btn_validate)
-        validate_row.addStretch(1)
-        model_layout.addLayout(validate_row)
+        # Initial and constant concentrations belong to a dataset: the module tab places
+        # this block next to the dataset selector (``conditions_box``).
+        self.conditions_box = QWidget(self)
+        cond_layout = QVBoxLayout(self.conditions_box)
+        cond_layout.setContentsMargins(0, 0, 0, 0)
+        cond_layout.setSpacing(4)
+        self.lbl_conditions_hint = QLabel(
+            "Species appear here once the mechanism is validated.", self.conditions_box
+        )
+        self.lbl_conditions_hint.setWordWrap(True)
+        cond_layout.addWidget(self.lbl_conditions_hint)
+        self.y0_table = self._make_species_table(self.conditions_box, "Initial conc.")
+        cond_layout.addWidget(self.y0_table)
+        self.fixed_table = self._make_species_table(self.conditions_box, "Constant conc.")
+        cond_layout.addWidget(self.fixed_table)
+        self._concentration_unit = ""
+        self._refresh_conditions_visibility()
 
-        self.mechanism_summary = QPlainTextEdit(model_tab)
-        self.mechanism_summary.setReadOnly(True)
-        self.mechanism_summary.setMinimumHeight(90)
-        model_layout.addWidget(self.mechanism_summary, 1)
-
-        y0_group = QGroupBox("Initial concentrations (y0)", model_tab)
-        y0_layout = QVBoxLayout(y0_group)
-        self.y0_table = QTableWidget(y0_group)
-        self.y0_table.setColumnCount(2)
-        self.y0_table.setHorizontalHeaderLabels(["Species", "Initial conc."])
-        self.y0_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.y0_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        self.y0_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
-        self.y0_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.y0_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        y0_layout.addWidget(self.y0_table)
-        model_layout.addWidget(y0_group)
-
-        fixed_group = QGroupBox("Fixed concentrations", model_tab)
-        fixed_layout = QVBoxLayout(fixed_group)
-        self.fixed_table = QTableWidget(fixed_group)
-        self.fixed_table.setColumnCount(2)
-        self.fixed_table.setHorizontalHeaderLabels(["Species", "Concentration (constant)"])
-        self.fixed_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.fixed_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        self.fixed_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
-        self.fixed_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.fixed_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        fixed_layout.addWidget(self.fixed_table)
-        model_layout.addWidget(fixed_group)
-
-        # --- Optimization tab ---
+        # --- Parameters tab ---
         opt_tab = QWidget(self.tabs)
-        self.tabs.addTab(opt_tab, "Optimization")
+        self.tabs.addTab(opt_tab, "Parameters")
         opt_layout = QVBoxLayout(opt_tab)
+        opt_layout.setSpacing(6)
 
+        params_head = QLabel("Initial estimates", opt_tab)
+        params_head.setProperty("hmfitRole", "sectionTitle")
+        opt_layout.addWidget(params_head)
+        self.lbl_params_hint = QLabel(
+            "Suggested from the data's time span; edit a value to keep your own. "
+            "Fixed parameters are not estimated.", opt_tab
+        )
+        self.lbl_params_hint.setWordWrap(True)
+        self.lbl_params_hint.setProperty("hmfitRole", "hint")
+        opt_layout.addWidget(self.lbl_params_hint)
+        self.params_table = QTableWidget(opt_tab)
+        self.params_table.setColumnCount(7)
+        self.params_table.setHorizontalHeaderLabels(["Name", "Value", "Min", "Max", "Fixed", "Log10", "Units"])
+        self.params_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.params_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.params_table.setAlternatingRowColors(True)
+        self.params_table.verticalHeader().setVisible(False)
+        self.params_table.itemChanged.connect(self._on_params_item_changed)
+        self._number_delegate = _CompactNumberDelegate(self.params_table)
+        for col in (1, 2, 3):
+            self.params_table.setItemDelegateForColumn(col, self._number_delegate)
+        opt_layout.addWidget(self.params_table, 1)
+
+        opt_head = QLabel("Optimizer", opt_tab)
+        opt_head.setProperty("hmfitRole", "sectionTitle")
+        opt_layout.addWidget(opt_head)
         opt_form = QFormLayout()
+        opt_form.setLabelAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.combo_algorithm = QComboBox(opt_tab)
         # Only the algorithm that actually runs is offered: every former entry
         # ("least_squares", "trust-region", "multistart") executed SciPy's bounded
@@ -210,26 +233,17 @@ class KineticsModelOptPlotsWidget(QWidget):
         multi_layout.setContentsMargins(0, 0, 0, 0)
         multi_layout.addWidget(self.chk_multistart)
         multi_layout.addWidget(self.edit_multistart, 1)
-        opt_form.addRow(multi_widget)
+        opt_form.addRow("Starts", multi_widget)
 
         self.chk_nnls = QCheckBox("NNLS (A >= 0)", opt_tab)
-        opt_form.addRow(self.chk_nnls)
+        self.chk_nnls.setToolTip("Constrain the molar response profiles to be non-negative.")
+        opt_form.addRow("Responses", self.chk_nnls)
 
         opt_layout.addLayout(opt_form)
 
-        opt_layout.addWidget(QLabel("Parameters (Initial Estimates)", opt_tab))
-        self.params_table = QTableWidget(opt_tab)
-        self.params_table.setColumnCount(7)
-        self.params_table.setHorizontalHeaderLabels(["Name", "Value", "Min", "Max", "Fixed", "Log10?", "Units"])
-        self.params_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.params_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.params_table.setAlternatingRowColors(True)
-        self.params_table.itemChanged.connect(self._on_params_item_changed)
-        opt_layout.addWidget(self.params_table, 1)
-
         # --- Plots tab ---
         plots_tab = QWidget(self.tabs)
-        self.tabs.addTab(plots_tab, "Plots")
+        self.tabs.addTab(plots_tab, "Plot")
         plots_layout = QVBoxLayout(plots_tab)
 
         plot_group = QGroupBox("Plots", plots_tab)
@@ -297,27 +311,68 @@ class KineticsModelOptPlotsWidget(QWidget):
         self.tabs.addTab(errors_tab, "Errors")
         self._build_errors_tab(errors_tab)
 
-    def _on_mechanism_template_chosen(self, index: int) -> None:
-        text = str(self.combo_mechanism_template.itemData(index) or "")
-        if text:
-            self.mechanism_edit.setPlainText(text)
-        self.combo_mechanism_template.setCurrentIndex(0)
+    def use_template(self, index: int) -> None:
+        self.mechanism_builder.use_template(index)
 
     # ---- Model helpers ----
     def set_mechanism_text(self, text: str) -> None:
-        self.mechanism_edit.setPlainText(str(text or ""))
+        self.mechanism_builder.set_text(str(text or ""))
 
     def mechanism_text(self) -> str:
-        return self.mechanism_edit.toPlainText()
+        return self.mechanism_builder.text()
 
     def set_summary_text(self, text: str) -> None:
-        self.mechanism_summary.setPlainText(str(text or ""))
+        """Kept for callers: the validation state line shows it."""
+        self.mechanism_builder.set_state("error" if str(text or "").strip() else None, str(text or ""))
+
+    def _make_species_table(self, parent: QWidget, value_header: str) -> QTableWidget:
+        table = QTableWidget(parent)
+        table.setColumnCount(2)
+        table.setProperty("valueHeader", value_header)
+        table.setHorizontalHeaderLabels(["Species", value_header])
+        header = table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        table.verticalHeader().setVisible(False)
+        table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+        table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        table.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        return table
+
+    def _fit_table_height(self, table: QTableWidget) -> None:
+        rows = table.rowCount()
+        height = table.horizontalHeader().sizeHint().height() + 2 * table.frameWidth()
+        for row in range(rows):
+            height += max(table.rowHeight(row), 26)
+            table.setRowHeight(row, max(table.rowHeight(row), 26))
+        table.setFixedHeight(height)
+
+    def set_concentration_unit(self, unit: str | None) -> None:
+        self._concentration_unit = str(unit or "").strip()
+        for table in (self.y0_table, self.fixed_table):
+            base = str(table.property("valueHeader") or "Concentration")
+            unit_text = self._concentration_unit or "unit not set"
+            table.setHorizontalHeaderLabels(["Species", f"{base} ({unit_text})"])
+
+    def _refresh_conditions_visibility(self) -> None:
+        has_dyn = self.y0_table.rowCount() > 0
+        has_fix = self.fixed_table.rowCount() > 0
+        self.y0_table.setVisible(has_dyn)
+        self.fixed_table.setVisible(has_fix)
+        self.lbl_conditions_hint.setVisible(not (has_dyn or has_fix))
 
     def set_species_tables(self, dynamic_species: Iterable[str], fixed_species: Iterable[str]) -> None:
         dyn = [str(s) for s in (dynamic_species or [])]
         fix = [str(s) for s in (fixed_species or [])]
         self._populate_species_table(self.y0_table, dyn)
         self._populate_species_table(self.fixed_table, fix)
+        for table in (self.y0_table, self.fixed_table):
+            self._fit_table_height(table)
+        self._refresh_conditions_visibility()
 
     def _populate_species_table(self, table: QTableWidget, species: list[str]) -> None:
         table.setRowCount(len(species))
@@ -330,7 +385,7 @@ class KineticsModelOptPlotsWidget(QWidget):
             value_spin = ScientificDoubleSpinBox(table)
             value_spin.setSingleStep(1e-3)
             value_spin.setToolTip("Concentration, e.g. 0.001 or 2.5e-6 (decimal point).")
-            value_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            value_spin.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             value_spin.setKeyboardTracking(False)
             value_spin.valueChanged.connect(lambda _value=None: self.metadata_changed.emit())
             table.setCellWidget(row, 1, value_spin)
@@ -407,7 +462,7 @@ class KineticsModelOptPlotsWidget(QWidget):
 
             for col, default in ((1, "1.0"), (2, "0"), (3, "")):
                 item = QTableWidgetItem(default)
-                item.setTextAlignment(int(Qt.AlignmentFlag.AlignCenter))
+                item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.params_table.setItem(row, col, item)
 
             fixed_item = QTableWidgetItem()

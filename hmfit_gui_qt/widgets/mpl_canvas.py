@@ -11,7 +11,8 @@ EMPTY_MESSAGE = "No plot yet. Process Data to draw the results."
 
 
 class MplCanvas(FigureCanvasQTAgg):
-    def __init__(self, parent=None) -> None:
+    def __init__(self, parent=None, *, follow_theme: bool = True) -> None:
+        # follow_theme is accepted for compatibility: every canvas follows the theme.
         self.figure = Figure(figsize=(6, 4), dpi=100)
         self.ax = self.figure.add_subplot(111)
         super().__init__(self.figure)
