@@ -595,7 +595,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         super().showEvent(event)
         if not self._layout_done:
             self._layout_done = True
-            QTimer.singleShot(0, self._initial_layout)
+            QTimer.singleShot(0, self, self._initial_layout)
 
     def _initial_layout(self) -> None:
         self._set_bottom_height(fitted=self._last_result is not None)
@@ -1290,7 +1290,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         self._update_fit_state()
         # Bring "what HM fit will integrate" into view after a successful validation.
         interp = self.model_opt_plots.mechanism_builder.interpretation
-        QTimer.singleShot(60, lambda w=interp: _scroll_into_view(w))
+        QTimer.singleShot(60, interp, lambda w=interp: _scroll_into_view(w))
 
     def _describe_current_model(self) -> dict[str, Any] | None:
         if self._model is None:
@@ -2185,7 +2185,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         widget.setObjectName(name)
         previous = widget.styleSheet()
         widget.setStyleSheet(previous + f"\n#{name} {{ border: 2px solid {c.accent}; border-radius: 4px; }}")
-        QTimer.singleShot(1400, lambda w=widget, p=previous: _restore_style(w, p))
+        QTimer.singleShot(1400, widget, lambda w=widget, p=previous: _restore_style(w, p))
 
     def _on_fit_shortcut(self) -> None:
         builder = self.model_opt_plots.mechanism_builder

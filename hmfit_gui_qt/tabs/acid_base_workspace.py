@@ -150,7 +150,7 @@ class AcidBaseWorkspace(QWidget):
         self._redraw_timer.timeout.connect(self._redraw)
         self._build_ui()
         self.reset_tab()
-        follow_theme(self, lambda _t: self._on_theme())
+        follow_theme(self, self._on_theme)
 
     # =================================================================== UI
     def _build_ui(self) -> None:
@@ -656,7 +656,7 @@ class AcidBaseWorkspace(QWidget):
             f"QToolButton#plotView:checked {{ border: 1px solid {t.accent}; color: {t.accent}; font-weight: 600; }}"
         )
 
-    def _on_theme(self) -> None:
+    def _on_theme(self, _tokens=None) -> None:
         self._apply_local_style()
         self._refresh_all()
 
@@ -1094,7 +1094,7 @@ class AcidBaseWorkspace(QWidget):
                 p.chemistry.bounds_steps[idx][item.column() - 3] = value
         if self._last_result is not None:
             self._result_stale = True
-        QTimer.singleShot(0, self._rebuild_param_table)
+        QTimer.singleShot(0, self, self._rebuild_param_table)
         self._refresh_all()
 
     def _set_nernst_slope(self) -> None:
@@ -1168,7 +1168,7 @@ class AcidBaseWorkspace(QWidget):
 
     def _go_to_calibration(self) -> None:
         self._go_to_step("conditions")
-        QTimer.singleShot(0, lambda: (self._left_scroll.ensureWidgetVisible(self.edit_slope, 8, 24),
+        QTimer.singleShot(0, self, lambda: (self._left_scroll.ensureWidgetVisible(self.edit_slope, 8, 24),
                                       self.edit_e0.setFocus()))
 
     # =================================================================== refresh

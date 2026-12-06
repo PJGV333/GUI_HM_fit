@@ -146,7 +146,7 @@ class WorkflowBar(QFrame):
         self._trailing.setSpacing(6)
         layout.addLayout(self._trailing)
         self._apply_style()
-        follow_theme(self, lambda _t: self._apply_style())
+        follow_theme(self, self._apply_style)
 
     def add_trailing_widget(self, widget: QWidget) -> None:
         self._trailing.addWidget(widget)
@@ -159,7 +159,7 @@ class WorkflowBar(QFrame):
     def step_button(self, key: str) -> _StepButton | None:
         return self._buttons.get(key)
 
-    def _apply_style(self) -> None:
+    def _apply_style(self, _tokens=None) -> None:
         c = semantic_colors(self)
         _set_style_once(
             self,
@@ -203,7 +203,7 @@ class ReadinessBanner(QFrame):
         self._action: Callable[[], None] | None = None
         self._issue: Issue | None = None
         self._apply_style()
-        follow_theme(self, lambda _t: self._apply_style())
+        follow_theme(self, self._apply_style)
         self.setVisible(False)
 
     @property
@@ -227,7 +227,7 @@ class ReadinessBanner(QFrame):
         if self._action is not None:
             self._action()
 
-    def _apply_style(self) -> None:
+    def _apply_style(self, _tokens=None) -> None:
         c = semantic_colors(self)
         _set_style_once(
             self,

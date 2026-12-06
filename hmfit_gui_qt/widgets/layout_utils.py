@@ -80,10 +80,15 @@ class _LeftPanelFitter(QObject):
     def schedule(self) -> None:
         if not self._pending:
             self._pending = True
-            QTimer.singleShot(0, self._run)
+            # With ``self`` as context Qt drops the call if the panel is destroyed first.
+            QTimer.singleShot(0, self, self._run)
 
     def _run(self) -> None:
+        import shiboken6
+
         self._pending = False
+        if not (shiboken6.isValid(self._splitter) and shiboken6.isValid(self._scroll)):
+            return
         if self._splitter.isVisible():
             fit_left_panel(self._splitter, self._scroll, user_width=self.user_width)
 

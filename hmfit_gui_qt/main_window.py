@@ -73,14 +73,14 @@ class MainWindow(QMainWindow):
             tabs.addTab(tab, title)
         self._tabs = tabs
         self._refresh_tab_icons()
-        follow_theme(self, lambda _tokens: self._refresh_tab_icons())
+        follow_theme(self, self._refresh_tab_icons)
 
         self.setCentralWidget(tabs)
         self.resize(1200, 800)
         self._build_menu()
         QTimer.singleShot(1200, self.check_for_updates_on_startup)
 
-    def _refresh_tab_icons(self) -> None:
+    def _refresh_tab_icons(self, _tokens=None) -> None:
         for index, name in enumerate(self._module_icons):
             self._tabs.setTabIcon(index, themed_icon(name, "accent"))
 
@@ -95,10 +95,16 @@ class MainWindow(QMainWindow):
         for mode in MODES:
             action = QAction(labels[mode], self, checkable=True)
             action.setChecked(mode == current)
-            action.triggered.connect(lambda _checked=False, m=mode: self.set_theme(m))
+            action.setData(mode)
             group.addAction(action)
             theme_menu.addAction(action)
             self._theme_actions[mode] = action
+        # A bound method, not a lambda capturing self: PySide keeps lambdas alive from C++,
+        # which would keep a closed window (and all its plots) alive for the whole session.
+        group.triggered.connect(self._on_theme_action)
+
+    def _on_theme_action(self, action: QAction) -> None:
+        self.set_theme(str(action.data()))
 
     def set_theme(self, mode: str) -> None:
         theme_manager().apply(QApplication.instance(), mode)

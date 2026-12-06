@@ -196,21 +196,29 @@ def theme_manager() -> ThemeManager:
 def follow_theme(owner: QObject, callback) -> None:
     """Call ``callback(tokens)`` on every theme change while ``owner`` exists.
 
-    The connection is removed when ``owner`` is destroyed, and a callback whose owner is
-    already gone is skipped, so deleted widgets are never touched.
+    The theme manager lives for the whole session, so its connection must not keep anything
+    alive: it holds ``owner`` and a bound-method ``callback`` only weakly. A closed window that
+    nobody references is then freed instead of staying alive (and being redrawn on every theme
+    change) for the rest of the session. The connection is removed when ``owner`` is destroyed,
+    or on the next theme change once ``owner`` or the callback's object is gone, and a callback
+    whose owner is already gone is skipped, so deleted widgets are never touched.
+
+    A bound method is held weakly: its object must be kept alive by something else (the owner
+    itself, or an attribute of it), which is the case for every widget, plot controller and
+    table styler in the application. Any other callable is held strongly; it must not capture
+    the owner, or the owner can never be freed (pass a bound method instead of ``lambda: self.f()``).
     """
+    import inspect
+    import weakref
+
     import shiboken6
 
     signal = theme_manager().changed
-
-    def slot(tokens) -> None:
-        if shiboken6.isValid(owner):
-            try:
-                callback(tokens)
-            except RuntimeError:          # a child deleted in the middle of a teardown
-                pass
-
-    signal.connect(slot)
+    owner_ref = weakref.ref(owner)
+    if inspect.ismethod(callback):
+        callback_ref = weakref.WeakMethod(callback)
+    else:
+        callback_ref = lambda _cb=callback: _cb  # noqa: E731 - plain functions are kept
 
     def drop(*_args) -> None:
         try:
@@ -218,6 +226,18 @@ def follow_theme(owner: QObject, callback) -> None:
         except (RuntimeError, TypeError):
             pass
 
+    def slot(tokens) -> None:
+        target = owner_ref()
+        function = callback_ref()
+        if target is None or function is None or not shiboken6.isValid(target):
+            drop()
+            return
+        try:
+            function(tokens)
+        except RuntimeError:          # a child deleted in the middle of a teardown
+            pass
+
+    signal.connect(slot)
     owner.destroyed.connect(drop)
 
 

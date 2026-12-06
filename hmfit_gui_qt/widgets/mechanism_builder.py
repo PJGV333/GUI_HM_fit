@@ -515,7 +515,7 @@ class MechanismBuilder(QWidget):
         self.set_view(0)
         self._refresh_entry_state()
         self._fit_table_height()
-        follow_theme(self, lambda _t: self._restyle())
+        follow_theme(self, self._restyle)
         self._restyle()
 
     # ---- public API ----
@@ -673,7 +673,7 @@ class MechanismBuilder(QWidget):
             self._fit_interpretation_height()
 
     # ---- internals ----
-    def _restyle(self) -> None:
+    def _restyle(self, _tokens=None) -> None:
         t = current_tokens()
         style = (
             f"QToolButton#mechanismView {{ padding: 3px 9px; border: 1px solid transparent; border-radius: 4px; }}"
