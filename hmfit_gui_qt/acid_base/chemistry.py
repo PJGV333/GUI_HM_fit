@@ -108,6 +108,13 @@ class ConstantRow:
     log_beta: float        # cumulative, of the acid of this step
     cumulative_reaction: str   # "L²⁻ + 2 H⁺ ⇌ H₂L"
 
+    @property
+    def relation(self) -> str:
+        """How this pKa follows from the cumulative constants: "log β₂ − log β₁" (or "log β₁")."""
+        if self.core_index == 0:
+            return self.log_beta_name
+        return f"{self.log_beta_name} − log β{str(self.core_index).translate(_SUB)}"
+
 
 def constant_rows(name: str, base_charge: int, pka_steps: Sequence[float]) -> list[ConstantRow]:
     """One row per deprotonation, in the order base titration removes protons."""

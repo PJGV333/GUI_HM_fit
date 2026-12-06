@@ -623,7 +623,7 @@ class AcidBaseWorkspace(QWidget):
         self.lbl_source_constants.setWordWrap(True)
         v.addWidget(self.lbl_source_constants)
         self.table_result = QTableWidget(0, 6, page)
-        self.table_result.setHorizontalHeaderLabels(["Constant · equilibrium", "pKa", "± SE (1σ)", "95 % interval", "Technical (core · log β)"])
+        self.table_result.setHorizontalHeaderLabels(["Constant · equilibrium", "pKa", "± SE (1σ)", "95 % interval", "Technical (core, from log β)"])
         hh = self.table_result.horizontalHeader()
         hh.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -956,7 +956,7 @@ class AcidBaseWorkspace(QWidget):
         tb.blockSignals(True)
         tb.setRowCount(len(rows))
         for i, r in enumerate(rows):
-            cells = [f"{r.label} · {r.reaction}", f"{r.pka:.4g}", f"core {r.core_name} · {r.log_beta_name} {r.log_beta:.4g}"]
+            cells = [f"{r.label} · {r.reaction}", f"{r.pka:.4g}", f"core {r.core_name} = {r.relation}"]
             for j, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 if j != 1:
@@ -1317,10 +1317,11 @@ class AcidBaseWorkspace(QWidget):
                 lo, hi = ci if ci else (r.pka - 1.96 * se, r.pka + 1.96 * se)
                 ci_text = f"{lo:.{dec}f} – {hi:.{dec}f}"
             for j, text in enumerate([f"{r.label} · {r.reaction}", f"{r.pka:.{dec}f}" if math.isfinite(r.pka) else "—",
-                                      se_text, ci_text, f"core {r.core_name} · {r.log_beta_name} = {r.log_beta:.{dec}f}"]):
+                                      se_text, ci_text, f"core {r.core_name} = {r.relation}"]):
                 item = QTableWidgetItem(text)
                 if j == 4:
-                    item.setToolTip(f"{r.label} = core {r.core_name}; cumulative {r.cumulative_reaction}")
+                    item.setToolTip(f"{r.label} = core {r.core_name} = {r.relation}\n{r.cumulative_reaction}: "
+                                    f"{r.log_beta_name} = {r.log_beta:.{dec}f}")
                 if j == 3 and ci:
                     item.setToolTip(f"95 % interval from the core: {ci[0]!r} – {ci[1]!r}")
                 if j in (1, 2, 3):

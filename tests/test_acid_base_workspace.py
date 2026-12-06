@@ -218,7 +218,8 @@ def test_titration_recovers_generating_pka_and_reopens(ws, qapp, tmp_path):
     # the table shows deprotonation order with SE and the core name
     tb = ws.table_result
     assert tb.item(0, 0).text() == "pKa₁ · H₂L ⇌ HL⁻ + H⁺"
-    assert tb.item(0, 4).text().startswith("core pKa2 · log β₂")
+    assert tb.item(0, 4).text() == "core pKa2 = log β₂ − log β₁"      # never readable as pKa₁ = log β₂
+    assert tb.item(1, 4).text() == "core pKa1 = log β₁"
     assert float(tb.item(0, 1).text()) == pytest.approx(3.85, abs=0.01)
     assert tb.item(0, 2).text() not in ("—", "not estimable")
     # interval printed at the SE's precision: never rounded onto the generating value
@@ -233,7 +234,11 @@ def test_titration_recovers_generating_pka_and_reopens(ws, qapp, tmp_path):
     pka = pd.read_excel(xlsx, sheet_name="pKa", header=1)
     assert pka["Parameter"].tolist() == ["pKa₁", "pKa₂"]
     assert pka["Core parameter"].tolist() == ["pKa2", "pKa1"]
-    assert pka["Cumulative constant"].tolist() == ["log β₂", "log β₁"]
+    # each row states its own relation: pKa₁ = log β₂ − log β₁ (not pKa₁ = log β₂)
+    assert pka["pKa from cumulative constants"].tolist() == ["pKa₁ = log β₂ − log β₁", "pKa₂ = log β₁"]
+    beta = pd.read_excel(xlsx, sheet_name="log_beta", header=1).set_index("Parameter")["Estimate"]
+    assert pka["Estimate"][0] == pytest.approx(beta["log_beta2"] - beta["log_beta1"], abs=1e-9)
+    assert pka["Estimate"][1] == pytest.approx(beta["log_beta1"], abs=1e-9)
     assert pka["Equilibrium"].tolist() == ["H₂L ⇌ HL⁻ + H⁺", "HL⁻ ⇌ L²⁻ + H⁺"]
     # same numbers as the core's own export through the same writer (export precision unchanged)
     from hmfit_core.exports import write_results_xlsx
@@ -255,7 +260,7 @@ def test_titration_recovers_generating_pka_and_reopens(ws, qapp, tmp_path):
     assert report.index("pKa₁ (H₂L ⇌ HL⁻ + H⁺) =") < report.index("pKa₂ (HL⁻ ⇌ L²⁻ + H⁺) =")
     assert "pKa₁ (H₂L ⇌ HL⁻ + H⁺)" in report and "pKa1 (" not in report and "most basic site" not in report
     conv = " ".join(map(str, pd.read_excel(xlsx, sheet_name="pKa_convention", header=1)["note"].fillna("")))
-    assert "pKa₁ = core pKa2" in conv and "protonation step" in conv
+    assert "pKa₁ = core pKa2 = log β₂ − log β₁" in conv and "protonation step" in conv
     cov = pd.read_excel(xlsx, sheet_name="Covariance", header=1, index_col=0)
     assert sorted(cov.columns) == ["pKa₁", "pKa₂"]
     assert ws._last_result["export_data"]["error_pka_table"]["Parameter"].tolist() == ["pKa1", "pKa2"]  # core result untouched

@@ -38,8 +38,7 @@ def convention_lines(chemistry, pka_steps=None) -> list[str]:
         "model distinguishes protonation states, not sites, so each pKa belongs to a protonation step.",
         "Technical detail - HM fit core numbering: core pKa_n = log beta_n - log beta_(n-1) with cumulative "
         "protonation constants (L + n H+ <=> HnL). Correspondence: "
-        + "; ".join(f"{r.label} = core {r.core_name} = {r.log_beta_name} - log β{str(r.core_index).translate(chem._SUB)}"
-                    if r.core_index else f"{r.label} = core {r.core_name} = {r.log_beta_name}" for r in rows) + ".",
+        + "; ".join(f"{r.label} = core {r.core_name} = {r.relation}" for r in rows) + ".",
     ]
     return lines
 
@@ -89,8 +88,8 @@ def _relabel_frame(df: pd.DataFrame, rows, *, pka_table: bool = False) -> pd.Dat
         order = [rows[p].step if p in rows else 10_000 + i for i, p in enumerate(df["Parameter"].astype(str))]
         core = df["Parameter"].astype(str).tolist()
         df.insert(df.columns.get_loc("Parameter") + 1, "Core parameter", core)
-        df.insert(df.columns.get_loc("Core parameter") + 1, "Cumulative constant",
-                  [rows[p].log_beta_name if p in rows else "" for p in core])
+        df.insert(df.columns.get_loc("Core parameter") + 1, "pKa from cumulative constants",
+                  [f"{rows[p].label} = {rows[p].relation}" if p in rows else "" for p in core])
         if "Equilibrium" in df.columns:
             df["Equilibrium"] = [rows[p].reaction if p in rows else e for p, e in zip(core, df["Equilibrium"])]
         df["Parameter"] = [_rename(p, rows) for p in core]
