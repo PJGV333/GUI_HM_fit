@@ -10,7 +10,7 @@ from PySide6.QtCore import QSettings, QThread, QTimer, Qt, QUrl, Slot
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QDesktopServices
 from PySide6.QtWidgets import QApplication, QInputDialog, QMainWindow, QMessageBox, QTabWidget
 
-from hmfit_gui_qt.tabs.acid_base_tab import AcidBaseTab
+from hmfit_gui_qt.tabs.acid_base_workspace import AcidBaseWorkspace
 from hmfit_gui_qt.tabs.kinetics_tab import KineticsTab
 from hmfit_gui_qt.tabs.nmr_tab import NMRTab
 from hmfit_gui_qt.tabs.spectroscopy_tab import SpectroscopyTab
@@ -67,7 +67,7 @@ class MainWindow(QMainWindow):
         tabs.setDocumentMode(True)
         self._module_icons = ("spectroscopy", "nmr", "potentiometry", "kinetics")
         for cls, title in ((SpectroscopyTab, "Spectroscopy"), (NMRTab, "NMR"),
-                           (AcidBaseTab, "Acid-base / Potentiometry"), (KineticsTab, "Kinetics")):
+                           (AcidBaseWorkspace, "Acid–base · pKa && speciation"), (KineticsTab, "Kinetics")):
             tab = cls(parent=tabs)
             decorate_module(tab)
             tabs.addTab(tab, title)

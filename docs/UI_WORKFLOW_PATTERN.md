@@ -91,12 +91,64 @@ optimizador no cambian.
 - **NMR:** Data (desplazamientos y concentraciones; señales elegidas) › Model › Conditions ›
   Parameters (incluye la decisión de pesos unitarios frente a IRLS) › Fit & results. Vista de
   datos: δ frente a la relación de concentraciones.
-- **Potentiometry:** Data (curva de valoración) › Model (componentes, especies, convención de
-  constantes) › Titration setup (volúmenes, concentraciones, electrodo/pKw) › Parameters (pKa
-  iniciales, orden) › Fit & results. Vista de datos: pH (o E) frente a volumen.
+- **Potentiometry:** implementado como «Acid–base · pKa & speciation» (sección siguiente).
+
+## Ácido–base · pKa y especiación (iteración 1)
+
+`hmfit_gui_qt/tabs/acid_base_workspace.py` sustituye a la pestaña «Acid-base / Potentiometry».
+La página inicial ofrece dos entradas: **Fit a potentiometric titration** y **Simulate
+distribution with known pKa**, además de «Open project…» y el editor clásico (UV-Vis/RMN frente
+a pH conocido, varios componentes), que sigue disponible sin cambios.
+
+| Modo | Etapas | Pide |
+|---|---|---|
+| Titulación | Data › Conditions › Equilibria › Parameters › Results | volumen añadido y respuesta (pH, pH* o mV, con unidad de volumen); V₀, concentraciones, titulante, ácido fuerte añadido, T, pKw; si la respuesta es mV, E₀ y s (fijos o ajustados) |
+| Simulación | Equilibria › pH range › Distribution | sólo los pKa; sin archivo y sin optimizador (no hay Process Data) |
+
+- **Convención.** La tabla muestra los pasos de desprotonación en el orden en que se pierden los
+  protones (H₂L ⇌ HL⁻ + H⁺, después HL⁻ ⇌ L²⁻ + H⁺) y, para cada uno, el nombre en el núcleo y
+  la constante acumulada: el núcleo guarda log βₙ (L + n H⁺ ⇌ HₙL) y numera pKaₙ = log βₙ − log
+  βₙ₋₁ desde el sitio más básico. Ejemplo verificado (tests): pasos 3.85 / 7.60 ↔ pKa2 / pKa1,
+  log β₁ = 7.60, log β₂ = 11.45; en pH = pKa las dos especies del par valen 0.50 (calculado por el
+  núcleo) y H₂L domina en medio ácido, L²⁻ en básico.
+- **Calibración en mV.** El núcleo ajusta los potenciales con E = E₀ + s·pH (residuos en mV).
+  La interfaz lo explica y ofrece dos opciones: calibración fija (E₀ obligatorio; s nernstiana a
+  T por defecto) o E₀ y s ajustados con los pKa. Muestra a qué intervalo de pH corresponden los
+  potenciales con los valores actuales.
+- **Resultados.** Curva observada (marcadores) con el modelo en línea fina discontinua calculado
+  por el núcleo en una malla fina (se acepta sólo si reproduce `pH_calculated` del núcleo en los
+  volúmenes medidos), residuos, pKa ± SE con intervalo al 95 % («not estimable» cuando el núcleo
+  no da SE; «fixed» si no se ajustó), especies frente a pH (con el intervalo de pH medido
+  sombreado) y frente a volumen. Cada gráfico de distribución dice si sus constantes son
+  ajustadas (y a qué datos) o introducidas.
+- **Proyecto** (`hmfit_gui_qt/acid_base/project.py`, JSON `hmfit.acid_base_project` v1). Guarda
+  química, medio, titulaciones (datos incluidos), simulación y el registro de constantes
+  (origen, SE, IC, RMS, estabilidad). Distingue `pH_role = "observed"` (pH medido durante una
+  valoración, es la respuesta) de `"known_input"` (pH fijado como variable independiente de una
+  medida espectroscópica o de RMN). `add_known_ph_measurement(...)` es el punto de entrada
+  previsto para «Determine pKa with these data» desde Spectroscopy y NMR. Las configuraciones
+  del editor clásico de potenciometría se abren como proyecto; las demás van al editor clásico.
+
+### Extensiones del modelo matemático (propuesta, no implementadas)
+
+Estas capacidades requieren cambiar el núcleo y quedan fuera de esta iteración de interfaz:
+
+1. **Correcciones de actividad** (Davies o Debye-Hückel extendida): `ionic_strength` se guarda
+   pero el núcleo no lo usa; hoy las constantes son de concentración al medio dado.
+2. **Calibración separada del electrodo** (titulación ácido fuerte–base fuerte, Gran) cuyo
+   resultado (E₀, s, pKw) entre como valores fijos con incertidumbre.
+3. **Calibración lineal pH ← E** (`ph_from_emf_intercept/slope` existen en
+   `PotentiometryExperiment` pero el runner no los expone).
+4. **Ajuste conjunto de varias titulaciones** (`fit_global_acid_base` existe pero no está
+   conectado al runner ni a la interfaz) y, después, titulación + UV-Vis/RMN.
+5. **Dependencia de pKw con la temperatura** (hoy pKw es un número del medio).
 
 ## Demostración
 
 `tools/demo_kinetics_walkthrough.py --out <carpeta>` conduce la ventana real por dos
 recorridos (primera vez y configuración completa) en ambos temas y deja capturas, GIF e
 `index.html`; con `--live` se ve en pantalla.
+
+`tools/demo_acid_base_walkthrough.py --out <carpeta>` hace lo mismo para Ácido–base:
+titulación diprótica sintética (pKa 3.85 / 7.60) de la importación a guardar y reabrir el
+ajuste, con la comparación de pKa recuperados, y simulación desde un proyecto vacío.

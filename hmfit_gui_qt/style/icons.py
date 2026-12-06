@@ -106,7 +106,13 @@ def set_icon(widget, name: str, color_role: str = "text") -> None:
 
 def refresh_icons(widgets) -> None:
     """Re-tint the icons set with ``set_icon`` (called when the theme changes)."""
+    from PySide6.QtWidgets import QWidget
+
     for widget in widgets:
+        # QApplication.allWidgets() can hand back a stale wrapper whose address now holds
+        # another object (seen as a QTableWidgetItem); only real widgets carry the icon.
+        if not isinstance(widget, QWidget):
+            continue
         name = widget.property("hmIcon")
         if name:
             widget.setIcon(icon(str(name), str(widget.property("hmIconRole") or "text")))

@@ -210,13 +210,13 @@ class ReadinessBanner(QFrame):
     def issue(self) -> Issue | None:
         return self._issue
 
-    def show_issue(self, issue: Issue | None, *, remaining: int = 0) -> None:
+    def show_issue(self, issue: Issue | None, *, remaining: int = 0, prefix: str = "To fit:") -> None:
         self._issue = issue
         if issue is None:
             self._action = None
             self.setVisible(False)
             return
-        self.lbl_message.setText(f"<b>To fit:</b> {issue.message}")
+        self.lbl_message.setText(f"<b>{prefix}</b> {issue.message}")
         self.lbl_more.setText(f"+{remaining} more" if remaining > 0 else "")
         self.lbl_more.setVisible(remaining > 0)
         self.btn_action.setText(issue.action_text)
