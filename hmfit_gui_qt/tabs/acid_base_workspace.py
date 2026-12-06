@@ -117,6 +117,13 @@ def _float_or_none(text: str) -> float | None:
     return v if math.isfinite(v) else None
 
 
+def _decimals(se: float | None) -> int:
+    """Enough decimals to show a value and its interval at the precision of its SE."""
+    if se is None or not math.isfinite(se) or se <= 0:
+        return 4
+    return int(min(8, max(4, 2 - math.floor(math.log10(se)))))
+
+
 def _esc(text: Any) -> str:
     return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -192,9 +199,8 @@ class AcidBaseWorkspace(QWidget):
         more.addStretch(1)
         lay.addLayout(more)
         self.lbl_classic = QLabel(
-            "Signals measured at known pH (UV-Vis, NMR) or several components: "
-            "<a href='classic'>open the classic acid-base editor</a>. In a later step Spectroscopy and "
-            "NMR will send their data here with “Determine pKa with these data”.", page)
+            "<a href='classic'>Classic acid-base editor</a>: fits pKa from UV-Vis or NMR signals "
+            "measured at known pH, from potentiometric titrations, and systems with several components.", page)
         self.lbl_classic.setWordWrap(True)
         self.lbl_classic.linkActivated.connect(lambda _l: self.open_classic_editor())
         set_text_kind(self.lbl_classic, "muted")
@@ -540,14 +546,14 @@ class AcidBaseWorkspace(QWidget):
         grid.setColumnStretch(4, 1)
         v.addLayout(grid)
         self.table_eq = QTableWidget(0, 3, page)
-        self.table_eq.setHorizontalHeaderLabels(["Deprotonation", "pKa", "In HM fit"])
+        self.table_eq.setHorizontalHeaderLabels(["Constant · reaction", "pKa", "Technical (core)"])
         self.table_eq.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.table_eq.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         hh = self.table_eq.horizontalHeader()
         hh.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.table_eq.horizontalHeaderItem(2).setToolTip(
-            "Name of the constant in HM fit exports and the console, and the cumulative constant it comes from.")
+            "HM fit core identifier of this constant and the cumulative protonation constant it is computed from.")
         self.table_eq.verticalHeader().setVisible(False)
         self.table_eq.setEditTriggers(QAbstractItemView.EditTrigger.AllEditTriggers)
         self.table_eq.itemChanged.connect(self._on_eq_item_changed)
@@ -560,10 +566,11 @@ class AcidBaseWorkspace(QWidget):
         set_text_kind(self.lbl_check, "muted")
         v.addWidget(self.lbl_check)
         self.lbl_convention = QLabel(
-            "Rows follow the order in which the protons leave as base is added (the most acidic first), "
-            "so pKa normally increase down the table. HM fit stores cumulative protonation constants "
-            "(L + n H⁺ ⇌ HₙL, log βₙ) and numbers its pKa from the most basic site: the “In HM fit” "
-            "column gives the name used in exports and in the console.")
+            "pKa₁ is the first deprotonation of the fully protonated form, pKa₂ the second, and so on, so "
+            "pKa normally increase down the table. They are macroscopic constants: the model distinguishes "
+            "protonation states, not sites, so each pKa belongs to a protonation step. Technical detail: the "
+            "HM fit core stores cumulative constants (L + n H⁺ ⇌ HₙL, log βₙ) and numbers its pKa from L "
+            "upward; the last column gives that identifier.")
         self.lbl_convention.setWordWrap(True)
         set_text_kind(self.lbl_convention, "muted")
         v.addWidget(self.lbl_convention)
@@ -616,7 +623,7 @@ class AcidBaseWorkspace(QWidget):
         self.lbl_source_constants.setWordWrap(True)
         v.addWidget(self.lbl_source_constants)
         self.table_result = QTableWidget(0, 6, page)
-        self.table_result.setHorizontalHeaderLabels(["Equilibrium", "pKa", "± SE (1σ)", "95 % interval", "HM fit constant", "log β"])
+        self.table_result.setHorizontalHeaderLabels(["Constant · equilibrium", "pKa", "± SE (1σ)", "95 % interval", "Technical (core · log β)"])
         hh = self.table_result.horizontalHeader()
         hh.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -949,19 +956,19 @@ class AcidBaseWorkspace(QWidget):
         tb.blockSignals(True)
         tb.setRowCount(len(rows))
         for i, r in enumerate(rows):
-            cells = [r.reaction, f"{r.pka:.4g}", f"{r.core_name} · {r.log_beta_name} {r.log_beta:.4g}"]
+            cells = [f"{r.label} · {r.reaction}", f"{r.pka:.4g}", f"core {r.core_name} · {r.log_beta_name} {r.log_beta:.4g}"]
             for j, text in enumerate(cells):
                 item = QTableWidgetItem(text)
                 if j != 1:
                     item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
                 else:
                     item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-                    item.setToolTip("Type the pKa of this deprotonation.")
+                    item.setToolTip(f"Type {r.label}, the pKa of {r.reaction}.")
                 if j == 0:
-                    item.setToolTip(f"Step {r.step}: {r.reaction}")
+                    item.setToolTip(f"{r.label}: protonation step {r.step} ({r.reaction})")
                 if j == 2:
-                    item.setToolTip(f"{r.core_name} = log β{r.core_index + 1} − log β{r.core_index}: the name of this "
-                                    f"constant in HM fit exports and in the console.\nCumulative: "
+                    item.setToolTip(f"{r.label} is the core's {r.core_name} = log β{r.core_index + 1} − log β{r.core_index}"
+                                    f" (the core numbers from L upward).\nCumulative: "
                                     f"{r.cumulative_reaction}, {r.log_beta_name} = {r.log_beta:.4g}")
                 tb.setItem(i, j, item)
         tb.blockSignals(False)
@@ -978,7 +985,7 @@ class AcidBaseWorkspace(QWidget):
         c = self.project.chemistry
         row = item.row()
         if value is None or not -5 <= value <= 25:
-            self.log.warning(f"pKa of step {row + 1}: “{item.text()}” is not a number between −5 and 25; kept "
+            self.log.warning(f"{chem.step_label(row + 1)}: “{item.text()}” is not a number between −5 and 25; kept "
                              f"{c.pka_steps[row]:g}.")
             self.table_eq.blockSignals(True)
             item.setText(f"{c.pka_steps[row]:.4g}")
@@ -997,10 +1004,15 @@ class AcidBaseWorkspace(QWidget):
         self.lbl_order.setText(f"<span style='color:{col.warn}'>⚠ {_esc(warn)}</span>" if warn else "")
         self.lbl_order.setVisible(bool(warn))
         checks = chem.half_point_check(c.name, c.base_charge, c.pka_steps)
-        parts = [f"at pH {ph:.2f}: {_esc(rx.split(' ⇌ ')[0])} {fa:.2f}, {_esc(rx.split(' ⇌ ')[1].split(' + ')[0])} {fb:.2f}"
-                 for rx, ph, fa, fb in checks]
-        self.lbl_check.setText("Check (computed by the core from log β): " + "; ".join(parts) +
-                               ". Each pair is equal at its own pKa.")
+        lines = []
+        for h in checks:
+            fr = ", ".join(f"{_esc(sp)} {100 * f:.2f} %" for sp, f in zip(h.species, h.fractions))
+            pair = f"{_esc(h.species[h.acid])} = {_esc(h.species[h.base])}" if h.pair_equal else "pair not equal ⚠"
+            lines.append(f"pH = {h.label} = {h.pH:.2f}: {fr} (sum {100 * sum(h.fractions):.2f} %; {pair})")
+        self.lbl_check.setText(
+            "Check, fractions of the total analyte computed by the core from log β:<br>" + "<br>".join(lines) +
+            "<br>At pH = pKa the two forms of that step are equal; they are 50 % each only when the other "
+            "species are negligible (pKa well apart).")
 
     # =================================================================== parameters
     def _param_rows(self) -> list[tuple[str, str, str, bool, str, str, bool]]:
@@ -1009,7 +1021,7 @@ class AcidBaseWorkspace(QWidget):
         t = self.project.titrations[0] if self.project.titrations else Titration()
         rows = []
         for r, fit, b in zip(chem.constant_rows(c.name, c.base_charge, c.pka_steps), c.fit_steps, c.bounds_steps):
-            rows.append((f"pka:{r.step - 1}", f"pKa · {r.reaction}", f"{r.pka:.4g}", bool(fit), f"{b[0]:g}", f"{b[1]:g}", True))
+            rows.append((f"pka:{r.step - 1}", f"{r.label} · {r.reaction}", f"{r.pka:.4g}", bool(fit), f"{b[0]:g}", f"{b[1]:g}", True))
         rows.append(("conc", "Analyte total concentration (M)", f"{t.analyte_concentration_M:g}", t.fit_analyte_concentration, "", "", False))
         rows.append(("titrant", "Titrant concentration (M)", f"{t.titrant_concentration_M:g}", t.fit_titrant_concentration, "", "", False))
         rows.append(("offset", "Volume offset (mL)", f"{t.volume_offset_mL:g}", t.fit_volume_offset, "", "", False))
@@ -1287,11 +1299,13 @@ class AcidBaseWorkspace(QWidget):
             f"<span style='color:{origin_color}'><b>Constants in the plots:</b> {_esc(rec.describe())}</span>")
         rows = chem.constant_rows(c.name, c.base_charge, rec.pka_steps)
         tb = self.table_result
+        tb.setColumnCount(5)
         tb.setRowCount(len(rows))
         for i, r in enumerate(rows):
             se = rec.se_steps[i] if i < len(rec.se_steps) else None
             ci = rec.ci95_steps[i] if i < len(rec.ci95_steps) else None
             fixed = fitted and i < len(c.fit_steps) and not c.fit_steps[i]
+            dec = _decimals(se if fitted and not fixed else None)
             if not fitted:
                 se_text, ci_text = "—", "—"
             elif fixed:
@@ -1300,10 +1314,15 @@ class AcidBaseWorkspace(QWidget):
                 se_text, ci_text = "not estimable", "—"
             else:
                 se_text = f"{se:.2g}"
-                ci_text = f"{ci[0]:.4f} – {ci[1]:.4f}" if ci else f"{r.pka - 1.96 * se:.4f} – {r.pka + 1.96 * se:.4f}"
-            for j, text in enumerate([r.reaction, f"{r.pka:.4f}" if math.isfinite(r.pka) else "—", se_text, ci_text,
-                                      r.core_name, f"{r.log_beta_name} = {r.log_beta:.4f}"]):
+                lo, hi = ci if ci else (r.pka - 1.96 * se, r.pka + 1.96 * se)
+                ci_text = f"{lo:.{dec}f} – {hi:.{dec}f}"
+            for j, text in enumerate([f"{r.label} · {r.reaction}", f"{r.pka:.{dec}f}" if math.isfinite(r.pka) else "—",
+                                      se_text, ci_text, f"core {r.core_name} · {r.log_beta_name} = {r.log_beta:.{dec}f}"]):
                 item = QTableWidgetItem(text)
+                if j == 4:
+                    item.setToolTip(f"{r.label} = core {r.core_name}; cumulative {r.cumulative_reaction}")
+                if j == 3 and ci:
+                    item.setToolTip(f"95 % interval from the core: {ci[0]!r} – {ci[1]!r}")
                 if j in (1, 2, 3):
                     item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 tb.setItem(i, j, item)
@@ -1459,7 +1478,8 @@ class AcidBaseWorkspace(QWidget):
             measured = (float(ph.min()), float(ph.max()))
         abplots.draw_distribution(fig, tokens, abplots.DistributionView(
             pH=dist.x, fractions=dist.fractions, labels=chem.species_labels(c.name, c.base_charge, c.n_protons),
-            pka_steps=rec.pka_steps, source=self._source_text(rec), measured_range=measured))
+            pka_steps=rec.pka_steps, source=self._source_text(rec), measured_range=measured,
+            extra={"pka_labels": [chem.step_label(i + 1) for i in range(len(rec.pka_steps))]}))
         self.canvas_main.ax = fig.axes[0]
 
     def _on_export_png(self) -> None:
@@ -1514,7 +1534,7 @@ class AcidBaseWorkspace(QWidget):
     def _fitted_names(self) -> list[str]:
         c = self.project.chemistry
         t = self.project.titrations[0]
-        names = [f"pKa ({r.reaction})" for r, f in zip(chem.constant_rows(c.name, c.base_charge, c.pka_steps), c.fit_steps) if f]
+        names = [f"{r.label} ({r.reaction})" for r, f in zip(chem.constant_rows(c.name, c.base_charge, c.pka_steps), c.fit_steps) if f]
         for flag, name in ((t.fit_analyte_concentration, "analyte conc."), (t.fit_titrant_concentration, "titrant conc."),
                            (t.fit_volume_offset, "volume offset"), (t.fit_pkw, "pKw"),
                            (t.response_kind == "mV" and t.calibration.mode == "fit", "E₀ and s")):
@@ -1533,7 +1553,11 @@ class AcidBaseWorkspace(QWidget):
         self._last_result = result
         self._result_stale = False
         self.project.constants = fitted_record(result, self.project.chemistry, t.name)
-        text = str(result.get("results_text") or "")
+        from hmfit_gui_qt.acid_base.report import relabel_text
+
+        text = relabel_text(str(result.get("results_text") or ""), self.project.chemistry,
+                            chem.core_to_steps([c.get("value") for c in result.get("constants") or []
+                                                if str(c.get("parameter", "")).startswith("pKa")]) or None)
         if text:
             self.log.result(text.rstrip())
         self.diagnostics.show_result_status(result, indicator=(result.get("export_data") or {}).get("stability_indicator"))
@@ -1541,7 +1565,7 @@ class AcidBaseWorkspace(QWidget):
         rec = self.project.constants
         rows = chem.constant_rows(self.project.chemistry.name, self.project.chemistry.base_charge, rec.pka_steps)
         self.log.result("In deprotonation order: " + "; ".join(
-            f"{r.reaction}: pKa = {r.pka:.4f}" + (f" ± {se:.2g}" if se is not None else "")
+            f"{r.label} ({r.reaction}) = {r.pka:.4f}" + (f" ± {se:.2g}" if se is not None else "")
             for r, se in zip(rows, rec.se_steps)))
         self._is_running = False
         self._refresh_all()
@@ -1653,16 +1677,21 @@ class AcidBaseWorkspace(QWidget):
         path, _ = QFileDialog.getSaveFileName(self, "Save results", "acid_base_results.xlsx", "Excel (*.xlsx)")
         if not path:
             return
-        from hmfit_core.exports import write_results_xlsx
-
         try:
-            write_results_xlsx(path, constants=self._last_result.get("constants") or [],
-                               statistics=self._last_result.get("statistics") or {},
-                               results_text=str(self._last_result.get("results_text") or ""),
-                               export_data=self._last_result.get("export_data") or {})
-            self.log.info(f"Results saved to {path}")
+            self.export_results(path)
         except Exception as exc:
             QMessageBox.critical(self, "Save results", str(exc))
+
+    def export_results(self, path: str) -> None:
+        """Results workbook with pKa₁, pKa₂... (deprotonation order) and the core identifiers kept
+        as technical detail; numbers exactly as the core produced them."""
+        from hmfit_core.exports import write_results_xlsx
+        from hmfit_gui_qt.acid_base.report import relabel_export
+
+        constants, export_data, text = relabel_export(self._last_result, self.project.chemistry)
+        write_results_xlsx(path, constants=constants, statistics=self._last_result.get("statistics") or {},
+                           results_text=text, export_data=export_data)
+        self.log.info(f"Results saved to {path}")
 
     # =================================================================== classic editor
     def open_classic_editor(self, config: dict[str, Any] | None = None) -> None:

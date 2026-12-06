@@ -97,27 +97,37 @@ optimizador no cambian.
 
 `hmfit_gui_qt/tabs/acid_base_workspace.py` sustituye a la pestaña «Acid-base / Potentiometry».
 La página inicial ofrece dos entradas: **Fit a potentiometric titration** y **Simulate
-distribution with known pKa**, además de «Open project…» y el editor clásico (UV-Vis/RMN frente
-a pH conocido, varios componentes), que sigue disponible sin cambios.
+distribution with known pKa**, además de «Open project…» y el editor clásico, que sigue disponible sin cambios: ajusta pKa a partir de señales UV-Vis o
+RMN medidas a pH conocido, de titulaciones potenciométricas y de sistemas con varios componentes.
 
 | Modo | Etapas | Pide |
 |---|---|---|
 | Titulación | Data › Conditions › Equilibria › Parameters › Results | volumen añadido y respuesta (pH, pH* o mV, con unidad de volumen); V₀, concentraciones, titulante, ácido fuerte añadido, T, pKw; si la respuesta es mV, E₀ y s (fijos o ajustados) |
 | Simulación | Equilibria › pH range › Distribution | sólo los pKa; sin archivo y sin optimizador (no hay Process Data) |
 
-- **Convención.** La tabla muestra los pasos de desprotonación en el orden en que se pierden los
-  protones (H₂L ⇌ HL⁻ + H⁺, después HL⁻ ⇌ L²⁻ + H⁺) y, para cada uno, el nombre en el núcleo y
-  la constante acumulada: el núcleo guarda log βₙ (L + n H⁺ ⇌ HₙL) y numera pKaₙ = log βₙ − log
-  βₙ₋₁ desde el sitio más básico. Ejemplo verificado (tests): pasos 3.85 / 7.60 ↔ pKa2 / pKa1,
-  log β₁ = 7.60, log β₂ = 11.45; en pH = pKa las dos especies del par valen 0.50 (calculado por el
-  núcleo) y H₂L domina en medio ácido, L²⁻ en básico.
+- **Convención y nombres.** La interfaz y las exportaciones llaman pKa₁ a la primera
+  desprotonación (H₂L ⇌ HL⁻ + H⁺), pKa₂ a la segunda, etc., siempre junto a su reacción. Son
+  constantes macroscópicas: el modelo distingue estados de protonación, no sitios, así que cada
+  pKa corresponde a una etapa de protonación. Como detalle técnico se conserva la correspondencia
+  con el núcleo, que guarda log βₙ (L + n H⁺ ⇌ HₙL) y numera pKaₙ = log βₙ − log βₙ₋₁ desde L:
+  pKa₁ = pKa2 del núcleo = log β₂ − log β₁; pKa₂ = pKa1 del núcleo = log β₁. La tabla pKa del
+  libro de resultados añade las columnas `Core parameter` y `Cumulative constant`, y la hoja
+  `pKa_convention` recoge la correspondencia. Los números no cambian: solo cambian etiquetas y
+  orden (`hmfit_gui_qt/acid_base/report.py`). Los proyectos guardados no contienen nombres de
+  constantes y se abren igual (prueba con un proyecto de b8b8876).
+- **Comprobación en pH = pKa.** En pH = pKa de una etapa, las dos formas de esa etapa tienen la
+  misma fracción del total. Esa fracción vale 50 % solo si las demás especies son despreciables. La
+  interfaz muestra todas las fracciones respecto al total, calculadas por el núcleo. Ejemplo
+  (pruebas): con pKa 4.0 y 5.0, a pH 4.0 hay 47.62 % H₂L, 47.62 % HL⁻ y 4.76 % L²⁻; a pH 5.0 hay
+  4.76 %, 47.62 % y 47.62 %, y las fracciones suman 1.
 - **Calibración en mV.** El núcleo ajusta los potenciales con E = E₀ + s·pH (residuos en mV).
   La interfaz lo explica y ofrece dos opciones: calibración fija (E₀ obligatorio; s nernstiana a
   T por defecto) o E₀ y s ajustados con los pKa. Muestra a qué intervalo de pH corresponden los
   potenciales con los valores actuales.
 - **Resultados.** Curva observada (marcadores) con el modelo en línea fina discontinua calculado
   por el núcleo en una malla fina (se acepta sólo si reproduce `pH_calculated` del núcleo en los
-  volúmenes medidos), residuos, pKa ± SE con intervalo al 95 % («not estimable» cuando el núcleo
+  volúmenes medidos), residuos, pKa ± SE con intervalo al 95 % (impreso con los decimales que pide el SE; cualquier
+  afirmación de inclusión se calcula con los límites sin redondear) («not estimable» cuando el núcleo
   no da SE; «fixed» si no se ajustó), especies frente a pH (con el intervalo de pH medido
   sombreado) y frente a volumen. Cada gráfico de distribución dice si sus constantes son
   ajustadas (y a qué datos) o introducidas.

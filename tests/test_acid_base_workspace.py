@@ -41,7 +41,8 @@ def test_diprotic_steps_match_core_cumulative_constants():
     rows = chem.constant_rows("L", -2, TRUE_STEPS)
     assert [r.reaction for r in rows] == ["H₂L ⇌ HL⁻ + H⁺", "HL⁻ ⇌ L²⁻ + H⁺"]
     # the core numbers pKa from the most basic site and stores log βn = Σ pKa
-    assert [r.core_name for r in rows] == ["pKa2", "pKa1"]
+    assert [r.label for r in rows] == ["pKa₁", "pKa₂"]            # chemical numbering on screen
+    assert [r.core_name for r in rows] == ["pKa2", "pKa1"]       # core identifiers (technical detail)
     assert rows[1].log_beta == pytest.approx(7.60) and rows[0].log_beta == pytest.approx(11.45)
     assert chem.steps_to_core(TRUE_STEPS) == [7.60, 3.85]
     assert chem.core_to_steps([7.60, 3.85]) == TRUE_STEPS
@@ -51,9 +52,10 @@ def test_diprotic_steps_match_core_cumulative_constants():
 
 
 def test_half_points_and_species_order_from_the_core():
-    checks = chem.half_point_check("L", -2, TRUE_STEPS)
-    for (reaction, ph, fa, fb), step in zip(checks, TRUE_STEPS):
-        assert ph == step and fa == pytest.approx(0.5, abs=1e-3) and fb == pytest.approx(0.5, abs=1e-3)
+    for h, step in zip(chem.half_point_check("L", -2, TRUE_STEPS), TRUE_STEPS):
+        assert h.pH == step and h.pair_equal
+        assert sum(h.fractions) == pytest.approx(1.0, abs=1e-12)
+        assert h.fractions[h.acid] == pytest.approx(0.5, abs=1e-3)     # pKa far apart: ≈ 50 % each
     d = chem.distribution_vs_pH("L", -2, TRUE_STEPS, pH_min=0, pH_max=14)
     labels = chem.species_labels("L", -2, 2)
     assert labels == ["L²⁻", "HL⁻", "H₂L"]
@@ -62,6 +64,41 @@ def test_half_points_and_species_order_from_the_core():
     mid = np.argmin(np.abs(d.x - np.mean(TRUE_STEPS)))
     assert labels[int(np.argmax(d.fractions[mid]))] == "HL⁻"
     assert np.allclose(d.fractions.sum(axis=1), 1.0)
+
+
+def test_close_pka_half_points_are_equal_pairs_not_halves():
+    """pKa 4.0 and 5.0: at pH 4.0 47.62 % H₂L, 47.62 % HL⁻, 4.76 % L²⁻ (1 : 1 : 0.1 of 2.1)."""
+    first, second = chem.half_point_check("L", -2, [4.0, 5.0])
+    assert first.species == ["H₂L", "HL⁻", "L²⁻"]
+    assert first.label == "pKa₁" and first.pH == 4.0
+    assert [100 * f for f in first.fractions] == pytest.approx([100 / 2.1, 100 / 2.1, 10 / 2.1], abs=1e-9)
+    assert [round(100 * f, 2) for f in first.fractions] == [47.62, 47.62, 4.76]
+    assert second.label == "pKa₂" and second.pH == 5.0
+    assert [round(100 * f, 2) for f in second.fractions] == [4.76, 47.62, 47.62]
+    for h in (first, second):
+        assert h.pair_equal and sum(h.fractions) == pytest.approx(1.0, abs=1e-12)
+    # the crossings: on the core's own pH grid, H₂L = HL⁻ at 4.0 and HL⁻ = L²⁻ at 5.0
+    d = chem.distribution_vs_pH("L", -2, [4.0, 5.0], pH_min=0, pH_max=10, n_points=1001)
+    h2l, hl, l = d.fractions[:, 2], d.fractions[:, 1], d.fractions[:, 0]
+    assert d.x[np.argmin(np.abs(h2l - hl))] == pytest.approx(4.0, abs=0.011)
+    assert d.x[np.argmin(np.abs(hl - l))] == pytest.approx(5.0, abs=0.011)
+    assert np.allclose(d.fractions.sum(axis=1), 1.0)
+
+
+def test_ci_inclusion_is_decided_on_unrounded_bounds():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "demo_ab", Path(__file__).resolve().parents[1] / "tools" / "demo_acid_base_walkthrough.py")
+    demo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(demo)
+    rows = demo.recovery_rows({"true": [3.85, 7.60], "fitted": [3.848502824350403, 7.598680058343723],
+                               "se": [0.0007605606925720271, 0.0005990121432494595],
+                               "ci95": [[3.8469744204162755, 3.8500312282845286], [7.597476298373909, 7.599883818313536]]})
+    assert [r["label"] for r in rows] == ["pKa₁", "pKa₂"]
+    assert rows[0]["contains"] is True      # 3.85 ≤ 3.85003…  (prints as 3.8500 at 4 decimals)
+    assert rows[1]["contains"] is False     # 7.60 > 7.59988…  (prints as 7.5999)
 
 
 def test_order_warning_for_decreasing_steps():
@@ -155,6 +192,9 @@ def _load(ws, tmp_path, vols, y, col="pH"):
 
 def test_start_page_offers_the_two_journeys(ws):
     assert ws.stack.currentIndex() == 0
+    text = ws.lbl_classic.text()
+    assert "Classic acid-base editor" in text and "UV-Vis or NMR" in text
+    assert "later" not in text.lower() and "will" not in text.lower()
     assert ws.btn_start_titration.text() and ws.btn_start_simulation.text()
     ws.btn_start_titration.click()
     assert ws.project.mode == "titration" and ws.stack.currentIndex() == 1
@@ -177,9 +217,48 @@ def test_titration_recovers_generating_pka_and_reopens(ws, qapp, tmp_path):
     assert rec.rms_unit == "pH" and rec.rms < 0.005
     # the table shows deprotonation order with SE and the core name
     tb = ws.table_result
-    assert tb.item(0, 0).text() == "H₂L ⇌ HL⁻ + H⁺" and tb.item(0, 4).text() == "pKa2"
+    assert tb.item(0, 0).text() == "pKa₁ · H₂L ⇌ HL⁻ + H⁺"
+    assert tb.item(0, 4).text().startswith("core pKa2 · log β₂")
     assert float(tb.item(0, 1).text()) == pytest.approx(3.85, abs=0.01)
     assert tb.item(0, 2).text() not in ("—", "not estimable")
+    # interval printed at the SE's precision: never rounded onto the generating value
+    lo, hi = (float(v) for v in tb.item(1, 3).text().split(" – "))
+    assert len(tb.item(1, 3).text().split(" – ")[1].split(".")[1]) >= 6
+    assert (lo <= 7.60 <= hi) == (rec.ci95_steps[1][0] <= 7.60 <= rec.ci95_steps[1][1])
+    # exports: pKa₁… with reactions; core ids and log β kept; numbers untouched
+    import pandas as pd
+
+    xlsx = tmp_path / "results.xlsx"
+    ws.export_results(str(xlsx))
+    pka = pd.read_excel(xlsx, sheet_name="pKa", header=1)
+    assert pka["Parameter"].tolist() == ["pKa₁", "pKa₂"]
+    assert pka["Core parameter"].tolist() == ["pKa2", "pKa1"]
+    assert pka["Cumulative constant"].tolist() == ["log β₂", "log β₁"]
+    assert pka["Equilibrium"].tolist() == ["H₂L ⇌ HL⁻ + H⁺", "HL⁻ ⇌ L²⁻ + H⁺"]
+    # same numbers as the core's own export through the same writer (export precision unchanged)
+    from hmfit_core.exports import write_results_xlsx
+
+    core_xlsx = tmp_path / "core.xlsx"
+    r = ws._last_result
+    write_results_xlsx(core_xlsx, constants=r["constants"], statistics=r["statistics"],
+                       results_text=r["results_text"], export_data=r["export_data"])
+    core = pd.read_excel(core_xlsx, sheet_name="pKa", header=1).set_index("Parameter")
+    for col in ("Estimate", "SE", "CI 2.5", "CI 97.5"):
+        assert pka[col].tolist() == [core.loc["pKa2", col], core.loc["pKa1", col]]
+    from hmfit_gui_qt.acid_base.report import relabel_export
+
+    _c, relabelled, _t = relabel_export(r, ws.project.chemistry)
+    in_memory = relabelled["error_pka_table"].set_index("Core parameter")
+    raw = r["export_data"]["error_pka_table"].set_index("Parameter")
+    assert (in_memory.loc[raw.index, "Estimate"].to_numpy() == raw["Estimate"].to_numpy()).all()   # bit-identical
+    report = "\n".join(map(str, pd.read_excel(xlsx, sheet_name="Report", header=1)["text"].fillna("")))
+    assert report.index("pKa₁ (H₂L ⇌ HL⁻ + H⁺) =") < report.index("pKa₂ (HL⁻ ⇌ L²⁻ + H⁺) =")
+    assert "pKa₁ (H₂L ⇌ HL⁻ + H⁺)" in report and "pKa1 (" not in report and "most basic site" not in report
+    conv = " ".join(map(str, pd.read_excel(xlsx, sheet_name="pKa_convention", header=1)["note"].fillna("")))
+    assert "pKa₁ = core pKa2" in conv and "protonation step" in conv
+    cov = pd.read_excel(xlsx, sheet_name="Covariance", header=1, index_col=0)
+    assert sorted(cov.columns) == ["pKa₁", "pKa₂"]
+    assert ws._last_result["export_data"]["error_pka_table"]["Parameter"].tolist() == ["pKa1", "pKa2"]  # core result untouched
     # the fine model curve agrees with the core's calculated pH at the measured volumes
     view = ws._titration_view()
     assert view.model_x.size > vols.size and np.abs(view.residuals).max() < 0.02
@@ -243,7 +322,7 @@ def test_simulation_reaches_distribution_without_file_or_fit(ws, qapp, monkeypat
     ws.table_eq.item(1, 1).setText("8.2")
     _pump(qapp, 0.2)
     assert ws.project.chemistry.pka_steps[1] == 8.2
-    assert "8.20" in [t.get_text() for t in ws.canvas_main.figure.axes[0].texts]
+    assert "pKa₂ 8.20" in [t.get_text() for t in ws.canvas_main.figure.axes[0].texts]
     assert not ws.btn_process.isVisible()   # nothing to run: the diagram follows every edit
 
 
@@ -263,3 +342,26 @@ def test_bad_pka_entry_is_refused_and_logged(ws):
     ws.table_eq.item(0, 1).setText("abc")
     assert ws.project.chemistry.pka_steps[0] == pytest.approx(3.5)
     assert ws.table_eq.item(0, 1).text() == "3.5"
+
+
+def test_project_saved_by_b8b8876_opens_with_new_labels(ws, qapp):
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent / "data" / "acid_base_project_b8b8876.json"
+    assert ws.open_project(str(path))
+    _pump(qapp, 0.2)
+    rec = ws.project.constants
+    assert rec.origin == "fitted" and rec.pka_steps == pytest.approx([3.848502824350403, 7.598680058343723])
+    assert ws.table_result.item(0, 0).text() == "pKa₁ · H₂L ⇌ HL⁻ + H⁺"
+    assert ws.table_eq.item(1, 0).text() == "pKa₂ · HL⁻ ⇌ L²⁻ + H⁺"
+    assert ws._titration_view().model_y is not None       # curve recomputed from the saved constants
+
+
+def test_close_pka_check_text_shows_fractions_of_the_total(ws, qapp):
+    ws.start("simulation")
+    ws.table_eq.item(0, 1).setText("4.0")
+    ws.table_eq.item(1, 1).setText("5.0")
+    text = ws.lbl_check.text()
+    assert "H₂L 47.62 %, HL⁻ 47.62 %, L²⁻ 4.76 %" in text
+    assert "H₂L 4.76 %, HL⁻ 47.62 %, L²⁻ 47.62 %" in text
+    assert "sum 100.00 %" in text and "0.50" not in text

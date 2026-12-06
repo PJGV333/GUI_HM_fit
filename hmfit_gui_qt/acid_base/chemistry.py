@@ -4,11 +4,14 @@ One analyte with ``n`` exchangeable protons (the ladder the potentiometric core 
 
     H_nL  ⇌  H_(n-1)L + H⁺  ⇌ ...  ⇌  L + n H⁺
 
-The core stores *cumulative protonation* constants, log β_k for L + k H⁺ ⇌ H_kL, and names
-its stepwise constants from the most basic site: ``pKa_k = log β_k − log β_(k−1)`` belongs to
-``H_kL ⇌ H_(k−1)L + H⁺`` (see ``hmfit_core.acid_base.pka_to_log_beta``). The workspace lists
-the deprotonations in the order they happen when base is added (the most acidic first), and
-every row says which core constant it is. Nothing here changes the core's numbers: the
+The model distinguishes protonation states (L, HL, H₂L, ...), not sites: every constant
+belongs to a protonation step. The workspace names them as chemists do, pKa₁ for the first
+deprotonation (H_nL ⇌ H_(n−1)L + H⁺), pKa₂ for the second, and so on, always with the reaction.
+
+The core stores *cumulative protonation* constants, log β_k for L + k H⁺ ⇌ H_kL, and numbers
+its stepwise constants from L upward: core ``pKa_k = log β_k − log β_(k−1)`` belongs to
+``H_kL ⇌ H_(k−1)L + H⁺`` (see ``hmfit_core.acid_base.pka_to_log_beta``). So the workspace's
+pKa₁ is the core's pKa_n; that correspondence is kept as technical detail on every row. Nothing here changes the core's numbers: the
 conversions are exact reorderings and partial sums.
 """
 from __future__ import annotations
@@ -83,7 +86,7 @@ def pretty_species(name: str, charge: int) -> str:
 
 # ---- constant ordering -------------------------------------------------------------
 def steps_to_core(pka_steps: Sequence[float]) -> list[float]:
-    """Deprotonation order (most acidic first) → core order (pKa1 = most basic site)."""
+    """Deprotonation order (pKa₁ first) → core order (core pKa1 = the step H L ⇌ L + H⁺)."""
     return [float(v) for v in reversed(list(pka_steps))]
 
 
@@ -93,7 +96,8 @@ def core_to_steps(pka_core: Sequence[float]) -> list[float]:
 
 @dataclass(frozen=True)
 class ConstantRow:
-    step: int              # 1 = first deprotonation (most acidic)
+    step: int              # 1 = first deprotonation
+    label: str             # "pKa₁" (this workspace, exports)
     acid: str              # pretty names
     base: str
     reaction: str          # "H₂L ⇌ HL⁻ + H⁺"
@@ -119,12 +123,17 @@ def constant_rows(name: str, base_charge: int, pka_steps: Sequence[float]) -> li
         base = pretty_species(species_name(name, h_acid - 1), base_charge + h_acid - 1)
         protons = "H⁺" if h_acid == 1 else f"{h_acid} H⁺"
         rows.append(ConstantRow(
-            step=j, acid=acid, base=base, reaction=f"{acid} ⇌ {base} + H⁺", pka=value,
+            step=j, label=step_label(j), acid=acid, base=base, reaction=f"{acid} ⇌ {base} + H⁺", pka=value,
             core_name=f"pKa{h_acid}", core_index=h_acid - 1,
             log_beta_name=f"log β{str(h_acid).translate(_SUB)}", log_beta=float(log_beta[h_acid - 1]),
             cumulative_reaction=f"{base_pretty} + {protons} ⇌ {acid}",
         ))
     return rows
+
+
+def step_label(step: int) -> str:
+    """pKa₁, pKa₂, ...: the n-th deprotonation of the fully protonated form."""
+    return "pKa" + str(int(step)).translate(_SUB)
 
 
 def species_labels(name: str, base_charge: int, n: int) -> list[str]:
@@ -161,24 +170,42 @@ def distribution_vs_pH(name: str, base_charge: int, pka_steps: Sequence[float], 
     return simulate_species_vs_pH(system, pH_min=pH_min, pH_max=pH_max, n_points=n_points)
 
 
-def half_point_check(name: str, base_charge: int, pka_steps: Sequence[float]) -> list[tuple[str, float, float, float]]:
-    """At pH = pKa of each step its acid and base forms are equally abundant.
+@dataclass(frozen=True)
+class HalfPoint:
+    """Speciation at pH = pKa of one step, as fractions of the total analyte (core values)."""
+    label: str                 # "pKa₁"
+    reaction: str
+    pH: float
+    species: list[str]         # deprotonation order: H₂L, HL⁻, L²⁻
+    fractions: list[float]     # same order; they sum to 1
+    acid: int                  # indices into species of the two forms of this step
+    base: int
 
-    Returns (reaction, pH, fraction of acid, fraction of base) per step, computed by the core's
-    ``distribution_fractions_from_pH`` from the cumulative constants - the check that the order,
-    the labels and the conversion agree.
+    @property
+    def pair_equal(self) -> bool:
+        return abs(self.fractions[self.acid] - self.fractions[self.base]) <= 1e-9
+
+
+def half_point_check(name: str, base_charge: int, pka_steps: Sequence[float]) -> list[HalfPoint]:
+    """At pH = pKa of a step its acid and base forms have equal fractions.
+
+    The common value is 1/2 only when the other species are negligible: with pKa 4.0 and 5.0,
+    at pH 4.0 the fractions are 47.62 % H₂L, 47.62 % HL⁻ and 4.76 % L²⁻. All fractions are
+    computed by the core's ``distribution_fractions_from_pH`` from the cumulative constants,
+    so this also checks the order, the labels and the conversion.
     """
     steps = [float(v) for v in pka_steps]
     if not steps:
         return []
-    core = steps_to_core(steps)
-    log_beta = pka_to_log_beta(core)
-    out = []
     n = len(steps)
+    log_beta = pka_to_log_beta(steps_to_core(steps))
+    labels = list(reversed(species_labels(name, base_charge, n)))       # H_nL ... L
+    out = []
     for row in constant_rows(name, base_charge, steps):
-        frac = distribution_fractions_from_pH(np.asarray([row.pka]), log_beta)[0]
-        h_acid = n - row.step + 1
-        out.append((row.reaction, row.pka, float(frac[h_acid]), float(frac[h_acid - 1])))
+        core = distribution_fractions_from_pH(np.asarray([row.pka]), log_beta)[0]   # L, HL, ...
+        fractions = [float(v) for v in reversed(list(core))]
+        out.append(HalfPoint(label=row.label, reaction=row.reaction, pH=row.pka, species=labels,
+                             fractions=fractions, acid=row.step - 1, base=row.step))
     return out
 
 
@@ -205,6 +232,6 @@ def nernst_slope_mV(temperature_k: float) -> float:
 __all__ = [
     "TEMPLATES", "Template", "template", "species_name", "pretty_species", "charge_text",
     "steps_to_core", "core_to_steps", "ConstantRow", "constant_rows", "species_labels",
-    "order_warning", "make_system", "distribution_vs_pH", "half_point_check", "core_equilibria",
+    "order_warning", "make_system", "distribution_vs_pH", "half_point_check", "HalfPoint", "step_label", "core_equilibria",
     "core_species_names", "steps_from_log_beta", "nernst_slope_mV",
 ]

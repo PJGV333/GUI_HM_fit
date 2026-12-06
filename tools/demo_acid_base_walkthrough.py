@@ -188,6 +188,15 @@ class Walkthrough:
         ws.spin_ph_max.setValue(11.0)
         self.pump(200)
         self.shot("sim_read", J, "pH range narrowed; fractions read at pH 7.4 under the table.")
+        ws.spin_ph_min.setValue(0.0)
+        ws.spin_ph_max.setValue(10.0)
+        ws.sections.setCurrentIndex(1)
+        ws.table_eq.item(0, 1).setText("4.0")
+        ws.table_eq.item(1, 1).setText("5.0")
+        ws.spin_read_ph.setValue(4.0)
+        self.pump(200)
+        self.shot("sim_close", J, "Close pKa (4.0 and 5.0): at pH = pKa₁ the check gives 47.62 % H₂L, 47.62 % HL⁻ "
+                  "and 4.76 % L²⁻: the pair is equal, but not 50 % each.")
         self.window.close()
         self.pump(100)
 
@@ -199,6 +208,19 @@ def write_gif(out: Path, theme: str, steps: list[dict]) -> Path | None:
     return kinetics_gif(out, theme, steps)
 
 
+def recovery_rows(recovery: dict) -> list[dict]:
+    """One row per pKa (deprotonation order) with the inclusion test done on the raw numbers."""
+    labels = [("pKa₁", "H₂L ⇌ HL⁻ + H⁺"), ("pKa₂", "HL⁻ ⇌ L²⁻ + H⁺")]
+    out = []
+    for (label, reaction), true, fitted, se, ci in zip(labels, recovery["true"], recovery["fitted"],
+                                                       recovery["se"], recovery["ci95"]):
+        lo, hi = float(ci[0]), float(ci[1])
+        out.append({"label": label, "reaction": reaction, "true": float(true), "fitted": float(fitted),
+                    "se": float(se), "ci_lo": lo, "ci_hi": hi, "contains": lo <= float(true) <= hi,
+                    "z": (float(fitted) - float(true)) / float(se)})
+    return out
+
+
 def write_storyboard(out: Path, runs: dict[str, list[dict]], recovery: dict) -> Path:
     themes = list(runs)
     first = runs[themes[0]]
@@ -208,12 +230,17 @@ def write_storyboard(out: Path, runs: dict[str, list[dict]], recovery: dict) -> 
                        for t in themes)
         cards.append(f'<figure><div class="n">{i + 1}</div>{imgs}<figcaption><span class="j">{html.escape(step["journey"])}</span> '
                      f'{html.escape(step["caption"])}</figcaption></figure>')
-    reactions = ["H₂L ⇌ HL⁻ + H⁺", "HL⁻ ⇌ L²⁻ + H⁺"]
-    rows = "".join(
-        f"<tr><td>{r}</td><td>{t:.2f}</td><td>{f:.4f}</td><td>{s:.4f}</td><td>{f - t:+.4f}</td></tr>"
-        for r, t, f, s in zip(reactions, recovery["true"], recovery["fitted"], recovery["se"]))
-    table = (f"<section class='rec'><h2>Recuperación de pKa (datos sintéticos)</h2><table><thead><tr><th>Equilibrio</th>"
-             f"<th>pKa generador</th><th>pKa ajustado</th><th>SE (1σ)</th><th>Diferencia</th></tr></thead><tbody>{rows}</tbody></table>"
+    rows = ""
+    for r in recovery_rows(recovery):
+        inside = "sí" if r["contains"] else "no"
+        rows += (f"<tr><td>{html.escape(r['label'])} · {html.escape(r['reaction'])}</td><td>{r['true']:.2f}</td>"
+                 f"<td>{r['fitted']:.6f}</td><td>{r['se']:.6f}</td><td>{r['ci_lo']:.6f}</td><td>{r['ci_hi']:.6f}</td>"
+                 f"<td>{inside}</td><td>{r['z']:+.2f}</td></tr>")
+    table = (f"<section class='rec'><h2>Recuperación de pKa (datos sintéticos)</h2><table><thead><tr><th>Constante · equilibrio</th>"
+             f"<th>Generador</th><th>Ajustado</th><th>SE (1σ)</th><th>IC 95 % inferior</th><th>IC 95 % superior</th>"
+             f"<th>¿IC contiene el generador?</th><th>(ajustado − generador)/SE</th></tr></thead><tbody>{rows}</tbody></table>"
+             f"<p>Límites del IC tal como los da el núcleo (sin redondear antes de comparar; se muestran con 6 decimales). "
+             f"La columna de inclusión se calcula con esos valores: IC inferior ≤ generador ≤ IC superior.</p>"
              f"<p>RMS {recovery['rms']:.4f} {recovery['rms_unit']} · estabilidad {html.escape(str(recovery['stability']))} · "
              f"diseño: {html.escape(json.dumps(DESIGN, ensure_ascii=False))}</p></section>")
     buttons = "".join(f'<button data-t="{t}">{ {"light": "Claro", "dark": "Oscuro"}.get(t, t) }</button>' for t in themes)
@@ -299,7 +326,8 @@ def main() -> int:
         if gif:
             print(f"GIF: {gif}")
     (out / "steps.json").write_text(json.dumps(runs, indent=2, ensure_ascii=False), encoding="utf-8")
-    (out / "recovery.json").write_text(json.dumps(recovery, indent=2), encoding="utf-8")
+    recovery["rows"] = recovery_rows(recovery)
+    (out / "recovery.json").write_text(json.dumps(recovery, indent=2, ensure_ascii=False), encoding="utf-8")
     print("Recovery:", json.dumps(recovery))
     print(f"Storyboard: {write_storyboard(out, runs, recovery)}")
     return 0

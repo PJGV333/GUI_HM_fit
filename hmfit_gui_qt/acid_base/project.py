@@ -214,7 +214,7 @@ class AcidBaseProject:
         """The configuration ``hmfit_core.api.run_acid_base_fit`` reads for this titration.
 
         Volumes are converted to mL (the core's unit); pKa go to the core in its order
-        (pKa1 = most basic site, see chemistry.steps_to_core).
+        (core pKa1 = the protonation step HL ⇌ L + H⁺, see chemistry.steps_to_core).
         """
         t = self.titrations[index]
         chem = self.chemistry

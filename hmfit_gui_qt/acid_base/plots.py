@@ -118,10 +118,12 @@ def draw_distribution(figure, tokens, view: DistributionView) -> None:
     for i, label in enumerate(view.labels):
         ax.plot(x, view.fractions[:, i], color=SERIES_COLORS[i % len(SERIES_COLORS)], linewidth=1.9,
                 label=label, zorder=3)
-    for value in view.pka_steps:
+    names = list(view.extra.get("pka_labels") or [])
+    for i, value in enumerate(view.pka_steps):
         if np.isfinite(value) and x.min() <= value <= x.max():
             ax.axvline(value, color=tokens.plot_spine, linewidth=0.8, linestyle=(0, (1.5, 2.5)), zorder=2)
-            ax.text(value, 1.015, f"{value:.2f}", ha="center", va="bottom", fontsize=8,
+            tag = f"{names[i]} {value:.2f}" if i < len(names) else f"{value:.2f}"
+            ax.text(value, 1.015, tag, ha="center", va="bottom", fontsize=8,
                     color=tokens.plot_text, transform=ax.get_xaxis_transform(), clip_on=False)
     ax.set_ylim(-0.02, 1.02)
     ax.set_xlim(float(x.min()), float(x.max()))
