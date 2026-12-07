@@ -167,7 +167,12 @@ concentraciones y, si falta, el flujo se abre en Samples para teclearlo.
 - **Emparejar condiciones y muestras** (transferencia desde Spectroscopy o NMR). Cada muestra
   conserva su nombre y su posición original, también las que se descartan por tener el espectro
   o los desplazamientos vacíos. Se empareja por identificador cuando una columna de las
-  condiciones nombra cada muestra una sola vez (sin importar el orden de las filas). Si no, por
+  condiciones nombra cada muestra una sola vez (sin importar el orden de las filas). Si una
+  columna reconocible como identificador (texto, o nombre como Sample o ID) nombra alguna
+  muestra varias veces o no la nombra, se conservan las muestras nombradas una sola vez y las
+  demás quedan pendientes: la vista previa ofrece, para cada una, elegir su fila, teclear su pH
+  o elegir otro emparejamiento, y el ajuste espera; nunca se recurre en silencio a la posición.
+  Sin identificadores, por
   posición, cuando hay una fila por cada muestra de la hoja de datos (una muestra vacía conserva
   su fila y no desplaza a las demás). En otro caso el emparejamiento es ambiguo: la vista previa
   ofrece las opciones posibles (por posición entre las muestras no vacías, o teclear cada pH) y

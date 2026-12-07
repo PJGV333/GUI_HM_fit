@@ -24,7 +24,7 @@ pH), the roles of its columns, and the pairing used with its alternatives.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Sequence
 
 import numpy as np
@@ -73,6 +73,26 @@ class Pairing:
     label: str                   # shown in the preview
     rows: list[int | None]       # for each sample: the row of the conditions sheet (None: no row)
     detail: str = ""
+    conflicts: dict[str, list[int]] = field(default_factory=dict)   # sample -> its candidate rows
+    missing: list[str] = field(default_factory=list)                # samples no row names
+
+
+def _identifier_like(conc: pd.DataFrame, col: Any) -> bool:
+    """A column that can name samples: text values, or a name such as Sample, ID, No."""
+    if set(kp._tokens(str(col))) & kp._INDEX_TOKENS:
+        return True
+    values = [v for v in conc[col].tolist() if not (isinstance(v, float) and math.isnan(v))]
+    numeric = pd.to_numeric(pd.Series(values, dtype=object), errors="coerce").notna().sum()
+    return bool(values) and numeric < len(values)
+
+
+def _row_label(conc: pd.DataFrame, r: int) -> str:
+    ph_col, scale = _acidity_column(conc)
+    text = f"row {r + 1} of the conditions"
+    if ph_col:
+        v = pd.to_numeric(pd.Series([conc[ph_col].iloc[r]]), errors="coerce").iloc[0]
+        text += f": {scale} {v:g}" if pd.notna(v) else f": no {scale}"
+    return text
 
 
 def pair_samples(names: Sequence[str], positions: Sequence[int], n_slots: int,
@@ -90,21 +110,22 @@ def pair_samples(names: Sequence[str], positions: Sequence[int], n_slots: int,
     full: list[Pairing] = []
     partial: list[Pairing] = []
     for col in conc.columns:
-        if str(col) in exclude or kp.acidity_scale_of(str(col)):
+        if str(col) in exclude or kp.acidity_scale_of(str(col)) or not _identifier_like(conc, col):
             continue
         ids = [_ident(v) for v in conc[col].tolist()]
-        present = [i for i in ids if i]
-        if not present or len(set(present)) != len(present):
-            continue              # not an identifier: empty or repeated values
-        where = {i: r for r, i in enumerate(ids) if i}
-        rows = [where.get(k) for k in keys]
-        found = sum(r is not None for r in rows)
-        if found == n_kept:
+        matches = [[r for r, i in enumerate(ids) if i and i == k] for k in keys]
+        if not any(matches):
+            continue              # names nothing in the data: not an identifier of these samples
+        rows = [m[0] if len(m) == 1 else None for m in matches]
+        conflicts = {str(n): m for n, m in zip(names, matches) if len(m) > 1}
+        missing = [str(n) for n, m in zip(names, matches) if not m]
+        if not conflicts and not missing:
             full.append(Pairing(f"id:{col}", f"By name («{col}»)", rows,
                                 f"each sample takes the row whose «{col}» is its name"))
-        elif found >= max(1, n_kept // 2):
-            partial.append(Pairing(f"id:{col}", f"By name («{col}»), {found} of {n_kept} found", rows,
-                                   f"{n_kept - found} samples have no row with their name"))
+        else:
+            unique = sum(r is not None for r in rows)
+            partial.append(Pairing(f"id:{col}", f"By name («{col}»), {unique} of {n_kept} certain", rows,
+                                   f"the samples named once in «{col}» take that row", conflicts, missing))
     positional: list[Pairing] = []
     if n_rows == n_slots:
         dropped = n_slots - n_kept
@@ -134,9 +155,24 @@ def pair_samples(names: Sequence[str], positions: Sequence[int], n_slots: int,
         options = full + positional + [manual]
         return options, True, ("Several columns of the conditions name the samples and they disagree: "
                                "choose how to pair them before fitting.")
-    if len(positional) == 1 and positional[0].key == "position" and not partial:
+    if partial:   # a column names the samples, but not every one exactly once: never fall back silently
+        best = max(partial, key=lambda p: sum(r is not None for r in p.rows))
+        col = best.key[3:]
+        sure = [f"{n} → {_row_label(conc, r).replace(' of the conditions', '')}"
+                for n, r in zip(names, best.rows) if r is not None]
+        parts = [f"Paired by «{col}»" + (f": {', '.join(sure)}." if sure else ": no sample is certain.")]
+        for n, rows in best.conflicts.items():
+            listed = " and ".join(str(r + 1) for r in rows)
+            parts.append(f"{n} matches rows {listed} of «{col}»: choose its row, type its pH, or choose "
+                         f"another pairing.")
+        if best.missing:
+            parts.append(f"No row of «{col}» names {', '.join(best.missing)}: type the pH or choose another "
+                         f"pairing.")
+        others = [p for p in partial if p is not best]
+        return [best] + others + positional + [manual], True, " ".join(parts)
+    if len(positional) == 1 and positional[0].key == "position":
         return positional, False, f"Conditions paired with the samples by position: {positional[0].detail}."
-    options = partial + positional + [manual]
+    options = positional + [manual]
     if positional:
         what = " or ".join(p.detail for p in positional)
         why = (f"The conditions have {n_rows} rows for {n_kept} samples with data "
@@ -149,15 +185,16 @@ def pair_samples(names: Sequence[str], positions: Sequence[int], n_slots: int,
 
 def _merge(table: pd.DataFrame, roles: dict[str, str], conc: pd.DataFrame | None, pairing: Pairing | None,
            *, use_acidity: bool = True, skip: Sequence[str] = (),
-           sample_col: str = SAMPLE_COLUMN) -> tuple[pd.DataFrame, str]:
+           sample_col: str = SAMPLE_COLUMN) -> tuple[pd.DataFrame, str, dict[str, str]]:
     """The table with the condition columns of the paired rows added; the acidity column (when
     ``use_acidity``) becomes the pH of the samples, the others stay available but unused."""
     if conc is None or pairing is None:
-        return table, ""
+        return table, "", {}
     ph_col, scale = _acidity_column(conc) if use_acidity else ("", "")
     if pairing.key == "manual":
         ph_col, scale = "", ""
     front: dict[str, Any] = {}
+    colmap: dict[str, str] = {}
     for c in conc.columns:
         name = str(c)
         if name in skip:
@@ -166,27 +203,38 @@ def _merge(table: pd.DataFrame, roles: dict[str, str], conc: pd.DataFrame | None
         col = [values[r] if r is not None else np.nan for r in pairing.rows]
         out = name if name not in table.columns else f"{name} (conditions)"
         front[out] = col
+        colmap[name] = out
         roles[out] = kp.ROLE_ACIDITY if name == ph_col else kp.ROLE_UNUSED
     if not front:
-        return table, scale
+        return table, scale, colmap
     first = [sample_col] if sample_col in table.columns else []
     acid = [ph_col] if ph_col and ph_col in front else []
     rest_front = [c for c in front if c not in acid]
     merged = pd.concat([table[first].reset_index(drop=True), pd.DataFrame(front)[acid + rest_front],
                         table.drop(columns=first).reset_index(drop=True)], axis=1)
-    return merged, scale if ph_col else ""
+    return merged, scale if ph_col else "", colmap
 
 
-def _payload(technique: str, tables: dict[str, tuple[pd.DataFrame, dict[str, str], str]], options: list[Pairing],
-             ambiguous: bool, note: str, *, path: str, sheet: str, fit: list[str] | None, origin: str,
-             dropped: list[str]) -> dict[str, Any]:
+def _payload(technique: str, tables: dict[str, tuple[pd.DataFrame, dict[str, str], str, dict[str, str]]],
+             options: list[Pairing], ambiguous: bool, note: str, *, path: str, sheet: str, fit: list[str] | None,
+             origin: str, dropped: list[str], conc: pd.DataFrame | None = None,
+             names: Sequence[str] = ()) -> dict[str, Any]:
+    """``pairing`` holds what the preview needs to let the user decide: every option with its
+    table, and for a pairing by name the samples left open (several rows, or none) with their
+    candidate rows; ``conditions`` and ``column_map`` let the preview copy a chosen row in."""
     key = options[0].key if options else ""
-    df, roles, scale = tables[key]
+    df, roles, scale, _colmap = tables[key]
     pairing = None
     if options or note:
-        pairing = {"options": [{"key": o.key, "label": o.label, "detail": o.detail} for o in options],
-                   "chosen": key, "ambiguous": ambiguous, "note": note, "dropped": list(dropped),
-                   "alternatives": {k: {"df": t[0], "roles": t[1], "scale": t[2] or None} for k, t in tables.items()}}
+        pairing = {
+            "options": [{"key": o.key, "label": o.label, "detail": o.detail,
+                         "conflicts": {n: [{"row": r, "label": _row_label(conc, r)} for r in rows]
+                                       for n, rows in o.conflicts.items()} if conc is not None else {},
+                         "missing": list(o.missing)} for o in options],
+            "chosen": key, "ambiguous": ambiguous, "note": note, "dropped": list(dropped),
+            "samples": [str(n) for n in names], "conditions": conc, "resolved": {},
+            "alternatives": {k: {"df": t[0], "roles": t[1], "scale": t[2] or None, "column_map": t[3]}
+                             for k, t in tables.items()}}
     return {
         "technique": technique, "df": df, "source_path": str(path), "sheet": sheet,
         "roles": roles, "fit_labels": fit, "origin_module": origin, "scale": scale or None,
@@ -230,14 +278,14 @@ def from_spectroscopy(path: str, spectra_sheet: str, conc_sheet: str = "",
     for opt in options or [None]:
         roles = dict(base_roles)
         skip = [opt.key[3:]] if opt is not None and opt.key.startswith("id:") else []
-        table, scale = _merge(base.copy(), roles, conc, opt, skip=skip)
+        table, scale, colmap = _merge(base.copy(), roles, conc, opt, skip=skip)
         if not scale and (opt is None or opt.key == "manual"):   # pH written in the sample names?
             ph = [kp.sample_ph_from_name(n) for n in names]
             if all(v is not None for v in ph):
                 table.insert(1, "pH", ph)
                 roles["pH"] = kp.ROLE_ACIDITY
                 scale = "pH"
-        tables[opt.key if opt is not None else ""] = (table, roles, scale)
+        tables[opt.key if opt is not None else ""] = (table, roles, scale, colmap)
     fit = None
     if selected_wavelengths is not None and len(selected_wavelengths) and len(selected_wavelengths) < len(labels):
         chosen = {round(float(v), 6) for v in selected_wavelengths}
@@ -245,7 +293,7 @@ def from_spectroscopy(path: str, spectra_sheet: str, conc_sheet: str = "",
     if dropped:
         note = (note + " " if note else "") + (f"Empty spectrum, not used: {', '.join(dropped)}.")
     return _payload(kp.UVVIS, tables, options, ambiguous, note, path=path, sheet=spectra_sheet, fit=fit,
-                    origin="Spectroscopy", dropped=dropped)
+                    origin="Spectroscopy", dropped=dropped, conc=conc, names=names)
 
 
 # ------------------------------------------------------------------------------- NMR
@@ -303,7 +351,7 @@ def from_nmr(path: str, shift_sheet: str, conc_sheet: str = "",
     if own_acidity:
         options, ambiguous, note = [], False, ""
         note_extra = f"«{own_acidity}» read from the sheet «{shift_sheet}», on the same rows as the shifts."
-        tables = {"": (base, base_roles, det.scale)}
+        tables = {"": (base, base_roles, det.scale, {})}
         if conc is not None:
             other, _s = _acidity_column(conc)
             if other:
@@ -313,9 +361,9 @@ def from_nmr(path: str, shift_sheet: str, conc_sheet: str = "",
             if opts and not amb:
                 roles = dict(base_roles)
                 skip = [opts[0].key[3:]] if opts[0].key.startswith("id:") else []
-                table, _sc = _merge(base.copy(), roles, conc, opts[0], use_acidity=False, skip=skip,
-                                    sample_col=sample_col)
-                tables = {"": (table, roles, det.scale)}
+                table, _sc, colmap = _merge(base.copy(), roles, conc, opts[0], use_acidity=False, skip=skip,
+                                            sample_col=sample_col)
+                tables = {"": (table, roles, det.scale, colmap)}
             note = ""
     else:
         options, ambiguous, note = pair_samples(names, positions, len(all_names), conc)
@@ -323,8 +371,8 @@ def from_nmr(path: str, shift_sheet: str, conc_sheet: str = "",
         for opt in options or [None]:
             roles = dict(base_roles)
             skip = [opt.key[3:]] if opt is not None and opt.key.startswith("id:") else []
-            table, scale = _merge(base.copy(), roles, conc, opt, skip=skip, sample_col=sample_col)
-            tables[opt.key if opt is not None else ""] = (table, roles, scale)
+            table, scale, colmap = _merge(base.copy(), roles, conc, opt, skip=skip, sample_col=sample_col)
+            tables[opt.key if opt is not None else ""] = (table, roles, scale, colmap)
     fit = [s for s in (selected_signals or []) if str(s) in signal_cols] or None
     if fit is not None:
         fit = [str(s) for s in fit]
@@ -332,7 +380,7 @@ def from_nmr(path: str, shift_sheet: str, conc_sheet: str = "",
     if dropped:
         notes = (notes + " " if notes else "") + f"Rows without shifts, not used: {', '.join(dropped)}."
     payload = _payload(kp.NMR, tables, options, ambiguous, notes, path=path, sheet=shift_sheet, fit=fit,
-                       origin="NMR", dropped=dropped)
+                       origin="NMR", dropped=dropped, conc=conc, names=names)
     if own_acidity:
         payload["scale"], payload["missing_ph"] = det.scale, False
     return payload

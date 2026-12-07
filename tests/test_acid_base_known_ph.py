@@ -489,3 +489,92 @@ def test_nmr_handover_from_one_sheet_reads_the_acidity_and_offers_only_resonance
     assert not any(i.step == "data" for i in ws._issues())
     win.close()
     assert slot_errors == []
+
+
+def _duplicate_workbook(path, extra: bool):
+    """Spectra A, B (empty), C [, D, E, F]; the conditions name A twice and C once."""
+    wl = np.arange(250.0, 351.0, 10.0)
+    cols = {"Wavelength (nm)": wl, "A": 0.10 + wl / 5000, "B": np.nan, "C": 0.30 + wl / 4000}
+    cond = {"Sample": ["C", "A", "A"], "pH": [7.0, 3.0, 5.0]}
+    if extra:                    # enough samples for the fit to be possible once A is settled
+        for name, ph, k in (("D", 4.0, 0.15), ("E", 6.0, 0.22), ("F", 8.0, 0.35)):
+            cols[name] = k + wl / 4500
+            cond["Sample"].append(name)
+            cond["pH"].append(ph)
+    with pd.ExcelWriter(path) as xw:
+        pd.DataFrame(cols).to_excel(xw, sheet_name="Spectra", index=False)
+        pd.DataFrame(cond).to_excel(xw, sheet_name="Conditions", index=False)
+    return path
+
+
+def test_duplicate_names_keep_the_certain_samples_and_leave_the_others_to_the_user(qapp, tmp_path, slot_errors):
+    win, ws = _from_spectroscopy_tab(qapp, _duplicate_workbook(tmp_path / "dup.xlsx", extra=True))
+    panel = ws.known_panel
+    m = ws._known()
+    # C keeps its own row; A is named twice: no pH yet, never the row of another sample
+    assert _ph_by_sample_in_the_preview(ws) == {"A": None, "C": 7.0, "D": 4.0, "E": 6.0, "F": 8.0}
+    assert panel.pairing["chosen"] == "id:Sample"                  # not silently by position
+    assert m.pairing_pending and panel.unresolved == ["A"]
+    issue = ws._issues()[0]
+    assert issue.action_text == "Check the pairing" and issue.message.startswith("A:")
+    assert not ws.btn_process.isEnabled()
+    assert not panel.btn_confirm_pairing.isVisibleTo(panel)        # A must be settled, not waved through
+    combo = panel.conflict_combos["A"]
+    assert [combo.itemText(i) for i in range(combo.count())] == [
+        "Choose its row…", "row 2 of the conditions: pH 3", "row 3 of the conditions: pH 5"]
+    # the user takes row 2 for A
+    combo.setCurrentIndex(combo.findData(1))
+    combo.activated.emit(combo.currentIndex())
+    qapp.processEvents()
+    m = ws._known()
+    assert _ph_by_sample_in_the_preview(ws) == {"A": 3.0, "C": 7.0, "D": 4.0, "E": 6.0, "F": 8.0}
+    assert dict(zip(m.sample_names, m.pH)) == {"A": 3.0, "C": 7.0, "D": 4.0, "E": 6.0, "F": 8.0}
+    assert not m.pairing_pending and not any("pairing" in i.action_text.lower() for i in ws._issues())
+    assert ws.btn_process.isEnabled()
+    import time
+
+    time.sleep(0.2)                               # the plot is redrawn after a short delay
+    qapp.processEvents()
+    ax = ws.canvas_main.figure.axes[0]
+    xs = np.concatenate([np.asarray(line.get_xdata(), float) for line in ax.lines]
+                        + [np.asarray(c.get_offsets())[:, 0] for c in ax.collections if len(c.get_offsets())])
+    assert 3.0 in xs and 7.0 in xs                # A now drawn at pH 3, C at pH 7
+    win.close()
+    assert slot_errors == []
+
+
+def test_duplicate_names_settled_by_typing_the_ph(qapp, tmp_path):
+    from hmfit_gui_qt.acid_base import handover
+
+    w = _workspace(qapp)
+    w.open_known_ph_data(**handover.from_spectroscopy(str(_duplicate_workbook(tmp_path / "d2.xlsx", extra=False)),
+                                                      "Spectra", "Conditions"))
+    assert w._known().pairing_pending
+    tb = w.known_panel.table_samples
+    row = [tb.item(r, 0).text() for r in range(tb.rowCount())].index("A")
+    tb.item(row, 1).setText("4.5")
+    assert _ph_by_sample_in_the_preview(w) == {"A": 4.5, "C": 7.0}
+    assert not w._known().pairing_pending
+
+
+def test_duplicate_names_another_pairing_needs_an_explicit_choice(qapp, tmp_path):
+    from hmfit_gui_qt.acid_base import handover
+
+    w = _workspace(qapp)
+    w.open_known_ph_data(**handover.from_spectroscopy(str(_duplicate_workbook(tmp_path / "d3.xlsx", extra=False)),
+                                                      "Spectra", "Conditions"))
+    panel = w.known_panel
+    keys = [panel.combo_pairing.itemData(i) for i in range(panel.combo_pairing.count())]
+    assert keys[0] == "id:Sample" and "position" in keys        # offered, not applied
+    panel.combo_pairing.setCurrentIndex(keys.index("position"))
+    panel.combo_pairing.activated.emit(panel.combo_pairing.currentIndex())
+    assert _ph_by_sample_in_the_preview(w) == {"A": 7.0, "C": 5.0}   # the user chose it
+    assert not w._known().pairing_pending
+
+
+def test_positional_pairing_stays_automatic_without_identifiers(qapp, tmp_path):
+    from hmfit_gui_qt.acid_base import handover
+
+    path = _abc_workbook(tmp_path / "pos.xlsx", pd.DataFrame({"pH": [3.0, 5.0, 7.0], "C_L (M)": 1e-4}))
+    payload = handover.from_spectroscopy(str(path), "Spectra", "Conditions")
+    assert payload["pairing"]["chosen"] == "position" and not payload["pairing"]["ambiguous"]

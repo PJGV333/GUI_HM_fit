@@ -154,6 +154,8 @@ class ColumnInfo:
     def range_text(self) -> str:
         if self.lo is None:
             return "sample names" if self.reason == "sample names" else "no numbers"
+        if self.n_numeric == 1:
+            return f"1 value, {self.lo:.4g}"
         return f"{self.n_numeric} values, {self.lo:.4g} – {self.hi:.4g}"
 
 

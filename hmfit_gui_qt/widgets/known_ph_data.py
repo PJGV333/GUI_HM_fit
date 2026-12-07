@@ -15,9 +15,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
@@ -73,6 +75,7 @@ class KnownPHDataPanel(QGroupBox):
         self.detection: kp.Detection | None = None
         self.pairing: dict[str, Any] | None = None    # from a handover: options and alternatives
         self._handover: dict[str, Any] = {}
+        self.unresolved: list[str] = []               # samples the pairing by name leaves open
         self._rows: dict[str, Any] = {}
         self._syncing = False
         self._build()
@@ -130,6 +133,12 @@ class KnownPHDataPanel(QGroupBox):
         self.lbl_pairing.setWordWrap(True)
         self.lbl_pairing.setTextFormat(Qt.TextFormat.RichText)
         v.addWidget(self.lbl_pairing)
+        self.conflict_box = QWidget(self)               # one chooser per sample left open
+        self.conflict_grid = QGridLayout(self.conflict_box)
+        self.conflict_grid.setContentsMargins(0, 0, 0, 0)
+        self.conflict_grid.setColumnStretch(1, 1)
+        self.conflict_combos: dict[str, QComboBox] = {}
+        v.addWidget(self.conflict_box)
 
         scale_row = QHBoxLayout()
         scale_row.addWidget(QLabel("Acidity of the samples", self))
@@ -288,9 +297,77 @@ class KnownPHDataPanel(QGroupBox):
                             roles=dict(alt["roles"]), fit_labels=fit, origin_module=h["origin_module"],
                             scale=alt["scale"], pairing=pr, pairing_pending=False)
 
-    def confirm_pairing(self) -> None:
+    def _chosen_option(self) -> dict[str, Any]:
+        pr = self.pairing or {}
+        return next((o for o in pr.get("options", []) if o["key"] == pr.get("chosen")), {})
+
+    def _update_pending(self) -> None:
+        """A pairing by name with samples named by several rows (or none) stays pending until each
+        of them has a chosen row or a typed pH; another pairing chosen explicitly settles it."""
+        m, opt = self.measurement, self._chosen_option()
+        self.unresolved = []
+        if m is None or not (opt.get("conflicts") or opt.get("missing")):
+            return
+        resolved = (self.pairing or {}).get("resolved", {})
+        names = self._rows.get("row_names", []) if self._rows else []
+        manual = m.manual_pH if len(m.manual_pH) == len(names) else [None] * len(names)
+        typed = {str(n) for n, v in zip(names, manual) if v is not None}
+        self.unresolved = [n for n in [*opt.get("conflicts", {}), *opt.get("missing", [])]
+                           if n not in resolved and n not in typed]
+        m.pairing_pending = bool(self.unresolved)
+
+    def resolve_sample(self, name: str, row: int | None) -> None:
+        """Take row ``row`` of the conditions for sample ``name`` (None: no row)."""
+        pr, m = self.pairing, self.measurement
+        if not pr or m is None or self.df is None or name not in pr.get("samples", []):
+            return
+        alt = pr["alternatives"][pr["chosen"]]
+        conc, colmap = pr.get("conditions"), alt.get("column_map", {})
+        i = pr["samples"].index(name)
+        for col, out in colmap.items():
+            if out in self.df.columns:
+                value = conc[col].iloc[row] if (row is not None and conc is not None) else np.nan
+                try:
+                    self.df.at[i, out] = value
+                except (TypeError, ValueError):     # e.g. text into a numeric column
+                    self.df[out] = self.df[out].astype(object)
+                    self.df.at[i, out] = value
+        if row is None:
+            pr["resolved"].pop(name, None)
+        else:
+            pr["resolved"][name] = int(row)
+        self._redetect()
+        self._rebuild_measurement()
+        self.changed.emit("data")
+
+    def _redetect(self) -> None:
+        """Detection of the edited table, keeping the roles and the scale already chosen."""
+        old = self.detection
+        if old is None or self.df is None:
+            return
+        det = kp.detect(self.df, self.technique)
+        roles = {c.name: c.role for c in old.columns}
+        for c in det.columns:
+            c.role = roles.get(c.name, c.role)
+        det.scale = old.scale
+        kp.review(det)
+        self.detection = det
+
+    def pairing_issue(self) -> str:
         m = self.measurement
         if m is None or not m.pairing_pending:
+            return ""
+        if self.unresolved:
+            col = str(self._chosen_option().get("key", ""))[3:]
+            who = ", ".join(self.unresolved)
+            return (f"{who}: the conditions name {'it' if len(self.unresolved) == 1 else 'them'} in several rows "
+                    f"(or none) of «{col}»: choose the row, type the {m.scale}, or choose another pairing.")
+        return ("the conditions do not say unambiguously which sample each row belongs to: check the pH of "
+                "each sample and choose the pairing.")
+
+    def confirm_pairing(self) -> None:
+        m = self.measurement
+        if m is None or not m.pairing_pending or self.unresolved:
             return
         m.pairing_pending = False
         self.refresh()
@@ -369,6 +446,7 @@ class KnownPHDataPanel(QGroupBox):
         else:
             m.shown_channel = kp.most_informative(sig, m.fit_channels) if sig.size else 0
         m.normalise()
+        self._update_pending()
         self.refresh()
 
     # ---------------------------------------------------------------------- refresh
@@ -441,17 +519,46 @@ class KnownPHDataPanel(QGroupBox):
             self.combo_pairing.setCurrentIndex(max(0, self.combo_pairing.findData(pr.get("chosen", ""))))
         for w in (self.lbl_pairing_head, self.combo_pairing):
             w.setVisible(choose)
-        self.btn_confirm_pairing.setVisible(bool(choose and m is not None and m.pairing_pending))
+        self.btn_confirm_pairing.setVisible(bool(choose and m is not None and m.pairing_pending
+                                                 and not self.unresolved))
+        self._refresh_conflicts()
         text = ""
         if m is not None and m.pairing:
             note = _esc((pr or {}).get("note", "") or m.pairing)
             if m.pairing_pending:
                 text = (f"<span style='color:{c.warn}'><b>Check the pairing:</b> {note} The pH each sample "
                         f"received is in Samples.</span>")
+            elif self._chosen_option().get("conflicts") or self._chosen_option().get("missing"):
+                done = ", ".join(f"{n} → row {r + 1}" for n, r in (pr or {}).get("resolved", {}).items())
+                text = (f"<span style='color:{c.muted}'>{note}" + (f" Chosen: {_esc(done)}." if done else "")
+                        + "</span>")
             else:
                 text = f"<span style='color:{c.muted}'>{note}</span>"
         self.lbl_pairing.setText(text)
         self.lbl_pairing.setVisible(bool(text))
+
+    def _refresh_conflicts(self) -> None:
+        """One row per sample named by several rows of the conditions: which row it takes."""
+        opt, pr = self._chosen_option(), self.pairing or {}
+        conflicts = opt.get("conflicts", {}) if self.measurement is not None else {}
+        while self.conflict_grid.count():
+            item = self.conflict_grid.takeAt(0)
+            if item.widget() is not None:
+                item.widget().deleteLater()
+        self.conflict_combos = {}
+        for r, (name, rows) in enumerate(conflicts.items()):
+            lab = QLabel(f"Sample {name} takes", self.conflict_box)
+            combo = QComboBox(self.conflict_box)
+            combo.addItem("Choose its row…", None)
+            for cand in rows:
+                combo.addItem(cand["label"], cand["row"])
+            chosen = pr.get("resolved", {}).get(name)
+            combo.setCurrentIndex(max(0, combo.findData(chosen)) if chosen is not None else 0)
+            combo.activated.connect(lambda _i, n=name, cb=combo: self.resolve_sample(n, cb.currentData()))
+            self.conflict_grid.addWidget(lab, r, 0)
+            self.conflict_grid.addWidget(combo, r, 1)
+            self.conflict_combos[name] = combo
+        self.conflict_box.setVisible(bool(conflicts))
 
     def _refresh_columns(self) -> None:
         det = self.detection
@@ -536,6 +643,12 @@ class KnownPHDataPanel(QGroupBox):
                 ph_item.setToolTip(f"Typed here; the file says {file_ph[i] if file_ph[i] is not None else 'nothing'}.")
             elif ph is None:
                 ph_item.setToolTip(f"Type the {scale} of this sample.")
+            if str(name) in self.unresolved:
+                ph_item.setBackground(QColor(semantic_colors(self).warn).lighter(170)
+                                      if self.palette().window().color().lightness() > 128
+                                      else QColor(semantic_colors(self).warn).darker(250))
+                ph_item.setToolTip(f"The conditions name {name} in several rows (or none): choose its row above, "
+                                   f"or type its {scale} here.")
             tb.setItem(i, 1, ph_item)
             chk = QTableWidgetItem("")
             chk.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable)

@@ -1335,8 +1335,7 @@ class AcidBaseWorkspace(QWidget):
                                    lambda: (self._go_to_step("data"), panel.focus_assignment())))
             return issues
         if m.pairing_pending:
-            issues.insert(0, Issue("data", "the conditions do not say unambiguously which sample each row belongs "
-                                           "to: check the pH of each sample and choose the pairing.",
+            issues.insert(0, Issue("data", panel.pairing_issue(),
                                    "Check the pairing", lambda: (self._go_to_step("data"), panel.focus_pairing())))
             return issues
         missing = panel._rows.get("missing_ph", 0) if panel._rows else 0
@@ -1455,7 +1454,8 @@ class AcidBaseWorkspace(QWidget):
                 wf.set_step("data", ATTENTION if "data" in steps else TODO, "Import a file")
             else:
                 wf.set_step("data", ATTENTION if "data" in steps else DONE,
-                            f"{sum(m.included)} samples · {sum(m.fit_channels)} of {m.n_channels} {t.channels}")
+                            f"{sum(m.included)} sample{'' if sum(m.included) == 1 else 's'} · {sum(m.fit_channels)} of "
+                            f"{m.n_channels} {t.channels}")
             have = m is not None and m.n_samples > 0
             wf.set_step("chemistry", ATTENTION if "chemistry" in steps else DONE,
                         f"{self.project.chemistry.n_protons} pKa · {self._species_short()}")
