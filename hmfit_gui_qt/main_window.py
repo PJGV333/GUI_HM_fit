@@ -62,6 +62,9 @@ class MainWindow(QMainWindow):
         self._distribution_status_action: QAction | None = None
 
         self.setWindowTitle(f"HM Fit {VERSION}")
+        # Qt destroys the window and all its widgets when it closes; left to Python's cyclic
+        # garbage collector, destroying a widget tree at an arbitrary moment can crash PySide.
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
 
         tabs = QTabWidget(self)
         tabs.setDocumentMode(True)
