@@ -151,4 +151,66 @@ def relabel_export(result: dict[str, Any], chemistry) -> tuple[list[dict], dict[
     return constants, export_data, text
 
 
-__all__ = ["convention_lines", "relabel_text", "relabel_export"]
+def known_ph_tables(result: dict[str, Any], chemistry, measurement, export_data: dict[str, Any],
+                    text: str) -> tuple[dict[str, Any], dict[str, pd.DataFrame], str]:
+    """Every signal of a UV-Vis/NMR fit in the export, from the core's own arrays.
+
+    ``Experimental_vs_Calc`` gets one observed/calculated/residual column per signal fitted (the
+    core's payload holds the first signal only) and ``Signal_responses`` the response of each
+    species at each signal (the core's linear coefficients). The acidity column is named after
+    the declared scale (pH, pD or pH*). Values are the core's, unrounded.
+    """
+    import numpy as np
+
+    ctx = result.get("errors_context") or {}
+    ds = ctx.get("dataset") or {}
+    nmr = measurement.technique == "nmr"
+    obs = ds.get("shifts_observed" if nmr else "signal_observed")
+    calc = ds.get("shifts_calculated" if nmr else "signal_calculated")
+    ph = np.asarray(ds.get("pH") or [], float)
+    labels = [measurement.channel_labels[j] for j in measurement.fitted_indices()]
+    export_data = dict(export_data)
+    extra: dict[str, pd.DataFrame] = {}
+    scale = measurement.scale
+    if obs is not None and calc is not None and ph.size:
+        Y = np.asarray(obs, float).reshape(ph.size, -1)
+        C = np.asarray(calc, float).reshape(ph.size, -1)
+        names = [n for n, u in zip(measurement.sample_names, measurement.included) if u]
+        frame: dict[str, Any] = {"Sample": names if len(names) == ph.size else list(range(1, ph.size + 1)), scale: ph}
+        for j, lab in enumerate(labels[: Y.shape[1]]):
+            frame[f"{lab} observed"] = Y[:, j]
+            frame[f"{lab} calculated"] = C[:, j]
+            frame[f"{lab} residual"] = Y[:, j] - C[:, j]
+        export_data["experimental_vs_calculated"] = pd.DataFrame(frame).to_dict(orient="list")
+    coeff = export_data.get("limiting_shifts" if nmr else "pure_signals")
+    if coeff is not None:
+        B = np.asarray(coeff, float)
+        if B.ndim == 1:
+            B = B.reshape(-1, 1)
+        species = chem.species_labels(chemistry.name, chemistry.base_charge, chemistry.n_protons)  # core order
+        unit = " (ppm)" if nmr else " (absorbance)"
+        rows = []
+        for j, lab in enumerate(labels[: B.shape[1]]):
+            row = {"Signal": lab}
+            for i in reversed(range(min(len(species), B.shape[0]))):     # most protonated first
+                row[f"{species[i]}{unit}"] = B[i, j]
+            rows.append(row)
+        extra["Signal_responses"] = pd.DataFrame(rows)
+    sp = export_data.get("species_vs_pH")
+    if isinstance(sp, dict) and "pH" in sp and scale != "pH":
+        sp = dict(sp)
+        sp[scale] = sp.pop("pH")
+        export_data["species_vs_pH"] = {scale: sp[scale], **{k: v for k, v in sp.items() if k != scale}}
+    head = [f"{'NMR' if nmr else 'UV-Vis'} at known {scale}: {len(labels)} signal(s) fitted together; the pKa "
+            f"are shared, each signal has its own species responses (Signal_responses sheet).",
+            f"Signals fitted: {', '.join(labels)}."]
+    if scale != "pH":
+        from hmfit_gui_qt.acid_base.known_ph import SCALE_NOTES
+
+        head.append(SCALE_NOTES[scale])
+    export_data["pka_convention"] = head + list(export_data.get("pka_convention") or [])
+    text = "\n".join(head) + "\n\n" + text
+    return export_data, extra, text
+
+
+__all__ = ["convention_lines", "relabel_text", "relabel_export", "known_ph_tables"]

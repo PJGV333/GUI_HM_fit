@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from PySide6.QtCore import QThread, Qt, Slot
+from PySide6.QtCore import QThread, Qt, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -56,6 +56,7 @@ def _list_excel_columns(file_path: str, sheet_name: str) -> list[str]:
 
 
 class NMRTab(QWidget):
+    pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._worker: FitWorker | None = None
@@ -121,6 +122,11 @@ class NMRTab(QWidget):
         self.lbl_file_status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         file_row.addWidget(self.lbl_file_status, 1)
         data_layout.addLayout(file_row)
+        self.btn_determine_pka = QPushButton("Determine pKa with these data", self._data_group)
+        self.btn_determine_pka.setToolTip(
+            "Open these shifts in Acid–base · pKa & speciation (NMR at known pH or pD): same file, sheets and selected signals. The pH (or pD) of each sample is read from the concentration sheet.")
+        self.btn_determine_pka.clicked.connect(self._on_determine_pka_clicked)
+        data_layout.addWidget(self.btn_determine_pka)
 
         # Sheet dropdowns
         sheets_row = QHBoxLayout()
@@ -264,6 +270,23 @@ class NMRTab(QWidget):
             self._plot_controller.navigate(delta)
 
     # ---- Excel / Data selection ----
+    def _on_determine_pka_clicked(self) -> None:
+        """Hand the open data to Acid–base (UV-Vis or NMR at known pH)."""
+        if not self._file_path:
+            QMessageBox.information(self, "Determine pKa", "Open the data file first.")
+            return
+        from hmfit_gui_qt.acid_base import handover
+
+        try:
+            payload = handover.from_nmr(
+                self._file_path, self.combo_shift_sheet.currentText().strip(),
+                self.combo_conc_sheet.currentText().strip(),
+                [s["col_name"] for s in self._selected_signals()] or None)
+        except Exception as exc:
+            QMessageBox.warning(self, "Determine pKa", str(exc))
+            return
+        self.pka_requested.emit(payload)
+
     def _on_choose_file_clicked(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Select Excel file", "", "Excel (*.xlsx)")
         if not path:

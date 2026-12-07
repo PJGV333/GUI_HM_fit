@@ -911,21 +911,48 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
     return payload
 
 
-def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
+def _known_ph_data(cfg: Mapping[str, Any], *, what: str) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """pH (a known input of each sample), the signal matrix (samples x channels) and labels.
+
+    Either given directly (``known_pH``, ``signal_matrix``, ``channel_labels``: the assignment
+    made in the interface, with only the channels included in the fit), or read from
+    ``file_path``: the ``pH`` column and every other column as a channel (``signal_columns``
+    restricts them).
+    """
+    if cfg.get("known_pH") is not None:
+        pH = np.asarray(cfg["known_pH"], dtype=float).reshape(-1)
+        signal = np.asarray(cfg.get("signal_matrix"), dtype=float)
+        if signal.ndim == 1:
+            signal = signal.reshape(-1, 1)
+        if signal.shape[0] != pH.size:
+            raise ValueError(f"{what}: {signal.shape[0]} rows of signals for {pH.size} pH values.")
+        if signal.shape[1] == 0:
+            raise ValueError(f"{what} data needs at least one signal.")
+        labels = [str(v) for v in (cfg.get("channel_labels") or [])]
+        if len(labels) != signal.shape[1]:
+            labels = [f"signal {j + 1}" for j in range(signal.shape[1])]
+        return pH, signal, labels
     df = _read_table(cfg["file_path"], _configured_sheet(cfg))
-    ph_col = _csv_column(df, ["pH", "ph"])
+    ph_col = _csv_column(df, [cfg.get("ph_column") or "pH", "pH", "ph"])
     if ph_col is None:
-        raise ValueError("Spectroscopy data needs a pH column.")
+        raise ValueError(f"{what} data needs a pH column.")
     pH = pd.to_numeric(df[ph_col], errors="coerce").to_numpy(dtype=float)
-    value_cols = [col for col in df.columns if str(col) != ph_col]
+    wanted = [str(c) for c in (cfg.get("signal_columns") or [])]
+    value_cols = [col for col in df.columns if str(col) != ph_col and (not wanted or str(col) in wanted)]
     if not value_cols:
-        raise ValueError("Spectroscopy data needs signal columns.")
+        raise ValueError(f"{what} data needs signal columns.")
     signal = df[value_cols].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+    return pH, signal, [str(c) for c in value_cols]
+
+
+def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
+    pH, signal, value_cols = _known_ph_data(cfg, what="Spectroscopy")
     if signal.shape[1] == 1:
         signal = signal[:, 0]
     wavelengths = None
     try:
-        wavelengths = np.asarray([float(c) for c in value_cols], dtype=float)
+        raw_wl = cfg.get("channel_values")
+        wavelengths = np.asarray([float(c) for c in (raw_wl if raw_wl else value_cols)], dtype=float)
     except Exception:
         wavelengths = None
     dataset = SpectroscopicAcidBaseDataset(pH=pH, signal=signal, wavelengths=wavelengths)
@@ -1004,15 +1031,7 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
 
 
 def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
-    df = _read_table(cfg["file_path"], _configured_sheet(cfg))
-    ph_col = _csv_column(df, ["pH", "ph"])
-    if ph_col is None:
-        raise ValueError("NMR data needs a pH column.")
-    pH = pd.to_numeric(df[ph_col], errors="coerce").to_numpy(dtype=float)
-    shift_cols = [col for col in df.columns if str(col) != ph_col]
-    if not shift_cols:
-        raise ValueError("NMR data needs one or more shift columns.")
-    shifts = df[shift_cols].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+    pH, shifts, shift_cols = _known_ph_data(cfg, what="NMR")
     dataset = NMRAcidBaseDataset(pH=pH, shifts=shifts, nuclei_labels=[str(c) for c in shift_cols])
     system = _build_system(cfg)
     initial_pka = _initial_pka_from_config(cfg, system)

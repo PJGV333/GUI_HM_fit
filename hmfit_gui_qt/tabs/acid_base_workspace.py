@@ -1,18 +1,22 @@
 """Acid–base · pKa and speciation workspace.
 
-Two ways in from the start page:
+Four ways in from the start page:
 
 * **Fit a potentiometric titration**: import volume added and measured pH (or pH*, or a
   potential in mV), confirm units and conditions, define the protonation equilibria (by hand
   or from an example), choose what to fit, and read the result: titration with model,
   residuals, pKa with uncertainty and the species distribution.
+* **Determine pKa by UV-Vis** or **by NMR**: absorbance spectra or chemical shifts measured at
+  known pH (or pD). The pH of each sample is an input; the pKa are shared by every wavelength or
+  resonance included in the fit, each with its own limiting responses. The Spectroscopy and NMR
+  tabs hand their open data over ("Determine pKa with these data").
 * **Simulate distribution with known pKa**: enter the constants and read the species
   distribution immediately; no file and no optimizer.
 
 All chemistry is computed by the validated core (``hmfit_core``); the fit runs through
 ``run_acid_base_fit`` with the configuration built by :class:`AcidBaseProject`. The classic
-acid-base editor stays available for what this iteration does not cover yet (UV-Vis or NMR
-against known pH, several components).
+acid-base editor stays available for what the workspace does not cover yet (several
+components, custom species, joint fits).
 """
 from __future__ import annotations
 
@@ -55,6 +59,7 @@ from PySide6.QtWidgets import (
 )
 
 from hmfit_gui_qt.acid_base import chemistry as chem
+from hmfit_gui_qt.acid_base import known_ph as kp
 from hmfit_gui_qt.acid_base import plots as abplots
 from hmfit_gui_qt.acid_base.project import (
     AcidBaseProject,
@@ -66,6 +71,7 @@ from hmfit_gui_qt.acid_base.project import (
     from_legacy_config,
 )
 from hmfit_gui_qt.style.theme import current_tokens, follow_theme, set_role, set_text_kind
+from hmfit_gui_qt.widgets.known_ph_data import KnownPHDataPanel
 from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
@@ -85,6 +91,9 @@ from hmfit_gui_qt.widgets.workflow import (
 TITRATION_STEPS = [("data", "Data"), ("conditions", "Conditions"), ("chemistry", "Equilibria"),
                    ("parameters", "Parameters"), ("results", "Results")]
 SIMULATION_STEPS = [("chemistry", "Equilibria"), ("conditions", "pH range"), ("results", "Distribution")]
+KNOWN_PH_STEPS = [("data", "Data and signals"), ("chemistry", "Equilibria"), ("parameters", "Parameters"),
+                  ("results", "Fit and results")]
+KNOWN_MODES = (kp.UVVIS, kp.NMR)
 TITRANTS = [("base", "Strong base (e.g. NaOH)"), ("acid", "Strong acid (e.g. HCl)")]
 RESPONSES = [("pH", "pH"), ("pH*", "pH*"), ("mV", "E (mV)")]
 
@@ -173,25 +182,33 @@ class AcidBaseWorkspace(QWidget):
         f.setBold(True)
         title.setFont(f)
         lay.addWidget(title)
-        intro = QLabel("Determine acidity constants from a potentiometric titration, or draw the species "
-                       "distribution of an acid whose pKa you already know.", page)
+        intro = QLabel("Determine acidity constants from your measurements, or draw the species distribution "
+                       "of an acid whose pKa you already know. Choose what you have:", page)
         intro.setWordWrap(True)
         set_text_kind(intro, "muted")
         lay.addWidget(intro)
-        row = QHBoxLayout()
-        row.setSpacing(18)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(18)
+        grid.setVerticalSpacing(14)
         self.btn_start_titration = self._start_card(
-            row, page, "Fit a potentiometric titration",
-            "Import the volume of titrant added and the measured pH (or potential in mV). Define the "
-            "acid's equilibria, choose what to fit and read the pKa with their uncertainty, the "
-            "residuals and the species distribution.",
+            grid, (0, 0), page, "Fit a potentiometric titration",
+            "I have the volume of titrant added and the measured pH (or potential in mV).",
             "Start with a titration", lambda: self.start("titration"))
+        self.btn_start_uvvis = self._start_card(
+            grid, (0, 1), page, "Determine pKa by UV-Vis",
+            "I have absorbance spectra measured at different pH.",
+            "Start with UV-Vis spectra", lambda: self.start(kp.UVVIS))
+        self.btn_start_nmr = self._start_card(
+            grid, (1, 0), page, "Determine pKa by NMR",
+            "I have chemical shifts measured at different pH (or pD).",
+            "Start with NMR shifts", lambda: self.start(kp.NMR))
         self.btn_start_simulation = self._start_card(
-            row, page, "Simulate distribution with known pKa",
-            "Enter the pKa of each deprotonation and see the fraction of every species against pH "
-            "at once. No data file and no fit.",
+            grid, (1, 1), page, "Simulate distribution with known pKa",
+            "I know the pKa and want the fraction of every species against pH. No data and no fit.",
             "Start a simulation", lambda: self.start("simulation"))
-        lay.addLayout(row)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        lay.addLayout(grid)
         more = QHBoxLayout()
         self.btn_start_open = QPushButton("Open project…", page)
         self.btn_start_open.clicked.connect(self._on_open_project)
@@ -199,8 +216,8 @@ class AcidBaseWorkspace(QWidget):
         more.addStretch(1)
         lay.addLayout(more)
         self.lbl_classic = QLabel(
-            "<a href='classic'>Classic acid-base editor</a>: fits pKa from UV-Vis or NMR signals "
-            "measured at known pH, from potentiometric titrations, and systems with several components.", page)
+            "Advanced and multicomponent analyses (several analytes or components, custom species, "
+            "components at fixed concentration): <a href='classic'>classic acid-base editor</a>.", page)
         self.lbl_classic.setWordWrap(True)
         self.lbl_classic.linkActivated.connect(lambda _l: self.open_classic_editor())
         set_text_kind(self.lbl_classic, "muted")
@@ -208,12 +225,13 @@ class AcidBaseWorkspace(QWidget):
         lay.addStretch(1)
         return page
 
-    def _start_card(self, row: QHBoxLayout, parent: QWidget, title: str, text: str, button: str, action) -> QPushButton:
+    def _start_card(self, grid: QGridLayout, cell: tuple[int, int], parent: QWidget, title: str, text: str,
+                    button: str, action) -> QPushButton:
         card = QFrame(parent)
         card.setObjectName("startCard")
         lay = QVBoxLayout(card)
-        lay.setContentsMargins(20, 18, 20, 18)
-        lay.setSpacing(10)
+        lay.setContentsMargins(20, 16, 20, 16)
+        lay.setSpacing(8)
         t = QLabel(title, card)
         f = t.font()
         f.setPointSizeF(f.pointSizeF() * 1.2)
@@ -228,7 +246,7 @@ class AcidBaseWorkspace(QWidget):
         btn.setMinimumHeight(34)
         btn.clicked.connect(action)
         lay.addWidget(btn, 0, Qt.AlignmentFlag.AlignLeft)
-        row.addWidget(card, 1)
+        grid.addWidget(card, *cell)
         return btn
 
     # ---- work page -------------------------------------------------------------------
@@ -240,12 +258,13 @@ class AcidBaseWorkspace(QWidget):
         self._steps_holder = QStackedWidget(page)
         self.workflow_titration = WorkflowBar(TITRATION_STEPS, page)
         self.workflow_simulation = WorkflowBar(SIMULATION_STEPS, page)
-        for bar in (self.workflow_titration, self.workflow_simulation):
+        self.workflow_known = WorkflowBar(KNOWN_PH_STEPS, page)
+        for bar in (self.workflow_titration, self.workflow_simulation, self.workflow_known):
             bar.step_clicked.connect(self._go_to_step)
             home = QToolButton(bar)
             home.setText("Start page")
             home.setAutoRaise(True)
-            home.setToolTip("Back to the two starting choices (the current project stays open).")
+            home.setToolTip("Back to the starting choices (the current project stays open).")
             home.clicked.connect(lambda: self.stack.setCurrentIndex(0))
             bar.add_trailing_widget(home)
             self._steps_holder.addWidget(bar)
@@ -268,6 +287,10 @@ class AcidBaseWorkspace(QWidget):
         set_text_kind(self.lbl_mode, "muted")
         ll.addWidget(self.lbl_mode)
         self._build_data_group(left, ll)
+        self.known_panel = KnownPHDataPanel(left)
+        self.known_panel.changed.connect(self._on_known_changed)
+        self.known_panel.potentiometry_requested.connect(self.open_in_potentiometry)
+        ll.addWidget(self.known_panel)
         self.sections = QTabWidget(left)
         self.sections.addTab(self._build_conditions_page(), "Conditions")
         self.sections.addTab(self._build_chemistry_page(), "Equilibria")
@@ -295,7 +318,7 @@ class AcidBaseWorkspace(QWidget):
         nav = QHBoxLayout()
         self._view_group = QButtonGroup(self)
         self._view_buttons: dict[str, QToolButton] = {}
-        for key, text in (("data", "Data"), ("fit", "Fit"), ("residuals", "Residuals"),
+        for key, text in (("data", "Data"), ("spectra", "Spectra"), ("fit", "Fit"), ("residuals", "Residuals"),
                           ("species", "Species vs pH"), ("species_volume", "Species vs volume")):
             b = QToolButton(plot_panel)
             b.setText(text)
@@ -307,6 +330,14 @@ class AcidBaseWorkspace(QWidget):
             self._view_buttons[key] = b
             nav.addWidget(b)
         nav.addStretch(1)
+        self.lbl_shown = QLabel("Signal shown", plot_panel)
+        nav.addWidget(self.lbl_shown)
+        self.combo_shown = QComboBox(plot_panel)
+        self.combo_shown.setToolTip("The wavelength or resonance drawn. Changing it keeps the fit; the signals "
+                                    "included in the fit are chosen in Data and signals.")
+        self.combo_shown.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        self.combo_shown.activated.connect(lambda _i: self.known_panel.set_shown(int(self.combo_shown.currentData())))
+        nav.addWidget(self.combo_shown)
         self.btn_export_png = QToolButton(plot_panel)
         self.btn_export_png.setText("Export PNG…")
         self.btn_export_png.setToolTip("Save this plot for publication (white background, 300 dpi).")
@@ -320,6 +351,7 @@ class AcidBaseWorkspace(QWidget):
         self.bottom_tabs = QTabWidget(right)
         self.bottom_tabs.setDocumentMode(True)
         self.bottom_tabs.addTab(self._build_result_panel(), "Result")
+        self.bottom_tabs.addTab(self._build_signals_panel(), "Signals")
         self.diagnostics = DiagnosticsPanel(self.bottom_tabs)
         self.diagnostics.lbl_title.setVisible(False)
         self.log = self.diagnostics.log
@@ -648,6 +680,23 @@ class AcidBaseWorkspace(QWidget):
         v.addLayout(row)
         return page
 
+    def _build_signals_panel(self) -> QWidget:
+        page = QWidget()
+        v = QVBoxLayout(page)
+        v.setContentsMargins(8, 6, 8, 6)
+        v.setSpacing(4)
+        self.lbl_signals_head = QLabel("")
+        self.lbl_signals_head.setWordWrap(True)
+        v.addWidget(self.lbl_signals_head)
+        self.table_signals = QTableWidget(0, 3, page)
+        self.table_signals.verticalHeader().setVisible(False)
+        self.table_signals.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table_signals.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table_signals.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.table_signals.cellClicked.connect(self._on_signal_row_clicked)
+        v.addWidget(self.table_signals, 1)
+        return page
+
     def _apply_local_style(self) -> None:
         t = current_tokens()
         self.setStyleSheet(
@@ -664,7 +713,7 @@ class AcidBaseWorkspace(QWidget):
     def start(self, mode: str, *, keep_project: bool = False) -> None:
         if not keep_project:
             self.project = AcidBaseProject(mode=mode)
-            if mode == "simulation":
+            if mode in ("simulation", *KNOWN_MODES):
                 self.project.chemistry = Chemistry.from_template("diprotic")
             self._df = None
             self._sheets = []
@@ -679,25 +728,112 @@ class AcidBaseWorkspace(QWidget):
             self.show_view("species")
         else:
             self.show_view("data")
-        self.log.info("Simulation: enter the pKa; the distribution follows." if mode == "simulation"
-                      else "Titration: import the data (volume added and pH or potential).")
+        if mode in KNOWN_MODES:
+            t = kp.TEXT[mode]
+            self.log.info(f"{t.name}: import a table of {t.signal.lower()} at known pH (one row per sample), "
+                          f"or hand the data over from the {t.name if mode == kp.NMR else 'Spectroscopy'} tab.")
+        else:
+            self.log.info("Simulation: enter the pKa; the distribution follows." if mode == "simulation"
+                          else "Titration: import the data (volume added and pH or potential).")
 
     def _is_sim(self) -> bool:
         return self.project.mode == "simulation"
 
+    def _is_known(self) -> bool:
+        return self.project.mode in KNOWN_MODES
+
+    def _known(self):
+        return self.project.known_ph() if self._is_known() else None
+
+    # =================================================================== UV-Vis / NMR entry points
+    def open_known_ph_data(self, technique: str, df: pd.DataFrame, *, source_path: str = "", sheet: str = "",
+                           roles: dict[str, str] | None = None, fit_labels: list[str] | None = None,
+                           origin_module: str = "", scale: str | None = None, missing_ph: bool = False,
+                           **_extra) -> None:
+        """'Determine pKa with these data': start a UV-Vis or NMR analysis with a table handed over
+        by another module (file, sheet, signals and their selection already known)."""
+        self.start(technique)
+        self.known_panel.load_dataframe(df, source_path=source_path, sheet=sheet, roles=roles,
+                                        fit_labels=fit_labels, origin_module=origin_module, scale=scale)
+        m = self._known()
+        if m is not None:
+            self.log.info(f"Data from the {origin_module or 'other'} tab: {m.n_samples} samples with {m.scale}, "
+                          f"{m.n_channels} {kp.TEXT[technique].channels} ({sum(m.fit_channels)} included in the fit).")
+        if missing_ph or (m is not None and not m.n_samples):
+            self.log.warning("The pH of the samples was not found with the data: type it in Samples, or assign "
+                             "the column that holds it.")
+            self._go_to_step("data")
+            QTimer.singleShot(0, self, self.known_panel.focus_samples)
+
+    def load_known_ph_file(self, technique: str, path: str, sheet: str | None = None) -> bool:
+        if self.project.mode != technique:
+            self.start(technique)
+        ok = self.known_panel.load_file(path, sheet)
+        if ok:
+            self._go_to_step("data")
+        return ok
+
+    def open_in_potentiometry(self, path: str, sheet: str = "") -> None:
+        """The UV-Vis/NMR file is a titration: open it, unchanged, as a potentiometric titration."""
+        self.start("titration")
+        if self.load_data_file(path, sheet or None):
+            self.log.info(f"{Path(path).name} opened as a potentiometric titration.")
+
+    def _on_known_changed(self, kind: str) -> None:
+        if kind == "data":
+            m = self.known_panel.measurement
+            p = self.project
+            if m is not None and not any(x is m for x in p.known_ph_measurements):
+                p.known_ph_measurements = [x for x in p.known_ph_measurements if x.technique != m.technique] + [m]
+                p.name = m.name or p.name
+            self._rebuild_param_table()
+        self._fill_shown_combo()
+        if kind == "shown":
+            self._refresh_signals_table()
+            self._redraw_timer.start()
+            return
+        self._refresh_all()
+
+    def _fill_shown_combo(self) -> None:
+        m = self._known()
+        combo = self.combo_shown
+        combo.blockSignals(True)
+        combo.clear()
+        if m is not None:
+            for j in kp.channel_order(m.channel_labels, m.channel_values):
+                mark = "" if m.fit_channels[j] else "  (not in the fit)"
+                combo.addItem(m.channel_labels[j] + mark, j)
+            combo.setCurrentIndex(max(0, combo.findData(m.shown_channel)))
+        combo.blockSignals(False)
+        visible = m is not None and m.n_channels > 0
+        combo.setVisible(visible)
+        self.lbl_shown.setVisible(visible)
+
     def _apply_mode_visibility(self) -> None:
         sim = self._is_sim()
-        self._steps_holder.setCurrentIndex(1 if sim else 0)
-        self._data_group.setVisible(not sim)
+        known = self._is_known()
+        self._steps_holder.setCurrentIndex(1 if sim else 2 if known else 0)
+        self._data_group.setVisible(not sim and not known)
+        self.known_panel.setVisible(known)
+        self.sections.setTabVisible(0, not known)
         self.sections.setTabVisible(2, not sim)
         self.sections.setTabText(0, "pH range" if sim else "Conditions")
         self.conditions_stack.setCurrentIndex(1 if sim else 0)
-        for key in ("data", "fit", "residuals", "species_volume"):
+        for key in ("data", "fit", "residuals"):
             self._view_buttons[key].setVisible(not sim)
-        self.lbl_mode.setText("Simulation with known pKa · no data, no fit" if sim
-                              else "Potentiometric titration · fit of pKa")
+        self._view_buttons["species_volume"].setVisible(not sim and not known)
+        self._view_buttons["spectra"].setVisible(self.project.mode == kp.UVVIS)
+        if known:
+            t = kp.TEXT[self.project.mode]
+            self.lbl_mode.setText(f"{t.name} at known pH · fit of pKa shared by the {t.channels} included")
+        else:
+            self.lbl_mode.setText("Simulation with known pKa · no data, no fit" if sim
+                                  else "Potentiometric titration · fit of pKa")
         self.btn_use_fitted.setVisible(not sim)
         self.table_eq.horizontalHeaderItem(1).setText("pKa" if sim else "pKa (start)")
+        self.bottom_tabs.setTabVisible(1, known)
+        self.lbl_shown.setVisible(known)
+        self.combo_shown.setVisible(known)
 
     # =================================================================== project <-> UI
     def _push_project_to_ui(self) -> None:
@@ -730,6 +866,9 @@ class AcidBaseWorkspace(QWidget):
             self._fill_column_combos()
         finally:
             self._syncing = False
+        if self._is_known():
+            self.known_panel.attach(self._known(), self.project.mode)
+            self._fill_shown_combo()
         self._apply_mode_visibility()
         self._rebuild_eq_table()
         self._rebuild_param_table()
@@ -1022,6 +1161,8 @@ class AcidBaseWorkspace(QWidget):
         rows = []
         for r, fit, b in zip(chem.constant_rows(c.name, c.base_charge, c.pka_steps), c.fit_steps, c.bounds_steps):
             rows.append((f"pka:{r.step - 1}", f"{r.label} · {r.reaction}", f"{r.pka:.4g}", bool(fit), f"{b[0]:g}", f"{b[1]:g}", True))
+        if self._is_known():
+            return rows
         rows.append(("conc", "Analyte total concentration (M)", f"{t.analyte_concentration_M:g}", t.fit_analyte_concentration, "", "", False))
         rows.append(("titrant", "Titrant concentration (M)", f"{t.titrant_concentration_M:g}", t.fit_titrant_concentration, "", "", False))
         rows.append(("offset", "Volume offset (mL)", f"{t.volume_offset_mL:g}", t.fit_volume_offset, "", "", False))
@@ -1058,6 +1199,9 @@ class AcidBaseWorkspace(QWidget):
         tb.setFixedHeight(max(h, 60))
         t = self.project.titrations[0] if self.project.titrations else None
         notes = []
+        if self._is_known():
+            self.lbl_param_note.setText(self._shared_text())
+            return
         if t is not None and t.fit_pkw and (t.fit_analyte_concentration or t.fit_titrant_concentration or t.fit_volume_offset):
             notes.append("pKw fitted with concentrations or the volume offset: these are usually strongly correlated.")
         if t is not None and t.fit_analyte_concentration and t.fit_titrant_concentration:
@@ -1097,6 +1241,21 @@ class AcidBaseWorkspace(QWidget):
         QTimer.singleShot(0, self, self._rebuild_param_table)
         self._refresh_all()
 
+    def _shared_text(self) -> str:
+        """What the signals share and what each signal has of its own."""
+        m = self._known()
+        c = self.project.chemistry
+        t = kp.TEXT[self.project.mode]
+        species = ", ".join(reversed(chem.species_labels(c.name, c.base_charge, c.n_protons)))
+        shared = ", ".join(f"{r.label} ({r.reaction})" for r in chem.constant_rows(c.name, c.base_charge, c.pka_steps))
+        n_fit = sum(m.fit_channels) if m is not None else 0
+        what = "absorbance" if self.project.mode == kp.UVVIS else "chemical shift"
+        return (f"<b>Shared by the {n_fit} {t.channels} included:</b> {shared}.<br>"
+                f"<b>Particular to each {t.channel}:</b> the {what} of each species ({species}) at that "
+                f"{t.channel}: {c.n_protons + 1} × {n_fit} = {(c.n_protons + 1) * n_fit} values. They are not "
+                f"starting values: the core solves them exactly (linear least squares) at every step of the "
+                f"fit, and the Signals tab lists them after the fit.")
+
     def _set_nernst_slope(self) -> None:
         self.edit_slope.setText(f"{chem.nernst_slope_mV(self.spin_temp.value() + 273.15):.2f}")
         self._on_edited("conditions")
@@ -1113,6 +1272,8 @@ class AcidBaseWorkspace(QWidget):
                 issues.append(Issue("conditions", "the pH range must go from a lower to a higher value.",
                                     "Set pH range", lambda: self._go_to_step("conditions")))
             return issues
+        if self._is_known():
+            return self._known_issues(issues)
         t = p.titrations[0] if p.titrations else None
         if t is None or not t.n_points:
             issues.insert(0, Issue("data", "import the titration: volume added and measured pH or potential.",
@@ -1145,8 +1306,60 @@ class AcidBaseWorkspace(QWidget):
                 break
         return issues
 
+    def _known_issues(self, issues: list[Issue]) -> list[Issue]:
+        m = self._known()
+        c = self.project.chemistry
+        t = kp.TEXT[self.project.mode]
+        panel = self.known_panel
+        det = panel.detection
+        if m is None:
+            issues.insert(0, Issue("data", f"import the {t.signal.lower()} measured at known pH.", "Import data…",
+                                   panel._on_import))
+            return issues
+        if det is not None and det.looks_like_titration:
+            issues.insert(0, Issue("data", f"this file has a volume and pH but no {t.signal.lower()}: it looks like "
+                                           f"a potentiometric titration.", "Open in Potentiometry",
+                                   lambda: self.open_in_potentiometry(m.source_path, m.source_sheet)))
+            return issues
+        if det is not None and det.problems and det.layout == kp.SAMPLES_IN_ROWS and not any(
+                "pH or pD" in pr for pr in det.problems):
+            issues.insert(0, Issue("data", det.problems[0], "Correct the assignment",
+                                   lambda: (self._go_to_step("data"), panel.focus_assignment())))
+            return issues
+        missing = panel._rows.get("missing_ph", 0) if panel._rows else 0
+        if not m.n_samples or missing:
+            n = missing or "the"
+            issues.insert(0, Issue("data", f"enter the {m.scale} of {n} samples (or assign the column that has it).",
+                                   f"Enter {m.scale}", lambda: (self._go_to_step("data"), panel.focus_samples())))
+            if not m.n_samples:
+                return issues
+        if not m.n_channels:
+            issues.insert(0, Issue("data", f"no {t.channel} to fit: assign at least one signal column.",
+                                   "Correct the assignment", lambda: (self._go_to_step("data"), panel.focus_assignment())))
+            return issues
+        if not any(m.fit_channels):
+            issues.append(Issue("data", f"include at least one {t.channel} in the fit.", "Choose signals",
+                                lambda: self._go_to_step("data")))
+        n_used = sum(m.included)
+        if n_used < c.n_protons + 3:
+            issues.append(Issue("data", f"{n_used} samples are too few for {c.n_protons} pKa (at least "
+                                        f"{c.n_protons + 3}).", "Choose samples", lambda: self._go_to_step("data")))
+        if sum(c.fit_steps) == 0:
+            issues.append(Issue("parameters", "choose at least one pKa to fit.", "Choose parameters",
+                                lambda: self._go_to_step("parameters")))
+        for (lo, hi), v, fit in zip(c.bounds_steps, c.pka_steps, c.fit_steps):
+            if fit and not lo < v < hi:
+                issues.append(Issue("parameters", f"pKa start {v:g} is outside its bounds [{lo:g}, {hi:g}].",
+                                    "Choose parameters", lambda: self._go_to_step("parameters")))
+                break
+        return issues
+
     def _go_to_step(self, key: str) -> None:
         self.stack.setCurrentIndex(1)
+        if key == "data" and self._is_known():
+            self._left_scroll.verticalScrollBar().setValue(0)
+            self.show_view("data")
+            return
         if key == "data":
             self._data_group.setVisible(True)
             inner = getattr(self._data_group, "_collapse_inner", None)
@@ -1173,6 +1386,15 @@ class AcidBaseWorkspace(QWidget):
 
     # =================================================================== refresh
     def _refresh_all(self) -> None:
+        m = self._known() if self._is_known() else None
+        self._view_buttons["species"].setText(f"Species vs {m.scale if m is not None else 'pH'}")
+        if self._is_known():
+            rec = self._saved_fit()
+            stale = bool(rec is not None and rec.fingerprint and rec.fingerprint != self.project.fit_fingerprint())
+            if stale and not self._result_stale:
+                self.log.info("Data, signals included or equilibria changed after the fit: the result is out of "
+                              "date until the next fit. (Changing the signal shown or the view keeps it.)")
+            self._result_stale = stale
         issues = self._issues()
         ready = not issues
         prefix = "To simulate:" if self._is_sim() else "To fit:"
@@ -1188,6 +1410,7 @@ class AcidBaseWorkspace(QWidget):
         for b in (self.btn_process, self.btn_cancel, self.btn_save):
             b.setVisible(not sim)   # the distribution follows every edit: nothing to run
         self._refresh_steps(issues, has_result)
+        self._refresh_signals_table()
         p = self.project
         t = p.titrations[0] if p.titrations else None
         mv = t is not None and t.response_kind == "mV"
@@ -1211,6 +1434,31 @@ class AcidBaseWorkspace(QWidget):
 
     def _refresh_steps(self, issues: list[Issue], has_result: bool) -> None:
         steps = {i.step for i in issues}
+        if self._is_known():
+            wf = self.workflow_known
+            m = self._known()
+            t = kp.TEXT[self.project.mode]
+            if m is None or not m.n_samples:
+                wf.set_step("data", ATTENTION if "data" in steps else TODO, "Import a file")
+            else:
+                wf.set_step("data", ATTENTION if "data" in steps else DONE,
+                            f"{sum(m.included)} samples · {sum(m.fit_channels)} of {m.n_channels} {t.channels}")
+            have = m is not None and m.n_samples > 0
+            wf.set_step("chemistry", ATTENTION if "chemistry" in steps else DONE,
+                        f"{self.project.chemistry.n_protons} pKa · {self._species_short()}")
+            wf.set_step("parameters", ATTENTION if "parameters" in steps else (DONE if have else IDLE),
+                        f"{sum(self.project.chemistry.fit_steps)} pKa to fit" if have else "After data")
+            rec = self._saved_fit()
+            if self._is_running:
+                wf.set_step("results", BUSY, "Fitting…")
+            elif rec is not None:
+                status = "Out of date: fit again" if self._result_stale else (
+                    f"RMS {rec.rms:.3g} {rec.rms_unit}" if rec.rms is not None else "Fitted")
+                wf.set_step("results", WARN if self._result_stale or rec.stability in ("critical", "warn") else DONE,
+                            status)
+            else:
+                wf.set_step("results", TODO if not issues else IDLE, "Ready: Process Data" if not issues else "Not fitted")
+            return
         if self._is_sim():
             wf = self.workflow_simulation
             c = self.project.chemistry
@@ -1245,6 +1493,8 @@ class AcidBaseWorkspace(QWidget):
             wf.set_step("results", TODO if not issues else IDLE, "Ready: Process Data" if not issues else "Not fitted")
 
     def _n_fit(self) -> int:
+        if self._is_known():
+            return sum(self.project.chemistry.fit_steps)
         t = self.project.titrations[0] if self.project.titrations else Titration()
         return sum(self.project.chemistry.fit_steps) + sum([t.fit_analyte_concentration, t.fit_titrant_concentration,
                                                             t.fit_volume_offset, t.fit_pkw,
@@ -1332,6 +1582,19 @@ class AcidBaseWorkspace(QWidget):
             nice = {"analyte_concentration": "analyte concentration (M)", "titrant_concentration": "titrant concentration (M)",
                     "volume_offset": "volume offset (mL)", "electrode_e0": "E₀ (mV)", "electrode_slope": "s (mV/pH)", "pKw": "pKw"}
             notes.append("Also fitted: " + ", ".join(f"{nice.get(k, k)} = {v:.5g}" for k, v in rec.other_parameters.items()))
+        m = self._known()
+        if m is not None:
+            t = kp.TEXT[self.project.mode]
+            scale = {"pD": "pD scale (D₂O): pKa on the same scale, not converted. ",
+                     "pH*": "pH* scale: apparent pKa, not corrected. "}.get(m.scale, "")
+            shared = ""
+            if fitted and rec.fitted_signals:
+                names = ", ".join(rec.fitted_signals[:6]) + (f" … ({len(rec.fitted_signals)} in all)"
+                                                              if len(rec.fitted_signals) > 6 else "")
+                shared = (f"Shared by the {len(rec.fitted_signals)} {t.channels} fitted ({names}); each one's "
+                          f"responses and residuals: Signals tab.")
+            if scale or shared:
+                notes.append(scale + shared)
         if fitted and any(s is None for s, f in zip(rec.se_steps, c.fit_steps) if f):
             notes.append("“Not estimable”: the data do not determine that constant on its own (see Console, "
                          "stability). Typically its pKa lies outside the pH range covered.")
@@ -1341,6 +1604,13 @@ class AcidBaseWorkspace(QWidget):
         self.lbl_result_notes.setText("<br>".join(notes))
         self.lbl_result_notes.setVisible(bool(notes))
         self.btn_use_fitted.setEnabled(fitted and not self._is_sim())
+        km = self._known()
+        scale = km.scale if km is not None else "pH"
+        self.lbl_read.setText(f"Fractions at {scale}")
+        self.table_result.horizontalHeaderItem(1).setText("pKa" if scale == "pH" else f"pKa ({scale} scale)")
+        h = self.table_result.horizontalHeader().height() + sum(
+            self.table_result.rowHeight(i) for i in range(self.table_result.rowCount())) + 4
+        self.table_result.setMinimumHeight(min(h, 150))
         self._refresh_readout()
 
     def _refresh_readout(self) -> None:
@@ -1420,8 +1690,167 @@ class AcidBaseWorkspace(QWidget):
             return
         self.canvas_main.draw_idle()
 
+    # ---- UV-Vis / NMR -------------------------------------------------------------------
+    def _known_prediction(self) -> dict[str, Any] | None:
+        """Core predictions with the constants in use: limiting responses solved on the samples
+        used (as in the fit), values at every sample and curves on a fine grid."""
+        m = self._known()
+        rec = self._saved_fit()
+        if m is None or rec is None or not m.n_samples or not m.n_channels:
+            return None
+        if not rec.pka_steps or not all(math.isfinite(v) for v in rec.pka_steps):
+            return None
+        key = (self.project.fit_fingerprint(), tuple(rec.pka_steps))
+        cache = getattr(self, "_pred_cache", None)
+        if cache is not None and cache[0] == key:
+            return cache[1]
+        c = self.project.chemistry
+        pH = np.asarray(m.pH, float)
+        Y = np.asarray(m.signal, float).reshape(pH.size, -1)
+        used = np.asarray(m.included, bool)
+        out = kp.predict(self.project.mode, pH[used], Y[used], rec.pka_steps, name=c.name, base_charge=c.base_charge)
+        from hmfit_core.acid_base import distribution_fractions_from_pH
+
+        F_all = distribution_fractions_from_pH(pH, kp.core_log_beta(rec.pka_steps))
+        out["calculated_all"] = F_all @ out["coefficients"]
+        out["residuals_all"] = Y - out["calculated_all"]
+        self._pred_cache = (key, out)
+        return out
+
+    def _signal_view(self, *, with_model: bool) -> abplots.SignalView | None:
+        m = self._known()
+        if m is None or not m.n_samples or not m.n_channels:
+            return None
+        t = kp.TEXT[self.project.mode]
+        j = m.shown_channel
+        pH = np.asarray(m.pH, float)
+        Y = np.asarray(m.signal, float).reshape(pH.size, -1)
+        view = abplots.SignalView(pH=pH, observed=Y[:, j], label=m.channel_labels[j], y_label=t.axis_label,
+                                  x_label=m.scale, included=np.asarray(m.included, bool), in_fit=bool(m.fit_channels[j]))
+        if self._view == "data":
+            used = np.asarray(m.included, bool)
+            for k in m.fitted_indices()[:40]:
+                if k != j:
+                    view.others.append((m.channel_labels[k], pH[used], Y[used, k]))
+            view.others = [] if self.project.mode == kp.UVVIS else view.others
+        pred = self._known_prediction() if with_model else None
+        if pred is not None:
+            rec = self._saved_fit()
+            view.model_x = pred["grid"]
+            view.model_y = pred["curves"][:, j]
+            view.residuals = pred["residuals_all"][:, j]
+            stale = " (out of date)" if self._result_stale else ""
+            view.model_label = ("Fit" if m.fit_channels[j] else "Model (pKa fitted to the other signals)") + stale
+            if self._last_result is None:
+                view.model_label = "Model (saved fit)" + stale
+            view.pka_steps = list(rec.pka_steps)
+            view.pka_labels = [chem.step_label(i + 1) for i in range(len(rec.pka_steps))]
+        return view
+
+    def _draw_known(self, fig, tokens, key: str) -> bool:
+        m = self._known()
+        t = kp.TEXT[self.project.mode]
+        if key == "spectra":
+            if m is None or not m.n_samples:
+                self.canvas_main.show_message("Import the spectra to see them here.")
+                return True
+            values = m.channel_values
+            if not values or any(v is None for v in values) or m.n_channels < 3:
+                self.canvas_main.show_message("Spectra need at least three wavelengths with a value in nm.")
+                return True
+            used = np.asarray(m.included, bool)
+            Y = np.asarray(m.signal, float).reshape(m.n_samples, -1)
+            abplots.draw_spectra(fig, tokens, np.asarray(values, float), Y[used], np.asarray(m.pH, float)[used],
+                                 x_label=m.scale, shown=values[m.shown_channel],
+                                 fitted_mask=np.asarray(m.fit_channels, bool))
+            self.canvas_main.ax = fig.axes[0]
+            return True
+        if key in ("data", "fit", "residuals"):
+            view = self._signal_view(with_model=key != "data")
+            if view is None:
+                if m is not None and m.source:
+                    self.canvas_main.show_message(f"No {t.signal.lower()} assigned yet: correct the assignment in "
+                                                  f"Data and signals, or open the file where it belongs.")
+                else:
+                    self.canvas_main.show_message(f"Import the {t.signal.lower()} at known pH to see it here.")
+                return True
+            if key == "residuals":
+                if view.residuals is None:
+                    self.canvas_main.show_message("Residuals appear after the fit.")
+                    return True
+                abplots.draw_signal_residuals(fig, tokens, view, t.residual_unit)
+            else:
+                abplots.draw_signal(fig, tokens, view, show_model=key == "fit")
+                if key == "fit" and view.model_x is None:
+                    fig.axes[0].text(0.5, 0.02, "Process Data to fit; the prediction appears here.",
+                                     transform=fig.axes[0].transAxes, ha="center", va="bottom", fontsize=9,
+                                     color=tokens.plot_text)
+            self.canvas_main.ax = fig.axes[0]
+            return True
+        return False
+
+    def _refresh_signals_table(self) -> None:
+        m = self._known()
+        tb = self.table_signals
+        if m is None or not m.n_channels:
+            tb.setRowCount(0)
+            self.lbl_signals_head.setText("No signals yet.")
+            return
+        t = kp.TEXT[self.project.mode]
+        c = self.project.chemistry
+        labels = list(reversed(chem.species_labels(c.name, c.base_charge, c.n_protons)))   # H₂L first
+        pred = self._known_prediction()
+        rec = self._saved_fit()
+        unit = f" ({t.unit})" if t.unit else ""
+        what = "A" if self.project.mode == kp.UVVIS else "δ"
+        headers = ["Signal", "In the fit"] + [f"{what} {lab}{unit}" for lab in labels] + [f"RMS{unit}", "Samples"]
+        tb.setColumnCount(len(headers))
+        tb.setHorizontalHeaderLabels(headers)
+        order = kp.channel_order(m.channel_labels, m.channel_values)
+        tb.setRowCount(len(order))
+        used = np.asarray(m.included, bool)
+        for r, j in enumerate(order):
+            cells = [m.channel_labels[j], "yes" if m.fit_channels[j] else "no (shown only)"]
+            if pred is not None:
+                coeff = pred["coefficients"][:, j][::-1]          # core order is L first
+                cells += [f"{v:.5g}" for v in coeff]
+                res = pred["residuals_all"][used, j]
+                res = res[np.isfinite(res)]
+                cells += [f"{np.sqrt(np.mean(res ** 2)):.3g}" if res.size else "—", str(res.size)]
+            else:
+                cells += ["—"] * len(labels) + ["—", str(int(used.sum()))]
+            for k, text in enumerate(cells):
+                item = QTableWidgetItem(text)
+                if k >= 2:
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                if j == m.shown_channel:
+                    f = item.font()
+                    f.setBold(True)
+                    item.setFont(f)
+                item.setData(Qt.ItemDataRole.UserRole, j)
+                tb.setItem(r, k, item)
+        hh = tb.horizontalHeader()
+        hh.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        if rec is None:
+            self.lbl_signals_head.setText(
+                f"{sum(m.fit_channels)} of {m.n_channels} {t.channels} included in the fit. After the fit this table "
+                f"gives each signal's own responses and residuals. Click a row to show that signal.")
+        else:
+            stale = " Out of date: the inputs changed after the fit." if self._result_stale else ""
+            self.lbl_signals_head.setText(
+                f"<b>Each {t.channel}'s own responses</b> (the {what} of every species, solved by the core with the "
+                f"shared pKa) and its residuals. Signals not in the fit are predicted with the same pKa. Click a row "
+                f"to show it; Residuals view: observed − model at that signal.{stale}")
+
+    def _on_signal_row_clicked(self, row: int, _col: int) -> None:
+        item = self.table_signals.item(row, 0)
+        if item is not None:
+            self.known_panel.set_shown(int(item.data(Qt.ItemDataRole.UserRole)))
+
     def _draw_view(self, fig, tokens) -> None:
         key = self._view
+        if self._is_known() and self._draw_known(fig, tokens, key):
+            return
         if key in ("data", "fit", "residuals"):
             view = self._titration_view()
             if view is None:
@@ -1470,6 +1899,22 @@ class AcidBaseWorkspace(QWidget):
         else:
             lo, hi = 0.0, 14.0
         dist = chem.distribution_vs_pH(c.name, c.base_charge, rec.pka_steps, pH_min=lo, pH_max=hi)
+        km = self._known()
+        if km is not None:
+            used = [v for v, u in zip(km.pH, km.included) if u and math.isfinite(v)]
+            abplots.draw_distribution(fig, tokens, abplots.DistributionView(
+                pH=dist.x, fractions=dist.fractions, labels=chem.species_labels(c.name, c.base_charge, c.n_protons),
+                pka_steps=rec.pka_steps, source=self._source_text(rec),
+                measured_range=(min(used), max(used)) if used else None, x_label=km.scale,
+                extra={"pka_labels": [chem.step_label(i + 1) for i in range(len(rec.pka_steps))]}))
+            ax = fig.axes[0]
+            for patch in ax.patches:
+                patch.set_label("Measured range")
+            from hmfit_gui_qt.style.plots import style_legend
+
+            style_legend(ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=9, frameon=True), tokens)
+            self.canvas_main.ax = ax
+            return
         measured = None
         t = self.project.titrations[0] if self.project.titrations and not self._is_sim() else None
         if t is not None and t.n_points and t.response_kind in ("pH", "pH*"):
@@ -1484,7 +1929,8 @@ class AcidBaseWorkspace(QWidget):
         self.canvas_main.ax = fig.axes[0]
 
     def _on_export_png(self) -> None:
-        path, _ = QFileDialog.getSaveFileName(self, "Export plot", f"acid_base_{self._view}.png", "PNG (*.png)")
+        prefix = f"acid_base_{self.project.mode}" if self._is_known() else "acid_base"
+        path, _ = QFileDialog.getSaveFileName(self, "Export plot", f"{prefix}_{self._view}.png", "PNG (*.png)")
         if path:
             self.export_png(path)
 
@@ -1512,15 +1958,27 @@ class AcidBaseWorkspace(QWidget):
         if issues:
             QMessageBox.information(self, "Not ready", "To fit: " + issues[0].message)
             return
-        cfg = self.project.titration_run_config(0)
         from hmfit_core.api import run_acid_base_fit
         from hmfit_gui_qt.workers.fit_worker import FitWorker
 
-        t = self.project.titrations[0]
-        summary = [("Data", f"{t.name} · {t.n_points} points · {t.response_kind}"),
-                   ("Equilibria", self._species_short()),
-                   ("Fitted", ", ".join(self._fitted_names()))]
-        self.diagnostics.set_running_status("Acid–base titration", summary)
+        if self._is_known():
+            m = self._known()
+            cfg = self.project.known_ph_run_config()
+            self._fit_fingerprint = self.project.fit_fingerprint()
+            t_txt = kp.TEXT[self.project.mode]
+            summary = [("Data", f"{m.name} · {sum(m.included)} samples · {m.scale}"),
+                       ("Signals", f"{sum(m.fit_channels)} {t_txt.channels} share the pKa"),
+                       ("Equilibria", self._species_short()),
+                       ("Fitted", ", ".join(self._fitted_names()))]
+            title = f"Acid–base · {t_txt.name} at known {m.scale}"
+        else:
+            cfg = self.project.titration_run_config(0)
+            t = self.project.titrations[0]
+            summary = [("Data", f"{t.name} · {t.n_points} points · {t.response_kind}"),
+                       ("Equilibria", self._species_short()),
+                       ("Fitted", ", ".join(self._fitted_names()))]
+            title = "Acid–base titration"
+        self.diagnostics.set_running_status(title, summary)
         self._worker = FitWorker(run_acid_base_fit, config=cfg, parent=self)
         self._thread = self._worker
         self._worker.progress.connect(lambda m: self.log.stream(str(m)), Qt.ConnectionType.QueuedConnection)
@@ -1534,8 +1992,10 @@ class AcidBaseWorkspace(QWidget):
 
     def _fitted_names(self) -> list[str]:
         c = self.project.chemistry
-        t = self.project.titrations[0]
         names = [f"{r.label} ({r.reaction})" for r, f in zip(chem.constant_rows(c.name, c.base_charge, c.pka_steps), c.fit_steps) if f]
+        if self._is_known():
+            return names
+        t = self.project.titrations[0]
         for flag, name in ((t.fit_analyte_concentration, "analyte conc."), (t.fit_titrant_concentration, "titrant conc."),
                            (t.fit_volume_offset, "volume offset"), (t.fit_pkw, "pKw"),
                            (t.response_kind == "mV" and t.calibration.mode == "fit", "E₀ and s")):
@@ -1550,10 +2010,28 @@ class AcidBaseWorkspace(QWidget):
         self.apply_fit_result(result)
 
     def apply_fit_result(self, result: dict[str, Any]) -> None:
-        t = self.project.titrations[0]
         self._last_result = result
         self._result_stale = False
-        self.project.constants = fitted_record(result, self.project.chemistry, t.name)
+        if self._is_known():
+            m = self._known()
+            rec = fitted_record(result, self.project.chemistry, m.name)
+            res = np.asarray((result.get("export_data") or {}).get("residuals") or [], float)
+            res = res[np.isfinite(res)]
+            stats = result.get("statistics") or {}
+            if res.size:
+                rec.rms = float(np.sqrt(np.mean(res ** 2)))
+                rec.rms_unit = kp.TEXT[self.project.mode].residual_unit
+                rec.n_points = int(res.size)
+                chi, red = stats.get("chi_square"), stats.get("reduced_chi_square")
+                if chi is not None and red:
+                    rec.dof = int(round(float(chi) / float(red)))
+            rec.fingerprint = getattr(self, "_fit_fingerprint", "") or self.project.fit_fingerprint()
+            rec.fitted_signals = [m.channel_labels[j] for j in m.fitted_indices()]
+            self.project.constants = rec
+            self._pred_cache = None
+        else:
+            t = self.project.titrations[0]
+            self.project.constants = fitted_record(result, self.project.chemistry, t.name)
         from hmfit_gui_qt.acid_base.report import relabel_text
 
         text = relabel_text(str(result.get("results_text") or ""), self.project.chemistry,
@@ -1572,6 +2050,24 @@ class AcidBaseWorkspace(QWidget):
         self._refresh_all()
         self.show_view("fit")
         self.bottom_tabs.setCurrentIndex(0)
+        if self._is_known():
+            self._check_core_agreement(result)
+
+    def _check_core_agreement(self, result: dict[str, Any]) -> None:
+        """The curves drawn are recomputed from the fitted pKa: confirm they reproduce the core's
+        own calculated values of the fit (they must, to rounding)."""
+        ds = (result.get("errors_context") or {}).get("dataset") or {}
+        calc = ds.get("signal_calculated", ds.get("shifts_calculated"))
+        pred = self._known_prediction()
+        m = self._known()
+        if calc is None or pred is None or m is None:
+            return
+        core = np.asarray(calc, float).reshape(sum(m.included), -1)
+        mine = pred["calculated"][:, m.fitted_indices()]
+        if core.shape == mine.shape:
+            diff = float(np.nanmax(np.abs(core - mine))) if core.size else 0.0
+            if diff > 1e-8:
+                self.log.warning(f"The curves drawn differ from the core's fitted values by up to {diff:.2g}.")
 
     @Slot(str)
     def _on_fit_error(self, message: str) -> None:
@@ -1597,7 +2093,9 @@ class AcidBaseWorkspace(QWidget):
     # =================================================================== files
     def _on_save_project(self) -> None:
         self._read_ui_into_project()
-        default = (self.project.titrations[0].name if self.project.titrations else "acid_base") + ".hmab.json"
+        m = self._known()
+        default = (m.name if m is not None else self.project.titrations[0].name if self.project.titrations
+                   else "acid_base") + ".hmab.json"
         path, _ = QFileDialog.getSaveFileName(self, "Save project", default, "Acid-base project (*.json)")
         if path:
             self.save_project(path)
@@ -1644,6 +2142,7 @@ class AcidBaseWorkspace(QWidget):
                     self._sheets = [str(s) for s in pd.ExcelFile(t.source_path).sheet_names]
             except Exception:
                 self._df = None
+        self._pred_cache = None
         self.diagnostics.clear_result_status()
         self.stack.setCurrentIndex(1)
         self._push_project_to_ui()
@@ -1690,8 +2189,18 @@ class AcidBaseWorkspace(QWidget):
         from hmfit_gui_qt.acid_base.report import relabel_export
 
         constants, export_data, text = relabel_export(self._last_result, self.project.chemistry)
+        extra = None
+        m = self._known()
+        if m is not None:
+            from hmfit_gui_qt.acid_base.report import known_ph_tables
+
+            export_data, extra, text = known_ph_tables(self._last_result, self.project.chemistry, m, export_data, text)
         write_results_xlsx(path, constants=constants, statistics=self._last_result.get("statistics") or {},
                            results_text=text, export_data=export_data)
+        if extra:
+            with pd.ExcelWriter(path, mode="a", engine="openpyxl", if_sheet_exists="replace") as xw:
+                for name, frame in extra.items():
+                    frame.to_excel(xw, sheet_name=name[:31], index=False)
         self.log.info(f"Results saved to {path}")
 
     # =================================================================== classic editor
@@ -1723,7 +2232,8 @@ class AcidBaseWorkspace(QWidget):
     # =================================================================== reset
     def _has_work(self) -> bool:
         p = self.project
-        return bool(p.titrations and p.titrations[0].n_points) or self._saved_fit() is not None
+        return bool(p.titrations and p.titrations[0].n_points) or bool(p.known_ph_measurements) or \
+            self._saved_fit() is not None
 
     def reset_tab(self) -> None:
         self.project = AcidBaseProject()

@@ -75,6 +75,10 @@ class MainWindow(QMainWindow):
             decorate_module(tab)
             tabs.addTab(tab, title)
         self._tabs = tabs
+        for index in range(tabs.count()):
+            signal = getattr(tabs.widget(index), "pka_requested", None)
+            if signal is not None:
+                signal.connect(self._on_pka_requested)
         self._refresh_tab_icons()
         follow_theme(self, self._refresh_tab_icons)
 
@@ -82,6 +86,15 @@ class MainWindow(QMainWindow):
         self.resize(1200, 800)
         self._build_menu()
         QTimer.singleShot(1200, self.check_for_updates_on_startup)
+
+    def _on_pka_requested(self, payload: dict) -> None:
+        """'Determine pKa with these data' from Spectroscopy or NMR: open them in Acid–base."""
+        for index in range(self._tabs.count()):
+            tab = self._tabs.widget(index)
+            if isinstance(tab, AcidBaseWorkspace):
+                self._tabs.setCurrentIndex(index)
+                tab.open_known_ph_data(**payload)
+                return
 
     def _refresh_tab_icons(self, _tokens=None) -> None:
         for index, name in enumerate(self._module_icons):

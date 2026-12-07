@@ -6,18 +6,21 @@ modules can later add their data to the *same* analysis ("Determine pKa with the
 * ``chemistry``  - the analyte's protonation ladder and its pKa (values and fit choices);
 * ``titrations`` - potentiometric titrations. Their pH (or potential) is the **observed**
   response: it is what the model must reproduce (``pH_role = "observed"``);
-* ``known_ph_measurements`` - spectroscopic or NMR measurements at pH values that were set or
+* ``known_ph_measurements`` - UV-Vis or NMR signals measured at pH values that were set or
   measured beforehand. There pH is a **known input** of each sample, not a fitted response
-  (``pH_role = "known_input"``). This iteration stores them; fitting them in the workspace
-  (and the joint fit with titrations) comes later;
+  (``pH_role = "known_input"``). Each is fitted on its own (the joint fit of several
+  techniques comes later): the pKa are shared by the signals included in the fit, and each
+  signal has its own limiting responses;
 * ``constants`` - the constants currently in use and where they come from: entered by the
   user, or fitted (from which measurement, when, with which quality).
 
-Nothing here computes chemistry: :meth:`AcidBaseProject.titration_run_config` translates a
-titration into the configuration the validated core runner (``run_acid_base_fit``) reads.
+Nothing here computes chemistry: :meth:`AcidBaseProject.titration_run_config` and
+:meth:`AcidBaseProject.known_ph_run_config` translate a measurement into the configuration the
+validated core runner (``run_acid_base_fit``) reads.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from dataclasses import asdict, dataclass, field
@@ -127,7 +130,11 @@ class Titration:
 
 @dataclass
 class KnownPHMeasurement:
-    """Signals recorded at known pH (UV-Vis or NMR). pH is an input, not a fitted response."""
+    """Signals recorded at known pH (UV-Vis or NMR). pH is an input, not a fitted response.
+
+    ``pH`` holds the acidity of each sample on the scale the user declared (``scale``: pH, pD
+    or pH*); it is passed to the core as is, so the constants come out on that same scale.
+    """
 
     name: str = ""
     technique: str = "uvvis"          # "uvvis" | "nmr"
@@ -138,6 +145,37 @@ class KnownPHMeasurement:
     channel_labels: list[str] = field(default_factory=list)
     source: str = ""                   # where it came from (file, module)
     origin_module: str = ""           # "Spectroscopy" / "NMR" when handed over
+    scale: str = "pH"                  # "pH" | "pD" | "pH*" (as declared; never converted)
+    source_path: str = ""
+    source_sheet: str = ""
+    layout: str = "samples_in_rows"    # or "channels_in_rows" (spectra in columns)
+    column_roles: dict[str, str] = field(default_factory=dict)   # file column -> role (assignment)
+    manual_pH: list[float | None] = field(default_factory=list)  # pH typed in the preview
+    sample_names: list[str] = field(default_factory=list)
+    channel_values: list[float | None] = field(default_factory=list)   # λ (nm) when known
+    fit_channels: list[bool] = field(default_factory=list)   # signals included in the fit
+    shown_channel: int = 0             # the signal drawn (a view choice, not a fit input)
+    included: list[bool] = field(default_factory=list)       # samples included in the fit
+
+    @property
+    def n_samples(self) -> int:
+        return len(self.pH)
+
+    @property
+    def n_channels(self) -> int:
+        return len(self.channel_labels)
+
+    def normalise(self) -> None:
+        n, m = self.n_samples, self.n_channels
+        self.included = (list(self.included) + [True] * n)[:n]
+        self.fit_channels = (list(self.fit_channels) + [True] * m)[:m]
+        self.channel_values = (list(self.channel_values) + [None] * m)[:m]
+        self.sample_names = (list(self.sample_names) + [str(i + 1) for i in range(len(self.sample_names), n)])[:n]
+        if not 0 <= self.shown_channel < max(m, 1):
+            self.shown_channel = 0
+
+    def fitted_indices(self) -> list[int]:
+        return [j for j, on in enumerate(self.fit_channels) if on]
 
 
 @dataclass
@@ -161,6 +199,8 @@ class ConstantsRecord:
     dof: int | None = None
     stability: str = ""
     other_parameters: dict[str, float] = field(default_factory=dict)   # fitted E0, slope, conc., ...
+    fingerprint: str = ""              # what was fitted (data, signals, equilibria); see fit_fingerprint
+    fitted_signals: list[str] = field(default_factory=list)
 
     def describe(self) -> str:
         if self.origin == "fitted":
@@ -172,7 +212,7 @@ class ConstantsRecord:
 @dataclass
 class AcidBaseProject:
     name: str = "Acid-base analysis"
-    mode: str = "titration"            # "titration" | "simulation"
+    mode: str = "titration"            # "titration" | "simulation" | "uvvis" | "nmr"
     chemistry: Chemistry = field(default_factory=Chemistry)
     medium: Medium = field(default_factory=Medium)
     titrations: list[Titration] = field(default_factory=list)
@@ -206,8 +246,64 @@ class AcidBaseProject:
             pH=[float(v) for v in pH], signal=rows, channel_labels=[str(c) for c in channel_labels],
             source=source, origin_module=origin_module,
         )
+        m.normalise()
         self.known_ph_measurements.append(m)
         return m
+
+    def known_ph(self, technique: str | None = None) -> KnownPHMeasurement | None:
+        """The measurement of the current UV-Vis or NMR analysis (one per project)."""
+        technique = technique or self.mode
+        return next((m for m in self.known_ph_measurements if m.technique == technique), None)
+
+    def known_ph_run_config(self, technique: str | None = None) -> dict[str, Any]:
+        """Core configuration for a UV-Vis or NMR measurement at known pH.
+
+        Only the samples and the signals included in the fit are sent; pH values go as declared
+        (pH, pD or pH*). pKa go to the core in its order, as for titrations.
+        """
+        m = self.known_ph(technique)
+        if m is None:
+            raise ValueError("No UV-Vis or NMR data in the project.")
+        m.normalise()
+        chem = self.chemistry
+        chem.normalise()
+        rows = [i for i, on in enumerate(m.included) if on]
+        cols = m.fitted_indices()
+        cfg: dict[str, Any] = {
+            "data_type": "nmr" if m.technique == "nmr" else "spectroscopy",
+            "known_pH": [float(m.pH[i]) for i in rows],
+            "signal_matrix": [[_nan(m.signal[i][j]) for j in cols] for i in rows],
+            "channel_labels": [m.channel_labels[j] for j in cols],
+            "acidity_scale": m.scale,
+            "temperature": self.medium.temperature_k,
+            "component_name": chem.name,
+            "base_charge": int(chem.base_charge),
+            "pka_initial": steps_to_core(chem.pka_steps),
+            "pka_fit_mask": list(reversed(chem.fit_steps)),
+            "pka_bounds": [{"min": float(b[0]), "max": float(b[1])} for b in reversed(chem.bounds_steps)],
+            "pkw": float(self.medium.pkw),
+        }
+        values = [m.channel_values[j] for j in cols]
+        if m.technique != "nmr" and values and all(v is not None for v in values):
+            cfg["channel_values"] = [float(v) for v in values]
+        return cfg
+
+    def fit_fingerprint(self, technique: str | None = None) -> str:
+        """Digest of what a UV-Vis/NMR fit depends on: data, samples and signals included,
+        equilibria and fit choices. A different fingerprint marks a fit as out of date; the
+        signal shown and the plot view are not part of it."""
+        m = self.known_ph(technique)
+        if m is None:
+            return ""
+        m.normalise()
+        c = self.chemistry
+        payload = {
+            "pH": m.pH, "signal": m.signal, "scale": m.scale, "included": m.included,
+            "fit_channels": m.fit_channels, "name": c.name, "charge": c.base_charge,
+            "start": c.pka_steps, "fit": c.fit_steps, "bounds": c.bounds_steps,
+        }
+        text = json.dumps(_finite(payload), sort_keys=True, default=str)
+        return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
     # ---- core configuration -----------------------------------------------------------
     def titration_run_config(self, index: int = 0) -> dict[str, Any]:
@@ -267,7 +363,7 @@ class AcidBaseProject:
     def save(self, path: str | Path) -> None:
         data = self.to_dict()
         base = Path(path).resolve().parent
-        for t in data["titrations"]:
+        for t in data["titrations"] + data["known_ph_measurements"]:
             if t.get("source_path"):
                 try:
                     t["source_path_relative"] = str(Path(t["source_path"]).resolve().relative_to(base))
@@ -293,8 +389,7 @@ class AcidBaseProject:
             chemistry=chem,
             medium=Medium(**_known(Medium, data.get("medium") or {})),
             titrations=titrations,
-            known_ph_measurements=[KnownPHMeasurement(**_known(KnownPHMeasurement, m))
-                                   for m in data.get("known_ph_measurements") or []],
+            known_ph_measurements=[_measurement(m) for m in data.get("known_ph_measurements") or []],
             simulation=Simulation(**_known(Simulation, data.get("simulation") or {})),
             constants=ConstantsRecord(**_known(ConstantsRecord, const)) if isinstance(const, dict) else None,
         )
@@ -304,7 +399,8 @@ class AcidBaseProject:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         project = cls.from_dict(data)
         base = Path(path).resolve().parent
-        for t, raw in zip(project.titrations, data.get("titrations") or []):
+        for t, raw in [*zip(project.titrations, data.get("titrations") or []),
+                       *zip(project.known_ph_measurements, data.get("known_ph_measurements") or [])]:
             rel = raw.get("source_path_relative")
             if rel and not Path(t.source_path).is_file() and (base / rel).is_file():
                 t.source_path = str(base / rel)
@@ -421,6 +517,22 @@ def from_legacy_config(cfg: dict[str, Any]) -> AcidBaseProject | None:
 def _known(cls, data: dict[str, Any]) -> dict[str, Any]:
     names = set(cls.__dataclass_fields__)
     return {k: v for k, v in dict(data).items() if k in names and k != "calibration"}
+
+
+def _measurement(data: dict[str, Any]) -> KnownPHMeasurement:
+    m = KnownPHMeasurement(**_known(KnownPHMeasurement, data))
+    m.pH = [_nan(v) for v in m.pH]                       # JSON null (missing) -> NaN
+    m.signal = [[_nan(v) for v in row] for row in m.signal]
+    m.normalise()
+    return m
+
+
+def _nan(value) -> float:
+    """A float, with JSON null (a missing value) as NaN."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float("nan")
 
 
 def _num(value) -> float | None:

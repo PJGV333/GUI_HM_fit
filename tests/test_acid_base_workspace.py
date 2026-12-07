@@ -190,12 +190,13 @@ def _load(ws, tmp_path, vols, y, col="pH"):
     return path
 
 
-def test_start_page_offers_the_two_journeys(ws):
+def test_start_page_offers_the_four_journeys(ws):
     assert ws.stack.currentIndex() == 0
     text = ws.lbl_classic.text()
-    assert "Classic acid-base editor" in text and "UV-Vis or NMR" in text
+    assert "classic acid-base editor" in text and "multicomponent" in text
     assert "later" not in text.lower() and "will" not in text.lower()
-    assert ws.btn_start_titration.text() and ws.btn_start_simulation.text()
+    for b in (ws.btn_start_titration, ws.btn_start_uvvis, ws.btn_start_nmr, ws.btn_start_simulation):
+        assert b.text()
     ws.btn_start_titration.click()
     assert ws.project.mode == "titration" and ws.stack.currentIndex() == 1
     assert ws.banner.isVisible() and "import the titration" in ws.banner.lbl_message.text()

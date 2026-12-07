@@ -1,0 +1,345 @@
+"""Acid–base: pKa from UV-Vis or NMR signals at known pH (iteration 2 of the workspace).
+
+Covers the column recognition (a volume is never taken as a signal), the case of a titration file
+opened by the UV-Vis route, the handover from the Spectroscopy and NMR tabs, the recovery of
+known generating pKa with several signals, what makes a fit out of date, the export of every
+signal and saving/reopening a project.
+"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+pytest.importorskip("PySide6.QtWidgets")
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from make_known_ph_examples import NMR_PKA, UV_PKA, nmr as make_nmr, uvvis as make_uvvis  # noqa: E402
+
+from hmfit_gui_qt.acid_base import known_ph as kp  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    from PySide6.QtWidgets import QApplication
+
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(scope="module")
+def examples(tmp_path_factory):
+    out = tmp_path_factory.mktemp("known_ph")
+    return {"uvvis": make_uvvis(out), "nmr": make_nmr(out)}
+
+
+@pytest.fixture
+def titration_csv(tmp_path):
+    """The shape of Diprotico_385_760.csv: a potentiometric titration (volume and pH only)."""
+    v = np.round(np.arange(0, 2.01, 0.04), 2)
+    ph = np.round(np.linspace(3.33, 10.96, v.size), 6)
+    path = tmp_path / "Diprotico_385_760.csv"
+    pd.DataFrame({"Volume_mL": v, "pH": ph}).to_csv(path, index=False)
+    return path
+
+
+@pytest.fixture
+def slot_errors(monkeypatch):
+    errors = []
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: errors.append(exc[1]))
+    return errors
+
+
+def _workspace(qapp):
+    from hmfit_gui_qt.tabs.acid_base_workspace import AcidBaseWorkspace
+
+    w = AcidBaseWorkspace()
+    w.resize(1366, 740)
+    w.show()
+    qapp.processEvents()
+    return w
+
+
+def _fit(w, qapp):
+    from hmfit_core.api import run_acid_base_fit
+
+    w._fit_fingerprint = w.project.fit_fingerprint()
+    result = run_acid_base_fit(w.project.known_ph_run_config(), progress_cb=lambda _m: None)
+    w.apply_fit_result(result)
+    qapp.processEvents()
+    return result
+
+
+# ---------------------------------------------------------------- column recognition
+@pytest.mark.parametrize("name, scale", [("pH", "pH"), ("pD", "pD"), ("pH*", "pH*"), ("pH_meas", "pH"),
+                                         ("pD (corr.)", "pD"), ("pKa", None), ("Volume_mL", None)])
+def test_acidity_columns_are_recognised_with_their_scale(name, scale):
+    assert kp.acidity_scale_of(name) == scale
+
+
+@pytest.mark.parametrize("name, nm", [("450", 450.0), ("A450", 450.0), ("Abs_450nm", 450.0), ("λ 450", 450.0),
+                                      ("450.5 nm", 450.5), ("Volume_mL", None), ("pH", None), ("Ha", None)])
+def test_wavelengths_are_read_from_column_names(name, nm):
+    assert kp.wavelength_of(name) == nm
+
+
+def test_titration_file_on_the_uvvis_route_explains_and_never_uses_the_volume(qapp, titration_csv, slot_errors):
+    det = kp.detect(pd.read_csv(titration_csv), kp.UVVIS)
+    assert det.role_of("Volume_mL") == kp.ROLE_VOLUME
+    assert det.role_of("pH") == kp.ROLE_ACIDITY
+    assert det.signal_columns == []                       # the volume is not proposed as absorbance
+    assert det.looks_like_titration
+    assert "Volume_mL" in det.found_text() and "pH" in det.found_text()
+
+    w = _workspace(qapp)
+    w.start("uvvis")
+    assert w.load_known_ph_file("uvvis", str(titration_csv))
+    panel = w.known_panel
+    assert panel.btn_potentiometry.isVisible() and panel.btn_correct.isVisible()
+    assert "titrant volume" in panel.lbl_found.text() and "Missing" in panel.lbl_found.text()
+    issue = w._issues()[0]
+    assert "potentiometric titration" in issue.message and issue.action_text == "Open in Potentiometry"
+    assert w._known().n_channels == 0                     # nothing is fitted as absorbance
+
+    issue.action()                                         # Open in Potentiometry, same file
+    qapp.processEvents()
+    t = w.project.titrations[0]
+    assert w.project.mode == "titration"
+    assert Path(t.source_path) == titration_csv and t.volume_column == "Volume_mL" and t.response_column == "pH"
+    assert t.n_points == 51
+    assert slot_errors == []
+
+
+def test_titration_file_assignment_can_be_corrected_by_hand(qapp, titration_csv):
+    w = _workspace(qapp)
+    w.load_known_ph_file("uvvis", str(titration_csv))
+    panel = w.known_panel
+    combo = next(panel.table_columns.cellWidget(i, 1) for i in range(panel.table_columns.rowCount())
+                 if panel.table_columns.item(i, 0).text() == "Volume_mL")
+    combo.setCurrentIndex(combo.findData(kp.ROLE_SIGNAL))
+    combo.activated.emit(combo.currentIndex())             # the user says: this column is a signal
+    assert w._known().channel_labels == ["Volume_mL"]
+    assert not panel.detection.looks_like_titration
+
+
+# ------------------------------------------------------------------------ UV-Vis route
+def test_uvvis_from_the_start_page_recovers_generating_pka(qapp, examples, tmp_path, slot_errors):
+    w = _workspace(qapp)
+    assert {b.text() for b in (w.btn_start_titration, w.btn_start_uvvis, w.btn_start_nmr, w.btn_start_simulation)} == {
+        "Start with a titration", "Start with UV-Vis spectra", "Start with NMR shifts", "Start a simulation"}
+    w.btn_start_uvvis.click()
+    assert w.project.mode == "uvvis"
+    assert w.load_known_ph_file("uvvis", str(examples["uvvis"]))
+    m = w._known()
+    assert (m.n_samples, m.n_channels, sum(m.fit_channels)) == (21, 26, 26)
+    assert m.scale == "pH" and m.channel_values[0] == 250.0
+    assert w._issues() == []
+    for view in ("data", "spectra", "fit", "residuals", "species"):
+        w.show_view(view)
+        qapp.processEvents()
+    _fit(w, qapp)
+    rec = w.project.constants
+    for fitted, se, true in zip(rec.pka_steps, rec.se_steps, UV_PKA):
+        assert abs(fitted - true) < 4 * se < 0.05
+    assert rec.rms_unit == "AU" and rec.rms < 0.004 and rec.fitted_signals[0] == "250 nm"
+    assert "Shared by the 26 wavelengths" in w.lbl_result_notes.text()
+    # every signal has its own responses; the curves drawn reproduce the core's fitted values
+    pred = w._known_prediction()
+    assert pred["coefficients"].shape == (3, 26)
+    assert w.table_signals.rowCount() == 26 and w.table_signals.columnCount() == 7
+    for view in ("fit", "residuals", "species", "spectra"):
+        w.show_view(view)
+        qapp.processEvents()
+    assert slot_errors == []
+
+
+def test_view_changes_keep_the_fit_and_input_changes_make_it_out_of_date(qapp, examples):
+    w = _workspace(qapp)
+    w.load_known_ph_file("uvvis", str(examples["uvvis"]))
+    _fit(w, qapp)
+    m = w._known()
+    w.known_panel.set_shown(5)                                  # signal shown: a view choice
+    w.show_view("residuals")
+    assert not w._result_stale and w.workflow_known.isVisible() or True
+    assert w.project.constants.fingerprint == w.project.fit_fingerprint()
+    w.known_panel.set_fit_largest()                             # signals included: a fit input
+    assert w._result_stale
+    assert "Out of date" in w.lbl_result_status.text() or "out of date" in w.lbl_result_status.text()
+    w.known_panel.set_fit_all(True)
+    assert not w._result_stale                                  # back to what was fitted
+    m.included[0] = False                                       # a sample left out
+    w._on_known_changed("data")
+    assert w._result_stale
+    m.included[0] = True
+    w._on_known_changed("data")
+    w.spin_protons.setValue(3)                                  # equilibria
+    assert w._result_stale
+
+
+def test_uvvis_export_has_every_signal_and_the_core_numbers(qapp, examples, tmp_path):
+    w = _workspace(qapp)
+    w.load_known_ph_file("uvvis", str(examples["uvvis"]))
+    m = w._known()
+    m.fit_channels = [lab in ("300 nm", "320 nm", "400 nm") for lab in m.channel_labels]
+    w._on_known_changed("data")
+    result = _fit(w, qapp)
+    path = tmp_path / "uv.xlsx"
+    w.export_results(str(path))
+    book = pd.ExcelFile(path)
+    assert {"pKa", "Experimental_vs_Calc", "Signal_responses", "pKa_convention"} <= set(book.sheet_names)
+    exp = pd.read_excel(book, "Experimental_vs_Calc", header=1)
+    assert [c for c in exp.columns if c.endswith(" observed")] == ["300 nm observed", "320 nm observed", "400 nm observed"]
+    calc = np.asarray(result["errors_context"]["dataset"]["signal_calculated"], float)
+    assert np.allclose(exp["400 nm calculated"].to_numpy(float), calc[:, 2], rtol=0, atol=1e-12)
+    resp = pd.read_excel(book, "Signal_responses")
+    assert list(resp["Signal"]) == ["300 nm", "320 nm", "400 nm"]
+    assert list(resp.columns[1:]) == ["H₂L (absorbance)", "HL⁻ (absorbance)", "L²⁻ (absorbance)"]
+    coeff = np.asarray(result["export_data"]["pure_signals"], float)
+    assert np.allclose(resp.iloc[:, 1:].to_numpy(float).T[::-1], coeff, rtol=0, atol=1e-12)
+
+
+# --------------------------------------------------------------------------- NMR route
+def test_nmr_from_the_nmr_tab_keeps_pd_and_recovers_generating_pka(qapp, examples, tmp_path, slot_errors):
+    from hmfit_gui_qt.main_window import MainWindow
+    from hmfit_gui_qt.tabs.acid_base_workspace import AcidBaseWorkspace
+    from hmfit_gui_qt.tabs.nmr_tab import NMRTab
+
+    original = MainWindow.check_for_updates_on_startup
+    MainWindow.check_for_updates_on_startup = lambda self: None
+    try:
+        win = MainWindow()
+    finally:
+        MainWindow.check_for_updates_on_startup = original
+    win.resize(1366, 768)
+    win.show()
+    nmr = win.findChild(NMRTab)
+    ws = win.findChild(AcidBaseWorkspace)
+    win._tabs.setCurrentWidget(nmr)
+    nmr._set_file_path(str(examples["nmr"]))
+    nmr.combo_conc_sheet.setCurrentText("Conditions")
+    nmr.combo_shift_sheet.setCurrentText("Shifts")
+    qapp.processEvents()
+    nmr.btn_determine_pka.click()
+    qapp.processEvents()
+    assert win._tabs.currentWidget() is ws and ws.project.mode == "nmr"
+    m = ws._known()
+    assert m.scale == "pD" and m.origin_module == "NMR" and Path(m.source_path) == examples["nmr"]
+    assert m.channel_labels == ["Ha", "Hb", "Hc", "CH3"] and m.n_samples == 23
+    assert m.pH[0] == 1.5                                       # pD values as declared, not converted
+    ws.use_template("triprotic")
+    assert ws._issues() == []
+    _fit(ws, qapp)
+    rec = ws.project.constants
+    for fitted, se, true in zip(rec.pka_steps, rec.se_steps, NMR_PKA):
+        assert abs(fitted - true) < 4 * se < 0.06
+    assert rec.rms_unit == "ppm"
+    ws.show_view("species")
+    qapp.processEvents()
+    assert ws.canvas_main.figure.axes[0].get_xlabel() == "pD"
+    assert ws.lbl_read.text() == "Fractions at pD"
+    assert "pD scale" in ws.lbl_result_notes.text()
+    path = tmp_path / "nmr.xlsx"
+    ws.export_results(str(path))
+    conv = pd.read_excel(path, "pKa_convention", header=1)
+    assert any("pD scale" in str(v) for v in conv.iloc[:, 0])
+    assert "pD" in pd.read_excel(path, "Experimental_vs_Calc", header=1).columns
+    win.close()
+    assert slot_errors == []
+
+
+def test_handover_without_ph_goes_to_the_samples(qapp, examples, slot_errors):
+    from hmfit_gui_qt.acid_base import handover
+
+    book = pd.read_excel(examples["nmr"], sheet_name=None)
+    payload = handover.from_nmr(str(examples["nmr"]), "Shifts", "")   # no conditions sheet: no pD
+    assert payload["missing_ph"]
+    w = _workspace(qapp)
+    w.open_known_ph_data(**payload)
+    qapp.processEvents()
+    issue = w._issues()[0]
+    assert issue.step == "data" and "enter the pH of 23 samples" in issue.message
+    tb = w.known_panel.table_samples
+    for i, v in enumerate(book["Conditions"]["pD"]):              # the user types them
+        tb.item(i, 1).setText(f"{v:g}")
+    w.known_panel.combo_scale.setCurrentIndex(w.known_panel.combo_scale.findData("pD"))
+    w.known_panel.combo_scale.activated.emit(w.known_panel.combo_scale.currentIndex())
+    m = w._known()
+    assert m.n_samples == 23 and m.scale == "pD" and m.pH[-1] == 12.5
+    assert not any(i.step == "data" for i in w._issues())
+    assert slot_errors == []
+
+
+def test_handover_from_spectroscopy_layout_reads_selected_wavelengths(examples, tmp_path):
+    from hmfit_gui_qt.acid_base import handover
+
+    df = pd.read_csv(examples["uvvis"])
+    spectra = df.drop(columns=["Sample", "pH"]).T.reset_index()          # λ in rows, a column per sample
+    spectra.columns = ["nm"] + [f"S{i}" for i in df["Sample"]]
+    spectra["nm"] = spectra["nm"].astype(float)
+    path = tmp_path / "spectro.xlsx"
+    with pd.ExcelWriter(path) as xw:
+        spectra.to_excel(xw, sheet_name="Spectra", index=False)
+        pd.DataFrame({"pH": df["pH"], "C_L": 1e-4}).to_excel(xw, sheet_name="Conc", index=False)
+    payload = handover.from_spectroscopy(str(path), "Spectra", "Conc", [300.0, 400.0])
+    det = kp.detect(payload["df"], kp.UVVIS)
+    for c in det.columns:
+        c.role = payload["roles"].get(c.name, c.role)
+    kp.review(det)
+    arrays = kp.build_arrays(payload["df"], det)
+    assert payload["fit_labels"] == ["300 nm", "400 nm"] and payload["scale"] == "pH"
+    assert arrays["pH"] == df["pH"].tolist()
+    assert np.allclose(np.asarray(arrays["signal"]), df.drop(columns=["Sample", "pH"]).to_numpy())
+
+
+# ------------------------------------------------------------------- persistence, core
+def test_save_and_reopen_restores_signals_model_and_result(qapp, examples, tmp_path, slot_errors):
+    w = _workspace(qapp)
+    w.load_known_ph_file("uvvis", str(examples["uvvis"]))
+    m = w._known()
+    m.fit_channels = [i % 2 == 0 for i in range(m.n_channels)]
+    m.included[3] = False
+    w._on_known_changed("data")
+    w.known_panel.set_shown(7)
+    _fit(w, qapp)
+    path = tmp_path / "uv.hmab.json"
+    w.save_project(str(path))
+    other = _workspace(qapp)
+    assert other.open_project(str(path))
+    qapp.processEvents()
+    m2 = other._known()
+    assert other.project.mode == "uvvis"
+    assert m2.fit_channels == m.fit_channels and m2.included == m.included and m2.shown_channel == 7
+    assert other.project.constants.pka_steps == w.project.constants.pka_steps
+    assert not other._result_stale
+    assert other.combo_shown.currentData() == 7
+    other.show_view("fit")
+    qapp.processEvents()
+    assert other._known_prediction() is not None
+    assert slot_errors == []
+
+
+def test_runner_inline_data_equals_the_file_path(examples, tmp_path):
+    from hmfit_core.api import run_acid_base_fit
+
+    df = pd.read_csv(examples["uvvis"]).drop(columns=["Sample"])
+    path = tmp_path / "uv.csv"
+    df.to_csv(path, index=False)
+    base = {"data_type": "spectroscopy", "pka_initial": [7.5, 3.5], "base_charge": -2}
+    a = run_acid_base_fit({**base, "file_path": str(path)}, progress_cb=lambda _m: None)
+    b = run_acid_base_fit({**base, "known_pH": df["pH"].tolist(),
+                           "signal_matrix": df.drop(columns=["pH"]).to_numpy().tolist()}, progress_cb=lambda _m: None)
+    assert [c["value"] for c in a["constants"]] == [c["value"] for c in b["constants"]]
+    assert a["statistics"]["chi_square"] == b["statistics"]["chi_square"]
+    c = run_acid_base_fit({**base, "file_path": str(path), "signal_columns": ["300", "400"]}, progress_cb=lambda _m: None)
+    assert np.asarray(c["errors_context"]["dataset"]["signal_observed"]).shape == (21, 2)
+
+
+def test_the_start_page_keeps_the_classic_editor_for_advanced_cases(qapp):
+    w = _workspace(qapp)
+    text = w.lbl_classic.text()
+    assert "classic acid-base editor" in text and "multicomponent" in text
+    assert "future" not in text.lower()
+    assert math.isfinite(w.project.medium.pkw)

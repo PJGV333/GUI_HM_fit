@@ -201,7 +201,141 @@ def to_response(pH: np.ndarray, unit: str, e0: float | None, slope: float | None
     return electrode_emf_from_pH(np.asarray(pH, float), electrode_e0=e0, electrode_slope=slope)
 
 
+@dataclass
+class SignalView:
+    """One signal (a wavelength or a resonance) against the known pH of the samples."""
+    pH: np.ndarray
+    observed: np.ndarray
+    label: str                                   # "450 nm" / "Ha"
+    y_label: str                                 # "Absorbance" / "δ (ppm)"
+    x_label: str = "pH"                          # "pH", "pD" or "pH*"
+    included: np.ndarray | None = None
+    in_fit: bool = True
+    model_x: np.ndarray | None = None
+    model_y: np.ndarray | None = None
+    residuals: np.ndarray | None = None          # observed − model at the samples
+    model_label: str = "Fit"
+    pka_steps: list[float] = field(default_factory=list)
+    pka_labels: list[str] = field(default_factory=list)
+    others: list[tuple[str, np.ndarray, np.ndarray]] = field(default_factory=list)   # (label, x, y) context
+
+
+def _pka_marks(ax, tokens, steps, names, xmin, xmax) -> None:
+    for i, value in enumerate(steps):
+        if np.isfinite(value) and xmin <= value <= xmax:
+            ax.axvline(value, color=tokens.plot_spine, linewidth=0.8, linestyle=(0, (1.5, 2.5)), zorder=1)
+            tag = f"{names[i]} {value:.2f}" if i < len(names) else f"{value:.2f}"
+            ax.text(value, 1.015, tag, ha="center", va="bottom", fontsize=8, color=tokens.plot_text,
+                    transform=ax.get_xaxis_transform(), clip_on=False)
+
+
+def draw_signal(figure, tokens, view: SignalView, *, show_model: bool = True) -> None:
+    figure.clear()
+    style_figure(figure, tokens)
+    ax = figure.add_subplot(111)
+    style_axes(ax, tokens)
+    color = SERIES_COLORS[0]
+    x = np.asarray(view.pH, float)
+    y = np.asarray(view.observed, float)
+    inc = np.ones(x.shape, bool) if view.included is None else np.asarray(view.included, bool)
+    for k, (_lab, ox, oy) in enumerate(view.others):
+        ax.plot(ox, oy, marker="o", linestyle="None", markersize=2.5, alpha=0.35,
+                color=mix(tokens.plot_spine, tokens.plot_axes_bg, 0.35), zorder=1)
+    ax.plot(x[inc], y[inc], marker="o", **observed_style(color, tokens))
+    if (~inc).any():
+        ax.plot(x[~inc], y[~inc], marker="x", linestyle="None", color=tokens.plot_spine, markersize=5, zorder=2)
+    handles, labels = [], []
+    if show_model and view.model_x is not None and view.model_y is not None:
+        ax.plot(view.model_x, view.model_y, **fit_style(color, tokens))
+        handles, labels = key_handles(tokens)
+        labels[-1] = view.model_label
+    else:
+        handles = [Line2D([], [], marker="o", **observed_style(tokens.plot_spine, tokens))]
+        labels = ["Observed"]
+    if (~inc).any():
+        handles.append(Line2D([], [], marker="x", linestyle="None", color=tokens.plot_spine))
+        labels.append("Not used")
+    if view.others:
+        handles.append(Line2D([], [], marker="o", linestyle="None", markersize=3, alpha=0.5,
+                              color=mix(tokens.plot_spine, tokens.plot_axes_bg, 0.35)))
+        labels.append("Other signals in the fit")
+    if show_model and view.pka_steps:
+        _pka_marks(ax, tokens, view.pka_steps, view.pka_labels, float(np.nanmin(x)), float(np.nanmax(x)))
+    style_legend(ax.legend(handles, labels, loc="best", fontsize=9, handlelength=2.6), tokens)
+    state = "" if view.in_fit else " (not in the fit)"
+    ax.set_title(f"{view.y_label.split(' (')[0]} at {view.label}{state} vs {view.x_label}", fontsize=11,
+                 pad=16 if show_model and view.pka_steps else 6)
+    ax.set_xlabel(view.x_label)
+    ax.set_ylabel(view.y_label)
+    style_grid(ax, tokens)
+    figure.tight_layout(pad=1.2)
+
+
+def draw_signal_residuals(figure, tokens, view: SignalView, unit: str = "") -> None:
+    figure.clear()
+    style_figure(figure, tokens)
+    ax = figure.add_subplot(111)
+    style_axes(ax, tokens)
+    ax.axhline(0.0, color=tokens.plot_spine, linewidth=0.9, zorder=1)
+    if view.residuals is not None:
+        x = np.asarray(view.pH, float)
+        r = np.asarray(view.residuals, float)
+        inc = np.ones(x.shape, bool) if view.included is None else np.asarray(view.included, bool)
+        ax.plot(x[inc], r[inc], marker="o", **observed_style(SERIES_COLORS[0], tokens))
+        fin = r[inc][np.isfinite(r[inc])]
+        if fin.size:
+            rms = float(np.sqrt(np.mean(fin ** 2)))
+            ax.text(0.99, 0.97, f"RMS {rms:.3g}{(' ' + unit) if unit else ''} · {fin.size} samples",
+                    transform=ax.transAxes, ha="right", va="top", fontsize=9, color=tokens.plot_text)
+    _finish(ax, tokens, f"Residuals at {view.label} (observed − model)", view.x_label,
+            f"Residual{(' (' + unit + ')') if unit else ''}")
+    figure.tight_layout(pad=1.2)
+
+
+def draw_spectra(figure, tokens, wavelengths: np.ndarray, spectra: np.ndarray, pH: np.ndarray, *,
+                 x_label: str = "pH", shown: float | None = None, fitted_mask: np.ndarray | None = None) -> None:
+    """Absorbance against wavelength, one trace per sample coloured by its pH (measured
+    points joined by a thin line), the wavelength shown marked."""
+    import matplotlib as mpl
+
+    figure.clear()
+    style_figure(figure, tokens)
+    ax = figure.add_subplot(111)
+    style_axes(ax, tokens)
+    wl = np.asarray(wavelengths, float)
+    order = np.argsort(wl)
+    A = np.asarray(spectra, float)
+    ph = np.asarray(pH, float)
+    norm = mpl.colors.Normalize(vmin=float(np.nanmin(ph)), vmax=float(np.nanmax(ph)))
+    cmap = mpl.colormaps["viridis"]
+    # the darkest end of viridis disappears on a dark background: use 12–100 % of the map
+    cmap = mpl.colors.ListedColormap(cmap(np.linspace(0.12, 1.0, 256)))
+    for i in np.argsort(ph):
+        ax.plot(wl[order], A[i, order], color=cmap(norm(ph[i])), linewidth=0.9, marker="o", markersize=2.2,
+                zorder=2)
+    if fitted_mask is not None and np.asarray(fitted_mask, bool).size == wl.size:
+        fm = np.asarray(fitted_mask, bool)
+        ax.plot(wl[fm], np.full(int(fm.sum()), 0.0), linestyle="None", marker="|", markersize=7,
+                color=tokens.accent, transform=ax.get_xaxis_transform(), clip_on=False, zorder=4)
+    if shown is not None and np.isfinite(shown):
+        ax.axvline(shown, color=tokens.accent, linewidth=1.1, zorder=3)
+        ax.text(shown, 1.015, f"shown {shown:g} nm", ha="center", va="bottom", fontsize=8,
+                color=tokens.accent, transform=ax.get_xaxis_transform(), clip_on=False)
+    sm = mpl.cm.ScalarMappable(norm=norm, cmap=cmap)
+    cb = figure.colorbar(sm, ax=ax, pad=0.015)
+    cb.set_label(x_label, color=tokens.plot_text)
+    cb.ax.tick_params(colors=tokens.plot_text, labelsize=8)
+    cb.outline.set_edgecolor(tokens.plot_spine)
+    ax.set_title("Spectra of the samples" + (" · ticks: wavelengths in the fit" if fitted_mask is not None else ""),
+                 fontsize=11, pad=16)
+    ax.set_xlabel("Wavelength (nm)")
+    ax.set_ylabel("Absorbance")
+    style_grid(ax, tokens)
+    figure.tight_layout(pad=1.2)
+
+
 __all__ = [
     "TitrationView", "DistributionView", "draw_titration", "draw_residuals", "draw_distribution",
-    "draw_distribution_vs_volume", "model_curve", "to_response",
+    "draw_distribution_vs_volume", "model_curve", "to_response", "SignalView", "draw_signal",
+    "draw_signal_residuals", "draw_spectra",
 ]

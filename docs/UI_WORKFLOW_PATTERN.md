@@ -111,7 +111,7 @@ RMN medidas a pH conocido, de titulaciones potenciométricas y de sistemas con v
   pKa corresponde a una etapa de protonación. Como detalle técnico se conserva la correspondencia
   con el núcleo, que guarda log βₙ (L + n H⁺ ⇌ HₙL) y numera pKaₙ = log βₙ − log βₙ₋₁ desde L:
   pKa₁ = pKa2 del núcleo = log β₂ − log β₁; pKa₂ = pKa1 del núcleo = log β₁. La tabla pKa del
-  libro de resultados añade las columnas `Core parameter` y `Cumulative constant`, y la hoja
+  libro de resultados añade las columnas `Core parameter` y `pKa from cumulative constants`, y la hoja
   `pKa_convention` recoge la correspondencia. Los números no cambian: solo cambian etiquetas y
   orden (`hmfit_gui_qt/acid_base/report.py`). Los proyectos guardados no contienen nombres de
   constantes y se abren igual (prueba con un proyecto de b8b8876).
@@ -139,6 +139,52 @@ RMN medidas a pH conocido, de titulaciones potenciométricas y de sistemas con v
   previsto para «Determine pKa with these data» desde Spectroscopy y NMR. Las configuraciones
   del editor clásico de potenciometría se abren como proyecto; las demás van al editor clásico.
 
+## Ácido–base · pKa por UV-Vis y RMN a pH conocido (iteración 2)
+
+La página inicial ofrece cuatro acciones, cada una descrita por lo que el usuario tiene: titular
+potenciométricamente, **Determine pKa by UV-Vis** («I have absorbance spectra measured at
+different pH»), **Determine pKa by NMR** («I have chemical shifts measured at different pH (or
+pD)») y simular con pKa conocidos. El editor clásico queda para los análisis avanzados y
+multicomponente (varios analitos o componentes, especies a medida, componentes a concentración
+fija). Spectroscopy y NMR tienen «Determine pKa with these data», que abre el mismo flujo con el
+archivo, las hojas, los canales seleccionados y sus unidades
+(`hmfit_gui_qt/acid_base/handover.py`); el pH (o pD) de las muestras se busca en la hoja de
+concentraciones y, si falta, el flujo se abre en Samples para teclearlo.
+
+| Modo | Etapas | Pide |
+|---|---|---|
+| UV-Vis / RMN | Data and signals › Equilibria › Parameters › Fit and results | una tabla con el pH (pD, pH*) de cada muestra y una columna por longitud de onda (absorbancia) o resonancia (δ, ppm); también espectros en columnas (λ en la primera) |
+
+- **El pH es una entrada conocida** de cada muestra (`pH_role = "known_input"`), en la escala
+  declarada. Con pD los pKa salen en la escala pD (en D₂O) y no se convierten; la interfaz, los
+  ejes, la tabla y el libro de resultados lo dicen.
+- **Importación guiada** (`hmfit_gui_qt/acid_base/known_ph.py`): se reconoce cada columna por su
+  nombre (pH/pD/pH*, volumen, número de muestra, condiciones, longitud de onda) y se explica qué
+  se encontró. **Un volumen nunca se propone como señal.** Si el archivo tiene volumen y pH sin
+  señal, se ofrece «Open in Potentiometry» con el mismo archivo o corregir la asignación. La
+  asignación y las muestras (pH editable, uso) son una vista previa editable, y los datos se
+  dibujan en cuanto la asignación es válida.
+- **Qué se comparte y qué es propio.** Los pKa son comunes a todas las señales incluidas. Cada
+  longitud de onda o resonancia tiene su respuesta de cada especie, que el núcleo resuelve por
+  mínimos cuadrados lineales en cada paso; no son valores iniciales. Parameters lo explica y la
+  pestaña Signals da esas respuestas y el RMS de cada señal tras el ajuste.
+- **Señales incluidas frente a señal mostrada.** La lista de Data and signals decide qué entra en
+  el ajuste; «Signal shown» (o un clic en la lista o en Signals) solo cambia lo que se dibuja.
+  Cambiar de vista o de señal mostrada conserva el ajuste. Cambiar los datos, las muestras
+  usadas, las señales incluidas o los equilibrios lo marca como desactualizado: el registro
+  guarda una huella de esas entradas (`fit_fingerprint`), también al guardar y reabrir.
+- **Resultados.** Señal mostrada frente a pH/pD (marcadores; predicción en línea fina
+  discontinua), residuos de esa señal, espectros de las muestras coloreados por pH (UV-Vis),
+  pKa ± SE con IC 95 % y especies con el intervalo medido sombreado. Las curvas se recalculan
+  con el núcleo a partir de los pKa ajustados (`predict_*_acid_base`); tras cada ajuste se
+  comprueba que reproducen los valores calculados del núcleo. El libro añade todas las señales
+  en `Experimental_vs_Calc` y la hoja `Signal_responses`.
+- **Núcleo.** `run_acid_base` acepta los datos asignados (`known_pH`, `signal_matrix`,
+  `channel_labels`) o columnas concretas del archivo (`ph_column`, `signal_columns`); sin esas
+  claves, lee el archivo como antes. El ajuste no cambia: con los mismos datos, el resultado es
+  idéntico bit a bit (prueba).
+- El ajuste conjunto de varias técnicas queda para una fase posterior.
+
 ### Extensiones del modelo matemático (propuesta, no implementadas)
 
 Estas capacidades requieren cambiar el núcleo y quedan fuera de esta iteración de interfaz:
@@ -162,3 +208,9 @@ recorridos (primera vez y configuración completa) en ambos temas y deja captura
 `tools/demo_acid_base_walkthrough.py --out <carpeta>` hace lo mismo para Ácido–base:
 titulación diprótica sintética (pKa 3.85 / 7.60) de la importación a guardar y reabrir el
 ajuste, con la comparación de pKa recuperados, y simulación desde un proyecto vacío.
+
+`tools/demo_known_ph_walkthrough.py --out <carpeta> [--titration-csv archivo]` recorre UV-Vis
+desde Ácido–base (con un archivo de titulación abierto por error, que se lleva a
+Potenciometría) y RMN desde su pestaña con los datos abiertos, y compara los pKa generadores
+y recuperados. Los datos sintéticos salen de `tools/make_known_ph_examples.py`
+(`examples/acid_base/`).

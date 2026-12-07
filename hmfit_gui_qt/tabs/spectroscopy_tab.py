@@ -7,7 +7,7 @@ import numpy as np
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QThread, QTimer, Qt, Slot
+from PySide6.QtCore import QThread, QTimer, Qt, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -90,6 +90,7 @@ def _axis_range_text(axis_values: list[float]) -> str:
 
 class SpectroscopyTab(QWidget):
     _MIN_CHANNELS_FOR_EFA = 10
+    pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -166,6 +167,11 @@ class SpectroscopyTab(QWidget):
         self.lbl_file_status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         file_row.addWidget(self.lbl_file_status, 1)
         data_layout.addLayout(file_row)
+        self.btn_determine_pka = QPushButton("Determine pKa with these data", self._data_group)
+        self.btn_determine_pka.setToolTip(
+            "Open these spectra in Acid–base · pKa & speciation (UV-Vis at known pH): same file, sheets and selected wavelengths. The pH of each sample is read from the concentration sheet when it has a pH column.")
+        self.btn_determine_pka.clicked.connect(self._on_determine_pka_clicked)
+        data_layout.addWidget(self.btn_determine_pka)
 
         # Sheet dropdowns
         sheets_row = QHBoxLayout()
@@ -441,6 +447,24 @@ class SpectroscopyTab(QWidget):
             self._plot_controller.navigate(delta)
 
     # ---- Excel / Data selection ----
+    def _on_determine_pka_clicked(self) -> None:
+        """Hand the open data to Acid–base (UV-Vis or NMR at known pH)."""
+        if not self._file_path:
+            QMessageBox.information(self, "Determine pKa", "Open the data file first.")
+            return
+        from hmfit_gui_qt.acid_base import handover
+
+        try:
+            payload = handover.from_spectroscopy(
+                self._file_path, self.combo_spectra_sheet.currentText().strip(),
+                self.combo_conc_sheet.currentText().strip(),
+                self._effective_selected_channels() if str(self.combo_channels_mode.currentData() or "all") == "custom"
+                else None)
+        except Exception as exc:
+            QMessageBox.warning(self, "Determine pKa", str(exc))
+            return
+        self.pka_requested.emit(payload)
+
     def _on_choose_file_clicked(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Select Excel file", "", "Excel (*.xlsx)")
         if not path:
