@@ -164,6 +164,18 @@ concentraciones y, si falta, el flujo se abre en Samples para teclearlo.
   señal, se ofrece «Open in Potentiometry» con el mismo archivo o corregir la asignación. La
   asignación y las muestras (pH editable, uso) son una vista previa editable, y los datos se
   dibujan en cuanto la asignación es válida.
+- **Emparejar condiciones y muestras** (transferencia desde Spectroscopy o NMR). Cada muestra
+  conserva su nombre y su posición original, también las que se descartan por tener el espectro
+  o los desplazamientos vacíos. Se empareja por identificador cuando una columna de las
+  condiciones nombra cada muestra una sola vez (sin importar el orden de las filas). Si no, por
+  posición, cuando hay una fila por cada muestra de la hoja de datos (una muestra vacía conserva
+  su fila y no desplaza a las demás). En otro caso el emparejamiento es ambiguo: la vista previa
+  ofrece las opciones posibles (por posición entre las muestras no vacías, o teclear cada pH) y
+  el ajuste queda bloqueado hasta elegir o confirmar una. Samples muestra qué pH recibió cada
+  muestra, por su nombre.
+- **RMN en una sola hoja.** Si la hoja de desplazamientos contiene el pH, pD o pH*, se reconoce
+  como acidez conocida con su escala y nunca se ofrece como resonancia, aunque esté marcada en
+  la pestaña NMR. Sin hoja de condiciones aparte, las muestras se nombran por su fila.
 - **Qué se comparte y qué es propio.** Los pKa son comunes a todas las señales incluidas. Cada
   longitud de onda o resonancia tiene su respuesta de cada especie, que el núcleo resuelve por
   mínimos cuadrados lineales en cada paso; no son valores iniciales. Parameters lo explica y la

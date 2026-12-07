@@ -156,6 +156,8 @@ class KnownPHMeasurement:
     fit_channels: list[bool] = field(default_factory=list)   # signals included in the fit
     shown_channel: int = 0             # the signal drawn (a view choice, not a fit input)
     included: list[bool] = field(default_factory=list)       # samples included in the fit
+    pairing: str = ""                  # how the conditions were paired with the samples (handover)
+    pairing_pending: bool = False      # ambiguous pairing not yet confirmed: no fit until it is
 
     @property
     def n_samples(self) -> int:

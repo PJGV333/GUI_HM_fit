@@ -749,13 +749,21 @@ class AcidBaseWorkspace(QWidget):
     def open_known_ph_data(self, technique: str, df: pd.DataFrame, *, source_path: str = "", sheet: str = "",
                            roles: dict[str, str] | None = None, fit_labels: list[str] | None = None,
                            origin_module: str = "", scale: str | None = None, missing_ph: bool = False,
-                           **_extra) -> None:
+                           pairing: dict | None = None, **_extra) -> None:
         """'Determine pKa with these data': start a UV-Vis or NMR analysis with a table handed over
         by another module (file, sheet, signals and their selection already known)."""
         self.start(technique)
         self.known_panel.load_dataframe(df, source_path=source_path, sheet=sheet, roles=roles,
-                                        fit_labels=fit_labels, origin_module=origin_module, scale=scale)
+                                        fit_labels=fit_labels, origin_module=origin_module, scale=scale,
+                                        pairing=pairing)
         m = self._known()
+        self._go_to_step("data")
+        if m is not None and m.pairing:
+            (self.log.warning if m.pairing_pending else self.log.info)(f"Pairing of the conditions: {m.pairing}")
+        if m is not None and m.pairing_pending:
+            self._go_to_step("data")
+            QTimer.singleShot(0, self, self.known_panel.focus_samples)
+            return
         if m is not None:
             self.log.info(f"Data from the {origin_module or 'other'} tab: {m.n_samples} samples with {m.scale}, "
                           f"{m.n_channels} {kp.TEXT[technique].channels} ({sum(m.fit_channels)} included in the fit).")
@@ -1325,6 +1333,11 @@ class AcidBaseWorkspace(QWidget):
                 "pH or pD" in pr for pr in det.problems):
             issues.insert(0, Issue("data", det.problems[0], "Correct the assignment",
                                    lambda: (self._go_to_step("data"), panel.focus_assignment())))
+            return issues
+        if m.pairing_pending:
+            issues.insert(0, Issue("data", "the conditions do not say unambiguously which sample each row belongs "
+                                           "to: check the pH of each sample and choose the pairing.",
+                                   "Check the pairing", lambda: (self._go_to_step("data"), panel.focus_pairing())))
             return issues
         missing = panel._rows.get("missing_ph", 0) if panel._rows else 0
         if not m.n_samples or missing:

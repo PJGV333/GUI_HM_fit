@@ -153,7 +153,7 @@ class ColumnInfo:
 
     def range_text(self) -> str:
         if self.lo is None:
-            return "no numbers"
+            return "sample names" if self.reason == "sample names" else "no numbers"
         return f"{self.n_numeric} values, {self.lo:.4g} – {self.hi:.4g}"
 
 
@@ -252,7 +252,10 @@ def detect(df: pd.DataFrame, technique: str) -> Detection:
         wl = wavelength_of(c) if technique == UVVIS else None
         toks = set(_tokens(c))
         if n == 0:
-            infos.append(ColumnInfo(c, ROLE_UNUSED, "no numeric values", n, lo, hi))
+            texts = [str(x).strip() for x in df[c].tolist() if str(x).strip() and str(x).strip().lower() != "nan"]
+            names_like = bool(texts) and len(set(texts)) == len(texts) and len(texts) >= 0.8 * len(df.index)
+            infos.append(ColumnInfo(c, ROLE_UNUSED, "sample names" if names_like or toks & _INDEX_TOKENS
+                                    else "no numeric values", n, lo, hi))
         elif sc and not have_acidity:
             have_acidity, scale = True, sc
             infos.append(ColumnInfo(c, ROLE_ACIDITY, f"name says {sc}", n, lo, hi))
@@ -348,7 +351,8 @@ def build_arrays(df: pd.DataFrame, det: Detection, manual_ph: Sequence[float | N
             labels.append(f"{wl:g} nm" if det.technique == UVVIS and wl is not None and str(c).strip()[:1].isdigit()
                           else str(c))
             values.append(wl)
-        index_col = next((c.name for c in det.columns if c.role == ROLE_UNUSED and c.reason == "sample numbers"), "")
+        index_col = next((c.name for c in det.columns
+                          if c.role == ROLE_UNUSED and c.reason in ("sample names", "sample numbers")), "")
         names = [str(v) for v in df[index_col]] if index_col else [str(i + 1) for i in range(n)]
     manual = list(manual_ph) if len(manual_ph) == len(file_ph) else [None] * len(file_ph)
     row_ph = [m if m is not None else f for m, f in zip(manual, file_ph)]

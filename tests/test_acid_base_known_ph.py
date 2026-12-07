@@ -343,3 +343,149 @@ def test_the_start_page_keeps_the_classic_editor_for_advanced_cases(qapp):
     assert "classic acid-base editor" in text and "multicomponent" in text
     assert "future" not in text.lower()
     assert math.isfinite(w.project.medium.pkw)
+
+
+# -------------------------------------------- handover: pairing conditions with samples
+def _main_window(qapp):
+    from hmfit_gui_qt.main_window import MainWindow
+
+    original = MainWindow.check_for_updates_on_startup
+    MainWindow.check_for_updates_on_startup = lambda self: None
+    try:
+        win = MainWindow()
+    finally:
+        MainWindow.check_for_updates_on_startup = original
+    win.resize(1366, 768)
+    win.show()
+    qapp.processEvents()
+    return win
+
+
+def _abc_workbook(path, conditions: pd.DataFrame):
+    """Spectra of samples A, B and C; B's column is empty."""
+    wl = np.arange(250.0, 351.0, 10.0)
+    spectra = pd.DataFrame({"Wavelength (nm)": wl, "A": 0.10 + wl / 5000, "B": np.nan, "C": 0.30 + wl / 4000})
+    with pd.ExcelWriter(path) as xw:
+        spectra.to_excel(xw, sheet_name="Spectra", index=False)
+        conditions.to_excel(xw, sheet_name="Conditions", index=False)
+    return path
+
+
+def _from_spectroscopy_tab(qapp, path):
+    from hmfit_gui_qt.tabs.acid_base_workspace import AcidBaseWorkspace
+    from hmfit_gui_qt.tabs.spectroscopy_tab import SpectroscopyTab
+
+    win = _main_window(qapp)
+    spectro = win.findChild(SpectroscopyTab)
+    win._tabs.setCurrentWidget(spectro)
+    spectro._set_file_path(str(path))
+    spectro.combo_spectra_sheet.setCurrentText("Spectra")
+    spectro.combo_conc_sheet.setCurrentText("Conditions")
+    qapp.processEvents()
+    spectro.btn_determine_pka.click()
+    qapp.processEvents()
+    ws = win.findChild(AcidBaseWorkspace)
+    assert win._tabs.currentWidget() is ws and ws.project.mode == "uvvis"
+    return win, ws
+
+
+def _ph_by_sample_in_the_preview(ws) -> dict[str, float | None]:
+    """What the user reads in Samples: name → pH, row by row."""
+    tb = ws.known_panel.table_samples
+    out = {}
+    for r in range(tb.rowCount()):
+        text = tb.item(r, 1).text().strip()
+        out[tb.item(r, 0).text()] = float(text) if text else None
+    return out
+
+
+@pytest.mark.parametrize("conditions", [
+    pd.DataFrame({"Sample": ["A", "B", "C"], "pH": [3.0, 5.0, 7.0]}),            # names, same order
+    pd.DataFrame({"Sample": ["C", "A", "B"], "pH": [7.0, 3.0, 5.0]}),            # names, another order
+    pd.DataFrame({"Spectrum": ["b", "c", "a"], "pH": [5.0, 7.0, 3.0]}),          # names, other case
+    pd.DataFrame({"pH": [3.0, 5.0, 7.0], "C_L (M)": 1e-4}),                      # positional, B keeps its row
+], ids=["names", "names-shuffled", "names-other-column", "positional"])
+def test_spectroscopy_handover_gives_each_sample_its_own_ph(qapp, tmp_path, slot_errors, conditions):
+    win, ws = _from_spectroscopy_tab(qapp, _abc_workbook(tmp_path / "abc.xlsx", conditions))
+    m = ws._known()
+    assert dict(zip(m.sample_names, m.pH)) == {"A": 3.0, "C": 7.0}
+    assert _ph_by_sample_in_the_preview(ws) == {"A": 3.0, "C": 7.0}
+    assert not m.pairing_pending and not any("pairing" in i.message for i in ws._issues())
+    assert "Empty spectrum, not used: B" in ws.known_panel.lbl_pairing.text()
+    win.close()
+    assert slot_errors == []
+
+
+def test_ambiguous_pairing_is_resolved_in_the_preview_before_the_fit(qapp, tmp_path, slot_errors):
+    # two rows for three spectra, one of them empty, and nothing naming the samples
+    win, ws = _from_spectroscopy_tab(qapp, _abc_workbook(tmp_path / "abc2.xlsx", pd.DataFrame({"pH": [3.0, 7.0]})))
+    panel = ws.known_panel
+    m = ws._known()
+    assert m.pairing_pending
+    issue = ws._issues()[0]
+    assert issue.step == "data" and "pairing" in issue.message and issue.action_text == "Check the pairing"
+    assert not ws.btn_process.isEnabled()
+    assert panel.combo_pairing.isVisibleTo(panel) and panel.btn_confirm_pairing.isVisibleTo(panel)
+    keys = [panel.combo_pairing.itemData(i) for i in range(panel.combo_pairing.count())]
+    assert keys == ["position_kept", "manual"]
+    # the user looks at another option: no pH from the conditions, typed by hand instead
+    panel.combo_pairing.setCurrentIndex(keys.index("manual"))
+    panel.combo_pairing.activated.emit(panel.combo_pairing.currentIndex())
+    qapp.processEvents()
+    assert _ph_by_sample_in_the_preview(ws) == {"A": None, "C": None}
+    assert not ws._known().pairing_pending
+    # back to the positional pairing among the non-empty samples, which is right here
+    panel.combo_pairing.setCurrentIndex(keys.index("position_kept"))
+    panel.combo_pairing.activated.emit(panel.combo_pairing.currentIndex())
+    qapp.processEvents()
+    assert _ph_by_sample_in_the_preview(ws) == {"A": 3.0, "C": 7.0}
+    assert not any("pairing" in i.message for i in ws._issues())
+    win.close()
+    assert slot_errors == []
+
+
+def test_confirming_the_proposed_pairing_allows_the_fit(qapp, tmp_path):
+    from hmfit_gui_qt.acid_base import handover
+
+    path = _abc_workbook(tmp_path / "abc3.xlsx", pd.DataFrame({"pH": [3.0, 7.0]}))
+    w = _workspace(qapp)
+    w.open_known_ph_data(**handover.from_spectroscopy(str(path), "Spectra", "Conditions"))
+    assert w._known().pairing_pending
+    w.known_panel.btn_confirm_pairing.click()
+    assert not w._known().pairing_pending and not any("pairing" in i.message for i in w._issues())
+
+
+@pytest.mark.parametrize("scale", ["pD", "pH", "pH*"])
+def test_nmr_handover_from_one_sheet_reads_the_acidity_and_offers_only_resonances(qapp, tmp_path, slot_errors,
+                                                                                   scale):
+    from hmfit_gui_qt.tabs.acid_base_workspace import AcidBaseWorkspace
+    from hmfit_gui_qt.tabs.nmr_tab import NMRTab
+
+    path = tmp_path / f"one_sheet_{scale.replace('*', 'star')}.xlsx"
+    values = [1.8, 3.1, 4.4, 5.6, 6.9, 8.2, 9.5]
+    pd.DataFrame({scale: values, "Ha": np.linspace(3.4, 3.1, 7), "Hb": np.linspace(1.3, 1.1, 7)}).to_excel(
+        path, sheet_name="Data", index=False)
+    win = _main_window(qapp)
+    nmr = win.findChild(NMRTab)
+    win._tabs.setCurrentWidget(nmr)
+    nmr._set_file_path(str(path))
+    nmr.combo_shift_sheet.setCurrentText("Data")     # the only sheet: no separate conditions
+    nmr.btn_signals_all.click()                       # even with every column ticked in the NMR tab
+    qapp.processEvents()
+    nmr.btn_determine_pka.click()
+    qapp.processEvents()
+    ws = win.findChild(AcidBaseWorkspace)
+    m = ws._known()
+    assert ws.project.mode == "nmr" and m.scale == scale
+    assert m.channel_labels == ["Ha", "Hb"] and m.fit_channels == [True, True]
+    assert m.column_roles[scale] == kp.ROLE_ACIDITY
+    assert m.pH == values
+    panel = ws.known_panel
+    shown = {panel.table_columns.item(r, 0).text(): panel.table_columns.cellWidget(r, 1).currentData()
+             for r in range(panel.table_columns.rowCount())}
+    assert shown[scale] == kp.ROLE_ACIDITY and shown["Ha"] == shown["Hb"] == kp.ROLE_SIGNAL
+    assert [panel.list_signals.item(i).text().split()[0] for i in range(panel.list_signals.count())] == ["Ha", "Hb"]
+    assert panel.combo_scale.currentData() == scale
+    assert not any(i.step == "data" for i in ws._issues())
+    win.close()
+    assert slot_errors == []

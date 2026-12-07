@@ -71,6 +71,8 @@ class KnownPHDataPanel(QGroupBox):
         self.df: pd.DataFrame | None = None
         self.sheets: list[str] = []
         self.detection: kp.Detection | None = None
+        self.pairing: dict[str, Any] | None = None    # from a handover: options and alternatives
+        self._handover: dict[str, Any] = {}
         self._rows: dict[str, Any] = {}
         self._syncing = False
         self._build()
@@ -110,6 +112,24 @@ class KnownPHDataPanel(QGroupBox):
         fix.addWidget(self.btn_correct)
         fix.addStretch(1)
         v.addLayout(fix)
+
+        self.lbl_pairing_head = QLabel("Pair the rows of the conditions with the samples", self)
+        v.addWidget(self.lbl_pairing_head)
+        pair = QHBoxLayout()
+        self.combo_pairing = QComboBox(self)
+        self.combo_pairing.setToolTip("How the rows of the conditions sheet are paired with the samples")
+        self.combo_pairing.activated.connect(lambda _i: self._on_pairing())
+        pair.addWidget(self.combo_pairing, 1)
+        self.btn_confirm_pairing = QPushButton("Use this pairing", self)
+        set_role(self.btn_confirm_pairing, "primary")
+        self.btn_confirm_pairing.setToolTip("The pH shown in Samples is right for each sample: allow the fit.")
+        self.btn_confirm_pairing.clicked.connect(self.confirm_pairing)
+        pair.addWidget(self.btn_confirm_pairing)
+        v.addLayout(pair)
+        self.lbl_pairing = QLabel("", self)
+        self.lbl_pairing.setWordWrap(True)
+        self.lbl_pairing.setTextFormat(Qt.TextFormat.RichText)
+        v.addWidget(self.lbl_pairing)
 
         scale_row = QHBoxLayout()
         scale_row.addWidget(QLabel("Acidity of the samples", self))
@@ -214,9 +234,17 @@ class KnownPHDataPanel(QGroupBox):
 
     def load_dataframe(self, df: pd.DataFrame, *, source_path: str = "", sheet: str = "", sheets=(),
                        roles: dict[str, str] | None = None, fit_labels: list[str] | None = None,
-                       origin_module: str = "", scale: str | None = None) -> None:
-        """Read a table (from a file or handed over by another module) and propose its assignment."""
+                       origin_module: str = "", scale: str | None = None,
+                       pairing: dict[str, Any] | None = None, pairing_pending: bool | None = None) -> None:
+        """Read a table (from a file or handed over by another module) and propose its assignment.
+
+        ``pairing`` (from a handover) says how the conditions were paired with the samples, with
+        the table of every alternative; an ambiguous pairing stays pending until the user picks
+        or confirms one."""
         self.df = df
+        self.pairing = pairing
+        self._handover = {"source_path": source_path, "sheet": sheet, "sheets": tuple(sheets),
+                          "origin_module": origin_module}
         self.sheets = list(sheets)
         det = kp.detect(df, self.technique)
         if roles:
@@ -238,15 +266,50 @@ class KnownPHDataPanel(QGroupBox):
         m.layout = det.layout
         m.scale = det.scale
         m.column_roles = {c.name: c.role for c in det.columns}
+        if pairing:
+            opt = next((o for o in pairing.get("options", []) if o["key"] == pairing.get("chosen")), None)
+            m.pairing = (opt["label"] + ". " if opt else "") + str(pairing.get("note", ""))
+            m.pairing_pending = bool(pairing.get("ambiguous")) if pairing_pending is None else bool(pairing_pending)
         self.measurement = m
         self._rebuild_measurement(fit_labels=fit_labels)
         self.changed.emit("data")
+
+    def _on_pairing(self) -> None:
+        """Another pairing of the conditions with the samples: its table replaces the current one."""
+        pr, m = self.pairing, self.measurement
+        key = str(self.combo_pairing.currentData() or "")
+        if not pr or m is None or key not in pr.get("alternatives", {}):
+            return
+        alt = pr["alternatives"][key]
+        fit = [lab for lab, on in zip(m.channel_labels, m.fit_channels) if on]
+        pr["chosen"] = key
+        h = self._handover
+        self.load_dataframe(alt["df"], source_path=h["source_path"], sheet=h["sheet"], sheets=h["sheets"],
+                            roles=dict(alt["roles"]), fit_labels=fit, origin_module=h["origin_module"],
+                            scale=alt["scale"], pairing=pr, pairing_pending=False)
+
+    def confirm_pairing(self) -> None:
+        m = self.measurement
+        if m is None or not m.pairing_pending:
+            return
+        m.pairing_pending = False
+        self.refresh()
+        self.changed.emit("data")
+
+    def focus_pairing(self) -> None:
+        scroll = self.parentWidget()
+        while scroll is not None and not hasattr(scroll, "ensureWidgetVisible"):
+            scroll = scroll.parentWidget()
+        if scroll is not None:
+            scroll.ensureWidgetVisible(self.combo_pairing)
+        self.combo_pairing.setFocus()
 
     def attach(self, m: KnownPHMeasurement | None, technique: str) -> None:
         """Show a measurement from a project (reading its file again when it is there, so the
         assignment stays editable)."""
         self.set_technique(technique)
         self.measurement = m
+        self.pairing = None
         self.df, self.detection, self.sheets = None, None, []
         if m is not None and m.source_path and Path(m.source_path).is_file():
             try:
@@ -360,8 +423,35 @@ class KnownPHDataPanel(QGroupBox):
         elif m.n_samples:
             lines.append(f"{m.n_samples} samples · {m.n_channels} {self.text.channels} (stored in the project).")
         self.lbl_found.setText("<br>".join(lines))
+        self._refresh_pairing()
         self.btn_potentiometry.setVisible(bool(det and det.looks_like_titration and m.source_path))
         self.btn_correct.setVisible(bool(det and det.problems and det.layout == kp.SAMPLES_IN_ROWS))
+
+    def _refresh_pairing(self) -> None:
+        m, pr = self.measurement, self.pairing
+        c = semantic_colors(self)
+        options = (pr or {}).get("options", []) if m is not None else []
+        choose = bool(m is not None and pr and (len(options) > 1 or m.pairing_pending))
+        self.combo_pairing.clear()
+        for o in options:
+            self.combo_pairing.addItem(o["label"], o["key"])
+            self.combo_pairing.setItemData(self.combo_pairing.count() - 1, o.get("detail", ""),
+                                           Qt.ItemDataRole.ToolTipRole)
+        if pr:
+            self.combo_pairing.setCurrentIndex(max(0, self.combo_pairing.findData(pr.get("chosen", ""))))
+        for w in (self.lbl_pairing_head, self.combo_pairing):
+            w.setVisible(choose)
+        self.btn_confirm_pairing.setVisible(bool(choose and m is not None and m.pairing_pending))
+        text = ""
+        if m is not None and m.pairing:
+            note = _esc((pr or {}).get("note", "") or m.pairing)
+            if m.pairing_pending:
+                text = (f"<span style='color:{c.warn}'><b>Check the pairing:</b> {note} The pH each sample "
+                        f"received is in Samples.</span>")
+            else:
+                text = f"<span style='color:{c.muted}'>{note}</span>"
+        self.lbl_pairing.setText(text)
+        self.lbl_pairing.setVisible(bool(text))
 
     def _refresh_columns(self) -> None:
         det = self.detection
