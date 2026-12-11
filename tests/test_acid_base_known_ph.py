@@ -578,3 +578,107 @@ def test_positional_pairing_stays_automatic_without_identifiers(qapp, tmp_path):
     path = _abc_workbook(tmp_path / "pos.xlsx", pd.DataFrame({"pH": [3.0, 5.0, 7.0], "C_L (M)": 1e-4}))
     payload = handover.from_spectroscopy(str(path), "Spectra", "Conditions")
     assert payload["pairing"]["chosen"] == "position" and not payload["pairing"]["ambiguous"]
+
+
+def _other_experiment_workbook(path):
+    """Spectra A, B (empty), C, D, E, F; «Other experiment» names X..W (none of them), «Conditions»
+    names the samples in another order than the spectra."""
+    wl = np.arange(250.0, 351.0, 10.0)
+    cols = {"Wavelength (nm)": wl, "A": 0.10 + wl / 5000, "B": np.nan, "C": 0.30 + wl / 4000,
+            "D": 0.15 + wl / 4500, "E": 0.22 + wl / 4500, "F": 0.35 + wl / 4500}
+    other = pd.DataFrame({"Sample": ["X", "Y", "Z", "U", "V", "W"], "pH": [7.0, 3.0, 5.0, 4.0, 6.0, 8.0]})
+    right = pd.DataFrame({"Sample": ["F", "C", "A", "E", "B", "D"], "pH": [8.0, 7.0, 3.0, 6.0, 5.0, 4.0]})
+    with pd.ExcelWriter(path) as xw:
+        pd.DataFrame(cols).to_excel(xw, sheet_name="Spectra", index=False)
+        right.to_excel(xw, sheet_name="Conditions", index=False)
+        other.to_excel(xw, sheet_name="Other experiment", index=False)
+    return path
+
+
+def _from_spectroscopy_tab_with(qapp, path, conc_sheet):
+    from hmfit_gui_qt.tabs.acid_base_workspace import AcidBaseWorkspace
+    from hmfit_gui_qt.tabs.spectroscopy_tab import SpectroscopyTab
+
+    win = _main_window(qapp)
+    spectro = win.findChild(SpectroscopyTab)
+    win._tabs.setCurrentWidget(spectro)
+    spectro._set_file_path(str(path))
+    spectro.combo_spectra_sheet.setCurrentText("Spectra")
+    spectro.combo_conc_sheet.setCurrentText(conc_sheet)
+    qapp.processEvents()
+    spectro.btn_determine_pka.click()
+    qapp.processEvents()
+    ws = win.findChild(AcidBaseWorkspace)
+    assert win._tabs.currentWidget() is ws and ws.project.mode == "uvvis"
+    return win, ws
+
+
+def test_conditions_naming_other_samples_wait_for_the_user_and_another_sheet_pairs_by_name(
+        qapp, tmp_path, slot_errors):
+    path = _other_experiment_workbook(tmp_path / "other.xlsx")
+    win, ws = _from_spectroscopy_tab_with(qapp, path, "Other experiment")
+    panel = ws.known_panel
+    m = ws._known()
+    # «Sample» names X..W: the row order is not taken silently (it would give A 7 and C 5)
+    assert _ph_by_sample_in_the_preview(ws) == {"A": None, "C": None, "D": None, "E": None, "F": None}
+    assert m.pairing_pending and panel.unresolved == ["A", "C", "D", "E", "F"]
+    issue = ws._issues()[0]
+    assert issue.action_text == "Check the pairing" and "no sample is named in «Sample»" in issue.message
+    assert not ws.btn_process.isEnabled()
+    text = panel.lbl_pairing.text()
+    assert "«Spectra»: A, B (empty), C, D, E, F" in text and "«Other experiment» › Sample: X, Y, Z, U, V, W" in text
+    keys = [panel.combo_pairing.itemData(i) for i in range(panel.combo_pairing.count())]
+    assert keys == ["manual", "position"]                            # row order offered, not applied
+    assert panel.combo_conditions_sheet.isVisibleTo(panel)
+    sheets = [panel.combo_conditions_sheet.itemData(i) for i in range(panel.combo_conditions_sheet.count())]
+    assert sheets == ["Conditions", "Other experiment"]
+    # the user picks the right sheet: each sample takes its pH by name, whatever the order of the rows
+    panel.combo_conditions_sheet.setCurrentIndex(sheets.index("Conditions"))
+    panel.combo_conditions_sheet.activated.emit(panel.combo_conditions_sheet.currentIndex())
+    qapp.processEvents()
+    m = ws._known()
+    expected = {"A": 3.0, "C": 7.0, "D": 4.0, "E": 6.0, "F": 8.0}
+    assert _ph_by_sample_in_the_preview(ws) == expected
+    assert dict(zip(m.sample_names, m.pH)) == expected
+    assert panel.pairing["chosen"] == "id:Sample" and panel.pairing["conditions_sheet"] == "Conditions"
+    assert not m.pairing_pending and not panel.unresolved
+    assert not any(i.action_text == "Check the pairing" for i in ws._issues())
+    assert ws.btn_process.isEnabled()
+    win.close()
+    assert slot_errors == []
+
+
+def test_conditions_naming_other_samples_row_order_only_when_chosen(qapp, tmp_path):
+    from hmfit_gui_qt.acid_base import handover
+
+    path = _other_experiment_workbook(tmp_path / "other2.xlsx")
+    w = _workspace(qapp)
+    w.open_known_ph_data(**handover.from_spectroscopy(str(path), "Spectra", "Other experiment"))
+    panel = w.known_panel
+    assert w._known().pairing_pending and not w.btn_process.isEnabled()
+    keys = [panel.combo_pairing.itemData(i) for i in range(panel.combo_pairing.count())]
+    panel.combo_pairing.setCurrentIndex(keys.index("position"))
+    panel.combo_pairing.activated.emit(panel.combo_pairing.currentIndex())
+    assert _ph_by_sample_in_the_preview(w) == {"A": 7.0, "C": 5.0, "D": 4.0, "E": 6.0, "F": 8.0}
+    assert not w._known().pairing_pending and w.btn_process.isEnabled()
+
+
+def test_conditions_naming_other_samples_settled_by_typing_each_ph(qapp, tmp_path):
+    from hmfit_gui_qt.acid_base import handover
+
+    path = _other_experiment_workbook(tmp_path / "other3.xlsx")
+    w = _workspace(qapp)
+    w.open_known_ph_data(**handover.from_spectroscopy(str(path), "Spectra", "Other experiment"))
+    tb = w.known_panel.table_samples
+    for r, ph in zip(range(tb.rowCount()), ("3", "7", "4", "6", "8")):
+        assert w._known().pairing_pending
+        tb.item(r, 1).setText(ph)
+    assert not w._known().pairing_pending and w.btn_process.isEnabled()
+
+
+def test_numbered_rows_are_not_sample_names_and_pair_by_position(qapp, tmp_path):
+    from hmfit_gui_qt.acid_base import handover
+
+    path = _abc_workbook(tmp_path / "num.xlsx", pd.DataFrame({"No": [1, 2, 3], "pH": [3.0, 5.0, 7.0]}))
+    payload = handover.from_spectroscopy(str(path), "Spectra", "Conditions")
+    assert payload["pairing"]["chosen"] == "position" and not payload["pairing"]["ambiguous"]

@@ -17,6 +17,11 @@ spectrum or shifts are empty. The pairing is, in this order:
 3. otherwise ambiguous: the options that fit are offered and the analysis waits until the user
    picks one in the preview.
 
+A column that explicitly names samples (headed Sample, ID, Name, ...; not a plain 1..n row
+count) but names none of these samples means the sheet may belong to another experiment: the
+pairing by position is then never automatic. The preview lists the names in both sheets and
+offers another conditions sheet, typing each pH, or the row order chosen explicitly.
+
 The result is a table with one row per sample (its name, the acidity when found, one column per
 wavelength or resonance, and the other condition columns so any of them can be assigned as the
 pH), the roles of its columns, and the pairing used with its alternatives.
@@ -75,6 +80,24 @@ class Pairing:
     detail: str = ""
     conflicts: dict[str, list[int]] = field(default_factory=dict)   # sample -> its candidate rows
     missing: list[str] = field(default_factory=list)                # samples no row names
+    unmatched: dict[str, list[str]] = field(default_factory=dict)   # id column -> its names (none match)
+
+
+_NAME_TOKENS = kp._INDEX_TOKENS | {"name", "names", "label", "code"}
+
+
+def _explicit_identifier(conc: pd.DataFrame, col: Any) -> bool:
+    """A column headed as sample names (Sample, ID, Name...) whose values are not just the row
+    numbers 1..n (or 0..n-1): it says which sample each row is."""
+    if not set(kp._tokens(str(col))) & _NAME_TOKENS:
+        return False
+    values = pd.to_numeric(conc[col], errors="coerce")
+    if values.notna().all():
+        v = values.to_numpy(float)
+        n = len(v)
+        if np.allclose(v, np.arange(1, n + 1)) or np.allclose(v, np.arange(n)):
+            return False
+    return bool(conc[col].notna().any())
 
 
 def _identifier_like(conc: pd.DataFrame, col: Any) -> bool:
@@ -109,13 +132,17 @@ def pair_samples(names: Sequence[str], positions: Sequence[int], n_slots: int,
     keys = [_ident(n) for n in names]
     full: list[Pairing] = []
     partial: list[Pairing] = []
+    unmatched: dict[str, list[str]] = {}
     for col in conc.columns:
         if str(col) in exclude or kp.acidity_scale_of(str(col)) or not _identifier_like(conc, col):
             continue
         ids = [_ident(v) for v in conc[col].tolist()]
         matches = [[r for r, i in enumerate(ids) if i and i == k] for k in keys]
-        if not any(matches):
-            continue              # names nothing in the data: not an identifier of these samples
+        if not any(matches):      # names nothing in the data: not an identifier of these samples,
+            if _explicit_identifier(conc, col):   # but if it is headed as one, these are other samples
+                unmatched[str(col)] = [str(v) for v in conc[col].tolist()
+                                       if not (isinstance(v, float) and math.isnan(v))]
+            continue
         rows = [m[0] if len(m) == 1 else None for m in matches]
         conflicts = {str(n): m for n, m in zip(names, matches) if len(m) > 1}
         missing = [str(n) for n, m in zip(names, matches) if not m]
@@ -170,6 +197,18 @@ def pair_samples(names: Sequence[str], positions: Sequence[int], n_slots: int,
                          f"pairing.")
         others = [p for p in partial if p is not best]
         return [best] + others + positional + [manual], True, " ".join(parts)
+    if unmatched:     # the sheet names other samples: maybe another experiment; never by row order silently
+        col, theirs = next(iter(unmatched.items()))
+        for p in positional:
+            p.label += f" (ignoring «{col}»)"
+        manual = Pairing("manual", "None: type each pH", [None] * n_kept,
+                         "the conditions are not used for the pH", missing=[str(n) for n in names],
+                         unmatched=dict(unmatched))
+        ours = ", ".join(str(n) for n in names)
+        why = (f"No sample is named in «{col}» of the conditions: they name {', '.join(theirs)}; "
+               f"the samples with data are {ours}. The conditions may belong to another experiment: "
+               f"choose another conditions sheet, type each pH, or choose the pairing by row order.")
+        return [manual] + positional, True, why
     if len(positional) == 1 and positional[0].key == "position":
         return positional, False, f"Conditions paired with the samples by position: {positional[0].detail}."
     options = positional + [manual]
@@ -230,7 +269,7 @@ def _payload(technique: str, tables: dict[str, tuple[pd.DataFrame, dict[str, str
             "options": [{"key": o.key, "label": o.label, "detail": o.detail,
                          "conflicts": {n: [{"row": r, "label": _row_label(conc, r)} for r in rows]
                                        for n, rows in o.conflicts.items()} if conc is not None else {},
-                         "missing": list(o.missing)} for o in options],
+                         "missing": list(o.missing), "unmatched": dict(o.unmatched)} for o in options],
             "chosen": key, "ambiguous": ambiguous, "note": note, "dropped": list(dropped),
             "samples": [str(n) for n in names], "conditions": conc, "resolved": {},
             "alternatives": {k: {"df": t[0], "roles": t[1], "scale": t[2] or None, "column_map": t[3]}
@@ -240,6 +279,13 @@ def _payload(technique: str, tables: dict[str, tuple[pd.DataFrame, dict[str, str
         "roles": roles, "fit_labels": fit, "origin_module": origin, "scale": scale or None,
         "missing_ph": not scale, "pairing": pairing,
     }
+
+
+def _other_sheets(path: str, data_sheet: str) -> list[str]:
+    try:
+        return [s for s in pd.ExcelFile(path).sheet_names if s != data_sheet]
+    except Exception:
+        return []
 
 
 def _read_conditions(path: str, conc_sheet: str, data_sheet: str) -> pd.DataFrame | None:
@@ -292,8 +338,31 @@ def from_spectroscopy(path: str, spectra_sheet: str, conc_sheet: str = "",
         fit = [lab for lab, v in zip(labels, axis[keep]) if round(float(v), 6) in chosen]
     if dropped:
         note = (note + " " if note else "") + (f"Empty spectrum, not used: {', '.join(dropped)}.")
-    return _payload(kp.UVVIS, tables, options, ambiguous, note, path=path, sheet=spectra_sheet, fit=fit,
-                    origin="Spectroscopy", dropped=dropped, conc=conc, names=names)
+    payload = _payload(kp.UVVIS, tables, options, ambiguous, note, path=path, sheet=spectra_sheet, fit=fit,
+                       origin="Spectroscopy", dropped=dropped, conc=conc, names=names)
+    _remember_source(payload, "spectroscopy", path, spectra_sheet, conc_sheet, selected_wavelengths,
+                     [str(c) for c in all_cols], dropped)
+    return payload
+
+
+def _remember_source(payload: dict[str, Any], kind: str, path: str, data_sheet: str, conc_sheet: str,
+                     selected: Sequence[Any] | None, all_names: Sequence[str], dropped: Sequence[str]) -> None:
+    """What the preview needs to show both sheets and to redo the handover with another
+    conditions sheet (``redo``)."""
+    pr = payload.get("pairing")
+    if pr is None:
+        return
+    pr["data_sheet"], pr["conditions_sheet"] = data_sheet, conc_sheet
+    pr["data_names"] = [f"{n} (empty)" if n in dropped else str(n) for n in all_names]
+    pr["condition_sheets"] = _other_sheets(path, data_sheet)
+    pr["redo"] = {"kind": kind, "path": str(path), "data_sheet": data_sheet,
+                  "selected": None if selected is None else list(selected)}
+
+
+def redo(spec: dict[str, Any], conc_sheet: str) -> dict[str, Any]:
+    """The same handover with another conditions sheet."""
+    fn = from_spectroscopy if spec["kind"] == "spectroscopy" else from_nmr
+    return fn(spec["path"], spec["data_sheet"], conc_sheet, spec.get("selected"))
 
 
 # ------------------------------------------------------------------------------- NMR
@@ -383,7 +452,8 @@ def from_nmr(path: str, shift_sheet: str, conc_sheet: str = "",
                        origin="NMR", dropped=dropped, conc=conc, names=names)
     if own_acidity:
         payload["scale"], payload["missing_ph"] = det.scale, False
+    _remember_source(payload, "nmr", path, shift_sheet, conc_sheet, selected_signals, all_names, dropped)
     return payload
 
 
-__all__ = ["from_spectroscopy", "from_nmr", "pair_samples", "Pairing"]
+__all__ = ["from_spectroscopy", "from_nmr", "pair_samples", "Pairing", "redo"]

@@ -172,6 +172,10 @@ concentraciones y, si falta, el flujo se abre en Samples para teclearlo.
   muestra varias veces o no la nombra, se conservan las muestras nombradas una sola vez y las
   demás quedan pendientes: la vista previa ofrece, para cada una, elegir su fila, teclear su pH
   o elegir otro emparejamiento, y el ajuste espera; nunca se recurre en silencio a la posición.
+  Si una columna encabezada explícitamente como identificador (Sample, ID, Name...; no una simple
+  numeración 1…n de las filas) no nombra ninguna muestra, la hoja puede ser de otro experimento:
+  la vista previa muestra los nombres de cada hoja y ofrece elegir otra hoja de condiciones,
+  teclear los pH o elegir expresamente el orden de las filas; Process Data espera hasta entonces.
   Sin identificadores, por
   posición, cuando hay una fila por cada muestra de la hoja de datos (una muestra vacía conserva
   su fila y no desplaza a las demás). En otro caso el emparejamiento es ambiguo: la vista previa

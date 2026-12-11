@@ -129,6 +129,14 @@ class KnownPHDataPanel(QGroupBox):
         self.btn_confirm_pairing.clicked.connect(self.confirm_pairing)
         pair.addWidget(self.btn_confirm_pairing)
         v.addLayout(pair)
+        cond = QHBoxLayout()
+        self.lbl_conditions_sheet = QLabel("Conditions sheet", self)
+        cond.addWidget(self.lbl_conditions_sheet)
+        self.combo_conditions_sheet = QComboBox(self)
+        self.combo_conditions_sheet.setToolTip("The sheet of the workbook with the pH of each sample")
+        self.combo_conditions_sheet.activated.connect(lambda _i: self._on_conditions_sheet())
+        cond.addWidget(self.combo_conditions_sheet, 1)
+        v.addLayout(cond)
         self.lbl_pairing = QLabel("", self)
         self.lbl_pairing.setWordWrap(True)
         self.lbl_pairing.setTextFormat(Qt.TextFormat.RichText)
@@ -297,6 +305,36 @@ class KnownPHDataPanel(QGroupBox):
                             roles=dict(alt["roles"]), fit_labels=fit, origin_module=h["origin_module"],
                             scale=alt["scale"], pairing=pr, pairing_pending=False)
 
+    def _on_conditions_sheet(self) -> None:
+        """The same handover with another conditions sheet of the workbook."""
+        pr, m = self.pairing, self.measurement
+        sheet = str(self.combo_conditions_sheet.currentData() or "")
+        if not pr or m is None or not pr.get("redo") or sheet == pr.get("conditions_sheet"):
+            return
+        from hmfit_gui_qt.acid_base import handover
+
+        try:
+            payload = handover.redo(pr["redo"], sheet)
+        except Exception as exc:
+            QMessageBox.warning(self, "Conditions sheet", f"Could not use the sheet «{sheet}»:\n{exc}")
+            self.refresh()
+            return
+        fit = [lab for lab, on in zip(m.channel_labels, m.fit_channels) if on]
+        if not any(lab in fit for lab in payload["df"].columns):
+            fit = payload.get("fit_labels")
+        self.load_dataframe(payload["df"], source_path=payload["source_path"], sheet=payload["sheet"],
+                            sheets=self._handover.get("sheets", ()), roles=payload["roles"], fit_labels=fit,
+                            origin_module=payload["origin_module"], scale=payload["scale"],
+                            pairing=payload["pairing"])
+
+    def _unmatched(self) -> tuple[str, list[str]]:
+        """The identifier column of the conditions that names none of the samples, and its names."""
+        for o in (self.pairing or {}).get("options", []):
+            if o.get("unmatched"):
+                col, names = next(iter(o["unmatched"].items()))
+                return col, list(names)
+        return "", []
+
     def _chosen_option(self) -> dict[str, Any]:
         pr = self.pairing or {}
         return next((o for o in pr.get("options", []) if o["key"] == pr.get("chosen")), {})
@@ -312,6 +350,9 @@ class KnownPHDataPanel(QGroupBox):
         names = self._rows.get("row_names", []) if self._rows else []
         manual = m.manual_pH if len(m.manual_pH) == len(names) else [None] * len(names)
         typed = {str(n) for n, v in zip(names, manual) if v is not None}
+        if opt.get("unmatched"):          # nothing from the conditions: settled by any pH the sample has
+            row_ph = self._rows.get("row_pH", []) if self._rows else []
+            typed |= {str(n) for n, v in zip(names, row_ph) if v is not None}
         self.unresolved = [n for n in [*opt.get("conflicts", {}), *opt.get("missing", [])]
                            if n not in resolved and n not in typed]
         m.pairing_pending = bool(self.unresolved)
@@ -357,6 +398,11 @@ class KnownPHDataPanel(QGroupBox):
         m = self.measurement
         if m is None or not m.pairing_pending:
             return ""
+        col, _names = self._unmatched()
+        if self.unresolved and col:
+            sheet = (self.pairing or {}).get("conditions_sheet") or "the conditions"
+            return (f"no sample is named in «{col}» of «{sheet}»: choose another conditions sheet, type the "
+                    f"{m.scale} of each sample, or choose the pairing by row order.")
         if self.unresolved:
             col = str(self._chosen_option().get("key", ""))[3:]
             who = ", ".join(self.unresolved)
@@ -522,10 +568,34 @@ class KnownPHDataPanel(QGroupBox):
         self.btn_confirm_pairing.setVisible(bool(choose and m is not None and m.pairing_pending
                                                  and not self.unresolved))
         self._refresh_conflicts()
+        sheets = (pr or {}).get("condition_sheets", []) if m is not None else []
+        uncol, unnames = self._unmatched()
+        show_sheets = bool(sheets and (pr or {}).get("redo") and (uncol or m.pairing_pending))
+        self.combo_conditions_sheet.clear()
+        if show_sheets:
+            for sh in sheets:
+                self.combo_conditions_sheet.addItem(sh, sh)
+            self.combo_conditions_sheet.setCurrentIndex(
+                max(0, self.combo_conditions_sheet.findData(pr.get("conditions_sheet", ""))))
+        for w in (self.lbl_conditions_sheet, self.combo_conditions_sheet):
+            w.setVisible(show_sheets)
         text = ""
         if m is not None and m.pairing:
             note = _esc((pr or {}).get("note", "") or m.pairing)
-            if m.pairing_pending:
+            if uncol:                     # both sheets side by side: the user sees they do not match
+                ours = pr.get("data_names") or pr.get("samples", [])
+                cond_sheet = pr.get("conditions_sheet") or "conditions"
+                note = (f"No sample is named in «{_esc(uncol)}» of «{_esc(cond_sheet)}»."
+                        f"<br>«{_esc(pr.get('data_sheet', 'data'))}»: {_esc(', '.join(ours))}"
+                        f"<br>«{_esc(cond_sheet)}» › {_esc(uncol)}: {_esc(', '.join(unnames))}<br>")
+                note += ("Choose another conditions sheet, type the pH of each sample in Samples, or choose "
+                         "the pairing by row order." if m.pairing_pending else
+                         f"Chosen: {_esc(self._chosen_option().get('label', ''))}.")
+            if m.pairing_pending and uncol:
+                text = f"<span style='color:{c.warn}'><b>Check the pairing:</b> {note}</span>"
+            elif uncol:
+                text = f"<span style='color:{c.muted}'>{note}</span>"
+            elif m.pairing_pending:
                 text = (f"<span style='color:{c.warn}'><b>Check the pairing:</b> {note} The pH each sample "
                         f"received is in Samples.</span>")
             elif self._chosen_option().get("conflicts") or self._chosen_option().get("missing"):
@@ -647,8 +717,8 @@ class KnownPHDataPanel(QGroupBox):
                 ph_item.setBackground(QColor(semantic_colors(self).warn).lighter(170)
                                       if self.palette().window().color().lightness() > 128
                                       else QColor(semantic_colors(self).warn).darker(250))
-                ph_item.setToolTip(f"The conditions name {name} in several rows (or none): choose its row above, "
-                                   f"or type its {scale} here.")
+                ph_item.setToolTip(f"The conditions do not say which row is {name}: choose its row, another "
+                                   f"conditions sheet or pairing above, or type its {scale} here.")
             tb.setItem(i, 1, ph_item)
             chk = QTableWidgetItem("")
             chk.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable)
