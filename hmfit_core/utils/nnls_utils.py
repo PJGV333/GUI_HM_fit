@@ -64,8 +64,13 @@ class WeightedLinearSolveError(RuntimeError):
     """A weighted linear optimization could not produce a reliable solution."""
 
 
+#: Relative size of a projected gradient component at which the inner
+#: Newton stops (component by component).
+INNER_GRADIENT_RTOL = 1e-10
+
 #: Newton decrement (predicted relative decrease of the inner objective) below
-#: which the inner solution is accepted. The profiled outer objective is then
+#: which a step cannot be verified; the solution is then accepted when the line
+#: search fails or after three such steps. The profiled outer objective is then
 #: within ~5e-11 relative of its value at the exact inner minimum, far below
 #: the outer optimizers' tolerances (Powell ftol 1e-4); smaller decrements are
 #: also below the evaluation error of tr(A L A^T) on fine channel grids.
@@ -121,11 +126,17 @@ def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
                 + (0.5 * float(alpha_smooth) * onp.sum((A @ L) * A)
                    if L is not None else 0.0))
 
+    absH0 = onp.abs(H0)
+    unresolved_steps = 0
     for _ in range(int(max_iters)):
         grad = H0 @ x - b + float(mu) * onp.minimum(x, 0)
         active = (x <= lower + 1e-12) & (grad > 0)
         projected_grad = onp.where(active, 0.0, grad)
-        if onp.max(onp.abs(projected_grad), initial=0.0) <= 1e-10 * max(1.0, onp.max(onp.abs(b), initial=0.0)):
+        # elementwise, relative to the rounding-safe size of each gradient
+        # component (|H0| |x| + |b|): independent of units and weights, so
+        # channels with small weights are converged too
+        if onp.all(onp.abs(projected_grad) <= INNER_GRADIENT_RTOL * (absH0 @ onp.abs(x) + onp.abs(b)
+                                                                 + float(mu) * onp.abs(onp.minimum(x, 0)))):
             return np.asarray(x.reshape(s, nw))
         free = onp.flatnonzero(~active)
         H = H0[onp.ix_(free, free)].copy()
@@ -145,7 +156,9 @@ def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
         # space of the smoothness operator), where the absolute gradient test
         # above can be unreachable in floating point.
         decrement = -float(grad[free] @ direction[free])
-        if 0.0 <= decrement <= OBJECTIVE_RESOLUTION * max(abs(value), 1e-300):
+        resolved = 0.0 <= decrement <= OBJECTIVE_RESOLUTION * max(abs(value), 1e-300)
+        unresolved_steps = unresolved_steps + 1 if resolved else 0
+        if unresolved_steps > 3:  # steps keep being taken without verifiable progress
             return np.asarray(x.reshape(s, nw))
         step = 1.0
         for _ in range(50):
@@ -155,6 +168,8 @@ def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
                 break
             step *= 0.5
         else:
+            if resolved:
+                return np.asarray(x.reshape(s, nw))
             raise WeightedLinearSolveError("weighted Newton line search failed")
     raise WeightedLinearSolveError("weighted Newton did not converge")
 
@@ -219,11 +234,17 @@ def _solve_weighted_penalty_newton_sparse(C, Y, W, ridge, mu, lower_bound,
                 + (0.5 * float(alpha_smooth) * onp.sum((A @ L) * A)
                    if L is not None else 0.0))
 
+    absH0 = abs(H0)
+    unresolved_steps = 0
     for _ in range(int(max_iters)):
         grad = H0.dot(x) - b + float(mu) * onp.minimum(x, 0)
         active = (x <= lower + 1e-12) & (grad > 0)
         projected_grad = onp.where(active, 0.0, grad)
-        if onp.max(onp.abs(projected_grad), initial=0.0) <= 1e-10 * max(1.0, onp.max(onp.abs(b), initial=0.0)):
+        # elementwise, relative to the rounding-safe size of each gradient
+        # component (|H0| |x| + |b|): independent of units and weights, so
+        # channels with small weights are converged too
+        if onp.all(onp.abs(projected_grad) <= INNER_GRADIENT_RTOL * (absH0 @ onp.abs(x) + onp.abs(b)
+                                                                 + float(mu) * onp.abs(onp.minimum(x, 0)))):
             return np.asarray(x.reshape(s, nw))
         free = onp.flatnonzero(~active)
         Hf = H0[onp.ix_(free, free)].tocsc().astype(float)
@@ -245,7 +266,9 @@ def _solve_weighted_penalty_newton_sparse(C, Y, W, ridge, mu, lower_bound,
         # space of the smoothness operator), where the absolute gradient test
         # above can be unreachable in floating point.
         decrement = -float(grad[free] @ direction[free])
-        if 0.0 <= decrement <= OBJECTIVE_RESOLUTION * max(abs(value), 1e-300):
+        resolved = 0.0 <= decrement <= OBJECTIVE_RESOLUTION * max(abs(value), 1e-300)
+        unresolved_steps = unresolved_steps + 1 if resolved else 0
+        if unresolved_steps > 3:  # steps keep being taken without verifiable progress
             return np.asarray(x.reshape(s, nw))
         step = 1.0
         for _ in range(50):
@@ -255,6 +278,8 @@ def _solve_weighted_penalty_newton_sparse(C, Y, W, ridge, mu, lower_bound,
                 break
             step *= 0.5
         else:
+            if resolved:
+                return np.asarray(x.reshape(s, nw))
             raise WeightedLinearSolveError("weighted Newton line search failed")
     raise WeightedLinearSolveError("weighted Newton did not converge")
 
