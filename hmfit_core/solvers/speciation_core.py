@@ -142,9 +142,9 @@ def _initial_log_free(T_r, M_r, logK):
         with onp.errstate(over="ignore", invalid="ignore", divide="ignore"):
             c = onp.exp(logK + MT @ u)
             gap = lnT - onp.log(Mrows @ c)
-        if not onp.isfinite(gap).all():
+        if not _all_finite(gap):
             break
-        if float(onp.abs(gap).max()) < 0.5:
+        if _amax_abs(gap) < 0.5:
             break
         u[rows] += gap / nu_max
     return u
@@ -250,10 +250,39 @@ def _coordinate_sweep(u, M, logK, T, nz):
     return u
 
 
+_SMALL = 32  # below this size, reductions over Python floats are cheaper than NumPy calls
+
+
+def _amax_abs(x):
+    """max |x_i| (0 for empty); NaN if any entry is NaN, like onp.abs(x).max()."""
+    if x.size > _SMALL:
+        return float(onp.abs(x).max())
+    m = 0.0
+    for t in x.tolist():
+        a = abs(t)
+        if not a <= m:
+            if a != a:
+                return math.nan
+            m = a
+    return m
+
+
+def _all_finite(x):
+    if x.size > _SMALL:
+        return bool(onp.isfinite(x).all())
+    isf = math.isfinite
+    return all(isf(t) for t in x.tolist())
+
+
+def _all_positive(x):
+    if x.size > _SMALL:
+        return bool((x > 0.0).all())
+    return all(t > 0.0 for t in x.tolist())
+
+
 def _rel_merit(c, r, absM, absT):
     S = onp.maximum(absT, absM @ c)
-    m = onp.abs(r) / S
-    return float(m.max()) if m.size else 0.0
+    return _amax_abs(r / S)
 
 
 def _newton_loop(M, MT, absM, absT, logK, T, rtol, max_iter, max_step, max_backtrack, solve, lam, u_hint):
@@ -262,11 +291,19 @@ def _newton_loop(M, MT, absM, absT, logK, T, rtol, max_iter, max_step, max_backt
     sqrt = math.sqrt
 
     m_h = float("nan")
-    if u_hint is not None and u_hint.shape == T.shape and isfinite(u_hint).all():
-        c_h = exp(logK + MT @ u_hint)
+    # u_hint: one candidate or a sequence of candidates tried in order; the
+    # first within HINT_ACCEPT is used
+    hints = [] if u_hint is None else (list(u_hint) if isinstance(u_hint, (list, tuple)) else [u_hint])
+    for cand in hints:
+        if cand is None or cand.shape != T.shape or not _all_finite(cand):
+            continue
+        c_h = exp(logK + MT @ cand)
         r_h = T - M @ c_h
-        if isfinite(c_h).all():
+        if _all_finite(c_h):
             m_h = _rel_merit(c_h, r_h, absM, absT)
+            if m_h <= HINT_ACCEPT:
+                u_hint = cand
+                break
     if m_h <= HINT_ACCEPT:  # False for NaN
         u, c, r = u_hint.copy(), c_h, r_h
     else:  # a poor hint is never preferred to the default start
@@ -296,7 +333,7 @@ def _newton_loop(M, MT, absM, absT, logK, T, rtol, max_iter, max_step, max_backt
         onp.maximum(S, absT, out=S)
         w = 1.0 / S
         rw = r * w
-        max_rel = float(onp.abs(rw).max()) if rw.size else 0.0
+        max_rel = _amax_abs(rw)
         # NaN or inf here covers a non-finite c or r and a zero balance scale
         if not max_rel < inf:
             raise SpeciationError("non-finite or degenerate state", info={"iterations": it})
@@ -309,18 +346,18 @@ def _newton_loop(M, MT, absM, absT, logK, T, rtol, max_iter, max_step, max_backt
             H = (M * c) @ MT
             d = H.diagonal()
             polished = False
-            if (d > 0.0).all():
+            if _all_positive(d):
                 inv = 1.0 / onp.sqrt(d)
                 try:
                     du = solve(H * inv * inv[:, None], r * inv) * inv
                 except (LinAlgError, FloatingPointError, ValueError):
                     du = None
-                if du is not None and isfinite(du).all() and float(onp.abs(du).max()) > SPECIES_RTOL:
+                if du is not None and _all_finite(du) and _amax_abs(du) > SPECIES_RTOL:
                     u_t = u + du
                     c_t = exp(logK + MT @ u_t)
                     r_t = T - M @ c_t
                     S_t = onp.maximum(absM @ c_t, absT)
-                    rel_t = float((onp.abs(r_t) / S_t).max())
+                    rel_t = _amax_abs(r_t / S_t)
                     if rel_t <= rtol:
                         u, c, max_rel, polished = u_t, c_t, rel_t, True
             return u, c, {"iterations": it, "max_eta": max_rel / rtol, "max_rel_residual": max_rel,
@@ -351,7 +388,7 @@ def _newton_loop(M, MT, absM, absT, logK, T, rtol, max_iter, max_step, max_backt
             du = solve(Hs, g) * inv
         except (LinAlgError, FloatingPointError, ValueError) as exc:
             raise SpeciationError("singular equilibrium Jacobian", info={"iterations": it}) from exc
-        big = float(onp.abs(du).max())
+        big = _amax_abs(du)
         if not big < inf:
             raise SpeciationError("non-finite Newton step", info={"iterations": it})
         accepted = False
@@ -366,7 +403,7 @@ def _newton_loop(M, MT, absM, absT, logK, T, rtol, max_iter, max_step, max_backt
             mu = tr_mu
             for _ in range(60):
                 du = solve(Hs + mu * eye, g) * inv
-                big = float(onp.abs(du).max())
+                big = _amax_abs(du)
                 if big <= radius:
                     break
                 mu *= 4.0
@@ -396,7 +433,7 @@ def _newton_loop(M, MT, absM, absT, logK, T, rtol, max_iter, max_step, max_backt
                 u_t = u + alpha * du
                 c_t = exp(logK + MT @ u_t)
                 r_t = T - M @ c_t
-                if isfinite(c_t).all():
+                if _all_finite(c_t):
                     F_t = float(c_t.sum() - T @ u_t)
                     if F_t <= F0 + ARMIJO * alpha * slope:
                         accepted = True
@@ -421,13 +458,24 @@ def _newton_loop(M, MT, absM, absT, logK, T, rtol, max_iter, max_step, max_backt
             F_t = float(c_t.sum() - T @ u_t)
             sweeps += 1
             # exact coordinate minimization cannot increase F (beyond rounding)
-            if not (F_t <= F0 + 1e-12 * (abs(F0) + float(c.sum()))) or not isfinite(c_t).all():
+            if not (F_t <= F0 + 1e-12 * (abs(F0) + float(c.sum()))) or not _all_finite(c_t):
                 raise SpeciationError("line search failed", info={"iterations": it, "max_eta": max_rel / rtol})
             u, c, r = u_t, c_t, r_t
             alpha = 0.0
         it += 1
         if lam > 0.0:
             lam = max(lam * 0.2, 1e-12) if alpha == 1.0 else min(lam * 10.0, 1e12)
+
+
+def warm_start_hints(free_prev, free_prev2):
+    """Warm-start candidates along a titration: the secant extrapolation of the
+    two previous solutions in ln c (when both are positive), then the previous
+    solution itself. Either may be rejected by the solver's acceptance test."""
+    if free_prev is None:
+        return None
+    if free_prev2 is not None and _all_positive(free_prev) and _all_positive(free_prev2):
+        return [free_prev * (free_prev / free_prev2), free_prev]
+    return free_prev
 
 
 def solve_point(M, K_num, totals, *, rtol=1e-10, max_iter=200, max_step=2.0, max_backtrack=8,
@@ -445,7 +493,7 @@ def solve_point(M, K_num, totals, *, rtol=1e-10, max_iter=200, max_step=2.0, max
             raise SpeciationError("non-finite or non-positive formation constant")
         log_k = onp.log(K_num)
     n, s = M.shape
-    if (T > 0.0).all():  # nothing to reduce or reject (False for NaN)
+    if _all_positive(T):  # nothing to reduce or reject (False for NaN)
         keep_c = onp.ones(n, dtype=bool)
         keep_s = onp.ones(s, dtype=bool)
         info = {"reduced_components": [], "reduced_species": []}
@@ -465,9 +513,15 @@ def solve_point(M, K_num, totals, *, rtol=1e-10, max_iter=200, max_step=2.0, max
         raise SpeciationError("reduced stoichiometry is rank deficient")
     u_hint = None
     if free_hint is not None:
-        h = onp.asarray(free_hint, dtype=float)[keep_c]
-        if (h > 0.0).all():
-            u_hint = onp.log(h)
+        cands = free_hint if isinstance(free_hint, (list, tuple)) else [free_hint]
+        u_hint = []
+        for fh in cands:
+            if fh is None:
+                continue
+            h = onp.asarray(fh, dtype=float)[keep_c]
+            if _all_positive(h):
+                u_hint.append(onp.log(h))
+        u_hint = u_hint or None
     u, c, sub = newton_log(Mr, log_k[keep_s] if reduced else log_k, T[keep_c] if reduced else T, rtol=rtol, max_iter=max_iter,
                            max_step=max_step, max_backtrack=max_backtrack, solve=solve, damping=damping,
                            u_hint=u_hint)

@@ -61,7 +61,7 @@ def _fast_solve(A, b):
     return _FAST_SOLVE1(A, b, signature='dd->d')
 
 
-from .speciation_core import SPECIATION_ALGORITHM, SpeciationError, _robust_solve, solve_point  # noqa: E402
+from .speciation_core import SPECIATION_ALGORITHM, SpeciationError, _robust_solve, solve_point, warm_start_hints  # noqa: E402
 from ..utils.np_backend import xp as np  # backend conmutable (JAX/NumPy)
 from ..utils.noncoop_utils import infer_noncoop_series
 from ..graph.hmgraph import HMGraph
@@ -392,10 +392,12 @@ class NewtonRaphson:
         if not (onp.isfinite(K_flat).all() and (K_flat > 0.0).all()):
             raise SpeciationError("non-finite or non-positive formation constant")
         log_k = onp.log(K_flat)
-        free_prev = None
+        free_prev = free_prev2 = None
         for i in range(self.n_reacciones):
             try:
-                free_prev, _, c_spec_i = self._solve_single_nr(self.ctot[i, :], K_num, free_prev, log_k)
+                hint = warm_start_hints(free_prev, free_prev2)
+                free_i, _, c_spec_i = self._solve_single_nr(self.ctot[i, :], K_num, hint, log_k)
+                free_prev2, free_prev = free_prev, free_i
             except SpeciationError as exc:
                 exc.info.setdefault("point", i)
                 raise

@@ -9,7 +9,7 @@ from typing import Optional
 from ..utils.np_backend import xp as np
 from ..utils.noncoop_utils import infer_noncoop_series
 from ..graph.hmgraph import HMGraph
-from .speciation_core import SpeciationError, solve_point
+from .speciation_core import SpeciationError, solve_point, warm_start_hints
 
 # ---------------------------------------------------------
 # Pseudoinversa robusta en NumPy real (fallback si el sistema es mal condicionado)
@@ -201,13 +201,15 @@ class LevenbergMarquardt:
         if not (onp.isfinite(K_flat).all() and (K_flat > 0.0).all()):
             raise SpeciationError("non-finite or non-positive formation constant")
         log_k = onp.log(K_flat)
-        free_prev = None
+        free_prev = free_prev2 = None
         for i in range(self.n_reac):
             try:
-                free_prev, c_spec, _ = solve_point(self.modelo, K_num, self.C_T[i, :self.n_comp], rtol=tol,
-                                                   max_iter=max_iter, max_step=max_step,
-                                                   max_backtrack=max_backtrack, damping=lam0,
-                                                   free_hint=free_prev, log_k=log_k)
+                free_i, c_spec, _ = solve_point(self.modelo, K_num, self.C_T[i, :self.n_comp], rtol=tol,
+                                                max_iter=max_iter, max_step=max_step,
+                                                max_backtrack=max_backtrack, damping=lam0,
+                                                free_hint=warm_start_hints(free_prev, free_prev2),
+                                                log_k=log_k)
+                free_prev2, free_prev = free_prev, free_i
             except SpeciationError as exc:
                 exc.info.setdefault("point", i)
                 raise
