@@ -107,7 +107,9 @@ def test_golden_reports_inner_nonconvergence_without_changing_fit(tmp_path, seed
     assert out['export_data']['k'][0] == pytest.approx(expected, abs=1e-5)
     assert out['inner_optimality']['status'] == 'not_converged'
     assert out['export_data']['inner_optimality'] == out['inner_optimality']
-    assert out['inner_optimality']['projected_gradient_normalized'] > .1
+    # far from the 1e-6 tolerance: 0.017-0.054 with the componentwise
+    # (Oettli-Prager) normalization, 1.5-1.9 with the earlier signed-term one
+    assert out['inner_optimality']['projected_gradient_normalized'] > 1e3 * out['inner_optimality']['gradient_tolerance']
     assert any('inner' in warning.lower() for warning in out['warnings'])
     assert out['uncertainty_status'] == 'not_validated_for_constrained_smoothed_estimator'
 
@@ -172,3 +174,30 @@ def test_diagnostic_failure_does_not_change_fit(tmp_path, monkeypatch):
     assert fallback['constants'] == original['constants']
     assert fallback['statistics'] == original['statistics']
     assert fallback['export_data']['A_solver'] == original['export_data']['A_solver']
+
+
+def test_smoothed_solution_exact_to_rounding_is_verified():
+    """Cancellation in alpha A L must not turn an exact optimum into 'not_converged'."""
+    from hmfit_core.utils import regularization as R
+    from hmfit_core.utils.nnls_utils import _solve_weighted_penalty_newton
+    rng = np.random.default_rng(4)
+    x = np.linspace(240.0, 600.0, 61)
+    C = np.abs(rng.normal(size=(10, 3))) * 1e-3
+    A_true = np.vstack([1e3 * np.exp(-((x - c) / 25.0) ** 2) for c in (280.0, 330.0, 380.0)])
+    Y = C @ A_true + rng.normal(scale=1e-3, size=(10, x.size))
+    W = np.broadcast_to(rng.uniform(1e-3, 1.0, x.size), Y.shape)
+    reg = R.resolve("dimensionless_v1", mu=0.01, alpha=1e-8, n_lambda=x.size, wavelengths=x,
+                    totals=C, weights_row=W[0])
+    A = _solve_weighted_penalty_newton(C, Y, W, 0.0, reg["mu_effective"], None,
+                                       reg["alpha_effective"], reg["smooth_matrix"], 300)
+    rep = sp.spectral_inner_optimality(C, Y, A, eps_solver_mode="soft_penalty",
+                                       weight_regularization_mode="absolute", mu=reg["mu_effective"],
+                                       alpha_smooth=reg["alpha_effective"],
+                                       smooth_matrix=reg["smooth_matrix"], weights_row=W[0])
+    assert rep["status"] == "verified", rep
+    # a perturbed solution is still rejected
+    bad = sp.spectral_inner_optimality(C, Y, A * (1 + 1e-3), eps_solver_mode="soft_penalty",
+                                       weight_regularization_mode="absolute", mu=reg["mu_effective"],
+                                       alpha_smooth=reg["alpha_effective"],
+                                       smooth_matrix=reg["smooth_matrix"], weights_row=W[0])
+    assert bad["status"] == "not_converged"

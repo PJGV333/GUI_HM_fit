@@ -765,8 +765,9 @@ def spectral_inner_optimality(C, Y, A, *, eps_solver_mode, weight_regularization
                 report["reason"] = "smoothness matrix unavailable"
                 return report
             smooth = alpha * (A @ L)
+            smooth_abs = alpha * (onp.abs(A) @ onp.abs(L))
         else:
-            smooth = onp.zeros_like(A)
+            smooth = smooth_abs = onp.zeros_like(A)
         mu_by_channel = onp.full(Y.shape[1], mu)
         if exact_soft and per_point:
             for j in range(Y.shape[1]):
@@ -777,7 +778,16 @@ def spectral_inner_optimality(C, Y, A, *, eps_solver_mode, weight_regularization
         data_pred = C.T @ ((W * W) * predicted)
         data_rhs = C.T @ ((W * W) * Y)
         grad = data_pred - data_rhs + penalty + smooth
-        scales = onp.maximum.reduce([onp.abs(v) for v in (data_pred, data_rhs, penalty, smooth)])
+        # Componentwise (Oettli-Prager) scale: the gradient is compared with
+        # the sum of magnitudes of its terms, |C|^T m^2 |C| |A| + |C^T m^2 Y| +
+        # alpha |A| |L| + |penalty|, i.e. A is accepted when it is the exact
+        # optimum of a problem perturbed by that relative amount. The signed
+        # terms alone (still included) cancel in smoothed problems and would
+        # reject solutions that are exact to rounding.
+        absC = onp.abs(C)
+        data_abs = absC.T @ ((W * W) * (absC @ onp.abs(A)))
+        scales = onp.maximum.reduce([onp.abs(v) for v in (data_pred, data_rhs, penalty, smooth)]
+                                    + [data_abs, smooth_abs])
         if not onp.isfinite(scales).all() or not onp.isfinite(grad).all():
             report["reason"] = "nonfinite gradient scale"
             return report
