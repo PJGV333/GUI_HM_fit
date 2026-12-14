@@ -64,6 +64,14 @@ class WeightedLinearSolveError(RuntimeError):
     """A weighted linear optimization could not produce a reliable solution."""
 
 
+#: Newton decrement (predicted relative decrease of the inner objective) below
+#: which the inner solution is accepted. The profiled outer objective is then
+#: within ~5e-11 relative of its value at the exact inner minimum, far below
+#: the outer optimizers' tolerances (Powell ftol 1e-4); smaller decrements are
+#: also below the evaluation error of tr(A L A^T) on fine channel grids.
+OBJECTIVE_RESOLUTION = 1e-10
+
+
 def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
                                    alpha_smooth, smooth_matrix, max_iters):
     """Projected semismooth Newton for the weighted, penalized linear problem.
@@ -130,6 +138,15 @@ def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
         except onp.linalg.LinAlgError as exc:
             raise WeightedLinearSolveError("weighted Newton system is singular") from exc
         value = objective(x)
+        # Newton decrement: the decrease a full step predicts. Below the
+        # resolution of the objective no step can be verified by the line
+        # search, and the point is optimal to the precision of the objective.
+        # Needed on near-singular systems (nearly collinear C plus the null
+        # space of the smoothness operator), where the absolute gradient test
+        # above can be unreachable in floating point.
+        decrement = -float(grad[free] @ direction[free])
+        if 0.0 <= decrement <= OBJECTIVE_RESOLUTION * max(abs(value), 1e-300):
+            return np.asarray(x.reshape(s, nw))
         step = 1.0
         for _ in range(50):
             candidate = onp.maximum(x + step * direction, lower)
@@ -221,6 +238,15 @@ def _solve_weighted_penalty_newton_sparse(C, Y, W, ridge, mu, lower_bound,
         if not onp.all(onp.isfinite(direction)):
             raise WeightedLinearSolveError("weighted Newton system is singular")
         value = objective(x)
+        # Newton decrement: the decrease a full step predicts. Below the
+        # resolution of the objective no step can be verified by the line
+        # search, and the point is optimal to the precision of the objective.
+        # Needed on near-singular systems (nearly collinear C plus the null
+        # space of the smoothness operator), where the absolute gradient test
+        # above can be unreachable in floating point.
+        decrement = -float(grad[free] @ direction[free])
+        if 0.0 <= decrement <= OBJECTIVE_RESOLUTION * max(abs(value), 1e-300):
+            return np.asarray(x.reshape(s, nw))
         step = 1.0
         for _ in range(50):
             candidate = onp.maximum(x + step * direction, lower)
