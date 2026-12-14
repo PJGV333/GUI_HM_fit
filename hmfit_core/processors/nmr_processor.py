@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 
 from ..solvers import NewtonRaphson, LevenbergMarquardt  # type: ignore
 from ..utils.errors import compute_errors_nmr_varpro  # type: ignore
+from ..utils.scientific_status import build_scientific_status, solver_balance_inputs, status_text
 
 from .spectroscopy_processor import (
     format_results_table,
@@ -263,6 +264,7 @@ def _run_nmr_single_start(payload: dict[str, Any]) -> dict[str, Any]:
     solver = _build_nmr_solver(algorithm, c_t_array, modelo, nas, model_settings)
     objective_state = {
         "eval_count": 0,
+        "error_count": 0,
         "cache": {},
         "cache_max": 8192,
         "best_val": float("inf"),
@@ -308,6 +310,7 @@ def _run_nmr_single_start(payload: dict[str, Any]) -> dict[str, Any]:
                 if not np.isfinite(val):
                     val = 1e9
         except Exception:
+            objective_state["error_count"] = objective_state.get("error_count", 0) + 1
             val = 1e9
 
         cache = objective_state["cache"]
@@ -374,6 +377,7 @@ def _run_nmr_single_start(payload: dict[str, Any]) -> dict[str, Any]:
             "ok": False,
             "error": str(exc),
             "objective_evaluations": int(objective_state["eval_count"]),
+        "objective_errors": int(objective_state.get("error_count", 0)),
             "nfev": 0,
             "run_rms": float("inf"),
             "run_full": p0_full.tolist(),
@@ -401,6 +405,7 @@ def _run_nmr_single_start(payload: dict[str, Any]) -> dict[str, Any]:
         "ok": True,
         "error": "",
         "objective_evaluations": int(objective_state["eval_count"]),
+        "objective_errors": int(objective_state.get("error_count", 0)),
         "nfev": int(getattr(opt_res, "nfev", 0) or 0),
         "run_rms": float(run_rms if np.isfinite(run_rms) else float("inf")),
         "run_full": np.asarray(run_full, dtype=float).ravel().tolist(),
@@ -668,7 +673,7 @@ def process_nmr_data(
     weights_per_signal = np.ones(dq.shape[1], dtype=float)
     weights_used_for_fit = weights_per_signal.copy()
     # 4. Define Objective Function
-    iter_state = {"cnt": 0, "best": np.inf}
+    iter_state = {"cnt": 0, "best": np.inf, "errors": 0}
     def f_m(theta_free):
         try:
             iter_state["cnt"] += 1
@@ -701,6 +706,7 @@ def process_nmr_data(
         except Exception as exc:
             if _is_fit_cancelled(exc):
                 raise
+            iter_state["errors"] += 1
             return 1e9
     # 5. Optimization (IRLS)
     t_opt_start = time.perf_counter()
@@ -878,6 +884,7 @@ def process_nmr_data(
                                         execution_mode="parallel",
                                     )
                                     objective_eval_count_total += int(run_result.get("objective_evaluations", 0) or 0)
+                                    iter_state["errors"] += int(run_result.get("objective_errors", 0) or 0)
                                     if run_result.get("ok", False):
                                         fval = float(run_result.get("run_rms", np.inf))
                                         run_full = run_result.get("run_full")
@@ -1145,6 +1152,20 @@ def process_nmr_data(
             percK_full[bound_mask] = np.nan
             bound_note = ("One or more fitted parameters are near a bound; symmetric analytic "
                           "uncertainties are not reported. Proximity is not an optimality certificate.")
+        _bal_model, _bal_totals = solver_balance_inputs(res)
+        scientific_status = build_scientific_status(
+            optimizer_success=bool(optimizer_summary.get("success", False)),
+            model=_bal_model, totals=_bal_totals, species=Co_opt,
+            inner_solver_converged=None,  # shifts: direct linear least squares, no iteration
+            inner_failures=int(iter_state.get("errors", 0)),
+            objective_evaluations=int(objective_eval_count_total),
+            constants_at_bounds=[f"K{i+1}" for i in np.flatnonzero(bound_mask)],
+            uncertainty_status="analytic_conditional_on_final_weights",
+        )
+        if scientific_status["scientific_status"] == "invalid":
+            free_mask = ~np.asarray(fixed_mask, dtype=bool)  # fixed constants keep SE 0
+            SE_log10K_full = np.where(free_mask, np.nan, SE_log10K_full)
+            percK_full = np.where(free_mask, np.nan, percK_full)
         rms = np.sqrt(np.mean(residuals_vec**2)) if residuals_vec.size > 0 else 0.0
         dq_vec = dq.ravel()
         dq_fit_vec = dq_fit.ravel()
@@ -1169,6 +1190,7 @@ def process_nmr_data(
         )
         if bound_note:
             results_text += f"\n\n>>> WARNING: {bound_note}"
+        results_text += "\n\n" + status_text(scientific_status)
         if 'stability_diag' in locals() and stability_diag:
             status = stability_diag.get("status")
             summary = stability_diag.get("diag_summary", "")
@@ -1234,6 +1256,7 @@ def process_nmr_data(
         )
         stage_times["graphs_s"] = time.perf_counter() - t_graph_start
         export_data = {
+            "scientific_status": scientific_status,
             "modelo": modelo.T.tolist() if modelo is not None else [],
             "C": C_opt.tolist() if C_opt is not None else [],
             "Co": Co_opt.tolist() if Co_opt is not None else [],
@@ -1366,6 +1389,7 @@ def process_nmr_data(
             "final_weights_per_signal": dict(zip(signal_names, weights_used_for_fit.tolist())),
             "irls_cycles": cycle_count,
             "irls_diagnostics": irls_diagnostics,
+            "scientific_status": scientific_status,
             "constants": constants,
             "derived_noncoop": export_data.get("derived_noncoop"),
             "stability_status": stability_diag.get("status") if 'stability_diag' in locals() else None,

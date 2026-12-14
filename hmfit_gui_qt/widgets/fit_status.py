@@ -70,6 +70,15 @@ def summarize_fit(result: dict[str, Any] | None) -> dict[str, Any]:
                 "label": "Fit: failed"}
     warnings = collect_fit_warnings(result)
     notes = collect_uncertainty_notes(result)
+    sci = result.get("scientific_status")
+    if isinstance(sci, dict) and sci.get("scientific_status") == "invalid":
+        # The processing finished, but the independent checks reject the result:
+        # never shown as a finished fit (P0.3, no false success).
+        reasons = [str(r) for r in sci.get("invalid_reasons") or []]
+        return {"status": FAILED, "warnings": reasons + warnings, "notes": notes,
+                "label": "Fit: INVALID result (see log)"}
+    if isinstance(sci, dict):
+        warnings = warnings + [str(w) for w in sci.get("warnings") or [] if str(w) not in warnings]
     if warnings:
         label = f"Fit: finished with {len(warnings)} warning{'s' if len(warnings) != 1 else ''} (see log)"
         status = WARNINGS

@@ -26,6 +26,7 @@ import re
 import logging
 warnings.filterwarnings("ignore")
 from ..utils.errors import compute_errors_spectro_varpro, pinv_cs, percent_error_log10K, sensitivities_wrt_logK
+from ..utils.scientific_status import build_scientific_status, solver_balance_inputs, status_text
 from ..utils.nnls_utils import WeightedLinearSolveError, _solve_weighted_penalty_newton, solve_A_nnls_pgd, solve_A_nnls_pgd2
 from ..utils.noncoop_utils import noncoop_derived_from_logK1
 from ..utils.solver_param_transform import (
@@ -1713,6 +1714,7 @@ def _run_spectro_single_start(
             "run_k": onp.asarray(start_k, dtype=float).ravel().tolist(),
             "run_rms": float("inf"),
             "objective_evaluations": int(state["eval_count"]),
+            "objective_errors": int(state["error_count"]),
             "nfev": 0,
             "success": False,
             "message": str(exc),
@@ -1742,6 +1744,7 @@ def _run_spectro_single_start(
         "run_k": run_k.tolist(),
         "run_rms": float(run_rms if onp.isfinite(run_rms) else float("inf")),
         "objective_evaluations": int(state["eval_count"]),
+        "objective_errors": int(state["error_count"]),
         "nfev": int(getattr(opt_result_obj, "nfev", 0) or 0),
         "success": bool(getattr(opt_result_obj, "success", onp.isfinite(run_rms))),
         "message": str(getattr(opt_result_obj, "message", "")),
@@ -2289,6 +2292,7 @@ def process_spectroscopy_data(
     best_result = {"rms": float("inf"), "k": onp.copy(k)}
     optimizer_summary = {"success": False, "message": "", "nfev": 0}
     objective_eval_count = 0
+    objective_error_count = 0
 
     def _random_start(base, bounds_list, rng):
         start = onp.empty_like(onp.asarray(base, dtype=float), dtype=float)
@@ -2378,8 +2382,9 @@ def process_spectroscopy_data(
     }
 
     def _consume_run(ms_idx, run_result):
-        nonlocal objective_eval_count
+        nonlocal objective_eval_count, objective_error_count
         objective_eval_count += int(run_result.get("objective_evaluations", 0) or 0)
+        objective_error_count += int(run_result.get("objective_errors", 0) or 0)
         if not run_result.get("ok", False):
             log_progress(f"[DEBUG] optimization run {ms_idx+1}/{ms_runs} failed: {run_result.get('error', '')}")
         else:
@@ -2565,6 +2570,29 @@ def process_spectroscopy_data(
     uncertainty_status = ("not_validated_for_constrained_smoothed_estimator"
                           if eps_solver_mode in {"soft_bound", "nnls_hard"} or delta_mode != "off"
                           or alpha_smooth > 0 or eps_mu > 0 else "not_assessed")
+    _bal_model, _bal_totals = solver_balance_inputs(res)
+    scientific_status = build_scientific_status(
+        optimizer_success=bool(optimizer_summary.get("success", onp.isfinite(best_result["rms"]))),
+        model=_bal_model, totals=_bal_totals, species=Co,
+        inner_solver_converged=inner_optimality.get("status") == "verified",
+        inner_failures=int(objective_error_count),
+        objective_evaluations=int(objective_eval_count),
+        constants_at_bounds=[str(k_names[i]) for i in onp.flatnonzero(bound_hits) if i < len(k_names)],
+        uncertainty_status=uncertainty_status,
+    )
+    uncertainty_status = scientific_status["uncertainty_status"]
+    if scientific_status["scientific_status"] == "invalid":
+        # no conventional uncertainty for a rejected result (SE of a fixed
+        # constant is kept: it is zero by definition)
+        _free = onp.ones(len(k), dtype=bool)
+        if len(fixed_from_bounds) == len(k):
+            _free = ~onp.asarray(fixed_from_bounds, dtype=bool)
+        SE_log10K = onp.where(_free, onp.nan, onp.asarray(SE_log10K, dtype=float))
+        SE_K = onp.where(_free, onp.nan, onp.asarray(SE_K, dtype=float))
+        percK = onp.where(_free, onp.nan, onp.asarray(percK, dtype=float))
+        for _reason in scientific_status["invalid_reasons"]:
+            warnings_list.append("INVALID RESULT: " + _reason)
+            log_progress("WARNING: INVALID RESULT: " + _reason)
     constraint_report = absorptivity_constraint_report(
         A_solver,
         eps_solver_mode=eps_solver_mode,
@@ -2778,9 +2806,10 @@ def process_spectroscopy_data(
         results_text += f"\n\n>>> WARNING: {bound_note}"
     if smoothing_warning:
         results_text += f"\n\n>>> WARNING (regularization scale): {smoothing_warning}"
-    if uncertainty_status != "not_assessed":
+    if uncertainty_status == "not_validated_for_constrained_smoothed_estimator":
         results_text += ("\n\n>>> UNCERTAINTY: Existing SE are not validated for the "
                          "constrained or regularized spectral estimator.")
+    results_text += "\n\n" + status_text(scientific_status)
 
     # Stability Diagnostics
     if stability_diag:
@@ -2912,6 +2941,7 @@ def process_spectroscopy_data(
         "weight_regularization_mode": weight_regularization_mode,
         "eps_solver_mode": eps_solver_mode,
         "inner_optimality": inner_optimality,
+        "scientific_status": scientific_status,
         "uncertainty_status": uncertainty_status,
         "regularization_scale": regularization_scale,
         "eps_constraint_active": int(constraint_report["n_active"]),
@@ -3088,6 +3118,7 @@ def process_spectroscopy_data(
         "results_text": results_text,
         "export_data": export_data,
         "inner_optimality": inner_optimality,
+        "scientific_status": scientific_status,
         "uncertainty_status": uncertainty_status,
         "optimizer_result": {
             "success": bool(optimizer_summary.get("success", onp.isfinite(best_result["rms"]))),

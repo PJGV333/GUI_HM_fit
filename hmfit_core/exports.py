@@ -105,6 +105,14 @@ def write_results_xlsx(
             pd.DataFrame({"text": lines}).to_excel(writer, sheet_name="Report", index=False)
             format_sheet(writer, "Report", TITLES_MAP["Report"])
 
+        status = export_data.get("scientific_status")
+        if isinstance(status, dict) and "scientific_status" in status:
+            from .utils.scientific_status import status_rows
+            pd.DataFrame(status_rows(status), columns=["metric", "value"]).to_excel(
+                writer, sheet_name="Scientific_status", index=False)
+            format_sheet(writer, "Scientific_status",
+                         "Scientific status (independent mass-balance check; not an uncertainty validation)")
+
         # --- Export payload sheets ---
         if is_acid_base_export:
             def acid_frame(*keys: str) -> pd.DataFrame:
