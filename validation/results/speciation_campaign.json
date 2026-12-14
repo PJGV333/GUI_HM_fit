@@ -3,7 +3,7 @@
  "seed": 20261214,
  "revision": "worktree",
  "species_rtol": 1e-08,
- "seconds": 71.45947670936584,
+ "seconds": 67.52977776527405,
  "summary": {
   "NewtonRaphson": {
    "ok": 3600,
