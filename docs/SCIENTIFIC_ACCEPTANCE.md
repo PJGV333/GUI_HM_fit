@@ -109,8 +109,46 @@ regularized estimator, so it is not a criterion.
 
 ## Part B — Results
 
-(added after the calibration and confirmatory runs)
+### B.1 Calibration (seeds 101–140; code 120753f, clean worktree)
+
+| α̃ | mean shift | P95 abs shift | median spectral error | paired spectral ratio | inner verified | admissible |
+|---|---|---|---|---|---|---|
+| 0 | +0.00e+00 | 0.00e+00 | 0.0140 | 1.000 | 40/40 | yes |
+| 1e-16 | +1.82e-06 | 2.65e-06 | 0.0141 | 1.000 | 40/40 | yes |
+| 1e-15 | +6.60e-06 | 2.38e-05 | 0.0141 | 1.000 | 40/40 | yes |
+| 1e-14 | +7.13e-05 | 2.35e-04 | 0.0143 | 1.001 | 40/40 | yes |
+| 1e-13 | +7.12e-04 | 2.35e-03 | 0.0167 | 1.013 | 40/40 | yes |
+| 1e-12 | +9.88e-03 | 2.01e-02 | 0.0355 | 1.651 | 40/40 | no |
+| 1e-11 | +5.14e-02 | 7.02e-02 | 0.0751 | 5.034 | 40/40 | no |
+| 1e-10 | +1.19e-01 | 1.43e-01 | 0.1332 | 9.595 | 40/40 | no |
+| 1e-08 | +4.25e-01 | 4.52e-01 | 0.2856 | 20.382 | 40/40 | no |
+
+**Chosen α̃ = 0.** Small α̃ (≤ 1e-13) are admissible but give no spectral
+benefit: their median spectral error is equal or larger, so the tie rule picks
+α̃ = 0. From α̃ = 1e-12 on, the smoothing moves log β by about one SE and makes
+the spectra worse. The paired ratio is the median over data sets of the
+spectral error relative to α̃ = 0 on the same data, so it is not the ratio of
+the column medians. Finding: **for this design (31 channels, low noise, bands
+of 22–30 nm) no smoothing strength both preserves the constant and improves
+the spectra.** The smoothing acts on the weak, nearly collinear data
+directions that identify K long before it removes noise from the bands. For
+α̃ = 1e-10 the attenuation of the estimated spectra is ~2e-5, but log β moves
+by 0.12 (`docs/DIMENSIONLESS_REGULARIZATION.md`). This is a property of the
+penalized estimator, not of the convention: the absolute convention behaves
+the same way.
+
+### B.2 Confirmatory (seeds 1001–1060)
+
+(added after the confirmatory run)
 
 ## Part C — Deviations from the protocol
 
-(none so far)
+1. **Calibration was run three times; only the third is used.** The grid, the
+   rule and the seeds were unchanged, and the confirmatory data had not been
+   generated. The first two runs (code 330ec08 and dca7cfd) used an inner
+   absorptivity solver that left 32 and then 26 of the 360 fits unverified by
+   the inner-optimality check, at small and at large α̃ respectively. Two
+   solver defects were found and fixed in separate commits: the Armijo test
+   did not allow for the rounding error of the objective, and full Newton
+   steps were counted towards the fallback exit. The chosen α̃ was 0 in all
+   three runs.
