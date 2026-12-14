@@ -597,9 +597,19 @@ def _done_reps(path: Path) -> set[int]:
     return done
 
 
-def _worker(args):
+def _worker_init():
+    """Thread defaults of spawned worker processes (never of the parent).
+
+    They used to be set inside ``_worker``; with ``workers=1`` that runs in the
+    parent, so the parent's environment changed after the provenance snapshot and
+    the provenance check (correctly) refused to write the replicate whenever
+    OMP_NUM_THREADS was not already set (CI sets it globally, which hid this).
+    """
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
     os.environ.setdefault("OMP_NUM_THREADS", "1")
+
+
+def _worker(args):
     cell, rep, methods = args
     return cell["id"], run_replicate(cell, rep, methods)
 
@@ -726,7 +736,8 @@ def run(grid: list[dict[str, Any]], out: Path, *, workers: int = 1, n_rep: int |
         else:
             import multiprocessing as mp
 
-            pool = ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn"))
+            pool = ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn"),
+                                       initializer=_worker_init)
             futures = [pool.submit(_worker, t) for t in tasks]
             iterator = (f.result() for f in as_completed(futures))
         for i, (cell_id, row) in enumerate(iterator, 1):

@@ -96,3 +96,16 @@ def test_full_campaign_tier(tier, tmp_path):
     grid = [c for c in cc.primary_grid() + cc.diagnostic_grid() if c["tier"] == tier]
     cc.run(grid, cc.Path(out), workers=int(os.environ.get("HMFIT_CAMPAIGN_WORKERS", os.cpu_count() or 1)))
     assert cc.summarize(cc.Path(out))
+
+
+@pytest.mark.campaign_smoke
+def test_in_process_worker_does_not_change_the_provenance_environment(monkeypatch):
+    # Root cause of "Campaign provenance changed during execution": with workers=1
+    # the replicate runs in the parent, whose OMP_NUM_THREADS was set by the worker
+    # after the provenance snapshot. CI sets the variable globally, which hid it.
+    monkeypatch.delenv("OMP_NUM_THREADS", raising=False)
+    monkeypatch.delenv("OPENBLAS_NUM_THREADS", raising=False)
+    monkeypatch.setattr(cc, "run_replicate", lambda cell, rep, methods: {"rep": rep})
+    before = dict(os.environ)
+    assert cc._worker(({"id": "x"}, 0, ())) == ("x", {"rep": 0})
+    assert dict(os.environ) == before
