@@ -318,10 +318,27 @@ def sensitivities_wrt_logK(c_spec, modelo, param_idx=None, rcond=1e-12):
     RHS = MT * c
 
     # Resolver Ju * (du/dlnK) = RHS
-    try:
-        du_dlnK = np.linalg.solve(Ju, RHS)          # (n_comp, nspec)
-    except np.linalg.LinAlgError:
-        du_dlnK = np.linalg.pinv(Ju, rcond=rcond) @ RHS
+    # A component whose species are all exactly zero (zero total, removed by the
+    # speciation solver) has a zero row and column in Ju. Those species are zero
+    # for every K, so their derivative is exactly zero; the derivative of the
+    # other species is that of the reduced system. Solve on the active block.
+    diag = _onp.asarray(Ju).diagonal() if not hasattr(Ju, "aval") else None
+    active = None if diag is None else diag > 0.0
+    if active is not None and not active.all():
+        idx = _onp.flatnonzero(active)
+        du_dlnK = np.zeros((Ju.shape[0], nspec), dtype=float)
+        if idx.size:
+            Ja = Ju[_onp.ix_(idx, idx)]
+            try:
+                sub = np.linalg.solve(Ja, RHS[idx, :])
+            except np.linalg.LinAlgError:
+                sub = np.linalg.pinv(Ja, rcond=rcond) @ RHS[idx, :]
+            du_dlnK[idx, :] = sub
+    else:
+        try:
+            du_dlnK = np.linalg.solve(Ju, RHS)          # (n_comp, nspec)
+        except np.linalg.LinAlgError:
+            du_dlnK = np.linalg.pinv(Ju, rcond=rcond) @ RHS
 
     dCspec_dlnK = (c[:, None]) * (np.eye(nspec) - Ms @ du_dlnK)
 

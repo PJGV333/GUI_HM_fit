@@ -45,10 +45,14 @@ def newton_stoichiometric_sensitivity(solver, parameters, *, fixed_mask=None):
     results, reports = [], []
     for row, total in zip(c, np.asarray(solver.ctot, float), strict=True):
         free = row[:n_comp]
-        if np.any(free <= 1e-14 * (1 + 1e-12)):
-            raise ValueError('zero or clipped free concentration; use finite differences')
+        from hmfit_core.solvers.speciation_core import reduce_point
+        keep_c, keep_s = reduce_point(M, total[:n_comp])
+        # exact zeros are allowed only where the totals prove absence
+        if np.any(free[keep_c] <= 0.0) or np.any(row[~keep_s] != 0.0):
+            raise ValueError('zero free concentration without a zero total; use finite differences')
         with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
-            expected = beta * np.exp(M.T @ np.log(free))
+            expected = np.zeros_like(row)
+            expected[keep_s] = beta[keep_s] * np.exp(M[np.ix_(keep_c, keep_s)].T @ np.log(free[keep_c]))
         if not np.isfinite(expected).all() or not np.allclose(row, expected, rtol=1e-9, atol=1e-300):
             raise ValueError('concentrations fail mass-action consistency')
         derivative, report = stoichiometric_log_sensitivity(M, row, total[:n_comp], B, fixed_mask=fixed_mask)
@@ -87,10 +91,18 @@ def stoichiometric_log_sensitivity(model, concentrations, totals, log_beta_jacob
         B[:, fixed] = 0.
     weighted = M * c[None, :]
     jac = weighted @ M.T
-    condition = float(np.linalg.cond(jac))
+    # Components absent by a zero total have a zero row/column: their species are
+    # zero for every beta, so the derivative is that of the reduced system and is
+    # exactly zero for the absent species (no one-sided derivative in the totals
+    # is implied).
+    active = np.diag(jac) > 0.0
+    jac_a = jac[np.ix_(active, active)]
+    condition = float(np.linalg.cond(jac_a)) if active.any() else 1.0
     if not np.isfinite(condition) or condition > 1e12:
         raise ValueError('ill-conditioned equilibrium sensitivity system')
-    log_free_derivative = np.linalg.solve(jac, -np.log(10.) * (weighted @ B))
+    log_free_derivative = np.zeros((M.shape[0], B.shape[1]))
+    if active.any():
+        log_free_derivative[active] = np.linalg.solve(jac_a, -np.log(10.) * (weighted @ B)[active])
     derivative = c[:, None] * (M.T @ log_free_derivative + np.log(10.) * B)
     if not np.isfinite(derivative).all():
         raise ValueError('nonfinite equilibrium sensitivity')
