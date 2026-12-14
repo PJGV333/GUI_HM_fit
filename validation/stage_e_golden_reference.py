@@ -45,6 +45,11 @@ def refine_reference(C, Y, L, lower, approximate, *, mu, alpha):
     raise RuntimeError('bounded reference did not resolve sign changes')
 
 
+#: projected-gradient level at which an L-BFGS-B 'ABNORMAL' exit is accepted
+#: as converged (the KKT point is verified independently of L-BFGS-B)
+ABNORMAL_KKT_TOL = 1e-9
+
+
 def diagnose(seed):
     old = json.loads((ROOT / 'validation/results/phase31_comparison.json').read_text())['cases']
     with tempfile.TemporaryDirectory() as td:
@@ -78,9 +83,16 @@ def diagnose(seed):
             return float(obj), (grad*scale).ravel()
 
         start = time.perf_counter()
+        lbfgsb_bounds = list(zip((bounds/scale).ravel(), [None]*bounds.size))
+        lbfgsb_options = {'ftol': 1e-15, 'gtol': 1e-10, 'maxiter': 30000, 'maxls': 50, 'maxcor': 40}
         independent = minimize(f, np.maximum(initial, bounds).ravel()/scale, jac=True, method='L-BFGS-B',
-                               bounds=list(zip((bounds/scale).ravel(), [None]*bounds.size)),
-                               options={'ftol': 1e-15, 'gtol': 1e-10, 'maxiter': 30000, 'maxls': 50, 'maxcor': 40})
+                               bounds=lbfgsb_bounds, options=lbfgsb_options)
+        # With ftol = 1e-15 the line search can fail at the resolution of the
+        # objective ('ABNORMAL') at a point that is already optimal; whether it
+        # does depends on rounding (a 1e-15 relative change of C flips it in
+        # ~1 of 12 runs, projected gradient ~1e-13 either way). Such an exit
+        # counts as success only if the refined reference passes the
+        # independent KKT check below (stricter than the test's 1e-6).
         # Refine and correct sign choices at zero against the true objective.
         approximate = independent.x.reshape(initial.shape)*scale
         reference = refine_reference(C, Y, L, lower, approximate, mu=.01, alpha=.02)
@@ -117,7 +129,12 @@ def diagnose(seed):
         return {'theta':theta.tolist(), 'shape':list(Y.shape), 'condition_C':float(np.linalg.cond(C)),
                 'pgd_lipschitz_bound': lipschitz, 'data_min_curvature': low_curvature,
                 'curvature_ratio_bound': lipschitz/low_curvature,
-                'scipy':{**metrics(reference), 'success':bool(independent.success),
+                'scipy':{**metrics(reference),
+                         'success':bool(independent.success) or (
+                             'ABNORMAL' in str(independent.message)
+                             and metrics(reference)['projected_gradient_max'] < ABNORMAL_KKT_TOL
+                             and metrics(reference)['max_bound_violation'] < 1e-10),
+                         'lbfgsb_success':bool(independent.success),
                          'message':str(independent.message), 'iterations':int(independent.nit), 'seconds':t_scipy},
                 'production': {**metrics(production['E_group']), 'seconds':t_production},
                 'newton':{**metrics(candidate), 'seconds':t_candidate},
