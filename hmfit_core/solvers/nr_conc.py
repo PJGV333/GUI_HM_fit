@@ -1,12 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # NR_conc_algoritm.py
 # ---------------------------------------------
-# Newton–Raphson para balance de masa con:
-#  - Paso positivo (c >= 0)
-#  - Búsqueda de línea (Armijo) y paso máximo
-#  - Cálculo interno en NumPy real (onp), salida en backend (np)
+# Mass-balance speciation (Newton in log-concentrations, shared core in
+# speciation_core.py). Computation in real NumPy (onp), output in the backend (np).
 
-import math
 
 import numpy as onp
 from typing import Optional
@@ -52,6 +49,19 @@ def _probe_fast_linalg(umath, raise_singular):
 
 
 _FAST_SOLVE1 = _probe_fast_linalg(_np_umath_linalg, _np_raise_singular)
+
+
+def _fast_solve(A, b):
+    """NumPy's solve1 kernel without the per-call error-state switch.
+
+    A singular system gives a non-finite step, which the shared core rejects
+    with SpeciationError; ``_solve_single_nr`` then re-solves the point from the
+    start on the reference path (numpy.linalg.solve with pinv fallback).
+    """
+    return _FAST_SOLVE1(A, b, signature='dd->d')
+
+
+from .speciation_core import SPECIATION_ALGORITHM, SpeciationError, _robust_solve, solve_point  # noqa: E402
 from ..utils.np_backend import xp as np  # backend conmutable (JAX/NumPy)
 from ..utils.noncoop_utils import infer_noncoop_series
 from ..graph.hmgraph import HMGraph
@@ -101,7 +111,8 @@ class EquilibriumSolutionCache:
     def problem_key(solver):
         return (_array_key(solver.ctot), _array_key(solver.modelo), _array_key(solver.nas),
                 float(solver.tol), int(solver.max_iter), float(solver.max_step), int(solver.max_backtrack),
-                bool(solver.fast_path and _FAST_SOLVE1 is not None))
+                bool(solver.fast_path and _FAST_SOLVE1 is not None), type(solver).__name__,
+                float(getattr(solver, "_damping", 0.0)), SPECIATION_ALGORITHM)
 
     def get(self, solver, K_num):
         key = (self.problem_key(solver), _array_key(K_num))
@@ -161,16 +172,6 @@ def equilibrium_solution_cache(max_bytes=64 * 2**20):
         yield cache
     finally:
         _THREAD_STATE.cache = previous
-
-
-def pinv_cs(A, rcond=1e-12):
-    A = onp.asarray(A)
-    try:
-        return onp.linalg.pinv(A, rcond=rcond)
-    except onp.linalg.LinAlgError:
-        ATA = A.T @ A + (rcond if onp.isscalar(rcond) else 1e-12) * onp.eye(A.shape[1], dtype=A.dtype)
-        return onp.linalg.solve(ATA, A.T)
-# ------------------------------------------------------------------
 
 
 class NewtonRaphson:
@@ -315,294 +316,45 @@ class NewtonRaphson:
         return onp.asarray(K_num, dtype=dtype)
 
     # ------------------ Núcleo NR por corrida ------------------
+    #
+    # Since the final scientific consolidation the point solver is the shared
+    # log-concentration Newton of ``speciation_core``: per-component relative
+    # convergence (``tol`` is the relative balance tolerance), exact zeros for
+    # provably absent components, and step control in ln units (``max_step``).
+    # See docs/SPECIATION_NUMERICAL_METHODS.md.
 
-    #: Use the overhead-reduced Newton path (bit-identical on the paths it handles).
+    #: Use NumPy's private ``solve1`` kernel for the linear solves (same bytes as
+    #: numpy.linalg.solve); any linear-algebra failure re-solves the point on the
+    #: reference path from the start.
     fast_path = _FAST_SOLVE1 is not None
-    #: When a list, each solve appends {"path", "iterations", "residual"} (diagnostics/tests).
+    #: When a list, each solve appends {"path", "iterations", "residual", ...}.
     solve_log = None
+    #: Levenberg-Marquardt damping of the shared core (0 = Newton).
+    _damping = 0.0
 
-    @staticmethod
-    def _concentration_scale(ctot_row, n_comp):
-        """Unit scale of one titration point: max(1, max |total concentration|).
+    def _solve_single_nr(self, ctot_row, K_num, free_hint=None, log_k=None):
+        """Solve one titration point; returns (free, max relative residual, species).
 
-        ``tol`` (mass-balance residual) and ``max_step`` (Newton step norm) act on
-        concentrations in the user's unit. Multiplying both by this scale makes the
-        iteration invariant to expressing the same data in M, mM or uM. The scale is
-        exactly 1.0 whenever every total concentration is <= 1, so those solves
-        (all molar data) perform the same floating-point operations as before.
+        ``free_hint`` (the previous point of the same call) is only a candidate
+        start; the result does not depend on solve history outside the call.
         """
-        scale = float(onp.max(onp.abs(onp.asarray(ctot_row[:n_comp], dtype=float)), initial=0.0))
-        return scale if math.isfinite(scale) and scale > 1.0 else 1.0
-
-    def _solve_single_nr(self, ctot_row, K_num):
-        """Solve one titration point.
-
-        The fast path performs the same floating-point operations, in the same order, as
-        :meth:`_solve_single_nr_reference` along the damped-Newton steps that are accepted
-        by the backtracking line search.  Any other situation (singular Jacobian, the
-        Gauss-Newton fallback, non-finite values, non-convergence or an exception) makes it
-        return ``None`` and the reference solves the point from the start, so those cases
-        keep their original behaviour exactly.
-        """
-        if self.fast_path:
-            out = self._solve_single_nr_fast(ctot_row, K_num)
-            if out is not None:
-                return out
-        return self._solve_single_nr_reference(ctot_row, K_num)
-
-    def _solve_single_nr_fast(self, ctot_row, K_num):
-        try:
-            K_flat = K_num.ravel()
-            for v in K_flat.tolist():
-                if not math.isfinite(v):
-                    return None
-            n_comp = self.n_componentes
-            M = self.modelo
-            MT = self.mt
-            scale = self._concentration_scale(ctot_row, n_comp)
-            tol, max_iter = self.tol * scale, self.max_iter
-            max_step, max_backtrack = self.max_step * scale, self.max_backtrack
-            c = onp.maximum(ctot_row[:n_comp].astype(float).copy(), 1e-14)
-            ctot_comp = onp.asarray(ctot_row[:n_comp], dtype=float)
-            log_c = onp.empty(n_comp, dtype=float)
-            exp_arg = onp.empty(self.nspec, dtype=float)
-            c_spec = onp.empty(self.nspec, dtype=float)
-            residuals = onp.empty(n_comp, dtype=float)
-            term = onp.empty((n_comp, self.nspec), dtype=float)
-            cand = onp.empty(n_comp, dtype=float)
-            d_trial = onp.empty(n_comp, dtype=float)
-            c_spec_trial = onp.empty(self.nspec, dtype=float)
-            solve1 = _FAST_SOLVE1
-            if solve1 is None:
-                return None
-            log, matmul, exp, multiply, subtract, maximum = (
-                onp.log, onp.matmul, onp.exp, onp.multiply, onp.subtract, onp.maximum)
-            isfinite, sqrt = math.isfinite, math.sqrt
-
-            # Concentrations are kept >= 1e-14 (initial maximum and every candidate), so the
-            # reference's clip(c, 1e-300, inf) is the identity and is omitted.
-            def eval_state(c_vec, c_spec_out, residual_out):
-                log(c_vec, out=log_c)
-                matmul(MT, log_c, out=exp_arg)
-                exp(exp_arg, out=exp_arg)
-                multiply(exp_arg, K_num, out=c_spec_out)
-                subtract(ctot_comp, M @ c_spec_out, out=residual_out)
-
-            eval_state(c, c_spec, residuals)
-            prev = sqrt(residuals.dot(residuals))  # numpy.linalg.norm(x, 2) for real 1-D x
-            if not isfinite(prev):
-                return None
-            it = 0
-            while prev > tol and it < max_iter:
-                multiply(M, c_spec, out=term)
-                jacobian = (term @ M.T) / c[None, :]
-                for v in jacobian.ravel().tolist():
-                    if not isfinite(v):
-                        return None
-                with onp.errstate(call=_np_raise_singular, invalid='call', over='ignore',
-                                  divide='ignore', under='ignore'):
-                    delta = solve1(jacobian, residuals, signature='dd->d')
-                for v in delta.tolist():
-                    if not isfinite(v):
-                        return None
-                ndelta = sqrt(delta.dot(delta))
-                if ndelta > max_step:
-                    delta *= (max_step / max(ndelta, 1e-18))
-                alpha = 1.0
-                accepted = False
-                for _ in range(max_backtrack):
-                    cand[:] = c
-                    cand += alpha * delta
-                    maximum(cand, 1e-14, out=cand)
-                    eval_state(cand, c_spec_trial, d_trial)
-                    cur = sqrt(d_trial.dot(d_trial))
-                    if cur < prev:
-                        accepted = True
-                        break
-                    alpha *= 0.5
-                if not accepted:
-                    return None  # Gauss-Newton fallback: reference path
-                c[:] = cand
-                residuals[:] = d_trial
-                c_spec[:] = c_spec_trial
-                prev = cur
-                it += 1
-            if prev > tol:
-                return None
-            for v in c_spec.tolist():
-                if not isfinite(v):
-                    return None
-        except (LinAlgError, FloatingPointError, ValueError, TypeError):
-            return None
-        if self.solve_log is not None:
-            self.solve_log.append({"path": "fast", "iterations": it, "residual": prev})
-        return c, prev, c_spec
-
-    def _solve_single_nr_reference(self, ctot_row, K_num):
-        """
-        Resuelve c (componentes) por NR amortiguado para una corrida.
-        Retorna (c_final, ||res||, c_spec_final).
-        """
-        def _raise_non_convergent(exc: Exception | None = None) -> None:
-            if exc is None:
-                raise ValueError("Non-convergent model")
-            raise ValueError("Non-convergent model") from exc
-
-        n_comp = self.n_componentes
-        M  = self.modelo
-        MT = self.mt
-
-        if not onp.all(onp.isfinite(K_num)):
-            _raise_non_convergent()
-
-        # Tolerance and step cap in the unit of the data (see _concentration_scale).
-        scale = self._concentration_scale(ctot_row, n_comp)
-        tol, max_step = self.tol * scale, self.max_step * scale
-
-        # inicial positivo
-        c = onp.maximum(ctot_row[:n_comp].astype(float).copy(), 1e-14)
-        ctot_comp = onp.asarray(ctot_row[:n_comp], dtype=float)
-
-        # Buffers preasignados para minimizar allocaciones por iteración.
-        c_clip = onp.empty(n_comp, dtype=float)
-        log_c = onp.empty(n_comp, dtype=float)
-        exp_arg = onp.empty(self.nspec, dtype=float)
-        c_spec = onp.empty(self.nspec, dtype=float)
-        residuals = onp.empty(n_comp, dtype=float)
-        jacobian = onp.empty((n_comp, n_comp), dtype=float)
-        term = onp.empty((n_comp, self.nspec), dtype=float)
-        tmp_comp = onp.empty(n_comp, dtype=float)
-        jtj = onp.empty((n_comp, n_comp), dtype=float)
-        g = onp.empty(n_comp, dtype=float)
-        cand = onp.empty(n_comp, dtype=float)
-        d_trial = onp.empty(n_comp, dtype=float)
-        c_spec_trial = onp.empty(self.nspec, dtype=float)
-        eye_n = onp.eye(n_comp, dtype=float)
-
-        def eval_state(
-            c_vec: onp.ndarray,
-            c_spec_out: onp.ndarray,
-            residual_out: onp.ndarray,
-        ) -> None:
-            # c_spec = K * exp(M^T log(c))
-            onp.clip(c_vec, 1e-300, onp.inf, out=c_clip)
-            onp.log(c_clip, out=log_c)
-            exp_arg[:] = MT @ log_c
-            onp.exp(exp_arg, out=exp_arg)
-            onp.multiply(exp_arg, K_num, out=c_spec_out)
-
-            tmp_comp[:] = M @ c_spec_out
-            residual_out[:] = ctot_comp
-            residual_out -= tmp_comp
-
-        def fill_jacobian(c_vec: onp.ndarray, c_spec_vec: onp.ndarray) -> None:
-            onp.clip(c_vec, 1e-300, onp.inf, out=c_clip)
-            onp.multiply(M, c_spec_vec, out=term)
-            jacobian[:] = term @ M.T
-            jacobian[:] = jacobian / c_clip[None, :]
-
-        # estado inicial
-        eval_state(c, c_spec, residuals)
-        prev = float(onp.linalg.norm(residuals, ord=2))
-        if not onp.isfinite(prev):
-            _raise_non_convergent()
-        it = 0
-        ridge = 1e-12
-
-        while prev > tol and it < self.max_iter:
-            fill_jacobian(c, c_spec)
-            if not onp.all(onp.isfinite(jacobian)):
-                _raise_non_convergent()
-
+        if self.fast_path and _FAST_SOLVE1 is not None:
             try:
-                delta = onp.linalg.solve(jacobian, residuals)
-            except onp.linalg.LinAlgError:
-                try:
-                    delta = pinv_cs(jacobian) @ residuals
-                except onp.linalg.LinAlgError as exc:
-                    _raise_non_convergent(exc)
-            if not onp.all(onp.isfinite(delta)):
-                _raise_non_convergent()
+                return self._solve_point(ctot_row, K_num, _fast_solve, "fast", free_hint, log_k)
+            except (SpeciationError, LinAlgError, FloatingPointError):
+                pass  # any failure is re-solved from the start on the reference path
+        return self._solve_point(ctot_row, K_num, _robust_solve, "reference", free_hint, log_k)
 
-            ndelta = float(onp.linalg.norm(delta, ord=2))
-            if ndelta > max_step:
-                delta *= (max_step / max(ndelta, 1e-18))
-
-            alpha = 1.0
-            accepted = False
-            for _ in range(self.max_backtrack):
-                cand[:] = c
-                cand += alpha * delta
-                onp.maximum(cand, 1e-14, out=cand)
-                eval_state(cand, c_spec_trial, d_trial)
-                cur = float(onp.linalg.norm(d_trial, ord=2))
-                if cur < prev:
-                    accepted = True
-                    break
-                alpha *= 0.5
-
-            if accepted:
-                c[:] = cand
-                residuals[:] = d_trial
-                c_spec[:] = c_spec_trial
-                prev = cur
-                it += 1
-                continue
-
-            # Gauss–Newton regularizado
-            jtj[:] = jacobian.T @ jacobian
-            jtj += ridge * eye_n
-            g[:] = jacobian.T @ residuals
-            if not (onp.all(onp.isfinite(jtj)) and onp.all(onp.isfinite(g))):
-                _raise_non_convergent()
-            try:
-                delta_gn = onp.linalg.solve(jtj, g)
-            except onp.linalg.LinAlgError:
-                try:
-                    delta_gn = pinv_cs(jtj) @ g
-                except onp.linalg.LinAlgError as exc:
-                    _raise_non_convergent(exc)
-            if not onp.all(onp.isfinite(delta_gn)):
-                _raise_non_convergent()
-
-            ndelta = float(onp.linalg.norm(delta_gn, ord=2))
-            if ndelta > max_step:
-                delta_gn *= (max_step / max(ndelta, 1e-18))
-
-            alpha = 1.0
-            accepted = False
-            for _ in range(self.max_backtrack):
-                cand[:] = c
-                cand += alpha * delta_gn
-                onp.maximum(cand, 1e-14, out=cand)
-                eval_state(cand, c_spec_trial, d_trial)
-                cur = float(onp.linalg.norm(d_trial, ord=2))
-                if cur < prev:
-                    accepted = True
-                    break
-                alpha *= 0.5
-
-            if accepted:
-                c[:] = cand
-                residuals[:] = d_trial
-                c_spec[:] = c_spec_trial
-                prev = cur
-                it += 1
-            else:
-                c += 0.1 * delta_gn
-                onp.maximum(c, 1e-14, out=c)
-                eval_state(c, c_spec, residuals)
-                prev = float(onp.linalg.norm(residuals, ord=2))
-                if not onp.isfinite(prev):
-                    _raise_non_convergent()
-                it += 1
-
-        if prev > tol or not onp.all(onp.isfinite(c_spec)):
-            _raise_non_convergent()
-
+    def _solve_point(self, ctot_row, K_num, solve, path, free_hint=None, log_k=None):
+        free, species, info = solve_point(
+            self.modelo, K_num, ctot_row, rtol=self.tol, max_iter=self.max_iter,
+            max_step=self.max_step, max_backtrack=self.max_backtrack, solve=solve,
+            damping=self._damping, free_hint=free_hint, log_k=log_k)
         if self.solve_log is not None:
-            self.solve_log.append({"path": "reference", "iterations": it, "residual": prev})
-        return c, prev, c_spec
+            self.solve_log.append({"path": path, "iterations": info["iterations"],
+                                   "residual": info["max_rel_residual"], "max_eta": info["max_eta"],
+                                   "reduced_species": info["reduced_species"]})
+        return free, info["max_rel_residual"], species
 
     # ------------------ API llamado por la GUI ------------------
 
@@ -636,8 +388,17 @@ class NewtonRaphson:
         nspec = self.nspec
         c_calculada = onp.zeros((self.n_reacciones, nspec), dtype=float)
 
+        K_flat = onp.asarray(K_num, dtype=float).ravel()
+        if not (onp.isfinite(K_flat).all() and (K_flat > 0.0).all()):
+            raise SpeciationError("non-finite or non-positive formation constant")
+        log_k = onp.log(K_flat)
+        free_prev = None
         for i in range(self.n_reacciones):
-            _, _, c_spec_i = self._solve_single_nr(self.ctot[i, :], K_num)
+            try:
+                free_prev, _, c_spec_i = self._solve_single_nr(self.ctot[i, :], K_num, free_prev, log_k)
+            except SpeciationError as exc:
+                exc.info.setdefault("point", i)
+                raise
             c_calculada[i, :] = c_spec_i
 
         if self.graph is not None:

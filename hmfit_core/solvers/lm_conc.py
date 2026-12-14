@@ -9,6 +9,7 @@ from typing import Optional
 from ..utils.np_backend import xp as np
 from ..utils.noncoop_utils import infer_noncoop_series
 from ..graph.hmgraph import HMGraph
+from .speciation_core import SpeciationError, solve_point
 
 # ---------------------------------------------------------
 # Pseudoinversa robusta en NumPy real (fallback si el sistema es mal condicionado)
@@ -188,147 +189,28 @@ class LevenbergMarquardt:
         max_step = self.max_step if max_step is None else float(max_step)
         max_backtrack = self.max_backtrack if max_backtrack is None else int(max_backtrack)
 
-        ridge = 1e-12
-        eye_n = onp.eye(self.n_comp, dtype=float)
-        c_calculada = onp.zeros((self.n_reac, self.nspec), dtype=float)
-
         K_num = self._prepare_K_numeric(K)
-
-        # Buffers preasignados para reducir allocaciones en el while.
-        u = onp.empty(self.n_comp, dtype=float)
-        c0 = onp.empty(self.n_comp, dtype=float)
-        mt_u = onp.empty(self.nspec, dtype=float)
-        c_spec = onp.empty(self.nspec, dtype=float)
-        d = onp.empty(self.n_comp, dtype=float)
-        mass_balance = onp.empty(self.n_comp, dtype=float)
-        j_weighted = onp.empty((self.nspec, self.n_comp), dtype=float)
-        J = onp.empty((self.n_comp, self.n_comp), dtype=float)
-        Jd = onp.empty((self.n_comp, self.n_comp), dtype=float)
-        diagJ = onp.empty(self.n_comp, dtype=float)
-        P = onp.empty(self.n_comp, dtype=float)
-        PJP = onp.empty((self.n_comp, self.n_comp), dtype=float)
-        Pd = onp.empty(self.n_comp, dtype=float)
-        delta_u = onp.empty(self.n_comp, dtype=float)
-        PJ = onp.empty((self.n_comp, self.n_comp), dtype=float)
-        c_trial = onp.empty(self.nspec, dtype=float)
-        d_trial = onp.empty(self.n_comp, dtype=float)
-        u_trial = onp.empty(self.n_comp, dtype=float)
-
-        def eval_state(u_vec: onp.ndarray, c_spec_out: onp.ndarray, d_out: onp.ndarray, ctot_row: onp.ndarray) -> None:
-            mt_u[:] = self.mt @ u_vec
-            onp.exp(mt_u, out=mt_u)
-            onp.multiply(K_num, mt_u, out=c_spec_out)
-            mass_balance[:] = self.modelo @ c_spec_out
-            d_out[:] = ctot_row
-            d_out -= mass_balance
-
-        def fill_jacobian(c_spec_vec: onp.ndarray) -> None:
-            onp.multiply(c_spec_vec[:, None], self.mt, out=j_weighted)
-            J[:] = self.mt.T @ j_weighted
-
+        if K_num.size != self.nspec:
+            raise ValueError(f"K_num tiene tamaño {K_num.size}, pero nspec={self.nspec}.")
+        c_calculada = onp.zeros((self.n_reac, self.nspec), dtype=float)
+        # Shared log-concentration core with Marquardt damping (lam0, adapted per
+        # accepted step): same per-component convergence test and exact zeros as
+        # NewtonRaphson; a point that does not converge raises instead of being
+        # returned (the former loop stored it silently).
+        K_flat = onp.asarray(K_num, dtype=float).ravel()
+        if not (onp.isfinite(K_flat).all() and (K_flat > 0.0).all()):
+            raise SpeciationError("non-finite or non-positive formation constant")
+        log_k = onp.log(K_flat)
+        free_prev = None
         for i in range(self.n_reac):
-            ctot_row = self.C_T[i, :self.n_comp]
-            # u = ln(c) inicial
-            onp.clip(ctot_row, 1e-18, None, out=c0)
-            onp.log(c0, out=u)
-
-            # estado inicial
-            eval_state(u, c_spec, d, ctot_row)
-            prev = float(onp.linalg.norm(d, ord=2))
-            lam = float(lam0)
-
-            it = 0
-            while prev > tol and it < max_iter:
-                fill_jacobian(c_spec)                            # (n_comp, n_comp)
-                Jd[:] = J
-                Jd += (lam + ridge) * eye_n                     # damping
-
-                # Precondicionamiento Jacobi
-                diagJ[:] = Jd.diagonal()
-                onp.clip(diagJ, 1e-30, None, out=diagJ)
-                onp.sqrt(diagJ, out=P)
-                P[:] = 1.0 / P
-                onp.multiply(P[:, None], Jd, out=PJP)
-                PJP *= P[None, :]
-                onp.multiply(P, d, out=Pd)
-
-                # Resolver Δz y llevar a Δu
-                try:
-                    delta_z = onp.linalg.solve(PJP, Pd)
-                except onp.linalg.LinAlgError:
-                    delta_z = pinv_cs(PJP) @ Pd
-                onp.multiply(P, delta_z, out=delta_u)
-
-                # Limitar paso
-                ndu = float(onp.linalg.norm(delta_u))
-                if ndu > max_step:
-                    delta_u *= (max_step / max(ndu, 1e-18))
-
-                # Backtracking (Armijo)
-                alpha = 1.0
-                accepted = False
-                for _ in range(max_backtrack):
-                    u_trial[:] = u
-                    u_trial += alpha * delta_u
-                    eval_state(u_trial, c_trial, d_trial, ctot_row)
-                    cur = float(onp.linalg.norm(d_trial, ord=2))
-                    if cur < prev:
-                        accepted = True
-                        break
-                    alpha *= 0.5
-
-                if accepted:
-                    u[:] = u_trial
-                    c_spec[:] = c_trial
-                    d[:] = d_trial
-                    prev = cur
-                    lam = max(lam * lam_down, 1e-12)
-                    it += 1
-                    continue
-
-                # Fallback: Newton amortiguado (mismo precondicionamiento)
-                onp.multiply(P[:, None], J, out=PJ)
-                PJ *= P[None, :]
-                Jd[:] = PJ
-                Jd += ridge * eye_n
-                try:
-                    delta_zN = onp.linalg.solve(Jd, Pd)
-                except onp.linalg.LinAlgError:
-                    delta_zN = pinv_cs(Jd) @ Pd
-                onp.multiply(P, delta_zN, out=delta_u)
-
-                nduN = float(onp.linalg.norm(delta_u))
-                if nduN > max_step:
-                    delta_u *= (max_step / max(nduN, 1e-18))
-
-                alpha = 1.0
-                acceptedN = False
-                for _ in range(max_backtrack):
-                    u_trial[:] = u
-                    u_trial += alpha * delta_u
-                    eval_state(u_trial, c_trial, d_trial, ctot_row)
-                    cur = float(onp.linalg.norm(d_trial, ord=2))
-                    if cur < prev:
-                        acceptedN = True
-                        break
-                    alpha *= 0.5
-
-                if acceptedN:
-                    u[:] = u_trial
-                    c_spec[:] = c_trial
-                    d[:] = d_trial
-                    prev = cur
-                    lam = min(lam * lam_up, 1e12)
-                    it += 1
-                else:
-                    # Reinicio seguro para evitar estancamientos
-                    onp.clip(ctot_row, 1e-16, None, out=c0)
-                    onp.log(c0, out=u)
-                    eval_state(u, c_spec, d, ctot_row)
-                    prev = float(onp.linalg.norm(d, ord=2))
-                    lam = lam0 * 10.0
-                    it += 1
-
+            try:
+                free_prev, c_spec, _ = solve_point(self.modelo, K_num, self.C_T[i, :self.n_comp], rtol=tol,
+                                                   max_iter=max_iter, max_step=max_step,
+                                                   max_backtrack=max_backtrack, damping=lam0,
+                                                   free_hint=free_prev, log_k=log_k)
+            except SpeciationError as exc:
+                exc.info.setdefault("point", i)
+                raise
             c_calculada[i, :] = c_spec
 
         if self.graph is not None:
