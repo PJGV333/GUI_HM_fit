@@ -68,6 +68,10 @@ class WeightedLinearSolveError(RuntimeError):
 #: Newton stops (component by component).
 INNER_GRADIENT_RTOL = 1e-10
 
+#: Relative rounding error assumed for an evaluation of the inner objective,
+#: applied to the sum of the magnitudes of its terms (~450 machine epsilons).
+OBJECTIVE_NOISE_RTOL = 1e-13
+
 #: Newton decrement (predicted relative decrease of the inner objective) below
 #: which a step cannot be verified; the solution is then accepted when the line
 #: search fails or after three such steps. The profiled outer objective is then
@@ -126,6 +130,19 @@ def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
                 + (0.5 * float(alpha_smooth) * onp.sum((A @ L) * A)
                    if L is not None else 0.0))
 
+    absC, absY = onp.abs(C), onp.abs(Y)
+    absL = onp.abs(L) if L is not None else None
+
+    def objective_noise(z):
+        # bound on the rounding error of objective(z), from the magnitudes of
+        # its terms (alpha A L A^T cancels heavily on fine or irregular meshes)
+        Aa = onp.abs(z.reshape(s, nw))
+        mag = (0.5 * onp.sum((W * (absC @ Aa + absY)) ** 2)
+               + 0.5 * float(ridge) * onp.dot(z, z)
+               + 0.5 * float(mu) * onp.dot(onp.minimum(z, 0), onp.minimum(z, 0))
+               + (0.5 * float(alpha_smooth) * onp.sum((Aa @ absL) * Aa) if absL is not None else 0.0))
+        return OBJECTIVE_NOISE_RTOL * float(mag)
+
     absH0 = onp.abs(H0)
     unresolved_steps = 0
     for _ in range(int(max_iters)):
@@ -156,14 +173,16 @@ def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
         # space of the smoothness operator), where the absolute gradient test
         # above can be unreachable in floating point.
         decrement = -float(grad[free] @ direction[free])
-        resolved = 0.0 <= decrement <= OBJECTIVE_RESOLUTION * max(abs(value), 1e-300)
+        noise = objective_noise(x)
+        resolved = 0.0 <= decrement <= max(OBJECTIVE_RESOLUTION * abs(value), noise)
         unresolved_steps = unresolved_steps + 1 if resolved else 0
         if unresolved_steps > 3:  # steps keep being taken without verifiable progress
             return np.asarray(x.reshape(s, nw))
         step = 1.0
         for _ in range(50):
             candidate = onp.maximum(x + step * direction, lower)
-            if objective(candidate) <= value + 1e-4 * onp.dot(grad, candidate - x):
+            # Armijo, with the rounding error of the evaluations allowed for
+            if objective(candidate) <= value + 1e-4 * onp.dot(grad, candidate - x) + noise:
                 x = candidate
                 break
             step *= 0.5
@@ -234,6 +253,19 @@ def _solve_weighted_penalty_newton_sparse(C, Y, W, ridge, mu, lower_bound,
                 + (0.5 * float(alpha_smooth) * onp.sum((A @ L) * A)
                    if L is not None else 0.0))
 
+    absC, absY = onp.abs(C), onp.abs(Y)
+    absL = onp.abs(L) if L is not None else None
+
+    def objective_noise(z):
+        # bound on the rounding error of objective(z), from the magnitudes of
+        # its terms (alpha A L A^T cancels heavily on fine or irregular meshes)
+        Aa = onp.abs(z.reshape(s, nw))
+        mag = (0.5 * onp.sum((W * (absC @ Aa + absY)) ** 2)
+               + 0.5 * float(ridge) * onp.dot(z, z)
+               + 0.5 * float(mu) * onp.dot(onp.minimum(z, 0), onp.minimum(z, 0))
+               + (0.5 * float(alpha_smooth) * onp.sum((Aa @ absL) * Aa) if absL is not None else 0.0))
+        return OBJECTIVE_NOISE_RTOL * float(mag)
+
     absH0 = abs(H0)
     unresolved_steps = 0
     for _ in range(int(max_iters)):
@@ -266,14 +298,16 @@ def _solve_weighted_penalty_newton_sparse(C, Y, W, ridge, mu, lower_bound,
         # space of the smoothness operator), where the absolute gradient test
         # above can be unreachable in floating point.
         decrement = -float(grad[free] @ direction[free])
-        resolved = 0.0 <= decrement <= OBJECTIVE_RESOLUTION * max(abs(value), 1e-300)
+        noise = objective_noise(x)
+        resolved = 0.0 <= decrement <= max(OBJECTIVE_RESOLUTION * abs(value), noise)
         unresolved_steps = unresolved_steps + 1 if resolved else 0
         if unresolved_steps > 3:  # steps keep being taken without verifiable progress
             return np.asarray(x.reshape(s, nw))
         step = 1.0
         for _ in range(50):
             candidate = onp.maximum(x + step * direction, lower)
-            if objective(candidate) <= value + 1e-4 * onp.dot(grad, candidate - x):
+            # Armijo, with the rounding error of the evaluations allowed for
+            if objective(candidate) <= value + 1e-4 * onp.dot(grad, candidate - x) + noise:
                 x = candidate
                 break
             step *= 0.5
