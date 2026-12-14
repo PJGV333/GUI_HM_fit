@@ -1,0 +1,74 @@
+{
+ "commit": "a207cb9",
+ "tree": "clean git worktree at a207cb9 (detached)",
+ "python": "3.14.10",
+ "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+ "machine": "x86_64",
+ "packages": {
+  "numpy": "2.4.2",
+  "scipy": "1.17.1",
+  "pandas": "3.0.1",
+  "openpyxl": "3.1.5",
+  "PySide6": "6.10.2",
+  "matplotlib": "3.10.8",
+  "pytest": "9.0.2",
+  "jax": null,
+  "jaxlib": null
+ },
+ "env": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "QT_QPA_PLATFORM": "offscreen"
+ },
+ "regression": {
+  "summary": "1 failed, 962 passed, 3 skipped, 8 deselected, 16 xfailed, 326 warnings in 213.25s (0:03:33)",
+  "failed": [
+   "tests/test_coverage_campaign_smoke.py::test_smoke_campaign_runs_every_technique_and_resumes"
+  ],
+  "seconds": 214
+ },
+ "acceptance": {
+  "summary": "3 failed, 987 deselected in 2.25s",
+  "failed": [
+   "tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[1-0.0]",
+   "tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[2-0.0]",
+   "tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[3-0.0015]"
+  ],
+  "seconds": 3
+ },
+ "slow_tests": [
+  "tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[1]",
+  "tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[2]",
+  "tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[3]",
+  "tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[4]",
+  "tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[9]"
+ ],
+ "ci_run_for_a207cb9": {
+  "id": 49390778659,
+  "linux_py311_py314": "pass",
+  "windows_py311_py314": "pass",
+  "jax": "pass",
+  "scientific_acceptance": "fail (3, same as local)"
+ },
+ "durations_top": [
+  "7.73s call     tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-none_fixed]",
+  "6.91s call     tests/test_phase1_validation.py::test_mc_acid_base_nmr_small_titration_se_calibrated",
+  "6.37s call     tests/test_nr_fast_path.py::test_bitwise_identity_on_reduced_case_set",
+  "5.73s call     tests/test_consolidation_nmr_covariance.py::test_conditional_covariance_against_numerical_joint_design[r09a-p2-106]",
+  "5.53s call     tests/test_literature_benchmark.py::test_literature_reproduces_published_fit[r09a-p2-106]",
+  "4.64s call     tests/test_uncertainty_reliability.py::test_kinetics_analytic_se_is_calibrated",
+  "4.53s call     tests/test_consolidation_nmr_covariance.py::test_conditional_covariance_against_numerical_joint_design[r09b-r-qx]",
+  "4.53s call     tests/test_consolidation_nmr_covariance.py::test_conditional_covariance_against_numerical_joint_design[r09a-r1-5sp]",
+  "4.51s call     tests/test_literature_benchmark_gui.py::test_irls_literature_fit_does_not_expose_unit_weight_errors",
+  "4.50s call     tests/test_literature_benchmark.py::test_literature_reproduces_published_fit[r09b-r-qx]",
+  "4.46s call     tests/test_literature_benchmark.py::test_literature_reproduces_published_fit[r09a-r1-5sp]",
+  "3.79s call     tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-nonidentifiable]",
+  "3.47s call     tests/test_consolidation_nmr_covariance.py::test_conditional_covariance_against_numerical_joint_design[r09a-r1-3sp]",
+  "3.44s call     tests/test_literature_benchmark.py::test_literature_reproduces_published_fit[r09a-r1-3sp]",
+  "3.40s call     tests/test_consolidation_nmr_covariance.py::test_conditional_covariance_against_numerical_joint_design[r09a-p2-058]",
+  "3.19s call     tests/test_literature_benchmark.py::test_literature_reproduces_published_fit[r09a-p2-058]",
+  "3.06s call     tests/test_theme_lifecycle.py::test_closed_main_window_is_freed_and_no_longer_redrawn",
+  "2.88s call     tests/test_phase1_validation.py::test_mc_spectro_constrained_estimator_has_no_large_bias",
+  "2.87s call     tests/test_nmr_irls_research_refit.py::test_memory_refit_12_two_free_with_missing_signals_and_seeded_starts",
+  "2.61s call     tests/test_uncertainty_methods.py::test_bootstrap_determinism_given_seed"
+ ]
+}
