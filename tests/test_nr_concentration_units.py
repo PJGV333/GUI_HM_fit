@@ -45,9 +45,15 @@ def test_nr_large_totals_converge_with_strong_binding():
                                rtol=1e-8, atol=1e-8 * ctot.max())
 
 
-def test_scale_is_exactly_one_for_molar_totals():
-    # Molar data (all totals <= 1) keep the historical tolerance and step cap exactly.
-    assert NewtonRaphson._concentration_scale(CTOT_M[5], 2) == 1.0
-    assert NewtonRaphson._concentration_scale(np.array([1.0, 0.0]), 2) == 1.0
-    assert NewtonRaphson._concentration_scale(np.array([2.5, 40.0]), 2) == 40.0
-    assert NewtonRaphson._concentration_scale(np.array([np.nan, 1.0]), 2) == 1.0
+def test_trace_component_is_not_hidden_by_a_major_one():
+    # Case A of the final consolidation: before, the absolute tolerance (M) or a
+    # tolerance scaled by the largest total (mM, uM; e785824) accepted the initial
+    # guess with a 100 % error in the guest balance.
+    for solver_cls in (NewtonRaphson, LevenbergMarquardt):
+        for power in (0, 3, 6):
+            s = 10.0 ** power
+            solver = solver_cls(np.array([[0.1 * s, 5e-12 * s]]), MODEL, nas=[], model_sett="Free")
+            _, c = solver.concentraciones(np.array([1.0 - power]))
+            c = np.asarray(c, float)[0] / s
+            assert abs(c[1] + c[2] - 5e-12) <= 1e-10 * 5e-12
+            np.testing.assert_allclose(c[2], 5e-12 * 10 * 0.1 / (1 + 10 * 0.1), rtol=1e-8)

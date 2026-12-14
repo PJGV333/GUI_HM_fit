@@ -3,9 +3,9 @@
 Identity means the same dtype, shape and bytes of every returned array (and the same
 IEEE-754 bits for scalars), not numerical closeness.  It is required on the tested inputs
 (validation/stage_nr_fast_equivalence.py runs the larger set); it is evidence, not a
-proof for every input.  Paths the fast solver does not handle (Gauss-Newton fallback,
-singular Jacobian, non-convergence, non-finite values) reproduce the reference exactly
-because the reference re-solves those points.
+proof for every input.  A singular or non-finite linear system in the fast
+kernel makes the reference re-solve the point from the start, so it reproduces the
+reference exactly.
 """
 import numpy as np
 import pytest
@@ -30,9 +30,14 @@ def test_fast_path_enabled_when_numpy_is_compatible():
 def test_bitwise_identity_on_reduced_case_set():
     rows = [eq.compare_case(*c) for c in eq.cases(8, np.random.default_rng(7))]
     assert sum(r["mismatch"] for r in rows) == 0, [r["case"] for r in rows if r["mismatch"]]
-    assert sum(r["fallback_points"] for r in rows) > 0  # Gauss-Newton / non-convergence paths exercised
     assert sum(r["fast_points"] for r in rows) > 0
-    assert any(r["exceptions"] for r in rows)
+    # Before the final consolidation the first point of every series (guest total
+    # exactly 0) raised "Non-convergent model" for strong binding or was floored at
+    # 1e-14; it is now an exact zero of the reduced system and must not raise.
+    # The only exceptions left are the deliberately overflowing constants of the case set.
+    reasons = {key for r in rows for key in r["exceptions"]}
+    assert reasons <= {"SpeciationError: Non-convergent model: non-finite or non-positive formation constant"}, reasons
+    assert sum(r["max_rel_balance_residual"] <= 1e-10 for r in rows) == len(rows)
 
 
 def test_same_bits_is_binary_not_numerical():

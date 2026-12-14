@@ -86,6 +86,15 @@ def test_newton_adapter_fixed_column_and_clipped_zero_fallback():
     solver=NewtonRaphson(np.array([[.001,.002]]), model, [], 'Free',tol=1e-16)
     d,_=newton_stoichiometric_sensitivity(solver,[3.,5.],fixed_mask=[False,True])
     np.testing.assert_array_equal(d[:,:,1],np.zeros((1,4)))
+    # A zero total is now an exact zero of the reduced system (final consolidation,
+    # P0.2), no longer a 1e-14 clipped floor: the derivative is that of the reduced
+    # system and is exactly zero for every species containing the absent component.
     zero=NewtonRaphson(np.array([[.001,0.]]),model,[], 'Free',tol=1e-12)
-    with pytest.raises(ValueError,match='zero or clipped'):
-        newton_stoichiometric_sensitivity(zero,[3.,5.])
+    dz,_=newton_stoichiometric_sensitivity(zero,[3.,5.])
+    np.testing.assert_array_equal(dz[0,1:,:],np.zeros((3,2)))
+    np.testing.assert_array_equal(dz[0,0,:],np.zeros(2))  # free host = total for every beta
+    # a zero that the totals do not prove is still rejected
+    clipped=NewtonRaphson(np.array([[.001,.002]]),model,[], 'Free',tol=1e-12)
+    clipped.concentraciones=lambda k: (None, np.array([[.001,0.,0.,0.]]))
+    with pytest.raises(ValueError,match='zero free concentration without a zero total'):
+        newton_stoichiometric_sensitivity(clipped,[3.,5.])
