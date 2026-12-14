@@ -26,6 +26,8 @@ import re
 import logging
 warnings.filterwarnings("ignore")
 from ..utils.errors import compute_errors_spectro_varpro, pinv_cs, percent_error_log10K, sensitivities_wrt_logK
+from ..utils import regularization as _regularization
+from ..utils.regularization import CONVENTIONS as REGULARIZATION_CONVENTIONS
 from ..utils.scientific_status import build_scientific_status, solver_balance_inputs, status_text
 from ..utils.nnls_utils import WeightedLinearSolveError, _solve_weighted_penalty_newton, solve_A_nnls_pgd, solve_A_nnls_pgd2
 from ..utils.noncoop_utils import noncoop_derived_from_logK1
@@ -1838,8 +1840,10 @@ def process_spectroscopy_data(
     t_parse_start = time.perf_counter()
 
     weight_regularization_mode = str(weight_regularization_mode).strip().lower()
-    if weight_regularization_mode not in {"legacy", "absolute"}:
-        raise ValueError("weight_regularization_mode must be 'legacy' or 'absolute'")
+    if weight_regularization_mode not in REGULARIZATION_CONVENTIONS:
+        raise ValueError("weight_regularization_mode must be one of " + ", ".join(REGULARIZATION_CONVENTIONS))
+    # the convention entered by the user; the solver mode is resolved below
+    regularization_convention = weight_regularization_mode
     baseline_mode = _normalize_mode(baseline_mode, {"off", "range", "auto"}, "off")
     weighting_mode = _normalize_mode(weighting_mode, {"none", "std", "max"}, "none")
     eps_solver_mode = _normalize_mode(eps_solver_mode, {"soft_penalty", "soft_bound", "nnls_hard"}, "soft_penalty")
@@ -1876,7 +1880,7 @@ def process_spectroscopy_data(
         alpha_smooth = float(alpha_smooth)
     except (TypeError, ValueError):
         alpha_smooth = 0.0
-    if weight_regularization_mode == "absolute":
+    if weight_regularization_mode in ("absolute", "dimensionless_v1"):
         if not onp.isfinite(eps_mu) or eps_mu < 0 or not onp.isfinite(alpha_smooth) or alpha_smooth < 0:
             raise ValueError("absolute mode requires finite, nonnegative mu and alpha_smooth")
         if eps_solver_mode == "nnls_hard" and alpha_smooth > 0:
@@ -2075,18 +2079,30 @@ def process_spectroscopy_data(
         )
     n_lambda = int(Y.shape[0])
     smooth_matrix = None
-    if alpha_smooth > 0.0:
-        smooth_matrix = _build_smoothness_laplacian(n_lambda)
-        if smooth_matrix.size == 0 or n_lambda < 3:
-            warnings_list.append("alpha_smooth requested but fewer than 3 channels are available; smoothing disabled.")
-            smooth_matrix = None
-            alpha_smooth = 0.0
-        else:
-            smax_l = float(onp.linalg.svd(smooth_matrix, compute_uv=False).max())
-            log_progress(
-                "Smoothness: alpha=%.3g, n_lambda=%d, ||L||2=%.3g"
-                % (alpha_smooth, n_lambda, smax_l)
-            )
+    if alpha_smooth > 0.0 and n_lambda < 3:
+        warnings_list.append("alpha_smooth requested but fewer than 3 channels are available; smoothing disabled.")
+        alpha_smooth = 0.0
+    regularization = _regularization.resolve(
+        regularization_convention, mu=eps_mu, alpha=alpha_smooth, n_lambda=n_lambda,
+        wavelengths=onp.asarray(nm, dtype=float), totals=onp.asarray(C_T, dtype=float),
+        weights_row=weights_row)
+    weight_regularization_mode = regularization["solver_mode"]
+    eps_mu = float(regularization["mu_effective"])
+    alpha_smooth = float(regularization["alpha_effective"])
+    smooth_matrix = regularization["smooth_matrix"]
+    regularization_block = _regularization.public_block(regularization, onp.asarray(nm, dtype=float))
+    if regularization_convention == "dimensionless_v1":
+        log_progress(
+            "Regularization dimensionless_v1: mu~=%.3g alpha~=%.3g d_ref=%.4g -> mu=%.4g alpha=%.4g (%s)"
+            % (regularization["mu_user"], regularization["alpha_user"], regularization["d_ref"],
+               eps_mu, alpha_smooth, regularization["operator"]))
+    if alpha_smooth > 0.0 and smooth_matrix is not None:
+        smax_l = float(onp.linalg.eigvalsh(smooth_matrix).max())
+        regularization_block["lambda_max_L"] = smax_l
+        log_progress(
+            "Smoothness: alpha=%.3g, n_lambda=%d, ||L||2=%.3g"
+            % (alpha_smooth, n_lambda, smax_l)
+        )
     
     graphs = {
         "fit": "",
@@ -2939,6 +2955,7 @@ def process_spectroscopy_data(
                     else onp.asarray(weights_per_lambda, dtype=float).tolist()),
         "weighting_meta": weighting_meta,
         "weight_regularization_mode": weight_regularization_mode,
+        "regularization": regularization_block,
         "eps_solver_mode": eps_solver_mode,
         "inner_optimality": inner_optimality,
         "scientific_status": scientific_status,

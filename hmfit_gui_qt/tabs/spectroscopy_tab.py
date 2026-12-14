@@ -1599,6 +1599,9 @@ class SpectroscopyTab(QWidget):
             "active_bound_mask": export_data.get("active_bound_mask") or [],
             "eps_solver_mode": (self._last_config or {}).get("eps_solver_mode", "soft_penalty"),
             "weight_regularization_mode": export_data.get("weight_regularization_mode", "legacy"),
+            # the estimator actually used (effective mu, alpha and operator); the
+            # user-entered values alone do not reproduce dimensionless_v1
+            "regularization": export_data.get("regularization"),
             "mu": (self._last_config or {}).get("mu", 1e-2),
             "delta_mode": (self._last_config or {}).get("delta_mode", "off"),
             "delta_rel": (self._last_config or {}).get("delta_rel", 0.01),
@@ -1694,7 +1697,14 @@ class SpectroscopyTab(QWidget):
                     raise ValueError("Weights shape does not match the spectra being refitted.")
             weights_row = np.nan_to_num(np.abs(weights_row), nan=1.0, posinf=1.0, neginf=1.0)
             smooth_matrix = None
-            if alpha_smooth > 0.0 and Y_star.shape[0] >= 3:
+            reg_block = ctx.get("regularization")
+            if isinstance(reg_block, dict) and reg_block.get("solver_mode"):
+                # full refit with the estimator of the original fit (P1.6)
+                from hmfit_core.utils.regularization import rebuild as _rebuild_regularization
+                _mode, eps_mu, alpha_smooth, smooth_matrix = _rebuild_regularization(
+                    reg_block, int(Y_star.shape[0]))
+                ctx = dict(ctx, weight_regularization_mode=_mode)
+            elif alpha_smooth > 0.0 and Y_star.shape[0] >= 3:
                 smooth_matrix = _build_smoothness_laplacian(int(Y_star.shape[0]))
 
             if algorithm == "Newton-Raphson":
