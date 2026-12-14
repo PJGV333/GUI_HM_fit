@@ -137,9 +137,48 @@ by 0.12 (`docs/DIMENSIONLESS_REGULARIZATION.md`). This is a property of the
 penalized estimator, not of the convention: the absolute convention behaves
 the same way.
 
-### B.2 Confirmatory (seeds 1001–1060)
+### B.2 Confirmatory (seeds 1001–1060; code 739bf35, clean worktree; α̃ = 0, μ̃ = 1e-2)
 
-(added after the confirmatory run)
+All 60 fits succeeded. **Result: ACCEPTED**, every pre-registered criterion holds.
+
+| # | criterion | value | limit |
+|---|---|---|---|
+| 1 | low noise, fraction with \|err\| ≤ 0.05 | 1.00 | ≥ 0.95 |
+| 2a | low noise, \|mean err\| | 0.011 | ≤ 0.02 |
+| 2b / 2c | paired shift from the regularization | 0 / 0 | ≤ 0.005 / 0.01 |
+| 3 | median RMS vs raw data / noise RMS | 0.98 | ≤ 1.5 |
+| 4 | median RMS vs noise-free signal / noise RMS | 0.58 | ≤ 1.0 |
+| 5 | median reported RMS / noise RMS | 0.98 | ≤ 1.5 |
+| 6a | low noise, median relative spectral error | 0.0049 | ≤ 0.02 |
+| 6b | median paired spectral ratio | 1.00 | ≤ 1.05 |
+| 7 | median \|lag-1\| of residuals | 0.053 | ≤ 0.4 |
+| 8 | balance check valid | 100 % | 100 % |
+| 9 | constants at a bound | 0 % | 0 % |
+| 10 | inner optimality verified | 100 % | 100 % |
+| 11 | identifiable (full rank, finite SE) | 100 % | 100 % |
+| 12 | no SE presented as validated | 100 % | 100 % |
+| — | unit invariance (M / mM / µM) | 1.3e-10 | ≤ 1e-6 |
+
+**For information** (not criteria):
+* Mean error over all 60 fits: +0.015 (sd 0.027); max \|err\| 0.095.
+* Tail-noise sets: mean error +0.020; 77 % within 0.05.
+* Fraction with \|err\| ≤ 2 SE: **0.73**, against ~0.95 nominal. The analytic SE
+  underestimates the error of this constrained estimator with a range baseline.
+  That is consistent with its status `not_validated_for_constrained_smoothed_estimator`,
+  which every fit reports. The SE must not be used as a confidence statement
+  for this configuration.
+
+**What this accepts, and what it does not.**
+* It accepts the `dimensionless_v1` estimator with the enhanced preprocessing
+  and μ̃ = 1e-2, **without smoothing** (the calibrated α̃ is 0).
+* Because α̃ = 0, the paired criteria 2b, 2c and 6b pass trivially. They would
+  bind for any α̃ > 0.
+* The acceptance therefore does **not** show that smoothing helps. The
+  calibration shows that, for this design, it does not.
+* The pytest version is
+  `tests/test_dimensionless_acceptance.py::test_dimensionless_v1_confirmatory_acceptance`
+  (marker `scientific_acceptance`). It re-runs this protocol.
+* The historical criterion is still failing, as documented in A.1.
 
 ## Part C — Deviations from the protocol
 
