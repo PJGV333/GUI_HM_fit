@@ -511,6 +511,54 @@ def absorptivity_constraint_report(
     }
 
 
+def regularization_scale_report(C, weights_row, mu, alpha_smooth, smooth_matrix,
+                                weight_regularization_mode="legacy", n_lambda=None):
+    """Dimensionless strength of mu and alpha against the data curvature.
+
+    Diagnostic only: it reads the final fit and changes nothing. For column j
+    the inner data Hessian is H_j = C^T diag(m_j^2) C, with m the residual
+    multipliers the inner solver actually uses (unit multipliers on the legacy
+    path unless the weights vary per point). With d = max_j lambda_max(H_j):
+
+      rho_mu    = mu / d
+      rho_alpha = alpha * lambda_max(L) / d
+
+    In the eigenbasis of H_j and L (smoothness L = D2^T D2), the smoothed
+    estimate multiplies each data component by lambda / (lambda + alpha*gamma).
+    rho_alpha > 1 means that even along the best-determined data direction the
+    roughest spectral mode is shrunk by more than half. mu and alpha are
+    absolute numbers: rewriting C in a unit 10^p times smaller multiplies both
+    rho by 10^(-2p), and the curvature of D2 mode q scales as (q/n_lambda)^4.
+    """
+    report = {"data_curvature_max": None, "rho_mu": None, "rho_alpha": None,
+              "lambda_max_L": None, "smoothing_dominates": False}
+    try:
+        C = onp.asarray(C, dtype=float)
+        m = C.shape[0]
+        nw = int(n_lambda) if n_lambda is not None else (
+            onp.asarray(smooth_matrix).shape[0] if smooth_matrix is not None else 1)
+        W, per_point = _resolve_weights_matrix(weights_row, m, nw)
+        if W is None or (weight_regularization_mode == "legacy" and not per_point):
+            curv = float(onp.linalg.eigvalsh(C.T @ C).max())
+        else:
+            curv = max(float(onp.linalg.eigvalsh(C.T @ (C * (W[:, j] ** 2)[:, None])).max())
+                       for j in range(W.shape[1]))
+        if not onp.isfinite(curv) or curv <= 0.0:
+            return report
+        report["data_curvature_max"] = curv
+        report["rho_mu"] = float(mu) / curv
+        if float(alpha_smooth) > 0.0 and smooth_matrix is not None:
+            lmax = float(onp.linalg.eigvalsh(onp.asarray(smooth_matrix, dtype=float)).max())
+            report["lambda_max_L"] = lmax
+            report["rho_alpha"] = float(alpha_smooth) * lmax / curv
+            report["smoothing_dominates"] = bool(report["rho_alpha"] > 1.0)
+        else:
+            report["rho_alpha"] = 0.0
+    except (ValueError, TypeError, onp.linalg.LinAlgError):
+        pass
+    return report
+
+
 def _resolve_weights_matrix(weights_row, m, nw):
     """
     Normalize ``weights_row`` (element-wise residual weights) to an (m, nw)
@@ -2498,6 +2546,22 @@ def process_spectroscopy_data(
                          + inner_optimality["reason"] + ".")
         warnings_list.append(inner_warning)
         log_progress("WARNING: " + inner_warning)
+    regularization_scale = regularization_scale_report(
+        final_fit["C_eff"], weights_row, eps_mu, alpha_smooth, smooth_matrix,
+        weight_regularization_mode=weight_regularization_mode, n_lambda=Y.shape[0],
+    )
+    smoothing_warning = None
+    if regularization_scale["smoothing_dominates"]:
+        smoothing_warning = (
+            "Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is %.3g times "
+            "the largest data curvature of the absorptivity problem. Smoothing then shrinks "
+            "spectral shape more than the data constrain it and can bias the constants. "
+            "alpha_smooth is an absolute number: its effect depends on the concentration "
+            "unit (as 1/unit^2) and on the number of channels."
+            % regularization_scale["rho_alpha"]
+        )
+        warnings_list.append(smoothing_warning)
+        log_progress("WARNING: " + smoothing_warning)
     uncertainty_status = ("not_validated_for_constrained_smoothed_estimator"
                           if eps_solver_mode in {"soft_bound", "nnls_hard"} or delta_mode != "off"
                           or alpha_smooth > 0 or eps_mu > 0 else "not_assessed")
@@ -2712,6 +2776,8 @@ def process_spectroscopy_data(
         results_text += f"\n\n>>> WARNING (inner optimality): {inner_warning}"
     if bound_note:
         results_text += f"\n\n>>> WARNING: {bound_note}"
+    if smoothing_warning:
+        results_text += f"\n\n>>> WARNING (regularization scale): {smoothing_warning}"
     if uncertainty_status != "not_assessed":
         results_text += ("\n\n>>> UNCERTAINTY: Existing SE are not validated for the "
                          "constrained or regularized spectral estimator.")
@@ -2847,6 +2913,7 @@ def process_spectroscopy_data(
         "eps_solver_mode": eps_solver_mode,
         "inner_optimality": inner_optimality,
         "uncertainty_status": uncertainty_status,
+        "regularization_scale": regularization_scale,
         "eps_constraint_active": int(constraint_report["n_active"]),
         "eps_constraint_total": int(constraint_report["n_total"]),
         "uncertainty_notes": [n for n in (list(metrics.get("notes") or []) + [constraint_report["note"]] +
