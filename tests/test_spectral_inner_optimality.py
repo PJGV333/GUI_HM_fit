@@ -201,3 +201,21 @@ def test_smoothed_solution_exact_to_rounding_is_verified():
                                        alpha_smooth=reg["alpha_effective"],
                                        smooth_matrix=reg["smooth_matrix"], weights_row=W[0])
     assert bad["status"] == "not_converged"
+
+
+def test_semismooth_newton_settles_negative_set_in_low_weight_channels():
+    """Full Newton steps below the objective resolution are still progress.
+
+    Golden design, 'std' weights (2.7e-4..1), soft bound, mu and a weak
+    smoothness: the set of negative coefficients changes for eight
+    iterations in channels whose terms are ~1e-6 of the objective; the solver
+    used to leave through the decrement fallback with those channels at a
+    relative gradient of 5e-2.
+    """
+    import tempfile
+    from validation.dimensionless_acceptance import dataset, fit
+    from validation.pre_thermo_spectro_ablation import generate
+    tail, unit = dataset(102)
+    with tempfile.TemporaryDirectory() as tmp:
+        r = fit(generate(102, tail, unit_power=unit), 1e-11, tmp)
+    assert r["inner_status"] == "verified", r["inner_pg_normalized"]

@@ -140,3 +140,17 @@ def test_inner_solver_converges_on_a_near_singular_smoothed_system():
     G = C.T @ (C @ A - Y) + reg["mu_effective"] * np.minimum(A, 0) + reg["alpha_effective"] * A @ reg["smooth_matrix"]
     scale = np.abs(C.T @ Y).max() + reg["alpha_effective"] * np.abs(A @ reg["smooth_matrix"]).max()
     assert np.abs(G).max() <= 1e-6 * scale
+
+
+def test_inner_solver_converges_on_a_fine_irregular_mesh(tmp_path):
+    # smallest spacing 0.016 nm: L has entries ~3e11 and alpha A L A^T cancels
+    # far below the rounding of its terms; the Armijo test must allow for the
+    # rounding error of the evaluations (it used to stall and raise)
+    from validation.dimensionless_regularization import channels, fit, generate as gen
+    wl = channels(121, irregular=True)
+    assert np.diff(wl).min() < 0.02
+    r = fit(*gen(wl, 0.0, 0), 0, "dimensionless_v1", 0.0, 1e-10, tmp_path)
+    assert "error" not in r and r["inner"] == "verified"
+    # same regularization bias as on the regular mesh (resolution independence)
+    regular = fit(*gen(channels(121), 0.0, 0), 0, "dimensionless_v1", 0.0, 1e-10, tmp_path)
+    assert abs(r["log_beta"] - regular["log_beta"]) < 0.01

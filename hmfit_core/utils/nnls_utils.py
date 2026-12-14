@@ -175,9 +175,6 @@ def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
         decrement = -float(grad[free] @ direction[free])
         noise = objective_noise(x)
         resolved = 0.0 <= decrement <= max(OBJECTIVE_RESOLUTION * abs(value), noise)
-        unresolved_steps = unresolved_steps + 1 if resolved else 0
-        if unresolved_steps > 3:  # steps keep being taken without verifiable progress
-            return np.asarray(x.reshape(s, nw))
         step = 1.0
         for _ in range(50):
             candidate = onp.maximum(x + step * direction, lower)
@@ -190,6 +187,13 @@ def _solve_weighted_penalty_newton(C, Y, W, ridge, mu, lower_bound,
             if resolved:
                 return np.asarray(x.reshape(s, nw))
             raise WeightedLinearSolveError("weighted Newton line search failed")
+        # Full Newton steps are progress (the semismooth iteration settles the
+        # active set, then converges in a step or two) even when the decrease
+        # is below the resolution of the objective; only damped steps without
+        # verifiable progress count towards the fallback exit.
+        unresolved_steps = unresolved_steps + 1 if (resolved and step < 1.0) else 0
+        if unresolved_steps > 3:
+            return np.asarray(x.reshape(s, nw))
     raise WeightedLinearSolveError("weighted Newton did not converge")
 
 
@@ -300,9 +304,6 @@ def _solve_weighted_penalty_newton_sparse(C, Y, W, ridge, mu, lower_bound,
         decrement = -float(grad[free] @ direction[free])
         noise = objective_noise(x)
         resolved = 0.0 <= decrement <= max(OBJECTIVE_RESOLUTION * abs(value), noise)
-        unresolved_steps = unresolved_steps + 1 if resolved else 0
-        if unresolved_steps > 3:  # steps keep being taken without verifiable progress
-            return np.asarray(x.reshape(s, nw))
         step = 1.0
         for _ in range(50):
             candidate = onp.maximum(x + step * direction, lower)
@@ -315,6 +316,13 @@ def _solve_weighted_penalty_newton_sparse(C, Y, W, ridge, mu, lower_bound,
             if resolved:
                 return np.asarray(x.reshape(s, nw))
             raise WeightedLinearSolveError("weighted Newton line search failed")
+        # Full Newton steps are progress (the semismooth iteration settles the
+        # active set, then converges in a step or two) even when the decrease
+        # is below the resolution of the objective; only damped steps without
+        # verifiable progress count towards the fallback exit.
+        unresolved_steps = unresolved_steps + 1 if (resolved and step < 1.0) else 0
+        if unresolved_steps > 3:
+            return np.asarray(x.reshape(s, nw))
     raise WeightedLinearSolveError("weighted Newton did not converge")
 
 
