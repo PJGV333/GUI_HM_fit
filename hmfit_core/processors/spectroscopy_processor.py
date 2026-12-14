@@ -2433,9 +2433,31 @@ def process_spectroscopy_data(
     A_species = metrics.get("A_species")
     yfit_analytic = metrics["yfit"]
     stability_diag = metrics.get("stability_diag", {})
-    bound_hits = onp.asarray(optimizer_summary.get("active_bounds", []), dtype=bool)
+    bound_hits = onp.array(optimizer_summary.get("active_bounds", []), dtype=bool)
     if bound_hits.size != len(k):
         bound_hits = onp.zeros(len(k), dtype=bool)
+    # Only the explicit LM optimizer reports an active set; Powell and the other
+    # SciPy optimizers do not, so a log beta stopped on its box limit was shown
+    # as an interior estimate with a symmetric SE. Same conservative proximity
+    # rule as the NMR processor (17056b8): not an active-set/KKT certificate.
+    for i, (lo, hi) in enumerate(processed_bounds[:len(k)]):
+        if i < len(fixed_from_bounds) and fixed_from_bounds[i]:
+            continue
+        for edge in (lo, hi):
+            if onp.isfinite(edge) and abs(float(k[i]) - edge) <= 1e-4 * max(1.0, abs(edge)):
+                bound_hits[i] = True
+    bound_note = None
+    if bound_hits.any():
+        SE_log10K = onp.array(SE_log10K, dtype=float)
+        SE_K = onp.array(SE_K, dtype=float)
+        percK = onp.array(percK, dtype=float)
+        SE_log10K[bound_hits] = onp.nan
+        SE_K[bound_hits] = onp.nan
+        percK[bound_hits] = onp.nan
+        bound_note = ("One or more fitted parameters are near a bound; symmetric analytic "
+                      "uncertainties are not reported. Proximity is not an optimality certificate.")
+        warnings_list.append(bound_note)
+        log_progress("WARNING: " + bound_note)
     k_final = _normalize_param_length(k, getattr(res, "n_constants", None))
     C, Co = res.concentraciones(k_final)
     species_labels = abs_species_labels if C is not None else []
@@ -2688,6 +2710,8 @@ def process_spectroscopy_data(
         results_text += f"\n\n>>> WARNING (uncertainty model): {constraint_report['note']}"
     if inner_warning:
         results_text += f"\n\n>>> WARNING (inner optimality): {inner_warning}"
+    if bound_note:
+        results_text += f"\n\n>>> WARNING: {bound_note}"
     if uncertainty_status != "not_assessed":
         results_text += ("\n\n>>> UNCERTAINTY: Existing SE are not validated for the "
                          "constrained or regularized spectral estimator.")
@@ -2826,7 +2850,7 @@ def process_spectroscopy_data(
         "eps_constraint_active": int(constraint_report["n_active"]),
         "eps_constraint_total": int(constraint_report["n_total"]),
         "uncertainty_notes": [n for n in (list(metrics.get("notes") or []) + [constraint_report["note"]] +
-                                              [w for w in warnings_list if 'límite' in w]) if n],
+                                              [w for w in warnings_list if 'límite' in w] + [bound_note]) if n],
         "mu": float(eps_mu),
         "delta_mode": delta_mode,
         "delta_rel": float(delta_rel),
