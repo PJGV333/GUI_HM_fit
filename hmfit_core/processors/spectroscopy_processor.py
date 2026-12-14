@@ -515,48 +515,132 @@ def absorptivity_constraint_report(
 
 
 def regularization_scale_report(C, weights_row, mu, alpha_smooth, smooth_matrix,
-                                weight_regularization_mode="legacy", n_lambda=None):
+                                weight_regularization_mode="legacy", n_lambda=None,
+                                *, A=None, Y=None, lambda_max_L=None, L_eig=None,
+                                eps_solver_mode="soft_penalty"):
     """Dimensionless strength of mu and alpha against the data curvature.
 
     Diagnostic only: it reads the final fit and changes nothing. For column j
     the inner data Hessian is H_j = C^T diag(m_j^2) C, with m the residual
-    multipliers the inner solver actually uses (unit multipliers on the legacy
-    path unless the weights vary per point). With d = max_j lambda_max(H_j):
+    multipliers the inner solver uses (unit multipliers on the legacy path
+    unless the weights vary per point). With d_max = max_j lambda_max(H_j) and
+    d_min = min_j lambda_min(H_j) (one s x s eigendecomposition per distinct
+    column; lambda_max(L) is reused when the caller has it):
 
-      rho_mu    = mu / d
-      rho_alpha = alpha * lambda_max(L) / d
+      rho_alpha      = alpha lambda_max(L) / d_max
+      rho_alpha_weak = alpha lambda_max(L) / d_min
+      rho_mu         = mu / d_max
 
-    In the eigenbasis of H_j and L (smoothness L = D2^T D2), the smoothed
-    estimate multiplies each data component by lambda / (lambda + alpha*gamma).
-    rho_alpha > 1 means that even along the best-determined data direction the
-    roughest spectral mode is shrunk by more than half. mu and alpha are
-    absolute numbers: rewriting C in a unit 10^p times smaller multiplies both
-    rho by 10^(-2p), and the curvature of D2 mode q scales as (q/n_lambda)^4.
+    In the eigenbasis of H_j and L the smoothed estimate multiplies a data
+    component by lambda / (lambda + alpha gamma). rho_alpha > 1: the
+    highest-frequency spectral mode is shrunk by more than half even along
+    the best-determined data direction ('smoothing_dominates').
+    rho_alpha_weak > 1 with rho_alpha <= 1: only the weakest direction is
+    affected. Neither is a bias: smooth spectra have little energy in the
+    rough modes. The realized effect of all penalties and bounds together is
+    measured against the unpenalized weighted least-squares estimate A_LS at
+    the same concentrations (needs A and Y):
+      penalized_coefficient_change = ||A - A_LS||_F / ||A_LS||_F
+      penalized_fit_change         = ||m (C (A - A_LS))||_F / ||m Y||_F
+    the latter to be compared with the relative noise level. Attenuation of
+    the spectral structure itself: each row a of A_LS is filtered mode by
+    mode with d / (d + alpha gamma_q) (L = V diag(gamma) V^T, decomposed once,
+    or L_eig = (gamma, V) from the caller) and 1 - ||F a|| / ||a|| reported,
+    worst species, for d = d_max (best determined direction: a lower bound)
+    and for d = (C^T m^2 C)_ss (the species alone):
+      spectral_attenuation_best, spectral_attenuation_species
+    Linear trends (null space of L) are never attenuated. (The share of
+    the objective taken by a penalty is not used: with little noise any
+    penalty dominates the residual term.)
+    The negativity penalty mu acts only on negative coefficients; with none
+    it is inactive, does not change the estimate, and rho_mu is then not a
+    bias measure ('mu_penalty_active' False). Hard NNLS uses neither penalty.
     """
-    report = {"data_curvature_max": None, "rho_mu": None, "rho_alpha": None,
-              "lambda_max_L": None, "smoothing_dominates": False}
+    report = {"data_curvature_max": None, "data_curvature_min": None, "effective_rank": None,
+              "n_species": None, "rho_mu": None, "rho_alpha": None, "rho_alpha_weak": None,
+              "lambda_max_L": None, "smoothing_dominates": False,
+              "smoothing_active": False, "mu_penalty_active": None, "negative_coefficients": None,
+              "penalized_coefficient_change": None, "penalized_fit_change": None,
+              "spectral_attenuation_best": None, "spectral_attenuation_species": None}
     try:
         C = onp.asarray(C, dtype=float)
-        m = C.shape[0]
+        m, s = C.shape
+        report["n_species"] = int(s)
+        hard = eps_solver_mode == "nnls_hard"
+        mu = 0.0 if hard else float(mu)
+        alpha = 0.0 if hard else float(alpha_smooth)
         nw = int(n_lambda) if n_lambda is not None else (
             onp.asarray(smooth_matrix).shape[0] if smooth_matrix is not None else 1)
         W, per_point = _resolve_weights_matrix(weights_row, m, nw)
-        if W is None or (weight_regularization_mode == "legacy" and not per_point):
-            curv = float(onp.linalg.eigvalsh(C.T @ C).max())
+        if W is None or ((weight_regularization_mode == "legacy" or hard) and not per_point):
+            W = None
+            columns = [C.T @ C]
         else:
-            curv = max(float(onp.linalg.eigvalsh(C.T @ (C * (W[:, j] ** 2)[:, None])).max())
-                       for j in range(W.shape[1]))
+            W = onp.asarray(W, dtype=float)
+            distinct = onp.unique(W.T, axis=0)  # identical columns: one decomposition
+            columns = [C.T @ (C * (w ** 2)[:, None]) for w in distinct]
+        eig = [onp.linalg.eigvalsh(H) for H in columns]
+        curv = max(float(e[-1]) for e in eig)
         if not onp.isfinite(curv) or curv <= 0.0:
             return report
+        weak = min(float(e[0]) for e in eig)
         report["data_curvature_max"] = curv
-        report["rho_mu"] = float(mu) / curv
-        if float(alpha_smooth) > 0.0 and smooth_matrix is not None:
-            lmax = float(onp.linalg.eigvalsh(onp.asarray(smooth_matrix, dtype=float)).max())
+        report["data_curvature_min"] = max(weak, 0.0)
+        report["effective_rank"] = int(min(onp.count_nonzero(e > 1e-12 * curv) for e in eig))
+        report["rho_mu"] = mu / curv
+        report["rho_alpha"] = 0.0
+        if alpha > 0.0 and smooth_matrix is not None:
+            if L_eig is None and A is not None:
+                L_eig = onp.linalg.eigh(onp.asarray(smooth_matrix, dtype=float))
+            if L_eig is not None:
+                lmax = float(onp.max(L_eig[0]))
+            elif lambda_max_L is not None:
+                lmax = float(lambda_max_L)
+            else:
+                lmax = float(onp.linalg.eigvalsh(onp.asarray(smooth_matrix, dtype=float)).max())
             report["lambda_max_L"] = lmax
-            report["rho_alpha"] = float(alpha_smooth) * lmax / curv
+            report["rho_alpha"] = alpha * lmax / curv
+            report["rho_alpha_weak"] = (alpha * lmax / weak) if weak > 0 else float("inf")
             report["smoothing_dominates"] = bool(report["rho_alpha"] > 1.0)
-        else:
-            report["rho_alpha"] = 0.0
+            report["smoothing_active"] = True
+        if A is not None:
+            A = onp.asarray(A, dtype=float)
+            if A.shape == (s, nw):
+                neg = onp.minimum(A, 0.0)
+                report["negative_coefficients"] = int(onp.count_nonzero(neg))
+                report["mu_penalty_active"] = bool(mu > 0 and report["negative_coefficients"] > 0)
+                if Y is not None and onp.asarray(Y).shape == (m, nw):
+                    Yf = onp.asarray(Y, dtype=float)
+                    if W is None:
+                        A_ls = onp.linalg.lstsq(C, Yf, rcond=None)[0]
+                        Wm = onp.ones_like(Yf)
+                    else:
+                        Wm = W
+                        A_ls = onp.column_stack([
+                            onp.linalg.lstsq(C * Wm[:, j:j + 1], Wm[:, j] * Yf[:, j], rcond=None)[0]
+                            for j in range(nw)])
+                    den_a = float(onp.linalg.norm(A_ls))
+                    den_y = float(onp.linalg.norm(Wm * Yf))
+                    if den_a > 0:
+                        report["penalized_coefficient_change"] = float(onp.linalg.norm(A - A_ls)) / den_a
+                    if den_y > 0:
+                        report["penalized_fit_change"] = float(onp.linalg.norm(Wm * (C @ (A - A_ls)))) / den_y
+                    if report["smoothing_active"] and L_eig is not None:
+                        gamma, V = onp.maximum(onp.asarray(L_eig[0], float), 0.0), onp.asarray(L_eig[1], float)
+                        coef = A_ls @ V  # (s, n) mode coefficients of each spectrum
+                        norms = onp.linalg.norm(coef, axis=1)
+                        d_species = onp.mean([onp.diag(H) for H in columns], axis=0)
+                        best = spec = 0.0
+                        for i in onp.flatnonzero(norms > 0):
+                            fb = curv / (curv + alpha * gamma)
+                            best = max(best, 1.0 - float(onp.linalg.norm(fb * coef[i])) / norms[i])
+                            if d_species[i] > 0:
+                                fs = d_species[i] / (d_species[i] + alpha * gamma)
+                                spec = max(spec, 1.0 - float(onp.linalg.norm(fs * coef[i])) / norms[i])
+                            else:
+                                spec = 1.0
+                        report["spectral_attenuation_best"] = best
+                        report["spectral_attenuation_species"] = spec
     except (ValueError, TypeError, onp.linalg.LinAlgError):
         pass
     return report
@@ -2106,8 +2190,10 @@ def process_spectroscopy_data(
             "Regularization dimensionless_v1: mu~=%.3g alpha~=%.3g d_ref=%.4g -> mu=%.4g alpha=%.4g (%s)"
             % (regularization["mu_user"], regularization["alpha_user"], regularization["d_ref"],
                eps_mu, alpha_smooth, regularization["operator"]))
+    smooth_eig = None
     if alpha_smooth > 0.0 and smooth_matrix is not None:
-        smax_l = float(onp.linalg.eigvalsh(smooth_matrix).max())
+        smooth_eig = onp.linalg.eigh(onp.asarray(smooth_matrix, dtype=float))  # once; reused by the diagnostic
+        smax_l = float(onp.max(smooth_eig[0]))
         regularization_block["lambda_max_L"] = smax_l
         log_progress(
             "Smoothness: alpha=%.3g, n_lambda=%d, ||L||2=%.3g"
@@ -2580,16 +2666,28 @@ def process_spectroscopy_data(
     regularization_scale = regularization_scale_report(
         final_fit["C_eff"], weights_row, eps_mu, alpha_smooth, smooth_matrix,
         weight_regularization_mode=weight_regularization_mode, n_lambda=Y.shape[0],
+        A=A_solver, Y=Y.T, L_eig=smooth_eig,
+        eps_solver_mode=eps_solver_mode,
     )
     smoothing_warning = None
     if regularization_scale["smoothing_dominates"]:
+        _share = regularization_scale.get("penalized_fit_change")
         smoothing_warning = (
             "Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is %.3g times "
-            "the largest data curvature of the absorptivity problem. Smoothing then shrinks "
-            "spectral shape more than the data constrain it and can bias the constants. "
-            "alpha_smooth is an absolute number: its effect depends on the concentration "
-            "unit (as 1/unit^2) and on the number of channels."
-            % regularization_scale["rho_alpha"]
+            "the largest data curvature of the absorptivity problem, so the highest-frequency "
+            "spectral modes are shrunk more than the data constrain them%s. This can bias the "
+            "constants when the spectra have sharp features; it is not a measured bias. "
+            % (regularization_scale["rho_alpha"],
+               "" if _share is None else
+               " (penalties and bounds change the fitted spectra by %.2g of the data norm "
+               "relative to unpenalized least squares; up to %.0f %% of the estimated spectral "
+               "structure is attenuated)" % (_share, 100 * float(
+                   regularization_scale.get("spectral_attenuation_species") or 0.0)))
+            + ("alpha_smooth is an absolute number: its effect depends on the concentration "
+               "unit (as 1/unit^2) and on the number of channels."
+               if regularization_convention != "dimensionless_v1" else
+               "Under dimensionless_v1, alpha~^(1/4) ~ the smoothed spectral length as a "
+               "fraction of the window / 2 pi; a smaller alpha~ preserves narrower bands.")
         )
         warnings_list.append(smoothing_warning)
         log_progress("WARNING: " + smoothing_warning)

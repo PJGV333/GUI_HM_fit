@@ -68,3 +68,61 @@ def test_report_uses_the_multipliers_of_the_absolute_inner_problem():
     assert legacy["data_curvature_max"] == pytest.approx(curvature)
     assert absolute["data_curvature_max"] == pytest.approx(0.25 * curvature)
     assert legacy["rho_alpha"] == pytest.approx(4.0 / curvature)
+
+
+# --------------------------------------------------------------- P1.3 / P1.4
+def test_curvatures_rank_and_inactive_negativity_penalty():
+    C = np.array([[1.0, 0.0], [0.0, 2.0], [1.0, 1.0]])
+    x = np.linspace(0.0, 1.0, 9)
+    L = np.diag(np.arange(1.0, 10.0))
+    A = np.vstack([1.0 + x, 2.0 - x])  # no negative coefficient
+    Y = C @ A
+    rep = regularization_scale_report(C, None, 0.5, 0.1, L, "absolute", 9, A=A, Y=Y)
+    eig = np.linalg.eigvalsh(C.T @ C)
+    assert rep["data_curvature_max"] == pytest.approx(eig[-1])
+    assert rep["data_curvature_min"] == pytest.approx(eig[0])
+    assert rep["effective_rank"] == 2 and rep["n_species"] == 2
+    assert rep["rho_alpha_weak"] == pytest.approx(0.1 * 9.0 / eig[0])
+    assert rep["mu_penalty_active"] is False and rep["negative_coefficients"] == 0
+    assert rep["penalized_coefficient_change"] == pytest.approx(0.0, abs=1e-12)
+    # hard NNLS uses neither penalty
+    hard = regularization_scale_report(C, None, 0.5, 0.1, L, "absolute", 9, A=A, Y=Y,
+                                       eps_solver_mode="nnls_hard")
+    assert hard["rho_mu"] == 0.0 and hard["smoothing_active"] is False
+
+
+def test_linear_spectra_are_not_attenuated():
+    from hmfit_core.utils.regularization import continuous_second_derivative
+    x = np.linspace(400.0, 700.0, 41)
+    L = continuous_second_derivative(x)
+    C = np.array([[1.0, 0.2], [0.5, 1.0], [0.3, 0.3], [1.0, 1.0]])
+    A = np.vstack([1.0 + (x - 400) / 300, 2.0 - (x - 400) / 300])
+    rep = regularization_scale_report(C, None, 0.0, 1e3, L, "absolute", 41, A=A, Y=C @ A)
+    assert rep["spectral_attenuation_best"] < 1e-6 and rep["spectral_attenuation_species"] < 1e-6
+    bump = np.exp(-((x - 550.0) / 5.0) ** 2)
+    narrow = 0.1 * A + bump  # a narrow band dominates the spectrum
+    rough = regularization_scale_report(C, None, 0.0, 1.0, L, "absolute", 41, A=narrow, Y=C @ narrow)
+    assert rough["spectral_attenuation_species"] > 0.1
+
+
+@pytest.mark.parametrize("seed,tail_noise", [(1, 0.0), (2, 0.0), (3, 1.5e-3)])
+def test_golden_absolute_alpha_is_detected_as_over_regularization(tmp_path, seed, tail_noise):
+    """The historical enhanced configuration (alpha_smooth = 0.02, absolute, M).
+
+    Kept as an explicit over-regularization case: the detector must fire, the
+    penalties must visibly change the fit and the constant is biased (true
+    log beta 3). The historical acceptance test (RMS_enh <= 1.5 RMS_default)
+    is unchanged and fails on the same cases.
+    """
+    data = generate(seed, tail_noise)
+    path = tmp_path / "g.xlsx"
+    write_xlsx(data, path)
+    cfg = base_config(path)
+    cfg.update(ENHANCED)
+    out = run_spectroscopy(cfg)
+    scale = out["export_data"]["regularization_scale"]
+    assert scale["smoothing_dominates"] is True
+    assert scale["penalized_fit_change"] > 0.1
+    assert scale["spectral_attenuation_species"] > 0.3
+    assert any(WARNING in w for w in out["warnings"])
+    assert abs(out["export_data"]["k"][0] - 3.0) > 0.25
