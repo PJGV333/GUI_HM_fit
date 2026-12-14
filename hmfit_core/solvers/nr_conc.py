@@ -321,6 +321,19 @@ class NewtonRaphson:
     #: When a list, each solve appends {"path", "iterations", "residual"} (diagnostics/tests).
     solve_log = None
 
+    @staticmethod
+    def _concentration_scale(ctot_row, n_comp):
+        """Unit scale of one titration point: max(1, max |total concentration|).
+
+        ``tol`` (mass-balance residual) and ``max_step`` (Newton step norm) act on
+        concentrations in the user's unit. Multiplying both by this scale makes the
+        iteration invariant to expressing the same data in M, mM or uM. The scale is
+        exactly 1.0 whenever every total concentration is <= 1, so those solves
+        (all molar data) perform the same floating-point operations as before.
+        """
+        scale = float(onp.max(onp.abs(onp.asarray(ctot_row[:n_comp], dtype=float)), initial=0.0))
+        return scale if math.isfinite(scale) and scale > 1.0 else 1.0
+
     def _solve_single_nr(self, ctot_row, K_num):
         """Solve one titration point.
 
@@ -346,8 +359,9 @@ class NewtonRaphson:
             n_comp = self.n_componentes
             M = self.modelo
             MT = self.mt
-            tol, max_iter = self.tol, self.max_iter
-            max_step, max_backtrack = self.max_step, self.max_backtrack
+            scale = self._concentration_scale(ctot_row, n_comp)
+            tol, max_iter = self.tol * scale, self.max_iter
+            max_step, max_backtrack = self.max_step * scale, self.max_backtrack
             c = onp.maximum(ctot_row[:n_comp].astype(float).copy(), 1e-14)
             ctot_comp = onp.asarray(ctot_row[:n_comp], dtype=float)
             log_c = onp.empty(n_comp, dtype=float)
@@ -441,6 +455,10 @@ class NewtonRaphson:
         if not onp.all(onp.isfinite(K_num)):
             _raise_non_convergent()
 
+        # Tolerance and step cap in the unit of the data (see _concentration_scale).
+        scale = self._concentration_scale(ctot_row, n_comp)
+        tol, max_step = self.tol * scale, self.max_step * scale
+
         # inicial positivo
         c = onp.maximum(ctot_row[:n_comp].astype(float).copy(), 1e-14)
         ctot_comp = onp.asarray(ctot_row[:n_comp], dtype=float)
@@ -491,7 +509,7 @@ class NewtonRaphson:
         it = 0
         ridge = 1e-12
 
-        while prev > self.tol and it < self.max_iter:
+        while prev > tol and it < self.max_iter:
             fill_jacobian(c, c_spec)
             if not onp.all(onp.isfinite(jacobian)):
                 _raise_non_convergent()
@@ -507,8 +525,8 @@ class NewtonRaphson:
                 _raise_non_convergent()
 
             ndelta = float(onp.linalg.norm(delta, ord=2))
-            if ndelta > self.max_step:
-                delta *= (self.max_step / max(ndelta, 1e-18))
+            if ndelta > max_step:
+                delta *= (max_step / max(ndelta, 1e-18))
 
             alpha = 1.0
             accepted = False
@@ -548,8 +566,8 @@ class NewtonRaphson:
                 _raise_non_convergent()
 
             ndelta = float(onp.linalg.norm(delta_gn, ord=2))
-            if ndelta > self.max_step:
-                delta_gn *= (self.max_step / max(ndelta, 1e-18))
+            if ndelta > max_step:
+                delta_gn *= (max_step / max(ndelta, 1e-18))
 
             alpha = 1.0
             accepted = False
@@ -579,7 +597,7 @@ class NewtonRaphson:
                     _raise_non_convergent()
                 it += 1
 
-        if prev > self.tol or not onp.all(onp.isfinite(c_spec)):
+        if prev > tol or not onp.all(onp.isfinite(c_spec)):
             _raise_non_convergent()
 
         if self.solve_log is not None:
