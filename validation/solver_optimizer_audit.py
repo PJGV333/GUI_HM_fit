@@ -93,6 +93,25 @@ def int_seed(*parts):
     return int(np.random.SeedSequence(seed_of(*parts)).generate_state(1)[0])
 
 
+#: Seed-policy version recorded with new rows. v1 (historical raw/*.jsonl of this
+#: audit) derived the strategies seed from ``hash(task["key"])``; with spawn
+#: workers every process has its own string-hash salt, so those seeds are not
+#: reproducible. v2 uses a SHA-256 key identifier (process independent).
+SEED_POLICY = "v2-sha256-key"
+
+
+def stable_key_id(key, modulus=100_000):
+    """Process-, restart- and worker-independent integer id of a task key.
+
+    Replaces ``hash(key) % modulus`` (Python string hashing is salted per process
+    unless PYTHONHASHSEED is fixed). Same range as before, so callers keep their
+    seed structure.
+    """
+    import hashlib
+    digest = hashlib.sha256(str(key).encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big") % int(modulus)
+
+
 # ---------------------------------------------------------------------------
 # Chemical models (components x species; free components first)
 # ---------------------------------------------------------------------------
@@ -1230,7 +1249,7 @@ def t_model_ref(task):
     x, F, sols = ref.multistart(box, n_sobol=task.get("n_sobol", 32), seed=int_seed(72, SCEN_LIST.index(task["scenario"]),
                                                                                    NOISE_LIST.index(task["noise"]), task["rep"]))
     sec = time.perf_counter() - t0
-    out = {"ref_theta": None if x is None else x.tolist(), "ref_F": F, "ref_seconds": sec, "ref_nfev": ref.nfev,
+    out = {"ref_n_sobol": int(task.get("n_sobol", 32)), "ref_theta": None if x is None else x.tolist(), "ref_F": F, "ref_seconds": sec, "ref_nfev": ref.nfev,
            "ref_solutions": sols, "n_obs": int(data["y"].size), "n_abs": len(data["absorbing"]),
            "n_params": model["n_params"], "sigma": data["sigma"],
            "F_truth": ref.F(data["log_beta"]),
@@ -1606,7 +1625,7 @@ def t_strategies(task):
         lo = np.array([b[0] for b in box])
         hi = np.array([b[1] for b in box])
         x0 = list(rng_of(61, SCEN_LIST.index(task["scenario"]), task["rep"]).uniform(lo, hi))
-    sid = int_seed(93, hash(task["key"]) % 100000)
+    sid = int_seed(93, stable_key_id(task["key"]))
     res = {}
 
     def run(name, fn):
@@ -1680,7 +1699,8 @@ def t_strategies(task):
         run(f"S6-powell->{second}", lambda b, second=second: cross(b, second))
     run("AUTO", lambda b: auto_prototype(data, x0, box, b, sid))
     return {"x0": [float(v) for v in x0], "box": [list(b_) for b_ in box], "strategies": res,
-            "truth": [float(v) for v in data["log_beta"]], "n_obs": int(data["y"].size)}
+            "truth": [float(v) for v in data["log_beta"]], "n_obs": int(data["y"].size),
+            "seed_policy": SEED_POLICY, "strategy_seed": int(sid)}
 
 
 def tasks_strategies(reps_1d=300, reps_md=30):
