@@ -1434,5 +1434,92 @@ def tasks_confirm():
 PHASE_TASKS["confirm"] = tasks_confirm
 
 
+
+# ---------------------------------------------------------------------------
+# Phase perf: cost per evaluation and per fit against channels and constants
+# (run alone, OPENBLAS_NUM_THREADS=1, one task per worker: no oversubscription)
+# ---------------------------------------------------------------------------
+PERF_CHANNELS = (31, 121, 481, 1001)
+PERF_MODELS = (("M1", "C01 1:1"), ("M2", "C02 1:2"), ("M4", "C04 HG+HG2+H2G"), ("M7a", "C07 M7a"),
+               ("M8", "C09 five constants"))
+PERF_REPS = 5
+PERF_REPEATS = 20
+
+
+def perf_dataset(scenario, n_wl, rep):
+    mname, lb, design, variant, param, rule, fixed = CONFIRM_SCENARIOS[scenario]
+    model = CONFIRM_MODELS[mname]
+    T = _conf_design(design)
+    C, ok = A.indep_speciation(model["M"], A.species_logbeta(model, lb), T)
+    if not ok:
+        raise RuntimeError(f"independent speciation failed for {scenario}")
+    keep = [j for j in range(C.shape[1]) if j not in model["nas"]]
+    wl = np.linspace(240.0, 600.0, n_wl)
+    E = np.vstack([A._gauss(*CONFIRM_BANDS[model["species"][j]], wl=wl) for j in keep])
+    rng = rng_of(50, n_wl, list(CONFIRM_SCENARIOS).index(scenario), rep)
+    y = C[:, keep] @ E + rng.normal(size=(C.shape[0], n_wl)) * A.NOISE["low"]
+    return dict(scenario=scenario, model=model, c_tot=T, y=y, log_beta=np.asarray(lb, float), absorbing=keep,
+                parameterization=param, box=conf_box(model, rule, param), fixed=fixed)
+
+
+def _median_seconds(fn, repeats=PERF_REPEATS):
+    ts = []
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        fn()
+        ts.append(time.perf_counter() - t0)
+    return float(np.median(ts))
+
+
+@task
+def t_perf(t):
+    data = perf_dataset(t["scenario"], t["n_wl"], t["rep"])
+    box = data["box"]
+    x0 = guided_start(data["model"], data["c_tot"], box)
+    x0 = x0 + 0.3 * rng_of(51, t["n_wl"], t["rep"]).uniform(-1, 1, x0.size)   # not at a fixed point
+    lo, hi = box_arrays(box)
+    x0 = np.clip(x0, lo, hi)
+    out = {"n_params": int(x0.size), "n_points": int(data["y"].shape[0]), "n_wl": int(t["n_wl"]),
+           "x0": x0.tolist(), "per_call": {}, "fits": {}}
+    m = _conf_model(data)
+    th = x0.copy()
+    m.residual(th)
+    out["per_call"]["residual"] = _median_seconds(lambda: m.residual(th))
+    out["per_call"]["speciation"] = _median_seconds(lambda: m.solver.concentraciones(th))
+    m2 = _conf_model(data)
+    m2.residual(th)
+    m2.stats["seconds"] = {k: 0.0 for k in m2.stats["seconds"]}
+    out["per_call"]["analytic_jacobian"] = _median_seconds(lambda: m2.residual_jacobian(th))
+    out["per_call"]["analytic_breakdown"] = {k: v / PERF_REPEATS for k, v in m2.stats["seconds"].items()}
+    m3 = _conf_model(data, jacobian="finite-difference")
+    out["per_call"]["fd_jacobian_central"] = _median_seconds(lambda: m3.residual_jacobian(th), repeats=5)
+    for name, kw in (("TRF-analytic", dict(jac="analytic")), ("TRF-2point", dict(jac="2-point"))):
+        mm = _conf_model(data)
+        r = trf_run(mm, x0, box, **kw)
+        r["model_seconds"] = dict(mm.stats["seconds"])
+        out["fits"][name] = r
+    out["fits"]["Powell"] = powell_run(data, "powell", x0, box)
+    best = min(f["rms"] ** 2 for f in out["fits"].values() if f.get("rms") is not None)
+    dof = data["y"].size - len(data["absorbing"]) * data["y"].shape[1] - x0.size
+    s2 = best / dof
+    for f in out["fits"].values():
+        tr = f.get("trace") or []
+        idx = next((i for i, c in tr if (c - best) / s2 < 0.01), None)
+        f["evals_to_dchi2_0.01"] = idx
+        n = max(f.get("residual_evaluations") or 1, 1)
+        f["seconds_to_dchi2_0.01"] = None if idx is None else f["seconds"] * idx / n
+        f["dchi2"] = (f["rms"] ** 2 - best) / s2 if f.get("rms") is not None else None
+        f.pop("trace", None)
+    return out
+
+
+def tasks_perf():
+    return [dict(fn="t_perf", key=f"pf/{m}/{n}/{r}", scenario=sc, n_wl=n, rep=r, weight=n * len(m))
+            for m, sc in PERF_MODELS for n in PERF_CHANNELS for r in range(PERF_REPS)]
+
+
+PHASE_TASKS["perf"] = tasks_perf
+
+
 if __name__ == "__main__":
     main()

@@ -3,7 +3,7 @@
 * ``historical_lm_traced``: statement-for-statement copy of
   ``validation/explicit_lm.explicit_lm`` (the retired HM Fit optimizer, kept
   intact as the reference) that additionally records every iteration. Its
-  results are tested to be identical (tests/test_analytical_varpro.py).
+  results are tested to be identical (tests/test_analytical_varpro_optimization.py).
 * ``improved_lm``: the same augmented-system step
 
       [ J_F              ] delta = [ -r ]
