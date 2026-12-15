@@ -6,6 +6,26 @@ All notable user-visible changes. Versions follow the GitHub releases
 
 ## [Unreleased]
 
+### Added
+- Spectroscopy and NMR: optimizer `trf` (SciPy bounded trust-region-reflective least
+  squares) with the analytic variable-projection Jacobian of HM Fit's residual. Powell
+  stays the default; existing projects are unchanged. Evidence:
+  `docs/ANALYTICAL_VARPRO_OPTIMIZATION.md`, `docs/TRF_CONFIRMATORY_VALIDATION.md`.
+- Spectroscopy: *Optimization strategy* (Local refinement — default —, Multi-start, Global
+  search, Profile search for one free constant, Auto (Experimental)). Strategies never change
+  the model, fixed constants, bounds or estimator; every decision is logged and exported.
+- *Optimization validation* block in the report, the result, `export_data` and the XLSX sheet
+  `Optimization_validation`: optimizer success, speciation/balances, objective improved,
+  returned start, bounds, first-order local check, alternative minima, strategy, actual
+  optimizer, Jacobian source, fallback, identifiability, uncertainty status.
+
+### Changed
+- `cg`, `bfgs`, `slsqp` and `basinhopping` left the ordinary optimizer menu; a project that
+  uses one keeps it, shown as a legacy item. The concentration-solver row is shown only for a
+  project that selected Levenberg–Marquardt.
+- Full-refit bootstrap (spectroscopy, NMR): a replicate the requested optimizer cannot refit is
+  counted as failed instead of being refitted with Nelder–Mead.
+
 ### Fixed
 - NMR and UV-Vis analytic standard errors with `Step by step` or `Non-cooperative`
   model settings were computed for the cumulative log β and shown under the stepwise
