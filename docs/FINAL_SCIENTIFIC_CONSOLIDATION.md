@@ -304,5 +304,9 @@ Condiciones:
   perturbaciones de 1e-15). Corregido en be4a101: se acepta esa salida solo
   si el KKT se verifica de forma independiente (< 1e-9). El test no cambió.
   Aceptación: los 3 fallos históricos esperados.
-* Ejecución 49416533815 (tras be4a101): **pendiente de revisar** al cierre
-  de esta sesión.
+* Ejecución 49416533815 (be4a101): cancelada por la subida siguiente.
+* Ejecución 49416611626 (451176e, incluye be4a101): Linux py3.11 y py3.14,
+  Windows py3.11 y py3.14 y JAX **superados**. Aceptación: 3 fallos, solo los
+  del criterio histórico `test_spectro_golden_scientific_fit_quality[1,2,3]`
+  (RMS ≈ 0.15 frente a un límite de ≈ 0.0074), y la prueba positiva nueva
+  superada.
