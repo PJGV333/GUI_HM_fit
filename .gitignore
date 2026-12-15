@@ -32,6 +32,7 @@ ENV/
 # Versioned validation deliverables (summaries, GUI examples) of the audit campaigns
 !validation/results/unprocessed_spectroscopy/**/*.xlsx
 !validation/results/solver_optimizer_audit/**/*.xlsx
+!validation/results/analytical_varpro/**/*.xlsx
 *.png
 !docs/assets/*.png
 # Figures of the audit campaigns
@@ -54,3 +55,5 @@ validation/results/irls_campaign/budget_watch.log
 validation/results/irls_campaign_equivalence/
 # Solver/optimizer audit: raw checkpoints are versioned only as .jsonl.gz
 validation/results/solver_optimizer_audit/raw/*.jsonl
+# Analytical VarPro campaigns: raw checkpoints are versioned only as .jsonl.gz
+validation/results/analytical_varpro/raw/*.jsonl
