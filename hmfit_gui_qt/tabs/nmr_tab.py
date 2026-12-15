@@ -183,6 +183,8 @@ class NMRTab(QWidget):
 
         # Model-definition area inside Model tab: matrix or equations.
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
+        # the NMR processor has no strategy layer yet: local refinement only
+        self.model_opt_plots.set_strategy_available(False)
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
@@ -1016,6 +1018,8 @@ class NMRTab(QWidget):
         self._clear_results()
         if str(config.get("optimizer") or "").strip().lower() == "explicit_lm":
             raise ValueError("explicit_lm is retired; choose a supported optimizer such as powell explicitly.")
+        if str(config.get("optimization_strategy") or "local").strip().lower() != "local":
+            raise ValueError("NMR fits support the 'local' optimization strategy only.")
         weights_mode = resolve_nmr_weights_mode(config)
 
         file_path = str(config.get("file_path") or "")
@@ -1317,6 +1321,14 @@ class NMRTab(QWidget):
                 except Exception:
                     return 1e9
 
+            def _trf_refit(start_free):
+                # same residual, Jacobian and TRF settings as the main fit (unit weights)
+                from hmfit_core.processors.nmr_processor import _nmr_trf
+                return _nmr_trf(solver=res, dq=dq_star, d_cols=D_cols, mask=mask, stoich_mat=stoichiometry,
+                                weights_per_signal=np.ones(dq_star.shape[1]), p0_full=p0_full,
+                                free_idx=free_idx, bounds_free=[bnds[i] for i in free_idx],
+                                start_free=start_free)
+
             n_iter = 0
             success = True
             if free_idx.size == 0:
@@ -1403,24 +1415,22 @@ class NMRTab(QWidget):
                 opt_err = None
                 opt_method = optimizer
                 try:
-                    opt_res = _run_optimizer(optimizer)
+                    if optimizer == "trf":
+                        opt_res = _trf_refit(k_free0)
+                    else:
+                        opt_res = _run_optimizer(optimizer)
                 except Exception as exc:
                     opt_err = str(exc)
 
-                if not _valid_opt_res(opt_res):
-                    fallback_method = "nelder-mead" if optimizer != "nelder-mead" else None
-                    if fallback_method is not None:
-                        try:
-                            opt_res = _run_optimizer(fallback_method)
-                            opt_method = fallback_method
-                            opt_err = None
-                        except Exception as exc:
-                            opt_err = str(exc)
-
+                # No substitute optimizer: a replicate the requested method cannot refit is a
+                # failed replicate (counted and reported), never a silent Nelder-Mead refit.
                 if not _valid_opt_res(opt_res):
                     return np.asarray(theta0, dtype=float), False, {
                         "error": opt_err or "Optimization failed.",
+                        "failure_reason": "optimization_failed",
                         "optimizer": optimizer,
+                        "optimizer_requested": optimizer, "optimizer_used": optimizer,
+                        "fallback_used": False,
                     }
 
                 theta_star = pack(opt_res.x)

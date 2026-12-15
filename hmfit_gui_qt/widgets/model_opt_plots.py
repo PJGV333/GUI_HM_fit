@@ -170,6 +170,38 @@ class ModelOptPlotsState:
     fixed_mask: list[bool]
     receptor_label: str
     guest_label: str
+    optimization_strategy: str = "local"
+    strategy_options: dict | None = None
+
+
+#: optimizers offered in the ordinary menu (powell stays the default)
+OPTIMIZERS = (
+    "powell",
+    "trf",
+    "nelder-mead",
+    "trust-constr",
+    "l-bfgs-b",
+    "tnc",
+    "cobyla",
+    "differential_evolution",
+    "dual_annealing",
+    "global_local",
+)
+#: kept for historical projects only: shown (marked legacy) when a project names them
+LEGACY_OPTIMIZERS = ("cg", "bfgs", "slsqp", "basinhopping")
+OPTIMIZER_TOOLTIPS = {
+    "trf": "Bounded trust-region-reflective least squares (SciPy) with the analytic "
+           "variable-projection Jacobian of HM Fit's residual.",
+    "powell": "Derivative-free bounded Powell (SciPy); historical default.",
+}
+#: (label, value) of the optimization strategies; Auto is experimental and never the default
+STRATEGY_ITEMS = (
+    ("Local refinement", "local"),
+    ("Multi-start", "multistart"),
+    ("Global search", "global"),
+    ("Profile search (one free constant)", "profile"),
+    ("Auto (Experimental)", "auto"),
+)
 
 
 class ModelOptPlotsWidget(QWidget):
@@ -294,24 +326,41 @@ class ModelOptPlotsWidget(QWidget):
         opt_form.addRow("Model settings", self.combo_model_settings)
 
         self.combo_optimizer = QComboBox(opt_tab)
-        self.combo_optimizer.addItems(
-            [
-                "powell",
-                "nelder-mead",
-                "trust-constr",
-                "cg",
-                "bfgs",
-                "l-bfgs-b",
-                "tnc",
-                "cobyla",
-                "slsqp",
-                "differential_evolution",
-                "dual_annealing",
-                "basinhopping",
-                "global_local",
-            ]
-        )
+        self.combo_optimizer.addItems(list(OPTIMIZERS))
+        for name, tip in OPTIMIZER_TOOLTIPS.items():
+            ix = self.combo_optimizer.findText(name)
+            if ix >= 0:
+                self.combo_optimizer.setItemData(ix, tip, Qt.ItemDataRole.ToolTipRole)
         opt_form.addRow("Optimizer", self.combo_optimizer)
+
+        self.combo_strategy = QComboBox(opt_tab)
+        for label, value in STRATEGY_ITEMS:
+            self.combo_strategy.addItem(label, value)
+        self.combo_strategy.setToolTip(
+            "How starts are explored around the chosen optimizer. No strategy changes the model, "
+            "fixed constants, bounds or estimator; every decision is written to the log and the report.")
+        self.combo_strategy.currentIndexChanged.connect(self._sync_strategy_ui)
+        opt_form.addRow("Optimization strategy", self.combo_strategy)
+
+        self.strategy_advanced = QGroupBox("Strategy settings", opt_tab)
+        adv = QFormLayout(self.strategy_advanced)
+        self.spin_strategy_starts = QSpinBox(self.strategy_advanced)
+        self.spin_strategy_starts.setRange(0, 500)
+        self.spin_strategy_starts.setSpecialValueText("2p + 2 (default)")
+        self.spin_strategy_starts.setToolTip("Additional Sobol starts (random when a bound is infinite), "
+                                             "besides the user's start and the guided start.")
+        adv.addRow("Additional starts", self.spin_strategy_starts)
+        self.edit_profile_step = QLineEdit("0.5", self.strategy_advanced)
+        self.edit_profile_step.setToolTip("Grid step in log units; every sampled local minimum is refined.")
+        adv.addRow("Profile step (log units)", self.edit_profile_step)
+        self.spin_strategy_seed = QSpinBox(self.strategy_advanced)
+        self.spin_strategy_seed.setRange(0, 2_147_483_647)
+        self.spin_strategy_seed.setToolTip("Seed of the strategy's starts (recorded in the report).")
+        adv.addRow("Seed", self.spin_strategy_seed)
+        self.lbl_strategy_note = QLabel("", self.strategy_advanced)
+        self.lbl_strategy_note.setWordWrap(True)
+        adv.addRow(self.lbl_strategy_note)
+        opt_form.addRow(self.strategy_advanced)
 
         self.chk_multistart = QCheckBox("Multi-start", opt_tab)
         self.edit_multistart = QLineEdit(opt_tab)
@@ -324,7 +373,13 @@ class ModelOptPlotsWidget(QWidget):
         multi_layout.addWidget(self.chk_multistart)
         multi_layout.addWidget(self.edit_multistart, 1)
         opt_form.addRow(multi_widget)
+        self._multi_widget = multi_widget
+        self._opt_form = opt_form
         opt_layout.addLayout(opt_form)
+        # The concentration solver is an implementation detail (Newton-Raphson); the row is
+        # shown only for a project that selected another solver.
+        self._opt_form.setRowVisible(self.combo_algorithm, False)
+        self._sync_strategy_ui()
 
         opt_layout.addWidget(QLabel("Parameters (Initial Estimates)"), 0)
 
@@ -1943,8 +1998,19 @@ class ModelOptPlotsWidget(QWidget):
             ix = self.combo_model_settings.findText(str(model_settings))
             if ix >= 0:
                 self.combo_model_settings.setCurrentIndex(ix)
+        if algorithm:
+            # a project that chose a non-default concentration solver keeps it, visibly
+            self._opt_form.setRowVisible(self.combo_algorithm,
+                                         self.combo_algorithm.currentText() != "Newton-Raphson")
         if optimizer:
             ix = self.combo_optimizer.findText(str(optimizer))
+            if ix < 0 and str(optimizer).strip().lower() in LEGACY_OPTIMIZERS:
+                # historical project: keep its optimizer, visibly marked, never replace it silently
+                self.combo_optimizer.addItem(str(optimizer).strip().lower())
+                ix = self.combo_optimizer.count() - 1
+                self.combo_optimizer.setItemData(
+                    ix, "Legacy optimizer kept for a historical project; not recommended "
+                        "(see docs/OPTIMIZER_SELECTION_GUIDE.md).", Qt.ItemDataRole.ToolTipRole)
             if ix >= 0:
                 self.combo_optimizer.setCurrentIndex(ix)
 
@@ -1998,6 +2064,64 @@ class ModelOptPlotsWidget(QWidget):
             it = self.params_table.item(row, 4)
             if it is not None:
                 self._on_params_item_changed(it)
+
+    # ---- Optimization strategy ----
+    def _sync_strategy_ui(self) -> None:
+        value = str(self.combo_strategy.currentData() or "local")
+        self.strategy_advanced.setVisible(value != "local")
+        form = self.strategy_advanced.layout()
+        form.setRowVisible(self.spin_strategy_starts, value == "multistart")
+        form.setRowVisible(self.edit_profile_step, value == "profile")
+        form.setRowVisible(self.spin_strategy_seed, value in ("multistart", "global", "auto"))
+        notes = {
+            "multistart": "The user's start, the guided start (equilibrium-scale suggestion) and the "
+                          "additional starts are refined; the best feasible point is kept and distinct "
+                          "minima are reported.",
+            "global": "Differential evolution over the bounds (all must be finite), then a local refinement.",
+            "profile": "Exactly one free constant with finite bounds: the whole interval is scanned and "
+                       "every sampled minimum refined. A finite scan is evidence, not a proof.",
+            "auto": "Experimental: profile search for one free constant; otherwise guided + user starts, "
+                    "then multi-start/global only if they disagree or a check fails. Never changes the "
+                    "model, fixed constants, bounds or estimator.",
+        }
+        self.lbl_strategy_note.setText(notes.get(value, ""))
+        # the historical random multi-start belongs to local refinement only
+        self._multi_widget.setVisible(value == "local")
+
+    def get_strategy(self) -> tuple[str, dict]:
+        value = str(self.combo_strategy.currentData() or "local")
+        opts: dict[str, Any] = {}
+        if value == "multistart" and self.spin_strategy_starts.value() > 0:
+            opts["n_starts"] = int(self.spin_strategy_starts.value())
+        if value == "profile":
+            try:
+                h = float(self.edit_profile_step.text())
+                if h > 0:
+                    opts["profile_h"] = h
+            except ValueError:
+                pass
+        if value in ("multistart", "global", "auto"):
+            opts["seed"] = int(self.spin_strategy_seed.value())
+        return value, opts
+
+    def set_strategy(self, strategy: str | None, options: dict | None = None) -> None:
+        value = str(strategy or "local").strip().lower()
+        ix = self.combo_strategy.findData(value)
+        if ix < 0:
+            raise ValueError(f"Unknown optimization strategy {strategy!r}.")
+        self.combo_strategy.setCurrentIndex(ix)
+        options = dict(options or {})
+        self.spin_strategy_starts.setValue(int(options.get("n_starts") or 0))
+        self.edit_profile_step.setText(str(options.get("profile_h", 0.5)))
+        self.spin_strategy_seed.setValue(int(options.get("seed") or 0))
+        self._sync_strategy_ui()
+
+    def set_strategy_available(self, available: bool) -> None:
+        """Techniques whose processor has no strategy layer keep local refinement only."""
+        if not available:
+            self.combo_strategy.setCurrentIndex(0)
+        self._opt_form.setRowVisible(self.combo_strategy, bool(available))
+        self._sync_strategy_ui()
 
     def get_multi_start(self) -> tuple[int, list[int] | None]:
         if not self.chk_multistart.isChecked():
@@ -2073,6 +2197,8 @@ class ModelOptPlotsWidget(QWidget):
             algorithm=str(self.combo_algorithm.currentText()),
             model_settings=str(self.combo_model_settings.currentText()),
             optimizer=str(self.combo_optimizer.currentText()),
+            optimization_strategy=self.get_strategy()[0],
+            strategy_options=self.get_strategy()[1],
             initial_k=initial_k,
             bounds=bounds,
             fixed_mask=fixed_mask,
@@ -2092,6 +2218,7 @@ class ModelOptPlotsWidget(QWidget):
             bounds=state.bounds,
             fixed_mask=state.fixed_mask,
         )
+        self.set_strategy(getattr(state, "optimization_strategy", "local"), getattr(state, "strategy_options", None))
 
         # Restore roles if possible
         self.set_available_conc_columns(self._available_conc_columns)
@@ -2127,6 +2254,8 @@ class ModelOptPlotsWidget(QWidget):
         self.combo_algorithm.setCurrentIndex(0)
         self.combo_model_settings.setCurrentIndex(0)
         self.combo_optimizer.setCurrentIndex(0)
+        self.set_strategy("local")
+        self._opt_form.setRowVisible(self.combo_algorithm, False)
         self.params_table.setRowCount(0)
         self.chk_multistart.setChecked(False)
         self.edit_multistart.clear()

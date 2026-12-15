@@ -1036,6 +1036,8 @@ class SpectroscopyTab(QWidget):
             "algorithm": state.algorithm,
             "model_settings": state.model_settings,
             "optimizer": state.optimizer,
+            "optimization_strategy": state.optimization_strategy,
+            "strategy_options": dict(state.strategy_options or {}),
             "initial_k": state.initial_k,
             "bounds": state.bounds,
             "fixed_mask": state.fixed_mask,
@@ -1468,6 +1470,8 @@ class SpectroscopyTab(QWidget):
             fixed_mask=list(config.get("fixed_mask") or []),
             receptor_label=str(config.get("receptor_label") or ""),
             guest_label=str(config.get("guest_label") or ""),
+            optimization_strategy=str(config.get("optimization_strategy") or "local"),
+            strategy_options=dict(config.get("strategy_options") or {}),
         )
         self.model_opt_plots.apply_state(state)
         self.model_opt_plots.set_multi_start(
@@ -1868,29 +1872,38 @@ class SpectroscopyTab(QWidget):
                 opt_err = None
                 opt_method = optimizer
                 try:
-                    opt_res = _run_optimizer(optimizer)
+                    if optimizer == "trf":
+                        # same residual, Jacobian and TRF settings as the main fit
+                        from hmfit_core.optimization.local import trf_fit
+                        from hmfit_core.processors.spectroscopy_processor import spectro_residual_model
+                        _model = spectro_residual_model(
+                            solver=res, y_transposed=Y_star.T, weights_row=weights_row,
+                            eps_solver_mode=eps_solver_mode, eps_mu=float(eps_mu), delta_mode=delta_mode,
+                            delta_rel=float(delta_rel), alpha_smooth=float(alpha_smooth),
+                            smooth_matrix=smooth_matrix, abs_group_map=group_map,
+                            weight_regularization_mode=ctx.get("weight_regularization_mode", "legacy"))
+                        _bounds_full = [(float(p0_full[i]), float(p0_full[i])) if fixed_mask[i] else bnds[i]
+                                        for i in range(p0_full.size)]
+                        _r = trf_fit(_model, p0_full, _bounds_full)
+                        from types import SimpleNamespace
+                        opt_res = SimpleNamespace(x=np.asarray(_r.x, dtype=float)[free_idx], success=_r.success,
+                                                  nit=_r.njev, message=_r.message)
+                    else:
+                        opt_res = _run_optimizer(optimizer)
                 except (RefitFailure, BootstrapCancelled, FitCancelled):
                     raise
                 except Exception as exc:
                     opt_err = str(exc)
 
-                if not _valid_opt_res(opt_res):
-                    fallback_method = "nelder-mead" if optimizer != "nelder-mead" else None
-                    if fallback_method is not None:
-                        try:
-                            opt_res = _run_optimizer(fallback_method)
-                            opt_method = fallback_method
-                            opt_err = None
-                        except (RefitFailure, BootstrapCancelled, FitCancelled):
-                            raise
-                        except Exception as exc:
-                            opt_err = str(exc)
-
+                # No substitute optimizer: a replicate the requested method cannot refit is a
+                # failed replicate (counted and reported), never a silent Nelder-Mead refit.
                 if not _valid_opt_res(opt_res):
                     return np.asarray(theta0, dtype=float), False, {
                         "error": opt_err or "Optimization failed or did not converge.",
                         "failure_reason": "optimization_failed",
                         "optimizer": optimizer,
+                        "optimizer_requested": optimizer, "optimizer_used": optimizer,
+                        "fallback_used": False,
                     }
 
                 theta_star = pack(opt_res.x)
