@@ -707,6 +707,29 @@ def write_tables(summary, p5_table, md_detail):
         fc += [dict(case="models|" + k, n=v["n"], false_success=v.get("false_success", 0), returned_start=v.get("returned_start", 0),
                     hm_replaced_raw=v.get("hm_replaced_raw", 0)) for k, v in summary["models_confirm"]["by_case"].items()]
     sheets["False convergence"] = pd.DataFrame(fc)
+    if summary.get("strategies"):
+        pd.DataFrame([dict(case=k, **_flat(v)) for k, v in summary["strategies"].items()]).to_csv(OUT / "strategies.csv", index=False)
+    if summary.get("modules"):
+        mrows = []
+        for mod, v in summary["modules"].items():
+            if isinstance(v, dict):
+                for case, c in v.items():
+                    mrows.append(dict(module=mod, case=case, **(c if isinstance(c, dict) else {"value": c})))
+            else:
+                mrows.append(dict(module=mod, case="", value=v))
+        pd.DataFrame(mrows).to_csv(OUT / "modules.csv", index=False)
+        sheets["Other modules"] = pd.DataFrame(mrows)
+    if summary.get("trf_probe"):
+        sheets["TRF probe"] = pd.DataFrame(summary["trf_probe"])
+        pd.DataFrame(summary["trf_probe"]).to_csv(OUT / "trf_probe.csv", index=False)
+    for name in ("confirm_rates", "pilot_rates", "minima_clusters", "pilot_start_effect", "precision"):
+        if summary.get(name):
+            pd.DataFrame(summary[name]).to_csv(OUT / f"{name}.csv", index=False)
+    if summary.get("minima_clusters"):
+        sheets["Minima clusters"] = pd.DataFrame(summary["minima_clusters"])
+    if summary.get("confirm_rates"):
+        sheets["Accuracy (rates, CI95)"] = pd.DataFrame(summary["confirm_rates"])
+    sheets["Condition cards"] = pd.DataFrame(CONDITION_CARDS, columns=["campaign", "held fixed", "varied", "why", "size"])
     sheets["Recommendations"] = pd.DataFrame(RECOMMENDATIONS, columns=["algorithm", "advantages", "limitations", "use case",
                                                                        "category", "recommendation"])
     with pd.ExcelWriter(OUT / "summary.xlsx", engine="openpyxl") as w:
@@ -714,14 +737,149 @@ def write_tables(summary, p5_table, md_detail):
             df.to_excel(w, sheet_name=name[:31], index=False)
 
 
-RECOMMENDATIONS = []   # filled from the evidence in docs (kept here so the XLSX and the doc agree)
+# Condition card per campaign: what is held fixed, what varies, and why (Phase 15).
+CONDITION_CARDS = [
+    ("speciation (Phase 3)", "engine b613159; 50-digit reference; convergence settings of the production core",
+     "family (9), regime, totals 1e-9..1e-1 M, points 1..20, unit (M/mM/uM), solver (NR, NR reference path, LM, INDEP-newton, ALT-hybrd)",
+     "isolate the solver: the same problem is given to every solver", "2160 problems x 3 units"),
+    ("objective (Phase 2)", "dataset, theta, OLS reference configuration", "implementation (production vs independent VarPro), solver, optimizer",
+     "prove every optimizer minimizes the same function", "18 scenarios"),
+    ("powell1d (Phase 5)", "1:1 design A, log beta 4, OLS configuration, SciPy defaults, previous-audit seeds",
+     "optimizer (13), solver (NR/LM), box (6), start (8), noise realization (300 at sigma 2e-4)",
+     "reproduce the bounded-Powell defect and test whether other optimizers share it", "9949 fits"),
+    ("models_pilot (Phase 6)", "OLS configuration, SciPy defaults, realization 0 per scenario/noise",
+     "scenario (18), noise (0, 2e-4, 2e-3), optimizer (13), start (12 labelled starts)", "screen optimizer x start x model", "6480 fits"),
+    ("models_confirm (Phase 6)", "OLS configuration, SciPy defaults, 8 main scenarios",
+     "noise realization (100; 30 for DA/BH), independent uniform start per realization, optimizer seed",
+     "confirm pilot rates with >=100 realizations", "9928 tasks"),
+    ("strategies (Phase 7)", "production objective, same start per realization for every strategy, Budget counter",
+     "strategy (S0-S6, AUTO), grid step 0.5/0.25/0.1/0.05, scenario, noise, realization",
+     "compare search strategies at equal information", "1676 tasks"),
+    ("trf_probe (Phase 7 follow-up)", "same data and starts as S0 in strategies", "local method (TRF analytic / FD Jacobian vs S0)",
+     "test whether the least-squares structure explains the S6 result", "480 fits"),
+    ("modules (Phase 11)", "module defaults; NMR unit weights", "module, optimizer (NMR), box, start, noise realization",
+     "check whether findings generalize", "808 tasks"),
+    ("performance (Phase 8)", "realization 0, 3 starts (manual, conc-guided, random0), box; run ALONE (1 process)",
+     "optimizer, options (default / tight / budget)", "separate algorithm from default tolerances", "324 fits + per-evaluation timings"),
+    ("scaling (Phase 10)", "dataset, start, optimizer defaults", "absorbance unit x1e-3 / x1 / x1e3",
+     "detect absolute-tolerance dependence", "117 cases x 3 scales = 351 fits"),
+    ("surfaces (Phase 9)", "realization 0, low noise", "grid over 1 or 2 parameters; profiles vs slices for M4, M7a",
+     "describe minima, plateaus and identifiability", "5 2-D surfaces, 2 profile sets"),
+]
+
+# Same table as docs/OPTIMIZATION_SIMPLIFICATION_PROPOSAL.md section 3 (keep both in step).
+RECOMMENDATIONS = [
+    ("NR (speciation)", "6480/6480 correct vs 50-digit reference; fastest; bit-identical fast path; cache", "-",
+     "always", "A (only visible solver)", "Keep as the solver; label 'Speciation solver: log-Newton (automatic)'"),
+    ("LM (speciation)", "same core + Marquardt damping; 6480/6480 correct",
+     "~1.5x slower, more iterations in 85.5% of problems, no fast path/cache, never solved a case NR did not",
+     "historical projects", "D visible / C internal", "Remove from the main menu; read old projects unchanged; insufficient evidence to delete code"),
+    ("powell", "derivative-free; robust inside a reasonable box ([0,6]: 300/300)",
+     "bounded line search spans the whole box: [-1,9] 0/8 noise-free, 2/300 noisy, start returned as 'valid'; fixed 1e-4 tolerances",
+     "default local optimizer AFTER fixing", "A (conditional on the fix)", "Fix the bounded line search and never accept a result worse than the start"),
+    ("nelder-mead", "derivative-free, simple, good local for 1-3 parameters", "degrades with >=4 parameters (M7a); start-dependent",
+     "refinement; optimality check", "B", "Advanced; internal optimality check"),
+    ("trust-constr", "most robust local optimizer in the campaign; respects bounds", "more evaluations/time",
+     "smooth problems with >=3 parameters", "B", "Advanced"),
+    ("l-bfgs-b", "fast; respects bounds", "absolute gtol on an RMS objective: early stops on plateaus, depends on absorbance scale",
+     "fast refinement from a good point", "B", "Advanced; internal DE polish"),
+    ("tnc", "respects bounds", "dominated by trust-constr and L-BFGS-B", "none shown", "D", "Hide"),
+    ("cobyla", "derivative-free; fine for 1-2 parameters", "fails with >=4 parameters (M7a/M7b ~0%)",
+     "none NM/Powell does not cover", "D", "Hide"),
+    ("cg", "-", "DROPS user bounds (result outside [Min,Max])", "none", "E", "Remove from the menu"),
+    ("bfgs", "-", "DROPS user bounds; declares success outside the box", "none", "E", "Remove from the menu"),
+    ("slsqp", "-", "absolute ftol=1e-6 on RMS: stops at the start with success (2 evaluations); up to 99% false success",
+     "none", "E", "Remove from the menu"),
+    ("differential_evolution", "recovers the global minimum in 94-100% of identifiable scenarios; reproducible with a seed",
+     "5-50x a local fit; needs finite bounds; seed=None by default", "global search", "A (as 'Global')",
+     "Global search strategy with a fixed, recorded seed"),
+    ("global_local", "short DE + L-BFGS-B: nearly DE reliability at ~60% of the cost", "needs finite bounds",
+     "cheaper global search", "A (implementation of 'Global')", "Merge with DE as a single Global strategy (DE + local refinement)"),
+    ("dual_annealing", "very reliable", "ignores the start; ~5-10x the cost of DE; seed=None", "none DE does not cover",
+     "D", "Hide or remove from the menu"),
+    ("basinhopping", "-", "less reliable than DE (23-97%) at the highest cost; hops ignore the box", "none", "E",
+     "Remove from the menu"),
+    ("Multi-start (current, uniform)", "raises success probability", "uniform starts, seed=None (not reproducible); alternatives not reported",
+     "-", "B, replaced", "Replace with Sobol (seeded) + concentration-guided start"),
+    ("Profile scan (S4)", "1 parameter: recovers every hard case with ~60-120 evaluations", "single free constant only",
+     "1 free constant", "A (inside Auto)", "Implement (prototype validated)"),
+    ("Concentration-guided start (S3)", "as good as a chemist's manual start (~85% vs ~40% for random starts)",
+     "scale heuristic, not thermodynamics", "default start; multi-start seed", "A (inside Auto)",
+     "Implement as a suggested start, never a constraint"),
+    ("Least-squares TRF on the VarPro residual vector (probe)",
+     "single start: 456/480 with analytic Jacobian vs 154-295 for scalar local optimizers, 25-120 evaluations; Powell->TRF 480/480",
+     "preliminary (one design, 60 realizations per scenario); analytic Jacobian needs speciation derivatives; not tested with weights/regularization",
+     "default local optimizer IF confirmed", "B -> candidate A", "Dedicated confirmatory campaign before adoption"),
+    ("Cross-validation between optimizers (S6)", "detects early stops/false minima at ~1 local fit", "does not detect an isolated local minimum shared by both",
+     "optimality check", "C", "Internal (Auto and status)"),
+]
+
+
+def rates_table(detail):
+    """Recovered (same+close) and false-success rates with Clopper-Pearson 95% intervals, per case."""
+    by = collections.defaultdict(list)
+    for d in detail:
+        by[(d["scenario"], d["noise"], d["optimizer"])].append(d)
+    rows = []
+    for (sc, noise, opt), ds in sorted(by.items()):
+        n = len(ds)
+        k = sum(d["class"] in ("same", "close") for d in ds)
+        fs = sum(d["class"] == "worse" and bool(d.get("success")) for d in ds)
+        lo, hi = clopper(k, n)
+        flo, fhi = clopper(fs, n)
+        rows.append({"scenario": sc, "noise": noise, "optimizer": opt, "n": n, "recovered": k,
+                     "recovered_rate": k / n if n else float("nan"), "recovered_ci95_lo": lo, "recovered_ci95_hi": hi,
+                     "false_success": fs, "false_success_ci95_lo": flo, "false_success_ci95_hi": fhi,
+                     "evals_p50": q([d["evals"] for d in ds], .5), "seconds_p50": q([d["seconds"] for d in ds], .5)})
+    return rows
+
+
+def minima_clusters(detail, tol_theta=0.05):
+    """Phase 9 clustering: per realization, group the end points of all optimizers (|dtheta|_inf <= tol)."""
+    by = collections.defaultdict(list)
+    for d in detail:
+        if d["theta"] is not None and np.isfinite(d.get("dchi2", np.nan)):
+            by[(d["scenario"], d["noise"], d["rep"])].append(d)
+    per_scen = collections.defaultdict(lambda: collections.Counter())
+    for (sc, noise, rep), ds in by.items():
+        cents = []
+        for d in sorted(ds, key=lambda x: x["dchi2"]):
+            th = np.asarray(d["theta"])
+            for c in cents:
+                if np.max(np.abs(th - c["theta"])) <= tol_theta:
+                    c["n"] += 1
+                    break
+            else:
+                cents.append({"theta": th, "dchi2": d["dchi2"], "n": 1})
+        near = sum(c["dchi2"] < 4 for c in cents)
+        far = sum(c["dchi2"] > 1e3 for c in cents)
+        key = (sc, noise)
+        per_scen[key]["realizations"] += 1
+        per_scen[key]["clusters_total"] += len(cents)
+        per_scen[key]["realizations_with_comparable_alternative"] += near > 1
+        per_scen[key]["clusters_far_dchi2_gt_1e3"] += far
+    return [dict(scenario=k[0], noise=k[1], **v) for k, v in sorted(per_scen.items())]
+
+
+def start_effect(detail):
+    """Pilot: recovered fraction by start label (local optimizers, identifiable scenarios)."""
+    by = collections.defaultdict(lambda: [0, 0])
+    for d in detail:
+        if "poor" in d["scenario"] or d["optimizer"] not in A.LOCAL_OPT:
+            continue
+        k = (d["noise"], d["start"])
+        by[k][1] += 1
+        by[k][0] += d["class"] in ("same", "close")
+    return [{"noise": k[0], "start": k[1], "recovered": v[0], "n": v[1], "rate": v[0] / v[1]} for k, v in sorted(by.items())]
 
 
 def precision_table(detail):
-    """Optimizer-induced error vs statistical spread (confirmatory, noisy)."""
+    """Optimizer-induced deviation from the best known minimum, among recovered fits (same/close)."""
     by = collections.defaultdict(list)
     for d in detail:
         if d["noise"] == "none" or d["best_known_theta"] is None or d["theta"] is None:
+            continue
+        if d["class"] not in ("same", "close"):
             continue
         by[(d["scenario"], d["noise"], d["optimizer"])].append(np.asarray(d["theta"]) - np.asarray(d["best_known_theta"]))
     rows = []
@@ -731,6 +889,23 @@ def precision_table(detail):
                      "median_abs_dev_from_best": float(np.median(E)), "p95_abs_dev_from_best": float(np.quantile(E, .95)),
                      "max_abs_dev_from_best": float(E.max())})
     return rows
+
+
+def summarize_trf_probe(rows):
+    """Single-start TRF on the VarPro residual vector vs the S0 scalar optimizers (same starts); success = dchi2 < 1."""
+    c = collections.defaultdict(lambda: collections.Counter())
+    ev = collections.defaultdict(list)
+    for r in rows:
+        s2 = r["F_ref"] / max(r["dof"], 1)
+        cand = {"trf_analytic": r["trf_analytic"]["F"], "trf_fd": r["trf_fd"]["F"], **r["F_S0"]}
+        Fb = min([r["F_ref"]] + list(cand.values()))
+        for name, F in cand.items():
+            c[(r["scenario"], name)]["n"] += 1
+            c[(r["scenario"], name)]["success"] += (F - Fb) / s2 < 1
+        ev[(r["scenario"], "trf_analytic")].append(r["trf_analytic"]["nfev"])
+        ev[(r["scenario"], "trf_fd")].append(r["trf_fd"]["nfev"])
+    return [{"scenario": k[0], "method": k[1], "n": v["n"], "success": v["success"],
+             "evals_p50": q(ev.get(k, []), .5) if ev.get(k) else None} for k, v in sorted(c.items())]
 
 
 def main():
@@ -745,6 +920,11 @@ def main():
             summary[ph], det = summarize_models(ph)
             if ph == "models_confirm":
                 summary["precision"] = precision_table(det)
+                summary["confirm_rates"] = rates_table(det)
+                summary["minima_clusters"] = minima_clusters(det)
+            if ph == "models_pilot":
+                summary["pilot_rates"] = rates_table(det)
+                summary["pilot_start_effect"] = start_effect(det)
             md_detail += [dict(d, phase=ph) for d in det]
     if (A.RAW / "strategies.jsonl").exists() or (A.RAW / "strategies.jsonl.gz").exists():
         summary["strategies"] = summarize_strategies()
@@ -758,6 +938,10 @@ def main():
             for r in d["rows"]:
                 agg[r["optimizer"]].append(r["max_theta_spread"])
             summary["scaling"] = {k: {"max_theta_spread": max(v), "median": float(np.median(v))} for k, v in agg.items()}
+    pth = OUT / "trf_probe.json"
+    if pth.exists():
+        summary["trf_probe"] = summarize_trf_probe(json.loads(pth.read_text())["rows"])
+    summary["condition_cards"] = [dict(zip(["campaign", "held fixed", "varied", "why", "size"], c)) for c in CONDITION_CARDS]
     A.write_json("summary.json", summary)
     write_tables(summary, p5_table, md_detail)
     figures(p5, summary.get("models_pilot"), summary.get("strategies"), summary.get("speciation"))
