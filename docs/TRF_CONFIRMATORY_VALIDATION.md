@@ -104,3 +104,100 @@ All use the production speciation, objective, bounds and fixed parameters.
 4. Finite-difference TRF is kept as the fallback for regimes without a verified
    analytic Jacobian if its guided acceptable rate is within 2 points of the
    analytic one.
+
+## 2. Results
+
+Run: `OPENBLAS_NUM_THREADS=1 python -m validation.analytical_varpro confirm --workers 30`
+after the protocol commit (`326336e`); 4 000 noisy data sets and 80 noise-free
+starts, **0 task errors**. Raw rows: `raw/confirm.jsonl.gz`; tables:
+`summary.json` (`confirm`) and `analytical_varpro_summary.xlsx`. One analysis
+fix was made after the run and before the tables were read: in the
+truth-recovery count a fixed constant (C12) has no predicted SE and was wrongly
+counted as a failure; it is now excluded from the comparison (the criterion
+itself is unchanged).
+
+### 2.1 Pooled over C01–C20 (4 000 data sets per finalist)
+
+| finalist | acceptable (Δχ² < 1) | 95 % CI | strict | false success | median evaluations (p95) | median s |
+|---|---|---|---|---|---|---|
+| TRF-analytic, guided | 3 929 (98.2 %) | 97.8–98.6 | 3 872 | 70 | 15 (36) | 0.056 |
+| TRF-analytic, user start | 3 662 (91.6 %) | 90.6–92.4 | 3 631 | 332 | 19 (48) | 0.074 |
+| TRF-analytic, 5 guided starts | 3 991 (99.8 %) | 99.6–99.9 | 3 923 | 9 | 80 (181) | 0.286 |
+| Auto (TRF) | 3 970 (99.3 %) | 98.9–99.5 | 3 902 | 30 | 38 (210) | 0.141 |
+| TRF-2point, guided | 3 918 (98.0 %) | 97.5–98.4 | 3 856 | 78 | 28 (76) | 0.160 |
+| improved LM, guided | 3 931 (98.3 %) | 97.8–98.7 | 3 899 | 25 | 13 (64) | 0.047 |
+| Powell, guided | 3 822 (95.6 %) | 94.9–96.2 | 3 586 | 178 | 153 (738) | 0.870 |
+| Powell, user start | 2 872 (71.8 %) | 70.4–73.2 | 2 691 | 1 108 | 169 (735) | 0.903 |
+
+*False success* = the optimizer reported success without an acceptable objective.
+
+### 2.2 By scenario (acceptable of 200; low + moderate noise)
+
+| scenario | TRF g | Powell g | Auto | LMi g | TRF-2pt g | TRF 5g | TRF user | Powell user |
+|---|---|---|---|---|---|---|---|---|
+| C01–C06, C10–C14, C16–C20 | 200 each | 200 each | 200 each | 200 each | 200 each | 200 each | 150–200 | 104–200 |
+| C07 M7a | 200 | 200 | 200 | 200 | 196 | 200 | 189 | 98 |
+| C08 M7b (protonation, zero totals) | 200 | **157** | 200 | 200 | 200 | 200 | 200 | 99 |
+| C09 five constants | 200 | 200 | 200 | 200 | 200 | 200 | 187 | 36 |
+| C15 weakly identifiable M4 | **129** | **65** | **170** | 131 | 122 | **191** | 48 | 40 |
+
+Every failure of TRF from the guided start is in C15, a deliberately poor
+design (9 points to 0.6 equivalents) in which **all 200 data sets have more
+than one reference minimum** (cond(J_truth) ≈ 90, predicted SE up to 0.57 log
+units). There the failures are distinct local minima (median Δχ² 5.0, max 34.5
+for TRF; 4.3 / 32.6 for Powell), i.e. a search problem rather than a local-
+optimizer problem; five guided starts recover 191/200 and Auto 170/200.
+
+### 2.3 Truth recovery (max |θ − θ_true| / SE_pred ≤ 3), reported separately
+
+| finalist | all 4 000 | without C20 (3 800) |
+|---|---|---|
+| TRF-analytic, guided | 3 694 | 3 642 |
+| TRF-analytic, 5 guided | 3 726 | 3 674 |
+| Auto (TRF) | 3 711 | 3 659 |
+| TRF-2point, guided | 3 708 | 3 656 |
+| improved LM, guided | 3 696 | 3 644 |
+| Powell, guided | 3 686 | 3 634 |
+| TRF-analytic, user start | 3 464 | 3 412 |
+| Powell, user start | 2 719 | 2 677 |
+
+Outside C15 and C20 every guided finalist recovers 195–200 of 200 per
+scenario. C20 (52/200 for every method alike) is a limitation of the
+registered criterion, not of the optimizers: SE_pred uses the nominal floor
+σ = 2 × 10⁻⁴, whereas C20's noise is σ_ij = 2 × 10⁻⁴ + 0.01|signal_ij|, so its
+SE is underestimated. C15: 60–79 of 200 for every method (weak
+identifiability). The guided start never fell within 0.05 of the truth
+(`guided_coincides_with_truth` = 0 in all 4 000 data sets), so no control fit
+was needed.
+
+### 2.4 Noise-free deterministic starts (20 scrambled-Sobol starts each)
+
+For noise-free data the minimum is ≈ 0 and Δχ² is not meaningful; the
+registered criterion is |θ − θ_true| ≤ 10⁻³ from a single start:
+
+| scenario | TRF-analytic | improved LM | historical LM | Powell |
+|---|---|---|---|---|
+| C04 HG+HG2+H2G | 18 | 19 | 19 | 11 |
+| C07 M7a | 18 | 12 | 8 | 7 |
+| C08 M7b | 20 | 18 | 20 | 10 |
+| C09 five constants | 19 | 13 | 9 | 3 |
+| **total (of 80)** | **75** | 62 | 56 | 31 |
+
+### 2.5 Decision rules (§1.6)
+
+1. **Met.** TRF (analytic, guided) 98.2 % ≥ Powell (guided) 95.6 % pooled; no
+   scenario below Powell (worst difference 0.0 points; +21.5 in C08, +32.0 in
+   C15); median evaluations 15 < 153. TRF may replace Powell as the
+   *recommended* local optimizer. (Changing the *default* is left to the author.)
+2. **Met.** Every scenario has cond(J_truth) < 10⁸; Auto 99.3 % ≥ 98 %; median
+   cost 38 evaluations = 2.5× the single guided TRF fit (per-data-set ratio
+   median 2.3, p95 10.4) ≤ 4×. Auto may be offered as experimental. Paths:
+   local 3 269, profile 400 (C01, C14), local+Sobol 293, local+Sobol+global 38.
+3. **Not met → the improved LM stays in `validation/`.** It equals TRF from
+   the guided start (3 931 vs 3 929; truth 3 696 vs 3 694) with ~2 fewer
+   evaluations (13 vs 15), but it is worse from poor starts (dev random 420 vs
+   455) and in the noise-free single-start check (62 vs 75 of 80). Two
+   evaluations do not justify a second production optimizer.
+4. **Met.** TRF-2point 98.0 % vs TRF-analytic 98.2 % (0.3 points < 2): FD TRF
+   is kept for the regimes without an analytic Jacobian (smoothing, relative
+   lower bound), where the residual model already falls back to it.

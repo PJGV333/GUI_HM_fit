@@ -88,7 +88,7 @@ Datos: `validation/results/solver_optimizer_audit/`
 
 * **Δχ²** = (SSR − SSR_ref) / σ², con SSR_ref el mejor mínimo conocido. Ese mínimo se toma como el
   menor entre:
-  - VarPro TRF independiente con 64 arranques Sobol;
+  - VarPro TRF independiente con 32 arranques Sobol (16 en las fases de rendimiento y superficies; corrección posterior: el texto original decía 64, el código usó 32 — véase docs/ANALYTICAL_VARPRO_OPTIMIZATION.md §2);
   - todos los optimizadores de la misma realización.
 * Clases:
   - `same`: Δχ² ≤ 1e-3·N;
