@@ -29,8 +29,14 @@ ENV/
 # Local data / outputs
 *.xlsx
 !tests/**/*.xlsx
+# Versioned validation deliverables (summaries, GUI examples) of the audit campaigns
+!validation/results/unprocessed_spectroscopy/**/*.xlsx
+!validation/results/solver_optimizer_audit/**/*.xlsx
 *.png
 !docs/assets/*.png
+# Figures of the audit campaigns
+!validation/results/unprocessed_spectroscopy/figures/*.png
+!validation/results/solver_optimizer_audit/figures/*.png
 # Phase 4 interface captures (before/after evidence of the UI work)
 !docs/ui/phase4/**/*.png
 nmr_configT4.json
