@@ -52,3 +52,5 @@ validation/results/irls_campaign/raw/
 validation/results/irls_campaign/run.log
 validation/results/irls_campaign/budget_watch.log
 validation/results/irls_campaign_equivalence/
+# Solver/optimizer audit: raw checkpoints are versioned only as .jsonl.gz
+validation/results/solver_optimizer_audit/raw/*.jsonl

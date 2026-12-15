@@ -1,0 +1,328 @@
+{
+ "provenance": {
+  "git_head": "e9c3f7fe7f6f18e85ffb60e07cc82b25502983ba",
+  "git_branch": "validation/solver-optimizer-comparative-audit",
+  "git_dirty_files": 2,
+  "python": "3.14.10",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+  "cpu_count": 32,
+  "threads": {
+   "OPENBLAS_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  },
+  "blas": [
+   "name: cblas",
+   "name: lapack",
+   "name: gcc",
+   "name: gcc"
+  ],
+  "seed_base": 7212614,
+  "utc": "2026-12-15T03:58:20Z"
+ },
+ "scipy_defaults": {
+  "powell": {
+   "func": null,
+   "xtol": "0.0001",
+   "ftol": "0.0001",
+   "maxiter": "None",
+   "maxfev": "None",
+   "disp": "False",
+   "direc": "None",
+   "return_all": "False",
+   "unknown_options": null
+  },
+  "nelder-mead": {
+   "func": null,
+   "maxiter": "None",
+   "maxfev": "None",
+   "disp": "False",
+   "return_all": "False",
+   "initial_simplex": "None",
+   "xatol": "0.0001",
+   "fatol": "0.0001",
+   "adaptive": "False",
+   "unknown_options": null
+  },
+  "cg": {
+   "gtol": "1e-05",
+   "norm": "inf",
+   "eps": "np.float64(1.4901161193847656e-08)",
+   "maxiter": "None",
+   "disp": "False",
+   "return_all": "False",
+   "finite_diff_rel_step": "None",
+   "c1": "0.0001",
+   "c2": "0.4",
+   "workers": "None",
+   "unknown_options": null
+  },
+  "bfgs": {
+   "gtol": "1e-05",
+   "norm": "inf",
+   "eps": "np.float64(1.4901161193847656e-08)",
+   "maxiter": "None",
+   "disp": "False",
+   "return_all": "False",
+   "finite_diff_rel_step": "None",
+   "xrtol": "0",
+   "c1": "0.0001",
+   "c2": "0.9",
+   "hess_inv0": "None",
+   "workers": "None",
+   "unknown_options": null
+  },
+  "l-bfgs-b": {
+   "maxcor": "10",
+   "ftol": "2.220446049250313e-09",
+   "gtol": "1e-05",
+   "eps": "1e-08",
+   "maxfun": "15000",
+   "maxiter": "15000",
+   "maxls": "20",
+   "finite_diff_rel_step": "None",
+   "workers": "None",
+   "unknown_options": null
+  },
+  "tnc": {
+   "eps": "1e-08",
+   "scale": "None",
+   "offset": "None",
+   "mesg_num": "None",
+   "maxCGit": "-1",
+   "eta": "-1",
+   "stepmx": "0",
+   "accuracy": "0",
+   "minfev": "0",
+   "ftol": "-1",
+   "xtol": "-1",
+   "gtol": "-1",
+   "rescale": "-1",
+   "disp": "False",
+   "finite_diff_rel_step": "None",
+   "maxfun": "None",
+   "workers": "None",
+   "unknown_options": null
+  },
+  "cobyla": {
+   "rhobeg": "1.0",
+   "tol": "0.0001",
+   "maxiter": "1000",
+   "disp": "0",
+   "catol": "None",
+   "f_target": "-inf",
+   "unknown_options": null
+  },
+  "slsqp": {
+   "func": null,
+   "maxiter": "100",
+   "ftol": "1e-06",
+   "iprint": "1",
+   "disp": "False",
+   "eps": "np.float64(1.4901161193847656e-08)",
+   "finite_diff_rel_step": "None",
+   "workers": "None",
+   "unknown_options": null
+  },
+  "trust-constr": {
+   "grad": null,
+   "xtol": "1e-08",
+   "gtol": "1e-08",
+   "barrier_tol": "1e-08",
+   "sparse_jacobian": "None",
+   "maxiter": "1000",
+   "verbose": "0",
+   "finite_diff_rel_step": "None",
+   "initial_constr_penalty": "1.0",
+   "initial_tr_radius": "1.0",
+   "initial_barrier_parameter": "0.1",
+   "initial_barrier_tolerance": "0.1",
+   "factorization_method": "None",
+   "disp": "False",
+   "workers": "None"
+  },
+  "differential_evolution": {
+   "args": "()",
+   "strategy": "'best1bin'",
+   "maxiter": "1000",
+   "popsize": "15",
+   "tol": "0.01",
+   "mutation": "(0.5, 1)",
+   "recombination": "0.7",
+   "rng": "None",
+   "callback": "None",
+   "disp": "False",
+   "polish": "True",
+   "init": "'latinhypercube'",
+   "atol": "0",
+   "updating": "'immediate'",
+   "workers": "1",
+   "constraints": "()",
+   "x0": "None",
+   "integrality": "None",
+   "vectorized": "False",
+   "seed": "None"
+  },
+  "dual_annealing": {
+   "args": "()",
+   "maxiter": "1000",
+   "minimizer_kwargs": "None",
+   "initial_temp": "5230.0",
+   "restart_temp_ratio": "2e-05",
+   "visit": "2.62",
+   "accept": "-5.0",
+   "maxfun": "10000000.0",
+   "rng": "None",
+   "no_local_search": "False",
+   "callback": "None",
+   "x0": "None",
+   "seed": "None"
+  },
+  "basinhopping": {
+   "niter": "100",
+   "T": "1.0",
+   "stepsize": "0.5",
+   "minimizer_kwargs": "None",
+   "take_step": "None",
+   "accept_test": "None",
+   "callback": "None",
+   "interval": "50",
+   "disp": "False",
+   "niter_success": "None",
+   "rng": "None",
+   "target_accept_rate": "0.5",
+   "stepwise_factor": "0.9",
+   "seed": "None"
+  }
+ },
+ "optimizers": [
+  {
+   "gui_name": "powell",
+   "internal_id": "powell",
+   "implementation": "scipy.optimize.minimize(method='Powell')",
+   "algorithm": "Powell conjugate directions + Brent line search",
+   "derivatives": "none",
+   "bounds": "yes (line search spans the feasible segment)",
+   "notes": "default xtol=ftol=1e-4; bounded variant has the false-minimum defect"
+  },
+  {
+   "gui_name": "nelder-mead",
+   "internal_id": "nelder-mead",
+   "implementation": "minimize(method='Nelder-Mead')",
+   "algorithm": "downhill simplex",
+   "derivatives": "none",
+   "bounds": "yes (clipping)",
+   "notes": "xatol=fatol=1e-4; initial simplex 5% of x0 (0.00025 if x0=0)"
+  },
+  {
+   "gui_name": "trust-constr",
+   "internal_id": "trust-constr",
+   "implementation": "minimize(method='trust-constr')",
+   "algorithm": "trust-region SQP / interior point",
+   "derivatives": "2-point FD gradient, BFGS Hessian",
+   "bounds": "yes (interior point barrier)",
+   "notes": "gtol=xtol=1e-8, maxiter=1000"
+  },
+  {
+   "gui_name": "cg",
+   "internal_id": "cg",
+   "implementation": "minimize(method='CG')",
+   "algorithm": "nonlinear conjugate gradient (Polak-Ribiere)",
+   "derivatives": "2-point FD gradient",
+   "bounds": "NO: bounds dropped with a RuntimeWarning",
+   "notes": "gtol=1e-5"
+  },
+  {
+   "gui_name": "bfgs",
+   "internal_id": "bfgs",
+   "implementation": "minimize(method='BFGS')",
+   "algorithm": "quasi-Newton BFGS",
+   "derivatives": "2-point FD gradient",
+   "bounds": "NO: bounds dropped with a RuntimeWarning",
+   "notes": "gtol=1e-5"
+  },
+  {
+   "gui_name": "l-bfgs-b",
+   "internal_id": "l-bfgs-b",
+   "implementation": "minimize(method='L-BFGS-B')",
+   "algorithm": "limited-memory BFGS with box projection",
+   "derivatives": "2-point FD gradient (eps=1e-8)",
+   "bounds": "yes (projection)",
+   "notes": "ftol=2.2e-9, gtol=1e-5"
+  },
+  {
+   "gui_name": "tnc",
+   "internal_id": "tnc",
+   "implementation": "minimize(method='TNC')",
+   "algorithm": "truncated Newton (Hessian-free CG)",
+   "derivatives": "2-point FD gradient",
+   "bounds": "yes (active set + scaling)",
+   "notes": ""
+  },
+  {
+   "gui_name": "cobyla",
+   "internal_id": "cobyla",
+   "implementation": "minimize(method='COBYLA')",
+   "algorithm": "linear approximations in a trust region",
+   "derivatives": "none",
+   "bounds": "yes (as constraints)",
+   "notes": "rhobeg=1, tol=1e-4 (final trust radius)"
+  },
+  {
+   "gui_name": "slsqp",
+   "internal_id": "slsqp",
+   "implementation": "minimize(method='SLSQP')",
+   "algorithm": "sequential least-squares QP",
+   "derivatives": "2-point FD gradient",
+   "bounds": "yes",
+   "notes": "ftol=1e-6; can stop at the start (observed)"
+  },
+  {
+   "gui_name": "differential_evolution",
+   "internal_id": "differential_evolution",
+   "implementation": "scipy.optimize.differential_evolution",
+   "algorithm": "population evolution (best1bin), latin hypercube init, L-BFGS-B polish",
+   "derivatives": "none (polish: FD)",
+   "bounds": "required finite",
+   "notes": "maxiter=1000, popsize=15, tol=0.01, x0 added to population; seed=None unless a seed list"
+  },
+  {
+   "gui_name": "dual_annealing",
+   "internal_id": "dual_annealing",
+   "implementation": "scipy.optimize.dual_annealing",
+   "algorithm": "generalized simulated annealing + local search",
+   "derivatives": "local search FD",
+   "bounds": "required finite",
+   "notes": "x0 NOT used; maxiter=1000; seed=None unless a seed list"
+  },
+  {
+   "gui_name": "basinhopping",
+   "internal_id": "basinhopping",
+   "implementation": "scipy.optimize.basinhopping",
+   "algorithm": "random perturbation + L-BFGS-B local minimizations",
+   "derivatives": "FD in L-BFGS-B",
+   "bounds": "only inside the local minimizer (steps may leave the box)",
+   "notes": "niter=100, stepsize 0.5"
+  },
+  {
+   "gui_name": "global_local",
+   "internal_id": "global_local",
+   "implementation": "differential_evolution + minimize(L-BFGS-B)",
+   "algorithm": "DE (maxiter=200, popsize=10, tol=0.05, polish) then L-BFGS-B",
+   "derivatives": "FD",
+   "bounds": "required finite",
+   "notes": "no seed unless list"
+  }
+ ],
+ "nr_lm_shared_core": {
+  "nr_solve_point_is_core": true,
+  "lm_solve_point_is_core": true,
+  "nr_damping": 0.0,
+  "lm_default_lam0": 0.01,
+  "nr_fast_path_available": true,
+  "algorithm_id": "log_balance_newton_trust_v1"
+ }
+}
