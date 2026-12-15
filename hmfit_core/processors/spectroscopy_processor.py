@@ -29,6 +29,7 @@ from ..utils.errors import compute_errors_spectro_varpro, pinv_cs, percent_error
 from ..utils import regularization as _regularization
 from ..utils.regularization import CONVENTIONS as REGULARIZATION_CONVENTIONS
 from ..utils.scientific_status import build_scientific_status, solver_balance_inputs, status_text
+from ..optimization.validation import validation_text
 from ..utils.nnls_utils import WeightedLinearSolveError, _solve_weighted_penalty_newton, solve_A_nnls_pgd, solve_A_nnls_pgd2
 from ..utils.noncoop_utils import noncoop_derived_from_logK1
 from ..utils.solver_param_transform import (
@@ -1743,6 +1744,14 @@ def _run_spectro_single_start(
                 return False
         return True
 
+    if optimizer == "trf":
+        return _run_spectro_trf(
+            solver=solver, start_k=start_k, processed_bounds=processed_bounds, y_transposed=y_transposed,
+            weights_row=weights_row, eps_solver_mode=eps_solver_mode, eps_mu=eps_mu, delta_mode=delta_mode,
+            delta_rel=delta_rel, alpha_smooth=alpha_smooth, smooth_matrix=smooth_matrix,
+            abs_group_map=abs_group_map, weight_regularization_mode=weight_regularization_mode,
+        )
+
     try:
         if optimizer == "differential_evolution":
             opt_result_obj = differential_evolution(
@@ -1851,6 +1860,202 @@ def _run_spectro_single_start(
     }
 
 
+#: optimizers that use no derivative of the objective
+DERIVATIVE_FREE_OPTIMIZERS = frozenset({"powell", "nelder-mead", "cobyla", "differential_evolution",
+                                        "dual_annealing"})
+
+
+def optimizer_jacobian_source(optimizer: str) -> str:
+    """Derivative information used by an optimizer of the spectroscopy objective."""
+    optimizer = str(optimizer).strip().lower()
+    if optimizer == "trf":
+        return "analytic"
+    if optimizer in DERIVATIVE_FREE_OPTIMIZERS:
+        return "none"
+    return "finite-difference (SciPy, objective)"
+
+
+def spectro_residual_model(*, solver, y_transposed, weights_row, eps_solver_mode, eps_mu, delta_mode, delta_rel,
+                           alpha_smooth, smooth_matrix, abs_group_map=None, weight_regularization_mode="legacy",
+                           jacobian="auto"):
+    """Residual model whose squared norm is this processor's objective (rms^2); see
+    hmfit_core.optimization.spectroscopy. The estimator is never altered."""
+    from hmfit_core.optimization.spectroscopy import SpectroscopyResidualModel
+    return SpectroscopyResidualModel(
+        solver=solver, y_transposed=y_transposed, weights_row=weights_row, eps_solver_mode=eps_solver_mode,
+        eps_mu=eps_mu, delta_mode=delta_mode, delta_rel=delta_rel, alpha_smooth=alpha_smooth,
+        smooth_matrix=smooth_matrix, abs_group_map=abs_group_map,
+        weight_regularization_mode=weight_regularization_mode, jacobian=jacobian,
+        cancel_check=_raise_if_cancelled)
+
+
+def _run_spectro_trf(*, solver, start_k, processed_bounds, **estimator):
+    """One bounded trust-region-reflective refinement (SciPy least_squares) of the
+    production residual with the analytic VarPro Jacobian (finite differences
+    only where the analytic form does not apply; reported)."""
+    from hmfit_core.optimization.local import trf_fit
+    model = spectro_residual_model(solver=solver, **estimator)
+    x0 = onp.asarray(start_k, dtype=float).ravel()
+    try:
+        r = trf_fit(model, x0, processed_bounds)
+    except WeightedLinearSolveError:
+        raise
+    except Exception as exc:
+        if _is_fit_cancelled(exc):
+            raise
+        return {"ok": False, "error": str(exc), "run_k": x0.tolist(), "run_rms": float("inf"),
+                "objective_evaluations": int(model.stats["residual_evaluations"]),
+                "objective_errors": 0, "nfev": 0, "success": False, "message": str(exc),
+                "callback_logs": [], "actual_optimizer": "trf", "jacobian_source": "none"}
+    return {
+        "ok": True, "error": "", "run_k": r.x.tolist(), "run_rms": float(r.rms),
+        "objective_evaluations": int(model.stats["residual_evaluations"]), "objective_errors": 0,
+        "nfev": int(r.nfev), "njev": int(r.njev), "success": bool(r.success), "message": str(r.message),
+        "nit": int(r.njev), "scaled_gradient": None, "active_bounds": onp.asarray(r.active_mask, bool).tolist(),
+        "callback_logs": [f"TRF: rms {r.rms_start:.6e} -> {r.rms:.6e} ({r.nfev} residual evaluations, "
+                          f"{r.njev} Jacobians, {r.jacobian_source}; {r.message})"],
+        "actual_optimizer": "trf", "jacobian_source": r.jacobian_source, "returned_start": bool(r.returned_start),
+        "start_clipped": bool(r.start_clipped), "projected_gradient": float(r.projected_gradient),
+        "rms_start": float(r.rms_start), "jacobian_stats": {k: v for k, v in model.stats.items() if k != "seconds"},
+    }
+
+
+def _run_spectro_strategy(strategy, options, *, common_payload, solver, k_start, processed_bounds, fixed_mask,
+                          c_t, modelo, model_settings, solver_param_transform, seed, consume):
+    """Search strategy around the user's optimizer (hmfit_core.optimization.search).
+
+    Every local run is one call of _run_spectro_single_start with the optimizer
+    the user chose; profile and global scans evaluate the production objective
+    directly. The guided start (equilibrium-scale heuristic) is only an extra
+    start: the user's start is always run and the best feasible point is kept.
+    """
+    from hmfit_core.optimization import search as S
+
+    state = _new_objective_state(k_start)
+    obj_kw = {key: common_payload[key] for key in (
+        "y_transposed", "weights_row", "eps_solver_mode", "eps_mu", "delta_mode", "delta_rel", "alpha_smooth",
+        "smooth_matrix", "abs_group_map", "weight_regularization_mode")}
+
+    def objective(theta):
+        val = _evaluate_spectro_objective(theta, solver=solver, objective_state=state, **obj_kw)
+        return val if val < 1e49 else float("inf")
+
+    local_evals = {"n": 0}
+
+    def local(x0, label):
+        payload = dict(common_payload, start_k=onp.asarray(x0, dtype=float).ravel(), seed=seed)
+        rr = _run_spectro_single_start(**payload)
+        consume(rr)
+        local_evals["n"] += int(rr.get("objective_evaluations", 0) or 0)
+        info = {key: rr.get(key) for key in ("success", "message", "nfev", "active_bounds", "returned_start",
+                                              "jacobian_source", "projected_gradient", "rms_start")
+                if rr.get(key) is not None}
+        info["optimizer"] = info["actual_optimizer"] = rr.get("actual_optimizer", common_payload["optimizer"])
+        info["objective_evaluations"] = int(rr.get("objective_evaluations", 0) or 0)
+        if not rr.get("ok", False):
+            info.update(success=False, error=rr.get("error", ""))
+            return S.Candidate(onp.asarray(x0, dtype=float), float("inf"), label, info)
+        return S.Candidate(onp.asarray(rr["run_k"], dtype=float), float(rr["run_rms"]), label, info)
+
+    guided = None
+    if strategy in ("multistart", "auto") and options.get("guided_start", True):
+        try:
+            guided = S.guided_parameters(modelo, c_t, model_settings=model_settings,
+                                         transform=solver_param_transform, n_params=len(k_start))
+        except Exception as exc:          # a suggestion only: never blocks the fit
+            log_progress(f"[strategy] guided start not available: {exc}")
+    seed_val = int(options["seed"]) if options.get("seed") is not None else (0 if seed is None else int(seed))
+    n_obs = int(onp.asarray(common_payload["y_transposed"]).size)
+    gm = common_payload.get("abs_group_map")
+    n_abs = int(onp.asarray(gm).shape[1]) if gm is not None else int(
+        max(onp.asarray(modelo).shape[1] - len(common_payload["non_abs_species"]), 1))
+    n_linear = n_abs * int(onp.asarray(common_payload["y_transposed"]).shape[1])
+    problem = S.SearchProblem(objective, local, processed_bounds, k_start, fixed_mask=fixed_mask, guided=guided,
+                              seed=seed_val, n_obs=n_obs, n_linear=n_linear)
+    if guided is not None:
+        problem.log.append("guided start (suggestion, run in addition to the user's start): "
+                           + str(onp.round(problem.guided, 4).tolist()))
+    problem.log.append(f"strategy {strategy}, local optimizer {common_payload['optimizer']}, seed {seed_val}")
+    if strategy == "multistart":
+        n = int(options.get("n_starts") or (2 * int(problem.free.sum()) + 2))
+        starts = S.sobol_starts(problem, n) if problem.finite_box else S.random_starts(problem, n)
+        kind = "Sobol" if problem.finite_box else "random (bounds not finite)"
+        labels = [f"{kind.split()[0].lower()}{j}" for j in range(len(starts))]
+        if problem.guided is not None:
+            starts, labels = [problem.guided] + list(starts), ["guided"] + labels
+        problem.log.append(f"multi-start: user start + {len(starts)} starts ({kind})")
+        result = S.run_multistart(problem, starts, labels)
+    elif strategy == "global":
+        result = S.run_global(problem)
+    elif strategy == "profile":
+        result = S.run_profile(problem, h=float(options.get("profile_h", 0.5)))
+    elif strategy == "auto":
+        result = S.run_auto(problem)
+    else:
+        raise ValueError(f"unsupported strategy {strategy!r}")
+    result.flags["_local_evaluations"] = local_evals["n"]
+    result.flags["guided_start"] = None if problem.guided is None else problem.guided.tolist()
+    result.flags["seed"] = seed_val
+    return result
+
+
+def _spectro_optimization_validation(*, solver, common_payload, k_start, k_final, processed_bounds, fixed_mask,
+                                     optimizer, strategy, search_result, optimizer_summary, rms_final,
+                                     scientific_status, uncertainty_status, skipped):
+    """Result-validation fields (hmfit_core.optimization.validation) of the returned constants."""
+    from hmfit_core.optimization.validation import assess_point, build_optimization_validation
+    est = {key: common_payload[key] for key in (
+        "y_transposed", "weights_row", "eps_solver_mode", "eps_mu", "delta_mode", "delta_rel", "alpha_smooth",
+        "smooth_matrix", "abs_group_map", "weight_regularization_mode")}
+    run_info = dict(optimizer_summary.get("run_info") or {})
+    point_check = None
+    rms_start = None
+    try:
+        model = spectro_residual_model(solver=solver, **est)
+        rms_start = float(model.objective(onp.asarray(k_start, dtype=float)))
+        if not skipped:
+            n_obs = int(onp.count_nonzero(onp.isfinite(common_payload["y_transposed"])))
+            gm = common_payload.get("abs_group_map")
+            n_abs = int(onp.asarray(gm).shape[1]) if gm is not None else int(
+                max(onp.asarray(common_payload["modelo"]).shape[1] - len(common_payload["non_abs_species"]), 1))
+            n_free = int(sum(1 for f in fixed_mask if not f)) if len(fixed_mask) else len(k_final)
+            dof = n_obs - n_abs * int(onp.asarray(common_payload["y_transposed"]).shape[1]) - n_free
+            point_check = assess_point(model, onp.asarray(k_final, dtype=float), processed_bounds, fixed_mask,
+                                       dof=dof if dof > 0 else None)
+    except Exception as exc:
+        if _is_fit_cancelled(exc):
+            raise
+        logger.exception("Unable to assess the returned constants")
+        point_check = {"local_optimality_verified": None, "local_optimality_reason": f"check failed: {exc}"}
+    actual = run_info.get("actual_optimizer") or optimizer
+    jac = run_info.get("jacobian_source") or optimizer_jacobian_source(actual)
+    alternatives, multiple = [], False
+    log_lines = []
+    extra = {}
+    if search_result is not None:
+        alternatives = search_result.alternatives
+        multiple = len(search_result.candidates) > 1 or bool(search_result.profile)
+        log_lines = list(search_result.log)
+        extra = {"local_runs": search_result.local_runs, "search_objective_evaluations":
+                 search_result.objective_evaluations, "search_seconds": search_result.seconds,
+                 "best_candidate": search_result.best.label, "guided_start": search_result.flags.get("guided_start"),
+                 "strategy_seed": search_result.flags.get("seed"),
+                 "auto_path": search_result.flags.get("auto_path"),
+                 "auto_reasons": search_result.flags.get("auto_reasons")}
+    if run_info.get("projected_gradient") is not None:
+        extra["optimizer_projected_gradient"] = run_info["projected_gradient"]
+    return build_optimization_validation(
+        scientific_status=scientific_status,
+        optimizer_success=None if skipped else bool(optimizer_summary.get("success", False)),
+        rms_start=rms_start, rms_final=None if skipped else rms_final, theta_start=k_start,
+        theta_final=k_final, bounds=processed_bounds, fixed_mask=fixed_mask,
+        search_strategy="none (optimization skipped)" if skipped else strategy, requested_optimizer=optimizer,
+        actual_optimizer="none" if skipped else actual, jacobian_source="none" if skipped else jac,
+        fallback_used=False, point_check=point_check, alternatives=alternatives,
+        explored_multiple_starts=multiple, uncertainty_status=uncertainty_status, search_log=log_lines,
+        extra=extra)
+
+
 def _run_spectro_single_start_worker(payload: dict):
     return _run_spectro_single_start(**payload)
 
@@ -1903,15 +2108,28 @@ def process_spectroscopy_data(
     multi_start_max_workers: int | None = None,
     weights_matrix=None,
     weight_regularization_mode="legacy",
+    optimization_strategy: str = "local",
+    strategy_options=None,
 ):
     """
     Main processing function.
     Returns dict with results and optional base64-encoded graphs.
     weights_matrix contains nonnegative statistical weights per observation;
     existing wavelength weights remain residual multipliers.
+    optimization_strategy selects how starts are explored around the chosen
+    optimizer (hmfit_core.optimization.search): "local" (historical behaviour,
+    including multi_start_runs), "multistart", "global", "profile" or "auto"
+    (experimental). No strategy changes the model, the fixed constants, the
+    bounds or the estimator; every decision is logged.
     """
     from hmfit_core.api import _reject_retired_optimizer
     _reject_retired_optimizer({"optimizer": optimizer})
+    from hmfit_core.optimization.search import STRATEGIES as _STRATEGIES
+    optimization_strategy = str(optimization_strategy or "local").strip().lower()
+    if optimization_strategy not in _STRATEGIES:
+        raise ValueError(f"Unknown optimization strategy {optimization_strategy!r}; "
+                         f"choose one of {', '.join(_STRATEGIES)}.")
+    strategy_options = dict(strategy_options or {})
     log_lines = []
     t_total_start = time.perf_counter()
     stage_times = {
@@ -2514,9 +2732,53 @@ def process_spectroscopy_data(
                     optimizer_summary["nit"] = int(run_result.get("nit", 0) or 0)
                     optimizer_summary["scaled_gradient"] = run_result.get("scaled_gradient")
                     optimizer_summary["active_bounds"] = run_result.get("active_bounds", [])
+                    optimizer_summary["run_info"] = {
+                        key: run_result.get(key) for key in (
+                            "actual_optimizer", "jacobian_source", "returned_start", "projected_gradient",
+                            "rms_start", "jacobian_stats", "start_clipped")
+                        if run_result.get(key) is not None}
         if ms_runs > 1:
             best_msg = f"{best_result['rms']:.6e}" if onp.isfinite(best_result["rms"]) else "inf"
             log_progress(f"[MS] run {ms_idx+1}/{ms_runs} best={best_msg}")
+
+    k_user_start = onp.asarray(k, dtype=float).ravel().copy()
+    search_result = None
+    if optimization_strategy != "local" and not skip_optimization:
+        if ms_runs > 1:
+            log_progress(f"Strategy '{optimization_strategy}' defines its own starts; the {ms_runs - 1} random "
+                         "multi-start runs requested are not added.")
+        search_result = _run_spectro_strategy(
+            optimization_strategy, strategy_options, common_payload=common_payload, solver=res,
+            k_start=k_user_start, processed_bounds=processed_bounds, fixed_mask=fixed_from_bounds,
+            c_t=onp.asarray(C_T, dtype=float), modelo=onp.asarray(modelo, dtype=float),
+            model_settings=model_settings, solver_param_transform=solver_param_transform_arr,
+            seed=(seed_list[0] if seed_list else None), consume=lambda r: _consume_run(0, r),
+        )
+        for line in search_result.log:
+            log_progress("[strategy] " + line)
+        best_c = search_result.best
+        best_result["rms"] = float(best_c.rms)
+        best_result["k"] = onp.asarray(best_c.theta, dtype=float).copy()
+        info = best_c.info or {}
+        optimizer_summary["success"] = bool(info.get("success", onp.isfinite(best_c.rms)))
+        optimizer_summary["message"] = str(info.get("message", best_c.label))
+        optimizer_summary["nfev"] = int(info.get("nfev", 0) or 0)
+        optimizer_summary["active_bounds"] = info.get("active_bounds", [])
+        optimizer_summary["run_info"] = {key: info.get(key) for key in (
+            "actual_optimizer", "jacobian_source", "returned_start", "projected_gradient", "rms_start")
+            if info.get(key) is not None}
+        if "actual_optimizer" not in optimizer_summary["run_info"]:
+            # a profile, global or direct candidate is not the output of a local run
+            label = str(best_c.label)
+            optimizer_summary["run_info"]["actual_optimizer"] = (
+                "profile scan + bounded Brent" if label.startswith("profile") else
+                "differential_evolution" if label.startswith("global") else
+                "none (direct evaluation)" if label == "direct" else label)
+            optimizer_summary["run_info"]["jacobian_source"] = "none"
+        objective_eval_count += int(search_result.objective_evaluations) - int(
+            search_result.flags.get("_local_evaluations", 0))
+        start_points = []
+        ms_runs = 1
 
     parallel_enabled = bool(multi_start_parallel and ms_runs > 1)
     if parallel_enabled:
@@ -2717,6 +2979,13 @@ def process_spectroscopy_data(
         for _reason in scientific_status["invalid_reasons"]:
             warnings_list.append("INVALID RESULT: " + _reason)
             log_progress("WARNING: INVALID RESULT: " + _reason)
+    optimization_validation = _spectro_optimization_validation(
+        solver=res, common_payload=common_payload, k_start=k_user_start, k_final=k,
+        processed_bounds=processed_bounds, fixed_mask=fixed_from_bounds, optimizer=optimizer,
+        strategy=optimization_strategy, search_result=search_result, optimizer_summary=optimizer_summary,
+        rms_final=float(best_result["rms"]), scientific_status=scientific_status,
+        uncertainty_status=uncertainty_status, skipped=bool(skip_optimization),
+    )
     constraint_report = absorptivity_constraint_report(
         A_solver,
         eps_solver_mode=eps_solver_mode,
@@ -2934,6 +3203,7 @@ def process_spectroscopy_data(
         results_text += ("\n\n>>> UNCERTAINTY: Existing SE are not validated for the "
                          "constrained or regularized spectral estimator.")
     results_text += "\n\n" + status_text(scientific_status)
+    results_text += "\n\n" + validation_text(optimization_validation)
 
     # Stability Diagnostics
     if stability_diag:
@@ -3067,6 +3337,7 @@ def process_spectroscopy_data(
         "eps_solver_mode": eps_solver_mode,
         "inner_optimality": inner_optimality,
         "scientific_status": scientific_status,
+        "optimization_validation": optimization_validation,
         "uncertainty_status": uncertainty_status,
         "regularization_scale": regularization_scale,
         "eps_constraint_active": int(constraint_report["n_active"]),
@@ -3244,6 +3515,7 @@ def process_spectroscopy_data(
         "export_data": export_data,
         "inner_optimality": inner_optimality,
         "scientific_status": scientific_status,
+        "optimization_validation": optimization_validation,
         "uncertainty_status": uncertainty_status,
         "optimizer_result": {
             "success": bool(optimizer_summary.get("success", onp.isfinite(best_result["rms"]))),

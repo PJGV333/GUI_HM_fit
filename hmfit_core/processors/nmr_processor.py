@@ -36,6 +36,7 @@ logger = logging.getLogger(__name__)
 from ..solvers import NewtonRaphson, LevenbergMarquardt  # type: ignore
 from ..utils.errors import compute_errors_nmr_varpro  # type: ignore
 from ..utils.scientific_status import build_scientific_status, solver_balance_inputs, status_text
+from ..optimization.validation import validation_text
 
 from .spectroscopy_processor import (
     format_results_table,
@@ -238,6 +239,88 @@ def _build_nmr_solver(algorithm: str, c_t_array, modelo, nas, model_settings):
     raise ValueError(f"Unknown algorithm: {algorithm}")
 
 
+def nmr_residual_model(*, solver, dq, d_cols, mask, weights_per_signal, stoichiometry=None, jacobian="auto"):
+    """Residual model whose norm is this processor's objective for the given (fixed)
+    per-signal weights; see hmfit_core.optimization.nmr."""
+    from hmfit_core.optimization.nmr import NMRResidualModel
+    return NMRResidualModel(solver=solver, dq=dq, d_cols=d_cols, mask=mask, weights_per_signal=weights_per_signal,
+                            stoichiometry=stoichiometry, jacobian=jacobian, cancel_check=_raise_if_cancelled)
+
+
+def _nmr_trf(*, solver, dq, d_cols, mask, stoich_mat, weights_per_signal, p0_full, free_idx, bounds_free,
+             start_free):
+    """One bounded TRF refinement of the free constants (IRLS weights held fixed, as in
+    every outer subproblem). Returns an OptimizeResult-like namespace over the free
+    constants: x, fun (rms), success, message, nit, nfev, plus TRF diagnostics."""
+    from types import SimpleNamespace
+
+    from hmfit_core.optimization.local import trf_fit
+    model = nmr_residual_model(solver=solver, dq=dq, d_cols=d_cols, mask=mask,
+                               weights_per_signal=weights_per_signal, stoichiometry=stoich_mat)
+    free_idx = np.asarray(free_idx, dtype=int).ravel()
+    p0_full = np.asarray(p0_full, dtype=float).ravel()
+    x0 = p0_full.copy()
+    x0[free_idx] = np.asarray(start_free, dtype=float).ravel()
+    bounds = [(float(v), float(v)) for v in p0_full]
+    for j, i in enumerate(free_idx):
+        lb, ub = bounds_free[j]
+        bounds[i] = (-np.inf if lb is None else float(lb), np.inf if ub is None else float(ub))
+    r = trf_fit(model, x0, bounds)
+    return SimpleNamespace(
+        x=np.asarray(r.x, dtype=float)[free_idx], fun=float(r.rms), success=bool(r.success),
+        message=str(r.message), nit=int(r.njev), nfev=int(r.nfev),
+        objective_evaluations=int(model.stats["residual_evaluations"]), jacobian_source=r.jacobian_source,
+        returned_start=bool(r.returned_start), projected_gradient=float(r.projected_gradient),
+        rms_start=float(r.rms_start), active_bounds=np.asarray(r.active_mask, bool)[free_idx].tolist())
+
+
+def optimizer_jacobian_source(optimizer: str) -> str:
+    optimizer = str(optimizer).strip().lower()
+    if optimizer == "trf":
+        return "analytic"
+    if optimizer in {"powell", "nelder-mead", "cobyla", "differential_evolution", "dual_annealing"}:
+        return "none"
+    return "finite-difference (SciPy, objective)"
+
+
+def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weights, k_start, k_final, bounds,
+                                 fixed_mask, optimizer, optimizer_summary, scientific_status, trf_runs, extra):
+    """Result-validation fields with the weights used for the final fit (held fixed)."""
+    from hmfit_core.optimization.validation import assess_point, build_optimization_validation
+    k_final = np.asarray(k_final, dtype=float).ravel()
+    bounds = [(-np.inf if b[0] is None else float(b[0]), np.inf if b[1] is None else float(b[1]))
+              for b in list(bounds)[:k_final.size]]
+    bounds += [(-np.inf, np.inf)] * (k_final.size - len(bounds))
+    fixed = np.asarray(fixed_mask, dtype=bool).ravel()
+    # fixed constants carry their value as (v, v) bounds for the check
+    bounds = [(float(k_final[i]), float(k_final[i])) if fixed[i] else bounds[i] for i in range(k_final.size)]
+    point_check, rms_start = None, None
+    try:
+        model = nmr_residual_model(solver=solver, dq=dq, d_cols=d_cols, mask=mask, weights_per_signal=weights,
+                                   stoichiometry=stoich_mat)
+        rms_start = float(model.objective(np.asarray(k_start, dtype=float)))
+        C = np.asarray(solver.concentraciones(k_final)[0], dtype=float)
+        n_obs = int(np.count_nonzero(mask & np.isfinite(dq)))
+        dof = n_obs - int(dq.shape[1]) * int(C.shape[1]) - int((~fixed).sum())
+        point_check = assess_point(model, k_final, bounds, fixed, dof=dof if dof > 0 else None)
+        rms_final = float(model.objective(k_final))
+    except Exception as exc:
+        if _is_fit_cancelled(exc):
+            raise
+        point_check = {"local_optimality_verified": None, "local_optimality_reason": f"check failed: {exc}"}
+        rms_final = None
+    jac = optimizer_jacobian_source(optimizer)
+    if optimizer == "trf" and trf_runs:
+        srcs = {r.jacobian_source for r in trf_runs}
+        jac = srcs.pop() if len(srcs) == 1 else "mixed"
+    return build_optimization_validation(
+        scientific_status=scientific_status, optimizer_success=bool(optimizer_summary.get("success", False)),
+        rms_start=rms_start, rms_final=rms_final, theta_start=k_start, theta_final=k_final, bounds=bounds,
+        fixed_mask=fixed, search_strategy="local", requested_optimizer=optimizer, actual_optimizer=optimizer,
+        jacobian_source=jac, fallback_used=False, point_check=point_check,
+        uncertainty_status=scientific_status.get("uncertainty_status"), extra=extra)
+
+
 def _run_nmr_single_start(payload: dict[str, Any]) -> dict[str, Any]:
     from hmfit_core.api import _reject_retired_optimizer
     _reject_retired_optimizer(payload)
@@ -341,7 +424,14 @@ def _run_nmr_single_start(payload: dict[str, Any]) -> dict[str, Any]:
         return True
 
     try:
-        if optimizer == "differential_evolution" and cycle_count == 1:
+        if optimizer == "trf":
+            opt_res = _nmr_trf(solver=solver, dq=dq, d_cols=d_cols, mask=mask, stoich_mat=stoich_mat,
+                               weights_per_signal=weights_per_signal, p0_full=p0_full, free_idx=free_idx,
+                               bounds_free=bounds_free, start_free=start_free)
+            objective_state["eval_count"] += int(opt_res.objective_evaluations)
+            local_best["val"] = float(opt_res.fun)
+            local_best["theta"] = np.asarray(opt_res.x, dtype=float).copy()
+        elif optimizer == "differential_evolution" and cycle_count == 1:
             opt_res = differential_evolution(
                 _eval,
                 bounds_free,
@@ -601,6 +691,7 @@ def process_nmr_data(
                 fixed_mask[i] = True
         free_idx = np.where(~fixed_mask)[0]
         p0_full = k.copy()
+        k_user_start = k.copy()  # p0_full is advanced between IRLS cycles
         def pack(theta_free: np.ndarray) -> np.ndarray:
             k_full = p0_full.copy()
             if free_idx.size:
@@ -736,6 +827,7 @@ def process_nmr_data(
             "objective": float(fval) if fval is not None and np.isfinite(fval) else None,
         })
 
+    trf_runs = []
     while cycle_count < MAX_IRLS_CYCLES:
         cycle_count += 1
         _raise_if_cancelled()
@@ -759,6 +851,15 @@ def process_nmr_data(
                     return True
 
                 def _run_optimizer(start_free, seed):
+                    if optimizer == "trf":
+                        r_trf = _nmr_trf(solver=res, dq=dq, d_cols=D_cols, mask=mask, stoich_mat=stoich_mat,
+                                         weights_per_signal=weights_per_signal, p0_full=p0_full,
+                                         free_idx=free_idx, bounds_free=bounds_free, start_free=start_free)
+                        iter_state["cnt"] += int(r_trf.objective_evaluations)
+                        trf_runs.append(r_trf)
+                        log_progress(f"TRF: rms {r_trf.rms_start:.6e} -> {r_trf.fun:.6e} ({r_trf.nfev} residual "
+                                     f"evaluations, {r_trf.jacobian_source} Jacobian; {r_trf.message})")
+                        return r_trf
                     if optimizer == "differential_evolution" and cycle_count == 1:
                         return differential_evolution(
                             f_m,
@@ -1162,6 +1263,14 @@ def process_nmr_data(
             constants_at_bounds=[f"K{i+1}" for i in np.flatnonzero(bound_mask)],
             uncertainty_status="analytic_conditional_on_final_weights",
         )
+        optimization_validation = _nmr_optimization_validation(
+            solver=res, dq=dq, d_cols=D_cols, mask=mask, stoich_mat=stoich_mat,
+            weights=weights_used_for_fit, k_start=k_user_start, k_final=k_opt_full, bounds=bnds,
+            fixed_mask=fixed_mask, optimizer=optimizer, optimizer_summary=optimizer_summary,
+            scientific_status=scientific_status, trf_runs=trf_runs,
+            extra={"irls_cycles": int(cycle_count), "irls_stop_reason": irls_stop_reason,
+                   "nelder_mead_polish_status": local_optimality.get("status")},
+        )
         if scientific_status["scientific_status"] == "invalid":
             free_mask = ~np.asarray(fixed_mask, dtype=bool)  # fixed constants keep SE 0
             SE_log10K_full = np.where(free_mask, np.nan, SE_log10K_full)
@@ -1191,6 +1300,7 @@ def process_nmr_data(
         if bound_note:
             results_text += f"\n\n>>> WARNING: {bound_note}"
         results_text += "\n\n" + status_text(scientific_status)
+        results_text += "\n\n" + validation_text(optimization_validation)
         if 'stability_diag' in locals() and stability_diag:
             status = stability_diag.get("status")
             summary = stability_diag.get("diag_summary", "")
@@ -1257,6 +1367,7 @@ def process_nmr_data(
         stage_times["graphs_s"] = time.perf_counter() - t_graph_start
         export_data = {
             "scientific_status": scientific_status,
+            "optimization_validation": optimization_validation,
             "modelo": modelo.T.tolist() if modelo is not None else [],
             "C": C_opt.tolist() if C_opt is not None else [],
             "Co": Co_opt.tolist() if Co_opt is not None else [],
@@ -1390,6 +1501,7 @@ def process_nmr_data(
             "irls_cycles": cycle_count,
             "irls_diagnostics": irls_diagnostics,
             "scientific_status": scientific_status,
+            "optimization_validation": optimization_validation,
             "constants": constants,
             "derived_noncoop": export_data.get("derived_noncoop"),
             "stability_status": stability_diag.get("status") if 'stability_diag' in locals() else None,

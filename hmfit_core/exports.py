@@ -113,6 +113,15 @@ def write_results_xlsx(
             format_sheet(writer, "Scientific_status",
                          "Scientific status (independent mass-balance check; not an uncertainty validation)")
 
+        opt_val = export_data.get("optimization_validation")
+        if isinstance(opt_val, dict) and "validation_status" in opt_val:
+            from .optimization.validation import validation_rows
+            rows = [(k, v if not isinstance(v, (list, dict)) else str(v)) for k, v in validation_rows(opt_val)]
+            pd.DataFrame(rows, columns=["metric", "value"]).to_excel(
+                writer, sheet_name="Optimization_validation", index=False)
+            format_sheet(writer, "Optimization_validation",
+                         "Optimization validation (first-order local check; not a global-optimality proof)")
+
         # --- Export payload sheets ---
         if is_acid_base_export:
             def acid_frame(*keys: str) -> pd.DataFrame:

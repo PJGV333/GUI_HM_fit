@@ -81,4 +81,6 @@ def run_spectroscopy(config: Mapping[str, Any] | Any, progress_cb: ProgressCallb
         preset_k=cfg.get("preset_k"),
         multi_start_parallel=bool(cfg.get("multi_start_parallel", False)),
         multi_start_max_workers=cfg.get("multi_start_max_workers"),
+        optimization_strategy=str(cfg.get("optimization_strategy") or "local"),
+        strategy_options=cfg.get("strategy_options"),
     )
