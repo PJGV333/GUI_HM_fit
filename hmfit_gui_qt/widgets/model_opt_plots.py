@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -214,6 +215,7 @@ class ModelOptPlotsWidget(QWidget):
     """
 
     model_defined = Signal(int, int)  # n_components, n_species
+    suggest_requested = Signal()      # "Suggest initial values" (handled by the technique tab)
 
     def __init__(self, parent: QWidget | None = None, *, enable_equation_editor: bool = False) -> None:
         super().__init__(parent)
@@ -316,9 +318,12 @@ class ModelOptPlotsWidget(QWidget):
         opt_layout = QVBoxLayout(opt_tab)
 
         opt_form = QFormLayout()
+        # Concentration solver: an implementation detail, kept under "Advanced options".
         self.combo_algorithm = QComboBox(opt_tab)
         self.combo_algorithm.addItems(["Newton-Raphson", "Levenberg-Marquardt"])
-        opt_form.addRow("Algorithm for C", self.combo_algorithm)
+        self.combo_algorithm.setToolTip(
+            "Solver of the mass balances. Newton-Raphson (default) and Levenberg-Marquardt share the same "
+            "core and give the same concentrations; the choice is kept for historical projects.")
 
         self.combo_model_settings = QComboBox(opt_tab)
         self.combo_model_settings.addItems(["Free", "Step by step", "Non-cooperative"])
@@ -344,12 +349,19 @@ class ModelOptPlotsWidget(QWidget):
 
         self.strategy_advanced = QGroupBox("Strategy settings", opt_tab)
         adv = QFormLayout(self.strategy_advanced)
+        self.combo_start_kind = QComboBox(self.strategy_advanced)
+        self.combo_start_kind.addItem("Guided + perturbations (validated)", "guided")
+        self.combo_start_kind.addItem("Sobol over the bounds", "sobol")
+        self.combo_start_kind.setToolTip(
+            "Guided: the equilibrium-scale suggestion and perturbations of +-1 log unit around it "
+            "(the validated configuration). Sobol: quasi-random starts over the bounds (random when a "
+            "bound is infinite). The user's start is always refined as well.")
+        adv.addRow("Starts", self.combo_start_kind)
         self.spin_strategy_starts = QSpinBox(self.strategy_advanced)
-        self.spin_strategy_starts.setRange(0, 500)
-        self.spin_strategy_starts.setSpecialValueText("2p + 2 (default)")
-        self.spin_strategy_starts.setToolTip("Additional Sobol starts (random when a bound is infinite), "
-                                             "besides the user's start and the guided start.")
-        adv.addRow("Additional starts", self.spin_strategy_starts)
+        self.spin_strategy_starts.setRange(2, 500)
+        self.spin_strategy_starts.setValue(5)
+        self.spin_strategy_starts.setToolTip("Number of starts besides the user's start (default 5).")
+        adv.addRow("Number of starts", self.spin_strategy_starts)
         self.edit_profile_step = QLineEdit("0.5", self.strategy_advanced)
         self.edit_profile_step.setToolTip("Grid step in log units; every sampled local minimum is refined.")
         adv.addRow("Profile step (log units)", self.edit_profile_step)
@@ -376,12 +388,33 @@ class ModelOptPlotsWidget(QWidget):
         self._multi_widget = multi_widget
         self._opt_form = opt_form
         opt_layout.addLayout(opt_form)
-        # The concentration solver is an implementation detail (Newton-Raphson); the row is
-        # shown only for a project that selected another solver.
-        self._opt_form.setRowVisible(self.combo_algorithm, False)
+
+        self.btn_advanced = QToolButton(opt_tab)
+        self.btn_advanced.setText("Advanced options")
+        self.btn_advanced.setCheckable(True)
+        self.btn_advanced.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.btn_advanced.setArrowType(Qt.ArrowType.RightArrow)
+        self.btn_advanced.setAutoRaise(True)
+        self.btn_advanced.toggled.connect(self._set_advanced_visible)
+        opt_layout.addWidget(self.btn_advanced)
+        self.advanced_group = QGroupBox(opt_tab)
+        adv_form = QFormLayout(self.advanced_group)
+        adv_form.addRow("Concentration solver", self.combo_algorithm)
+        opt_layout.addWidget(self.advanced_group)
+        self.advanced_group.setVisible(False)
         self._sync_strategy_ui()
 
-        opt_layout.addWidget(QLabel("Parameters (Initial Estimates)"), 0)
+        params_header = QHBoxLayout()
+        params_header.addWidget(QLabel("Parameters (Initial Estimates)"), 1)
+        self.btn_suggest = QPushButton("Suggest initial values", opt_tab)
+        self.btn_suggest.setToolTip(
+            "Compute a guided starting point from the model and the total concentrations (no fit is run). "
+            "The values are shown for review before they replace the table; fixed constants and bounds "
+            "are respected.")
+        self.btn_suggest.clicked.connect(self.suggest_requested.emit)
+        self.btn_suggest.setVisible(False)
+        params_header.addWidget(self.btn_suggest, 0)
+        opt_layout.addLayout(params_header)
 
         self.params_table = QTableWidget(opt_tab)
         self.params_table.setColumnCount(5)
@@ -1998,10 +2031,9 @@ class ModelOptPlotsWidget(QWidget):
             ix = self.combo_model_settings.findText(str(model_settings))
             if ix >= 0:
                 self.combo_model_settings.setCurrentIndex(ix)
-        if algorithm:
+        if algorithm and self.combo_algorithm.currentText() != "Newton-Raphson":
             # a project that chose a non-default concentration solver keeps it, visibly
-            self._opt_form.setRowVisible(self.combo_algorithm,
-                                         self.combo_algorithm.currentText() != "Newton-Raphson")
+            self.btn_advanced.setChecked(True)
         if optimizer:
             ix = self.combo_optimizer.findText(str(optimizer))
             if ix < 0 and str(optimizer).strip().lower() in LEGACY_OPTIMIZERS:
@@ -2065,18 +2097,30 @@ class ModelOptPlotsWidget(QWidget):
             if it is not None:
                 self._on_params_item_changed(it)
 
+    def _set_advanced_visible(self, visible: bool) -> None:
+        self.advanced_group.setVisible(bool(visible))
+        self.btn_advanced.setArrowType(Qt.ArrowType.DownArrow if visible else Qt.ArrowType.RightArrow)
+
+    def set_suggest_available(self, available: bool) -> None:
+        """Techniques with a validated guided start offer "Suggest initial values"."""
+        self.btn_suggest.setVisible(bool(available))
+
+    def set_suggest_busy(self, busy: bool) -> None:
+        self.btn_suggest.setEnabled(not busy)
+        self.btn_suggest.setText("Suggesting..." if busy else "Suggest initial values")
+
     # ---- Optimization strategy ----
     def _sync_strategy_ui(self) -> None:
         value = str(self.combo_strategy.currentData() or "local")
         self.strategy_advanced.setVisible(value != "local")
         form = self.strategy_advanced.layout()
+        form.setRowVisible(self.combo_start_kind, value == "multistart")
         form.setRowVisible(self.spin_strategy_starts, value == "multistart")
         form.setRowVisible(self.edit_profile_step, value == "profile")
         form.setRowVisible(self.spin_strategy_seed, value in ("multistart", "global", "auto"))
         notes = {
-            "multistart": "The user's start, the guided start (equilibrium-scale suggestion) and the "
-                          "additional starts are refined; the best feasible point is kept and distinct "
-                          "minima are reported.",
+            "multistart": "The user's start and the chosen starts are refined; the best feasible point "
+                          "is kept and distinct minima are reported.",
             "global": "Differential evolution over the bounds (all must be finite), then a local refinement.",
             "profile": "Exactly one free constant with finite bounds: the whole interval is scanned and "
                        "every sampled minimum refined. A finite scan is evidence, not a proof.",
@@ -2091,7 +2135,8 @@ class ModelOptPlotsWidget(QWidget):
     def get_strategy(self) -> tuple[str, dict]:
         value = str(self.combo_strategy.currentData() or "local")
         opts: dict[str, Any] = {}
-        if value == "multistart" and self.spin_strategy_starts.value() > 0:
+        if value == "multistart":
+            opts["start_kind"] = str(self.combo_start_kind.currentData() or "guided")
             opts["n_starts"] = int(self.spin_strategy_starts.value())
         if value == "profile":
             try:
@@ -2111,7 +2156,12 @@ class ModelOptPlotsWidget(QWidget):
             raise ValueError(f"Unknown optimization strategy {strategy!r}.")
         self.combo_strategy.setCurrentIndex(ix)
         options = dict(options or {})
-        self.spin_strategy_starts.setValue(int(options.get("n_starts") or 0))
+        kind = str(options.get("start_kind") or "guided").strip().lower()
+        kix = self.combo_start_kind.findData(kind)
+        if kix < 0:
+            raise ValueError(f"Unknown multi-start start kind {kind!r}.")
+        self.combo_start_kind.setCurrentIndex(kix)
+        self.spin_strategy_starts.setValue(int(options.get("n_starts") or 5))
         self.edit_profile_step.setText(str(options.get("profile_h", 0.5)))
         self.spin_strategy_seed.setValue(int(options.get("seed") or 0))
         self._sync_strategy_ui()
@@ -2255,7 +2305,7 @@ class ModelOptPlotsWidget(QWidget):
         self.combo_model_settings.setCurrentIndex(0)
         self.combo_optimizer.setCurrentIndex(0)
         self.set_strategy("local")
-        self._opt_form.setRowVisible(self.combo_algorithm, False)
+        self.btn_advanced.setChecked(False)
         self.params_table.setRowCount(0)
         self.chk_multistart.setChecked(False)
         self.edit_multistart.clear()

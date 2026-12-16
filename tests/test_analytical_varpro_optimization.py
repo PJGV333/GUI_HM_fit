@@ -300,7 +300,9 @@ def test_gui_strategy_controls_and_legacy_optimizer_compatibility():
         assert w.get_strategy() == ("local", {})                      # Auto is never the default
         assert w.strategy_advanced.isHidden()
         w.set_strategy("multistart", {"n_starts": 6, "seed": 11})
-        assert w.get_strategy() == ("multistart", {"n_starts": 6, "seed": 11})
+        assert w.get_strategy() == ("multistart", {"start_kind": "guided", "n_starts": 6, "seed": 11})
+        w.set_strategy("multistart", {"start_kind": "sobol", "n_starts": 6, "seed": 11})
+        assert w.get_strategy() == ("multistart", {"start_kind": "sobol", "n_starts": 6, "seed": 11})
         assert not w.strategy_advanced.isHidden() and w._multi_widget.isHidden()
         w.set_strategy("profile", {"profile_h": 0.25})
         assert w.get_strategy() == ("profile", {"profile_h": 0.25})
@@ -309,10 +311,10 @@ def test_gui_strategy_controls_and_legacy_optimizer_compatibility():
         # historical project with a legacy optimizer: kept and visible, not replaced
         w.set_optimization(optimizer="slsqp")
         assert w.combo_optimizer.currentText() == "slsqp"
-        # the concentration solver row appears only for a non-default project choice
-        assert not w._opt_form.isRowVisible(w.combo_algorithm)
+        # the concentration solver lives under "Advanced options", opened for a non-default project choice
+        assert w.advanced_group.isHidden() and not w.btn_advanced.isChecked()
         w.set_optimization(algorithm="Levenberg-Marquardt")
-        assert w._opt_form.isRowVisible(w.combo_algorithm)
+        assert not w.advanced_group.isHidden() and w.combo_algorithm.currentText() == "Levenberg-Marquardt"
         st = w.collect_state()
         assert st.algorithm == "Levenberg-Marquardt" and st.optimization_strategy == "profile"
         nmr = NMRTab()

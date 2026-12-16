@@ -68,6 +68,55 @@ def guided_parameters(M, totals, *, model_settings="Free", transform=None, n_par
     return lb
 
 
+SUGGESTION_PROCEDURE = (
+    "concentration-guided start (hmfit_core.optimization.search.guided_parameters): every overall "
+    "log10 beta is set so that the complex would reach the scale of the total concentrations, then "
+    "mapped to the parameterization (Free, Step by step, Non-cooperative, reaction transform); fixed "
+    "constants keep their values and the suggestion is clipped to the bounds. Deterministic: no "
+    "random numbers are used (seed: none).")
+
+
+def suggest_initial_values(M, totals, *, model_settings="Free", transform=None, n_params=None, bounds=None,
+                           fixed_mask=None, current=None):
+    """Suggested initial values for a fit; a suggestion only (never applied by itself).
+
+    Returns values, the unconstrained guided values, the indices kept fixed or clipped to a
+    bound, and the procedure text (recorded with the suggestion)."""
+    guided = np.asarray(guided_parameters(M, totals, model_settings=model_settings, transform=transform,
+                                          n_params=n_params), dtype=float).ravel()
+    n = guided.size if n_params is None else int(n_params)
+    if guided.size != n:
+        raise ValueError(f"the guided start has {guided.size} values, the fit expects {n}")
+    values = guided.copy()
+    cur = None if current is None else np.asarray(list(current) + [np.nan] * (n - len(current)), float)[:n]
+    fixed = np.zeros(n, bool) if fixed_mask is None else np.asarray(list(fixed_mask) + [False] * n, bool)[:n]
+    lo = np.full(n, -np.inf)
+    hi = np.full(n, np.inf)
+    for i, b in enumerate(list(bounds or [])[:n]):
+        if b is None:
+            continue
+        if isinstance(b, dict):
+            b = (b.get("min"), b.get("max"))
+        lo[i] = -np.inf if b[0] in (None, "") else float(b[0])
+        hi[i] = np.inf if b[1] in (None, "") else float(b[1])
+    kept, clipped = [], []
+    for i in range(n):
+        if fixed[i] or (np.isfinite(lo[i]) and lo[i] == hi[i]):
+            if cur is not None and np.isfinite(cur[i]):
+                values[i] = cur[i]
+            elif np.isfinite(lo[i]) and lo[i] == hi[i]:
+                values[i] = lo[i]
+            kept.append(i)
+            continue
+        v = min(max(values[i], lo[i]), hi[i])
+        if v != values[i]:
+            clipped.append(i)
+            values[i] = v
+    return {"values": values.tolist(), "guided": guided.tolist(), "kept_fixed": kept, "clipped_to_bounds": clipped,
+            "model_settings": str(model_settings or "Free"), "reaction_transform": transform is not None,
+            "procedure": SUGGESTION_PROCEDURE, "seed": None}
+
+
 # ---------------------------------------------------------------------------
 # search strategies (independent of the local optimizer)
 # ---------------------------------------------------------------------------

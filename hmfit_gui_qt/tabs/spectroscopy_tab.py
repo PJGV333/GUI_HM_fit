@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from hmfit_core.api import run_spectroscopy_fit
+from hmfit_core.api import run_spectroscopy_fit, suggest_spectroscopy_initial_values
 from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.plots.spectroscopy_registry import build_spectroscopy_registry
@@ -95,6 +95,7 @@ class SpectroscopyTab(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._worker: FitWorker | None = None
+        self._suggest_worker: FitWorker | None = None
         self._thread: QThread | None = None
         self._last_result: dict[str, Any] | None = None
         self._last_config: dict[str, Any] | None = None
@@ -351,6 +352,9 @@ class SpectroscopyTab(QWidget):
         # Sub-tabs: Model / Optimization / Plots
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
         self.model_opt_plots.model_defined.connect(self._on_model_defined)
+        self.model_opt_plots.set_suggest_available(True)
+        self.model_opt_plots.suggest_requested.connect(self._on_suggest_initial_values)
+        self._apply_new_project_defaults()
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
@@ -1222,6 +1226,95 @@ class SpectroscopyTab(QWidget):
         self._set_running(True)
         self._worker.start()
 
+    # ---- new projects, saved projects -------------------------------------------------
+    NEW_PROJECT_OPTIMIZER = "trf"
+
+    def _apply_new_project_defaults(self) -> None:
+        """Defaults of a new Spectroscopy project (TRF with the analytic Jacobian, local
+        refinement, Newton-Raphson). Saved projects keep their explicit settings."""
+        self.model_opt_plots.set_optimization(optimizer=self.NEW_PROJECT_OPTIMIZER)
+
+    @staticmethod
+    def _legacy_strategy_options(config: dict[str, Any]) -> dict[str, Any]:
+        """A saved multi-start without an explicit start kind used Sobol starts (2p + 2 by
+        default); keep that meaning instead of silently switching to the guided starts."""
+        opts = dict(config.get("strategy_options") or {})
+        if str(config.get("optimization_strategy") or "local").lower() == "multistart" and "start_kind" not in opts:
+            opts["start_kind"] = "sobol"
+            if not opts.get("n_starts"):
+                fixed = list(config.get("fixed_mask") or [])
+                n_free = sum(1 for i, _ in enumerate(config.get("initial_k") or []) if not (i < len(fixed) and fixed[i]))
+                opts["n_starts"] = max(2, 2 * n_free + 2)
+        return opts
+
+    # ---- Suggest initial values ---------------------------------------------------------
+    def _on_suggest_initial_values(self) -> None:
+        if self._suggest_worker is not None:
+            return
+        try:
+            cfg = self._collect_config()
+        except Exception as exc:
+            QMessageBox.warning(self, "Suggest initial values", str(exc))
+            return
+        if not cfg.get("file_path"):
+            QMessageBox.warning(self, "Suggest initial values", "Load the data first.")
+            return
+        self.model_opt_plots.set_suggest_busy(True)
+        worker = FitWorker(suggest_spectroscopy_initial_values, config=cfg, parent=self)
+        self._suggest_worker = worker
+        worker.result.connect(self._on_suggestion_result, Qt.ConnectionType.QueuedConnection)
+        worker.error.connect(self._on_suggestion_error, Qt.ConnectionType.QueuedConnection)
+        worker.finished.connect(self._on_suggestion_finished, Qt.ConnectionType.QueuedConnection)
+        worker.start()
+
+    def _on_suggestion_error(self, message: str) -> None:
+        QMessageBox.warning(self, "Suggest initial values", f"No suggestion: {message}")
+
+    def _on_suggestion_finished(self) -> None:
+        worker, self._suggest_worker = self._suggest_worker, None
+        self.model_opt_plots.set_suggest_busy(False)
+        if worker is not None:
+            worker.deleteLater()
+
+    def _suggestion_rows(self, result: dict[str, Any]) -> list[str]:
+        names = [self.model_opt_plots.params_table.item(r, 0).text()
+                 if self.model_opt_plots.params_table.item(r, 0) is not None else f"K{r + 1}"
+                 for r in range(self.model_opt_plots.params_table.rowCount())]
+        current, _, _ = self.model_opt_plots.get_optimization()
+        rows = []
+        for i, v in enumerate(result.get("values") or []):
+            name = names[i] if i < len(names) else f"K{i + 1}"
+            cur = current[i] if i < len(current) else float("nan")
+            note = (" (fixed: kept)" if i in result.get("kept_fixed", [])
+                    else " (clipped to a bound)" if i in result.get("clipped_to_bounds", []) else "")
+            rows.append(f"{name}: {cur:.4g} -> {float(v):.4g}{note}")
+        return rows
+
+    def _confirm_suggestion(self, result: dict[str, Any]) -> bool:
+        box = QMessageBox(self)
+        box.setWindowTitle("Suggest initial values")
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setText("Suggested initial values (no fit has been run):\n\n" + "\n".join(self._suggestion_rows(result))
+                    + "\n\nApply them to the parameter table? You can edit them afterwards.")
+        box.setDetailedText(str(result.get("procedure", "")))
+        apply_btn = box.addButton("Apply", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(QMessageBox.StandardButton.Cancel)
+        box.exec()
+        return box.clickedButton() is apply_btn
+
+    def _on_suggestion_result(self, result: object) -> None:
+        if not isinstance(result, dict):
+            return
+        rows = self._suggestion_rows(result)
+        self.log.info("Suggested initial values (guided start; seed: none, deterministic): " + "; ".join(rows))
+        self.log.info("Procedure: " + str(result.get("procedure", "")))
+        if not self._confirm_suggestion(result):
+            self.log.info("Suggestion not applied.")
+            return
+        current, bounds, fixed = self.model_opt_plots.get_optimization()
+        self.model_opt_plots.set_optimization(initial_k=list(result["values"]), bounds=bounds, fixed_mask=fixed)
+        self.log.info("Suggestion applied to the parameter table (the fit has not been started).")
+
     def _on_cancel_clicked(self) -> None:
         if self._worker is None:
             return
@@ -1471,7 +1564,7 @@ class SpectroscopyTab(QWidget):
             receptor_label=str(config.get("receptor_label") or ""),
             guest_label=str(config.get("guest_label") or ""),
             optimization_strategy=str(config.get("optimization_strategy") or "local"),
-            strategy_options=dict(config.get("strategy_options") or {}),
+            strategy_options=self._legacy_strategy_options(config),
         )
         self.model_opt_plots.apply_state(state)
         self.model_opt_plots.set_multi_start(
@@ -1551,6 +1644,7 @@ class SpectroscopyTab(QWidget):
 
         self._clear_conc_columns()
         self.model_opt_plots.reset()
+        self._apply_new_project_defaults()
 
         self.canvas_main.clear()
         self._reset_plot_state()

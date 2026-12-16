@@ -1920,6 +1920,10 @@ def _run_spectro_trf(*, solver, start_k, processed_bounds, **estimator):
     }
 
 
+#: starts of the default (guided) multi-start: the guided start and four perturbations
+DEFAULT_MULTISTART_STARTS = 5
+
+
 def _run_spectro_strategy(strategy, options, *, common_payload, solver, k_start, processed_bounds, fixed_mask,
                           c_t, modelo, model_settings, solver_param_transform, seed, consume):
     """Search strategy around the user's optimizer (hmfit_core.optimization.search).
@@ -1977,13 +1981,28 @@ def _run_spectro_strategy(strategy, options, *, common_payload, solver, k_start,
                            + str(onp.round(problem.guided, 4).tolist()))
     problem.log.append(f"strategy {strategy}, local optimizer {common_payload['optimizer']}, seed {seed_val}")
     if strategy == "multistart":
-        n = int(options.get("n_starts") or (2 * int(problem.free.sum()) + 2))
-        starts = S.sobol_starts(problem, n) if problem.finite_box else S.random_starts(problem, n)
-        kind = "Sobol" if problem.finite_box else "random (bounds not finite)"
-        labels = [f"{kind.split()[0].lower()}{j}" for j in range(len(starts))]
-        if problem.guided is not None:
-            starts, labels = [problem.guided] + list(starts), ["guided"] + labels
-        problem.log.append(f"multi-start: user start + {len(starts)} starts ({kind})")
+        start_kind = str(options.get("start_kind") or "guided").strip().lower()
+        if start_kind not in ("guided", "sobol"):
+            raise ValueError(f"Unknown multi-start start kind {start_kind!r} (guided or sobol).")
+        if start_kind == "guided" and problem.guided is None:
+            raise ValueError("Guided multi-start needs the guided start, which is not available for this "
+                             "model; choose start_kind='sobol' explicitly.")
+        if start_kind == "guided":
+            # validated configuration (docs/TRF_CONFIRMATORY_VALIDATION.md): the guided start and
+            # n - 1 perturbations of +-1 log unit around it, besides the user's start
+            n = int(options.get("n_starts") or DEFAULT_MULTISTART_STARTS)
+            starts = S.guided_perturbed_starts(problem, n)
+            labels = ["guided"] + [f"guided+{j}" for j in range(1, len(starts))]
+            problem.log.append(f"multi-start: user start + {len(starts)} guided starts (guided and "
+                               f"{len(starts) - 1} perturbations of +-1 log unit)")
+        else:
+            n = int(options.get("n_starts") or (2 * int(problem.free.sum()) + 2))
+            starts = S.sobol_starts(problem, n) if problem.finite_box else S.random_starts(problem, n)
+            kind = "Sobol" if problem.finite_box else "random (bounds not finite)"
+            labels = [f"{kind.split()[0].lower()}{j}" for j in range(len(starts))]
+            if problem.guided is not None:
+                starts, labels = [problem.guided] + list(starts), ["guided"] + labels
+            problem.log.append(f"multi-start: user start + {len(starts)} starts ({kind})")
         result = S.run_multistart(problem, starts, labels)
     elif strategy == "global":
         result = S.run_global(problem)
