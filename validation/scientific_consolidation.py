@@ -656,8 +656,64 @@ OPT_CONFIG = dict(regimes=OPT_REGIMES, per_regime=OPT_PER_REGIME, trunc_nfev=TRU
                             "(or exact fit); 2nd order >= -1e-4 s2; escape along descent; Powell polish",
                   amendment="docs/LOCAL_OPTIMALITY_CALIBRATION.md section 1.6",
                   protocol="docs/LOCAL_OPTIMALITY_CALIBRATION.md section 1")
+BALL_RADIUS = 0.1            # log10 units: the neighbourhood of a local minimum (amendment 2, section 1.7)
+
+
+def _stored_points(set_name):
+    out = {}
+    with open(RAW / f"{set_name}.jsonl") as fh:
+        for line in fh:
+            if line.strip():
+                row = json.loads(line)
+                out[row["key"]] = row
+    return out
+
+
+@task
+def t_optball(t):
+    """Amendment 2: local reference within the ball |theta - x|_inf <= BALL_RADIUS (inside the box)
+    for the points whose first reference ended farther than BALL_RADIUS from the point."""
+    src = t["set"]
+    row = _stored_points(src)[f"{src}/{t['regime']}/{t['i']}"]
+    case, _ = opt_case(t["regime"], OPT_SETS[src], t["i"])
+    lo, hi = V.box_arrays(case["box"])
+    out = []
+    for k, p in enumerate(row["points"]):
+        if "error" in p or "theta_loc" not in p:
+            continue
+        x = np.asarray(p["theta"], float)
+        if np.max(np.abs(x - np.asarray(p["theta_loc"], float))) <= BALL_RADIUS:
+            continue
+        blo, bhi = np.maximum(lo, x - BALL_RADIUS), np.minimum(hi, x + BALL_RADIUS)
+        bcase = dict(case, box=[(float(a), float(b)) for a, b in zip(blo, bhi)])
+        try:
+            ref = _refine(bcase, x)
+        except Exception as exc:
+            out.append(dict(index=k, kind=p["kind"], error=f"{type(exc).__name__}: {exc}"))
+            continue
+        xb = np.asarray(ref["theta_loc"], float)
+        free = ~case["fixed"]
+        on_ball_edge = bool(np.any(free & (((np.abs(xb - blo) <= 1e-6) & (blo > lo + 1e-9))
+                                           | ((np.abs(xb - bhi) <= 1e-6) & (bhi < hi - 1e-9)))))
+        ref.update(index=k, kind=p["kind"], on_ball_edge=on_ball_edge)
+        out.append(ref)
+    return dict(points=out, dof=row["dof"])
+
+
 PHASES["optcal"] = (lambda: _opt_tasks("optcal"), OPT_CONFIG)
 PHASES["optconf"] = (lambda: _opt_tasks("optconf"), OPT_CONFIG)
+
+
+def _ball_tasks(set_name):
+    return [dict(fn="t_optball", key=f"{set_name}ball/{reg}/{i}", set=set_name, regime=reg, i=i,
+                 weight=5 if reg.startswith(("R04", "R10")) else 1)
+            for reg in OPT_REGIMES for i in range(OPT_PER_REGIME)]
+
+
+BALL_CONFIG = dict(radius=BALL_RADIUS, amendment="docs/LOCAL_OPTIMALITY_CALIBRATION.md section 1.7",
+                   reference="as OPT_CONFIG, restricted to box & (x +- radius)")
+PHASES["optcalball"] = (lambda: _ball_tasks("optcal"), dict(BALL_CONFIG, source="optcal"))
+PHASES["optconfball"] = (lambda: _ball_tasks("optconf"), dict(BALL_CONFIG, source="optconf"))
 
 
 # ---------------------------------------------------------------------------

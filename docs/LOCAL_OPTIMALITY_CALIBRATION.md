@@ -175,3 +175,45 @@ of the calibration): with the absolute soft penalty and a negative true
 spectrum, the weighted Newton inner solve does not converge at 3 of 4 uniform
 starts in the wide box (`WeightedLinearSolveError`); those starts are recorded
 as errors.
+
+### 1.7 Amendment 2 — after the calibration set, before the confirmation set was analysed
+
+Registered after analysing the calibration set (`optcal`) and **before any
+analysis of the confirmation set** (`optconf`, whose rows were being generated
+by the same unchanged code; nothing in this amendment changes how points are
+generated, only how they are labelled).
+
+**What the calibration set showed.** Under the registered rule (§1.5) no τ
+satisfies the criteria for either variant (tables in §2). The persistent false
+positives — points that pass even at τ = 10⁻⁶ — are not failures of the test:
+76 of 76 were inspected. 71 are points with two constants on the lower bound
+of the box (the species vanish, θ = [−1, −1, 8.47] or [0, 0, 8.47] in the M4
+models), with outward gradients for the held constants and a stationary free
+constant. These are genuine **constrained local minima**; the reference search
+itself had returned them as "suboptimal minimum 1". The reference labelled
+them "not converged" because its second-order check steps a predicted
+Δχ² = 0.01 along each principal direction, which along a direction of almost
+zero sensitivity is a step of several log units: the reference left the
+neighbourhood and descended into another minimum 5 log units away. That is a
+defect of the reference (a non-local move), the same class as the
+"genuine suboptimal minimum" the protocol already excludes from the failures.
+
+**Amended label.** For every point whose first reference x_loc lies farther
+than r = 0.1 (log10 units, a factor 1.26 in K) from the point in the max norm,
+the reference is recomputed with the same procedure restricted to the box
+∩ {|θ − x|∞ ≤ r} (`t_optball`, phases `optcalball` and `optconfball`). The
+point's label is then taken from this local reference x_b:
+
+* x_b not on the ball boundary (inside the original box): label from
+  Δχ²_b = (RSS(x) − RSS(x_b)) / (RSS(x_b)/dof) with the §1.3 thresholds
+  (noise-free: max|θ − θ_b|, §1.3 thresholds);
+* x_b on the ball boundary (descent continues beyond r): **not converged** if
+  Δχ²_b > 10⁻² (noise-free: |θ − θ_b| > 10⁻⁴), **grey** otherwise;
+* the ball reference not accepted (first/second order): unresolved.
+
+Points whose first reference ends within r keep their §1.3 label. The decision
+rules of §1.5 and §1.6 are unchanged and are applied to the amended labels of
+both sets; because the amendment was designed on the calibration set, the
+**confirmation set is the deciding evidence** and the calibration-set results
+under the amended labels are reported as exploratory. The results under the
+original labels are reported as well.
