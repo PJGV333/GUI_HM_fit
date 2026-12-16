@@ -171,3 +171,58 @@ combination, round-off residual, v1 upgrade).
 The practical threshold `WEAK_SE_LOG10 = 1` and the condition threshold are
 reporting thresholds; §3 (`PRACTICAL_IDENTIFIABILITY_C15.md`) tests whether the
 linearized SE is adequate for them.
+
+## 2. Local-optimality tolerance (summary of `LOCAL_OPTIMALITY_CALIBRATION.md`)
+
+**Protocol and campaign.**
+
+* The protocol was registered (ab6a501) before any data were generated.
+* Two amendments were registered before the data they affect were analysed:
+  * §1.6, from the pilot;
+  * §1.7, from the calibration set, before the confirmation set.
+* 12 regimes × 60 data sets for each of the calibration and confirmation sets, about
+  20 650 labelled points per set.
+* Every point carries an independent reference: step-selected 5-point finite
+  differences, multi-round refinement, a second-order check, and (amendment 2) a local
+  ball reference.
+
+**Decision (§2.3 of that document).**
+
+* `GN_DCHI2_TOL` stays **10⁻³**: the registered rule selects no other value.
+  * FP: 0.08 % on the calibration set, 0 % on the confirmation set.
+  * FN: 1.0 % and 1.25 %.
+* The heuristic active-bound treatment stays. The bounded Gauss–Newton variant has
+  3× fewer FNs but one more FP, so it does not meet the registered replacement rule; it is
+  recommended to the owner.
+* The exact-fit threshold changes from 10³ ε to **10⁹ ε**, selected on both sets. Before
+  the change, 85 % of converged noise-free fits failed the test.
+
+**Limitation.** In weakly identifiable problems, the linear GN prediction can flag a
+genuine minimum as not stationary: 38 % of the R04 minima fail. The identifiability
+assessment flags these results anyway.
+
+## 5. Production configuration and GUI (approved decisions; e1d2bbe)
+
+| decision | implementation |
+|---|---|
+| TRF default for new Spectroscopy projects | `SpectroscopyTab._apply_new_project_defaults` (construction and *Reset*); NMR unchanged (Powell) |
+| saved projects keep explicit settings | `load_config` applies the saved optimizer; a missing key still means Powell (`ModelOptPlotsState` default); a saved multi-start without `start_kind` keeps its Sobol 2p + 2 meaning (`_legacy_strategy_options`) |
+| Local default, Auto experimental | unchanged |
+| Multi-start: 5 starts | `start_kind="guided"` (default): user start + guided + 4 perturbations of ±1 log unit, the validated configuration; `start_kind="sobol"` explicit; unknown kinds are an error |
+| CG/BFGS/SLSQP/basinhopping hidden for new projects, kept for old ones | unchanged (legacy items appear only when a project uses them) |
+| NR default; solver selector in advanced options | *Advanced options* group (collapsed), opened automatically for a Levenberg–Marquardt project |
+| own LM only in `validation/` | unchanged (`explicit_lm` rejected by the processors) |
+| **Suggest initial values** | `hmfit_core.optimization.search.suggest_initial_values` and `hmfit_core.api.suggest_spectroscopy_initial_values` (reads the totals as the fit does, dummy guest, parameterization, reaction transform, fixed values, bounds); runs in a `FitWorker` thread; dialog with old → new values and the procedure; *Apply* writes the table; never starts a fit or touches results; logged, deterministic (no seed) |
+
+Tests: `tests/test_suggest_initial_values.py`, which checks:
+
+* the suggestion equals the fit's guided start;
+* fixed constants and bounds are respected;
+* Step by step, Non-cooperative and transforms are respected;
+* it runs off the main thread, and a declined suggestion leaves the table unchanged;
+* no fit is started;
+* the legacy multi-start meaning is kept;
+* *Reset* restores TRF.
+
+`tests/test_analytical_varpro_optimization.py` was updated for the advanced-options group
+and `start_kind`.
