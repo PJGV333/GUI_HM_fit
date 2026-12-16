@@ -131,3 +131,38 @@ SD.
 * The original C20 result (52/200) stays in the historical record with the explanation
   above. `TRF_CONFIRMATORY_VALIDATION.md` already attributed it to the criterion; this
   campaign measures it.
+
+## 6. Definitive campaign and independent confirmation
+
+Run from a clean worktree of the validated SHA `4d1e726d3b44295e698276b7c3b956c26a537509`
+(`REPRODUCIBILITY_PROTOCOL.md`).
+
+**Reproduction (seed base 7 232 616).** Every number of §3 is reproduced to the last
+binary digit, apart from summation order: relative differences ≤ 10⁻¹⁵. The definitive run
+adds the floored IRLS variant announced in §4.4.
+
+| noise | floored IRLS (σ̂ ≥ 0.1 median) | SE/SD | cov 95 | RMSE |
+|---|---|---|---|---|
+| low | 0 failures, 0 divergences | 1.09/1.07 | 0.97/0.97 | 0.0065/0.0075 |
+| moderate | identical to unfloored IRLS (the floor never binds) | 0.96/0.94 | 0.94/0.94 | 0.018/0.020 |
+
+The unfloored model diverges in 21 of 500 low-noise data sets (SE > 10 × the OLS SE). The
+floor removes every divergence and keeps the WLS precision.
+
+**Independent confirmation (new seed base 7 252 618, 2 × 500 new data sets).**
+
+| method | low: SE/SD | low: cov 95 | moderate: SE/SD | moderate: cov 95 |
+|---|---|---|---|---|
+| OLS, production SE | 0.97/1.00 | 0.93/0.95 | 0.97/0.96 | 0.94/0.94 |
+| OLS HC1 | 1.03/1.07 | 0.96/0.96 | 1.06/1.04 | 0.96/0.96 |
+| OLS HC3 | 1.15/1.20 | 0.98/0.98 | 1.16/1.15 | 0.98/0.97 |
+| WLS true variances (production s²) | 0.97/0.96 | 0.94/0.95 | 0.99/0.98 | 0.96/0.94 |
+| IRLS unfloored | diverged in 13/500 | 0.94/0.93 | 1.00/0.98 | 0.95/0.95 |
+| IRLS floored | 0.98/0.99 | 0.95/0.94 | 1.00/0.98 | 0.95/0.95 |
+| wild bootstrap (0 failed refits) | 0.95/0.99 | 0.94/0.94 | 0.97/0.96 | 0.94/0.94 |
+
+* **Truth recovery** with the nominal SE_pred: 7/500 (low) and 265/500 (moderate).
+* With the true-Ω SE_pred: 499/500 at both noise levels.
+* The WLS precision gain is again 2.9× (low) and 1.5× (moderate).
+
+Every finding of §4 is confirmed on new data, and the decision of §5 stands.

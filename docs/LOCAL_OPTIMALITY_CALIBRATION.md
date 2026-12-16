@@ -310,3 +310,50 @@ This is recorded as a limitation.
 
   These are the original-label pass counts. The failures are mostly genuinely
   unconverged derivative-free fits and R04 minima.
+
+## 3. Definitive campaign and independent confirmation
+
+Definitive run from a clean worktree of the validated SHA
+`4d1e726d3b44295e698276b7c3b956c26a537509`. The protocol is in
+`REPRODUCIBILITY_PROTOCOL.md`; the results are in
+`validation/results/scientific_consolidation/`.
+
+### 3.1 Reproduction (seed base 7 232 616)
+
+The calibration and confirmation sets were regenerated, and their ball references
+recomputed, from the validated code. The analysis tables (`tables/reproduction_optcal.json`,
+`tables/reproduction_optconf.json`) are **identical value for value** to the development
+tables of §2: 2489 of 2489 entries each, timings excluded. The decision rule therefore
+gives the same decision: τ = 10⁻³, heuristic variant, c = 10⁹.
+
+### 3.2 Independent confirmation (new seed base 7 252 618)
+
+A third set, never seen before: 12 regimes × 60 data sets, 20 669 points, with the
+labels and ball references computed exactly as for the confirmation set.
+
+| set | variant | τ | FP / not converged | FN / converged | suboptimal minima passing |
+|---|---|---|---|---|---|
+| independent, original labels | heuristic | 10⁻³ | 50/7972 = 0.63 % [0.48, 0.83] | 0.99 % | 113/180 |
+| independent, amended labels | heuristic (production) | 10⁻² | 140/7566 = 1.85 % | 1.15 % | 150/238 |
+| independent, amended labels | heuristic | **10⁻³** | **0/7566 = 0.00 %** [0.00, 0.05] | **1.27 %** | 147/238 = 62 % |
+| independent, amended labels | heuristic | 10⁻⁴ | 0/7566 | 20.0 % | 144/238 |
+| independent, amended labels | bounded | 10⁻³ | 2/7566 = 0.03 % [0.01, 0.10] | 0.25 % | 201/238 = 84 % |
+
+* **Round-off factor.**
+  * c = 10⁹: noise-free FN 0 % and FP 0 % (1087 converged, 455 not converged).
+  * c = 10³ would reject 87 % of the converged noise-free fits.
+* **Where the failures sit (heuristic, τ = 10⁻³).**
+  * R04: FN 63/368;
+  * R03: 42/885;
+  * R11: 24/936;
+  * every other regime ≤ 5.
+* **Production pass rates (original labels).**
+  * TRF: 1267/1382 = 91.7 %;
+  * Powell: 555/712 = 77.9 %;
+  * Nelder–Mead: 575/696 = 82.6 %.
+
+**Conclusion.** The new data reproduce every decision. τ = 10⁻³ meets criterion 1 with
+FP 0 %, criterion 2 still fails at every τ, and c = 10⁹ is again the smallest admissible
+round-off factor. The bounded variant again has fewer FNs (0.25 % against 1.27 %) and
+slightly more FPs (2 against 0), which confirms the recommendation in §2.3 without
+changing the production rule.

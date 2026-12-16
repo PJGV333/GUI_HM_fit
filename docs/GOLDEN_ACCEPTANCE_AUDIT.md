@@ -41,6 +41,19 @@ by step. The results are stored in `validation/results/scientific_consolidation/
 | seed 3 | main | 3.0527 | 8.611e-4 | 2.6897 | 2.692e-4 | 1.292e-3 | 0.313 | −1.0e-3 | −0.79 | pass |
 | seed 3 | 2a5a84b / 8d7edcd | 3.2311 | 4.901e-3 | 2.6897 | 0.1521 | 7.351e-3 | 31.04 | +0.1448 | +19.7 | **fail** |
 
+**Definitive campaign.** The audit was rerun from three fresh worktrees (`golden/main.json`,
+`golden/pre_fixes.json`, `golden/validated.json` in
+`validation/results/scientific_consolidation/`):
+
+* `origin/main` 5077e2e;
+* 2a5a84b;
+* the validated SHA 4d1e726.
+
+Every k, RMS and ratio in the table is reproduced to the printed digits, and none of the
+trees has tracked changes. CI run 49706137882 (4d1e726) fails the `scientific acceptance`
+job on exactly these three cases, with the same ratios (0.1523 vs 1.5 × 0.004918, and so
+on); every other job passes.
+
 How the trees compare:
 
 * The branch before the consolidation fixes (2a5a84b) and the consolidated branch give

@@ -6,7 +6,7 @@ How the results of the scientific consolidation are produced and how to reproduc
 
 * **Validated code is committed first.**
   * The definitive campaign runs on one commit, the *validated SHA*, recorded in full in
-    `validation/results/scientific_consolidation/definitive/execution_manifest.json`.
+    `validation/results/scientific_consolidation/execution_manifest.json`.
   * It runs from a clean `git worktree` of that commit.
 * **Results never live in the executed tree.**
   * Every harness writes to a directory given by an environment variable:
@@ -87,10 +87,13 @@ Steps, in order. The campaign is resumable: completed steps are skipped.
    * the slow tests (`-m slow`);
    * the scientific-acceptance tests (`-m scientific_acceptance`). Their 3 known failures
      are expected; see `GOLDEN_ACCEPTANCE_AUDIT.md`.
+
+   Since 1535e23 a test step passes only if its JUnit file shows 0 errors and no failure
+   outside the 3 documented golden cases; the return code alone is not enough.
 2. Analytical VarPro / TRF campaign, original seeds:
    * Jacobian validation;
-   * M7a LM diagnosis;
    * reference model;
+   * M7a LM diagnosis (it reads the starts written by the reference model);
    * TRF hyperparameters;
    * production engine: TRF vs Powell, analytic vs finite-difference Jacobian;
    * Local / Multi-start / Auto strategies;
@@ -138,3 +141,85 @@ Steps, in order. The campaign is resumable: completed steps are skipped.
   bitwise equalities.
 * **Timings depend on the machine and its load.** The performance phase runs alone and
   is reported as medians with the environment.
+
+## 5. Execution record of the definitive campaign
+
+**Validated SHA:** `4d1e726d3b44295e698276b7c3b956c26a537509`.
+
+* **Worktree:** `git worktree add --detach /mnt/HDD_4TB/hmfit_validated_4d1e726 4d1e726`.
+* **Output:** `/mnt/HDD_4TB/hmfit_definitive_4d1e726`, outside the tree.
+* **Run:** 2026-12-16 02:59 → 07:03 UTC (4.1 h of steps), 30 workers, Python 3.14.10,
+  NumPy 2.4.2, SciPy 1.17.1 (scipy-openblas), AMD Ryzen 9 7950X (32 logical CPUs).
+* **Tree check at the end:** `git status` empty; SHA-256 of all 1206 tracked files identical
+  to the start (`tree_unchanged` in `execution_manifest.json`).
+
+### 5.1 Incidents and how they were handled
+
+The first pass exposed three defects in the **driver** (`validation/definitive_campaign.py`).
+None is in the code under test.
+
+| # | defect | effect in the first pass | handling |
+|---|---|---|---|
+| 1 | `--basetemp=<out>/pytest_tmp/<x>`: pytest creates the base temp but not its parent | every test using `tmp_path` errored: 325 in the default selection, 220 GUI, 5 slow, 3 acceptance | the parent directory was created and the four test steps were rerun with the same commands on the same worktree |
+| 2 | `av_m7a` was ordered before `av_refmodel`, whose starts it reads | `KeyError`, step failed; `av_report` failed as a consequence | rerun after `av_refmodel` |
+| 3 | test steps were judged by return code only; acceptance accepts rc 1 | the acceptance step was marked *done* although its 3 golden tests had **errored** (not run) | entry moved to `superseded_steps` in `state.json` with the reason; step rerun |
+
+All the other steps were unaffected: the campaigns do not use `tmp_path`.
+
+* **Driver fix.** 1535e23, committed after the validated SHA: create the parent, order
+  `m7a` after `refmodel`, judge test steps by JUnit. The reruns used the driver of the
+  validated SHA itself, so no code other than the validated commit was executed.
+* **Interventions.** The manual interventions (directory creation, the reset of the
+  acceptance entry, the reordering of the slow tests to the end) are recorded under
+  `manual_interventions` in `state.json`.
+* **Logs.** The logs of the first pass are kept: `driver.log`, and `driver_rerun*.log` for
+  the reruns.
+
+### 5.2 Reproduction against the development results
+
+| campaign | comparison | result |
+|---|---|---|
+| local-optimality calibration and confirmation (labels, both variants, all τ, c) | table entries | **identical** (2489/2489 each) |
+| C15 profiles; C15 design | table entries | **identical** (117/117; 1362/1362) |
+| bootstrap (240 data sets × 3 refits) | table entries | **identical** (389/389) |
+| C20 | table entries | identical up to summation order (≤ 10⁻¹⁵ relative); the floored IRLS variant is new |
+| analytical VarPro: Jacobian validation, reference model, strategies, confirmatory 4000 + 80, M7a diagnosis | summary sections | **identical** |
+| analytical VarPro: production engine and TRF hyperparameters | summary sections | **differ, only in M7a**: e.g. TRF-analytic random 455 → 458 of 480; LM-hist random 411 → 419 |
+| performance | medians | ratios within 3 % (one cell 15 %) |
+| golden audit (main, 2a5a84b, validated) | k, RMS, ratio | **identical** |
+| test suites | counts | default 1117 passed, 3 skipped, 21 xfailed; GUI offscreen 481 passed; acceptance: exactly the 3 documented failures |
+
+**Why production and hparams differ.** §0.3 of `SCIENTIFIC_VALIDATION_CONSOLIDATION.md`
+predicted it: the committed rows were produced by a pre-commit working tree. The definitive
+values are deterministic, and the cause was checked:
+
+* one M7a task was recomputed twice on clean aa1ba62 and twice on 4d1e726, and all four
+  agree bit for bit with the definitive row;
+* the committed row is not reproducible from any commit.
+
+On M7a, a protonation model with a constant driven to its bound, the historical LM path
+amplifies last-digit differences (traces agree to 10⁻¹⁴ up to iteration 7, then separate).
+The definitive rows replace the committed ones as the reference; the conclusions do not
+change.
+
+### 5.3 Privacy of the committed environment
+
+`environment.txt` in the results directory is a redacted copy
+(`consolidation_report.redact_environment`): the host name and the names of the other
+processes running at start are removed, and their CPU and memory shares are kept. The
+unredacted file remains in the campaign directory.
+
+### 5.4 Pre-existing defect found by the slow tests
+
+`tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[1]` and `[2]` fail in
+seconds with `ValueError: NMR coverage is unavailable for nmr-11-8-iid1-rec: explicit unit
+weights required`.
+
+* Same failure at 2a5a84b. Neither file changed since then.
+* Absent on `main`, where the test does not exist.
+* The coverage campaign (an earlier stabilization phase, commit 23633ff) made NMR coverage
+  require explicit unit weights, but the tier 1–2 grid cells were never given them.
+
+This is a defect of the validation harness of that campaign, not of HM Fit. It is reported
+for the owner; the test is not changed here. Tiers 3, 4 and 9 run for hours; their result
+is in §5.5.

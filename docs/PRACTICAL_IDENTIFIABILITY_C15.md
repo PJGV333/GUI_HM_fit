@@ -16,7 +16,8 @@ C15 model and constants are unchanged throughout:
 
 Tables: `validation/consolidation_analysis.py c15profiles|c15design`. The profile
 likelihoods live in `validation/` only; they are not a GUI feature. Numbers below are from
-the development run (0bae946); the definitive campaign reproduces them.
+the development run (0bae946). The definitive campaign at the validated SHA reproduces
+them exactly (§6).
 
 ## 1. Correction of the earlier summary
 
@@ -162,3 +163,28 @@ design (insufficient guest range), not an engine defect. HM Fit's part is:
   * 100 % recovery with a single start.
 * With 3 equivalents and 15 points, the SE is 7–8× smaller than in the original design.
 * Adding points without extending the guest range does not help.
+
+## 6. Definitive campaign
+
+The definitive campaign ran both C15 campaigns, `c15profiles` (200 data sets) and
+`c15design` (4000 fits), from a clean worktree of the validated SHA
+`4d1e726d3b44295e698276b7c3b956c26a537509`. Their tables are **identical value for value**
+to the development tables:
+
+* `c15profiles`: 117 of 117 entries;
+* `c15design`: 1362 of 1362 entries.
+
+The computation is deterministic: integer seed words, one BLAS thread. So the numbers above
+are the definitive ones.
+
+These campaigns had no independent confirmation with a new seed base. C15's diagnosis
+rests on a deterministic property of the design (condition number, correlation) and on
+rates measured over 200 and 4000 fits; the independent confirmatory campaign and the
+independent bootstrap (`SCIENTIFIC_VALIDATION_CONSOLIDATION.md` §8) include C15 on new
+data and show the same weak identifiability:
+
+* TRF with 5 guided starts again has most of its failures in C15 (17 of 17);
+* the conditional bootstrap ends in worse minima in C15 only.
+
+Figures: `validation/results/scientific_consolidation/figures/c15_profiles.png`,
+`c15_design_single_recovered.png`, `c15_design_profiles_closed.png`.

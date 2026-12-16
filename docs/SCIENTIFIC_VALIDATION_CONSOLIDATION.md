@@ -354,3 +354,51 @@ branch, and pass on `main`. Bisection found two earlier corrections that expose 
 They are true negatives: α_smooth = 0.02 is about 2.5×10⁴ times the curvature of the data
 at molar concentrations. References and tests are unchanged. A re-specification of the
 advanced test configuration is proposed for approval; with α = 0 all three cases pass.
+
+## 8. Definitive validation
+
+**Validated SHA: `4d1e726d3b44295e698276b7c3b956c26a537509`.**
+
+* **How it ran.** From a clean worktree, with the results outside the tree.
+  * Steps: 2026-12-16 02:59–07:03 UTC, plus reruns of the driver-affected steps.
+  * At the end the tree is byte-identical to the commit: 1206 tracked files, SHA-256
+    checked.
+  * Protocol, incidents and their handling: `REPRODUCIBILITY_PROTOCOL.md` §5.
+* **Deliverables.** In `validation/results/scientific_consolidation/`:
+  * `summary.json`, `execution_manifest.json`, `tracked_sha256.json`, `environment.txt`;
+  * `scientific_consolidation.xlsx` (16 sheets);
+  * `raw/` (gzip JSONL with manifests), `tables/`, `golden/`, `figures/`, `logs/`.
+
+### 8.1 What the definitive run establishes
+
+| phase | reproduction (original seeds) | independent confirmation (new seeds) |
+|---|---|---|
+| tests | default 1117 passed / 3 skipped / 21 xfailed / 0 failed; GUI offscreen 481 passed; acceptance: only the 3 documented golden cases; slow: §8.3 | – |
+| Jacobian validation | identical | – |
+| TRF and analytic Jacobian (confirmatory 4000 + 80) | identical | every method within its Wilson interval; e.g. TRF 5 guided 99.78 % → 99.58 %, TRF guided 98.22 % → 98.00 %, Powell guided 95.55 % → 95.60 %, Powell manual 71.8 % → 72.0 % |
+| performance | ratios within 3 % (analytic Jacobian 3–47× faster than finite differences; Powell/TRF time 4–73×) | – |
+| local-optimality tolerance | identical tables; τ = 10⁻³, heuristic, c = 10⁹ | FP 0/7566, FN 1.27 %; bounded FP 2, FN 0.25 %; same decisions |
+| C15 | identical tables | the confirmatory and bootstrap campaigns again isolate C15 as the only weakly identified case |
+| C20 | identical (≤ 10⁻¹⁵); floored IRLS added: 0 divergences | OLS SE/SD 0.96–1.00, cov 95 0.93–0.95; unfloored IRLS diverges in 13/500 |
+| bootstrap | identical tables | C15 moderate, TRF conditional: 2.90 % discards (1.55 % before), side-concentrated in 6/8 testable sets; worse minima than the full search 13–28 % (TRF), 85–96 % (Powell); full search 0 discards |
+| golden | identical in all three trees | – |
+
+### 8.2 Differences found
+
+1. **Analytical VarPro `production` and `hparams`.**
+   * The definitive rows differ from the committed ones in M7a only.
+   * The committed rows came from a pre-commit working tree (§0.3) and cannot be
+     reproduced from any commit; the definitive rows are deterministic.
+   * The counts change by 2–12 of 160–480; no conclusion changes.
+2. **Independent bootstrap.** TRF-conditional discards in C15 at moderate noise rise from
+   1.55 % to 2.90 %.
+   * The effect on the spread stays negligible: SD(valid)/SD(all) = 1.00.
+   * The sign test flags one-sided failures in 6 of the 8 sets with enough failures. This
+     strengthens the §6 recommendation: TRF refits with a larger evaluation budget, or the
+     full-search option for weakly identified fits.
+
+### 8.3 Slow tests
+
+See `REPRODUCIBILITY_PROTOCOL.md` §5.4–§5.5. Tiers 1 and 2 of the coverage campaign fail on
+a pre-existing harness inconsistency (NMR cells without explicit unit weights; identical at
+2a5a84b, absent on `main`).
