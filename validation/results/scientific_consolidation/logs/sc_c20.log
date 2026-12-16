@@ -1,0 +1,23 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c20 --workers 30
+[c20] run 4243a07437ca3309d3e5: 1000 tasks, 0 done, 1000 to run
+[c20] 50/1000 (20 s, 0 task errors)
+[c20] 100/1000 (36 s, 0 task errors)
+[c20] 150/1000 (49 s, 0 task errors)
+[c20] 200/1000 (65 s, 0 task errors)
+[c20] 250/1000 (79 s, 0 task errors)
+[c20] 300/1000 (94 s, 0 task errors)
+[c20] 350/1000 (108 s, 0 task errors)
+[c20] 400/1000 (124 s, 0 task errors)
+[c20] 450/1000 (138 s, 0 task errors)
+[c20] 500/1000 (153 s, 0 task errors)
+[c20] 550/1000 (169 s, 0 task errors)
+[c20] 600/1000 (185 s, 0 task errors)
+[c20] 650/1000 (200 s, 0 task errors)
+[c20] 700/1000 (216 s, 0 task errors)
+[c20] 750/1000 (230 s, 0 task errors)
+[c20] 800/1000 (247 s, 0 task errors)
+[c20] 850/1000 (261 s, 0 task errors)
+[c20] 900/1000 (277 s, 0 task errors)
+[c20] 950/1000 (293 s, 0 task errors)
+[c20] 1000/1000 (305 s, 0 task errors)

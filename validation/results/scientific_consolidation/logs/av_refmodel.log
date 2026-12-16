@@ -1,0 +1,25 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro refmodel --workers 30
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+[refmodel] 480 tasks, 0 done, 480 to run
+[refmodel] 24/480 (6 s)
+[refmodel] 48/480 (10 s)
+[refmodel] 72/480 (12 s)
+[refmodel] 96/480 (15 s)
+[refmodel] 120/480 (17 s)
+[refmodel] 144/480 (18 s)
+[refmodel] 168/480 (20 s)
+[refmodel] 192/480 (21 s)
+[refmodel] 216/480 (22 s)
+[refmodel] 240/480 (23 s)
+[refmodel] 264/480 (24 s)
+[refmodel] 288/480 (25 s)
+[refmodel] 312/480 (26 s)
+[refmodel] 336/480 (27 s)
+[refmodel] 360/480 (28 s)
+[refmodel] 384/480 (29 s)
+[refmodel] 408/480 (30 s)
+[refmodel] 432/480 (31 s)
+[refmodel] 456/480 (32 s)
+[refmodel] 480/480 (33 s)

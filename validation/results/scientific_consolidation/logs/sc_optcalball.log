@@ -1,0 +1,23 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optcalball --workers 30
+[optcalball] run 105a04cf2762d14a0730: 720 tasks, 0 done, 720 to run
+[optcalball] 36/720 (24 s, 0 task errors)
+[optcalball] 72/720 (37 s, 0 task errors)
+[optcalball] 108/720 (48 s, 0 task errors)
+[optcalball] 144/720 (55 s, 0 task errors)
+[optcalball] 180/720 (60 s, 0 task errors)
+[optcalball] 216/720 (64 s, 0 task errors)
+[optcalball] 252/720 (68 s, 0 task errors)
+[optcalball] 288/720 (73 s, 0 task errors)
+[optcalball] 324/720 (77 s, 0 task errors)
+[optcalball] 360/720 (80 s, 0 task errors)
+[optcalball] 396/720 (83 s, 0 task errors)
+[optcalball] 432/720 (87 s, 0 task errors)
+[optcalball] 468/720 (90 s, 0 task errors)
+[optcalball] 504/720 (117 s, 0 task errors)
+[optcalball] 540/720 (136 s, 0 task errors)
+[optcalball] 576/720 (143 s, 0 task errors)
+[optcalball] 612/720 (145 s, 0 task errors)
+[optcalball] 648/720 (148 s, 0 task errors)
+[optcalball] 684/720 (152 s, 0 task errors)
+[optcalball] 720/720 (166 s, 0 task errors)

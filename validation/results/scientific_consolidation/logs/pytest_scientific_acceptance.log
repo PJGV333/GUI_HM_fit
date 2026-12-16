@@ -1,0 +1,595 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m scientific_acceptance --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_acceptance.xml
+.EEE                                                                     [100%]
+==================================== ERRORS ====================================
+_____ ERROR at setup of test_spectro_golden_scientific_fit_quality[1-0.0] ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_spectro_golden_scientific_fit_quality[2-0.0] ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_spectro_golden_scientific_fit_quality[3-0.0015] ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+=========================== short test summary info ============================
+ERROR tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[1-0.0]
+ERROR tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[2-0.0]
+ERROR tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[3-0.0015]
+1 passed, 1146 deselected, 3 errors in 22.16s
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m scientific_acceptance --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_acceptance.xml
+.FFF                                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_spectro_golden_scientific_fit_quality[1-0.0] _______________
+
+seed = 1, tail_noise = 0.0
+tmp_path = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc/test_spectro_golden_scientific0')
+
+    @pytest.mark.scientific_acceptance
+    @pytest.mark.parametrize('seed,tail_noise', [(1, 0.0), (2, 0.0), (3, 1.5e-3)])
+    def test_spectro_golden_scientific_fit_quality(seed: int, tail_noise: float, tmp_path: Path) -> None:
+        out_default, out_enh = _run_golden(seed, tail_noise, tmp_path)
+        rms_default = float(out_default["statistics"]["RMS"])
+        rms_enh = float(out_enh["statistics"]["RMS"])
+        assert np.isfinite(rms_default) and np.isfinite(rms_enh)
+>       assert rms_enh <= (1.5 * rms_default)
+E       assert 0.15226633373231888 <= (1.5 * 0.004917759377860622)
+
+tests/test_spectro_golden_regression.py:153: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Iniciando procesamiento...
+Baseline: off
+Weighting: none (min=1, max=1, power=1)
+Absorptivity groups: 3 (sp1: sp1; sp2: sp2; sp3: sp3)
+Epsilon solver: soft_penalty (mu=0.01, delta_mode=off, delta_rel=0.01, alpha_smooth=0)
+Soft lower bound preview: off
+Optimizer: powell
+Bounds (procesados): [(0.0, 6.0)]
+Iter: f(x)=4.917759e-03 | x=[3.233751413989237]
+Optimización completada
+Objective evaluations (f_m): 19
+WARNING: 33 of 93 absorptivity coefficients (35%) are at the epsilon>=0 constraint (soft_penalty). Analytic / linearized / one-step uncertainties assume unconstrained absorptivities and are not derived for the constrained estimator; use Bootstrap (full refit) as the reference.
+Soft lower bound final: off
+Timing (s): parse=0.008 solver=0.001 opt=0.022 post=0.008 graphs=0.235 total=0.274
+Optimizer summary: nfev=30 objective_evals=19 best_rms=4.917759e-03
+Procesamiento completado exitosamente
+=== RESULTADOS ===
+----------------------------------------------------------------------------------------
+Constant | log10(K) ± SE(log10K) | % Error (K, Δ-method) | RMS      | s² (var. reducida)
+----------------------------------------------------------------------------------------
+K1       | 3.23e+00 ± 1.39e-02   | 3.20 %                | 4.92e-03 | 8.18e-08          
+
+>>> WARNING (uncertainty model): 33 of 93 absorptivity coefficients (35%) are at the epsilon>=0 constraint (soft_penalty). Analytic / linearized / one-step uncertainties assume unconstrained absorptivities and are not derived for the constrained estimator; use Bootstrap (full refit) as the reference.
+
+>>> UNCERTAINTY: Existing SE are not validated for the constrained or regularized spectral estimator.
+
+Scientific status: VALID
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True (max relative error 6.03e-11, component 0, point 3)
+  inner solver converged: True
+  physical solution valid: True
+  uncertainty status: not_validated_for_constrained_smoothed_estimator
+
+Optimization validation: LOCALLY VERIFIED WITH LIMITATIONS
+  limitation: uncertainty: not_validated
+  Numerical convergence: passed
+  Physical/chemical feasibility: passed
+  Local first-order optimality: first_order_satisfied
+  Parameter identifiability: identifiable
+  Uncertainty reliability: not_validated
+    - technique: not_validated_for_constrained_smoothed_estimator
+  Alternative minima: not_assessed
+    linearized SE (log units): K1 0.0372
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True
+  inner solver converged: True
+  objective improved: True
+  returned start: False
+  inside user bounds: True
+  local optimality verified: True
+  alternative solution found: None
+  search strategy: local
+  requested optimizer: powell
+  actual optimizer: powell
+  jacobian source: none
+  fallback used: False
+  identifiability status: identifiable
+  uncertainty status: not_validated
+  first-order test: a Gauss-Newton step would lower chi^2 by 2.69e-11 s^2 (tolerance 0.001; not a proof of global optimality)
+  scaled Jacobian condition: 1
+
+Estadísticas:
+RMS and MAE: unweighted residuals of the fitted spectral model
+RMS (unconstrained analytic projection, weighted): 2.39e-04
+LOF: 1.33e-02 %
+MAE: 3.10e-03
+Diferencia en C total (%): -0.00
+Eigenvalues: 10
+Optimizer: powell
+Baseline: off
+Weighting: none
+Epsilon solver: soft_penalty
+Absorptivity groups: 3
+Abs groups map: sp1: sp1; sp2: sp2; sp3: sp3
+Iniciando procesamiento...
+Baseline: range 450-600 nm (13 channels)
+Weighting: std (min=0.000272, max=1, power=1)
+Smoothness: alpha=0.02, n_lambda=31, ||L||2=15.9
+Absorptivity groups: 3 (sp1: sp1; sp2: sp2; sp3: sp3)
+Epsilon solver: soft_bound (mu=0.01, delta_mode=relative, delta_rel=0.005, alpha_smooth=0.02)
+Soft lower bound preview: min=-7.98, max=-3.96
+Smoothness penalty is active.
+Optimizer: powell
+Bounds (procesados): [(0.0, 6.0)]
+Iter: f(x)=6.337412e-02 | x=[2.688706694657623]
+Optimización completada
+Objective evaluations (f_m): 18
+WARNING: Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.
+WARNING: Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.46e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 63 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels.
+WARNING: A smoothness penalty on the absorptivities is active (alpha_smooth > 0): the linearized covariance does not include the penalty.
+Soft lower bound final: min=-12.4, max=-3.91
+Timing (s): parse=0.008 solver=0.003 opt=0.052 post=0.017 graphs=0.167 total=0.247
+Optimizer summary: nfev=30 objective_evals=18 best_rms=6.337412e-02
+Procesamiento completado exitosamente
+=== RESULTADOS ===
+----------------------------------------------------------------------------------------
+Constant | log10(K) ± SE(log10K) | % Error (K, Δ-method) | RMS      | s² (var. reducida)
+----------------------------------------------------------------------------------------
+K1       | 2.69e+00 ± 1.63e-02   | 3.75 %                | 1.52e-01 | 2.75e-08          
+
+>>> WARNING (uncertainty model): A smoothness penalty on the absorptivities is active (alpha_smooth > 0): the linearized covariance does not include the penalty.
+
+>>> WARNING (inner optimality): Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.
+
+>>> WARNING (regularization scale): Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.46e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 63 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels.
+
+>>> UNCERTAINTY: Existing SE are not validated for the constrained or regularized spectral estimator.
+
+Scientific status: VALID_WITH_WARNINGS
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True (max relative error 3.03e-12, component 0, point 3)
+  inner solver converged: False
+  physical solution valid: True
+  uncertainty status: not_validated_for_constrained_smoothed_estimator
+  warning: the inner solution was not verified as optimal
+
+Optimization validation: FAILED
+  Numerical convergence: failed
+    - the inner (linear) solution was not verified
+  Physical/chemical feasibility: passed
+  Local first-order optimality: first_order_satisfied
+  Parameter identifiability: identifiable
+  Uncertainty reliability: not_validated
+    - technique: not_validated_for_constrained_smoothed_estimator
+  Alternative minima: not_assessed
+    linearized SE (log units): K1 0.0357
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True
+  inner solver converged: False
+  objective improved: True
+  returned start: False
+  inside user bounds: True
+  local optimality verified: True
+  alternative solution found: None
+  search strategy: local
+  requested optimizer: powell
+  actual optimizer: powell
+  jacobian source: none
+  fallback used: False
+  identifiability status: identifiable
+  uncertainty status: not_validated
+  first-order test: a Gauss-Newton step would lower chi^2 by 4.58e-10 s^2 (tolerance 0.001; not a proof of global optimality)
+  scaled Jacobian condition: 1
+
+Estadísticas:
+RMS and MAE: unweighted residuals of the fitted spectral model
+RMS (unconstrained analytic projection, weighted): 1.39e-04
+LOF: 1.26e+01 %
+MAE: 9.20e-02
+Diferencia en C total (%): -0.00
+Eigenvalues: 10
+Optimizer: powell
+Baseline: range
+Weighting: std
+Epsilon solver: soft_bound
+Absorptivity groups: 3
+Abs groups map: sp1: sp1; sp2: sp2; sp3: sp3
+______________ test_spectro_golden_scientific_fit_quality[2-0.0] _______________
+
+seed = 2, tail_noise = 0.0
+tmp_path = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc/test_spectro_golden_scientific1')
+
+    @pytest.mark.scientific_acceptance
+    @pytest.mark.parametrize('seed,tail_noise', [(1, 0.0), (2, 0.0), (3, 1.5e-3)])
+    def test_spectro_golden_scientific_fit_quality(seed: int, tail_noise: float, tmp_path: Path) -> None:
+        out_default, out_enh = _run_golden(seed, tail_noise, tmp_path)
+        rms_default = float(out_default["statistics"]["RMS"])
+        rms_enh = float(out_enh["statistics"]["RMS"])
+        assert np.isfinite(rms_default) and np.isfinite(rms_enh)
+>       assert rms_enh <= (1.5 * rms_default)
+E       assert 0.15607688093136474 <= (1.5 * 0.0049264111391452295)
+
+tests/test_spectro_golden_regression.py:153: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Iniciando procesamiento...
+Baseline: off
+Weighting: none (min=1, max=1, power=1)
+Absorptivity groups: 3 (sp1: sp1; sp2: sp2; sp3: sp3)
+Epsilon solver: soft_penalty (mu=0.01, delta_mode=off, delta_rel=0.01, alpha_smooth=0)
+Soft lower bound preview: off
+Optimizer: powell
+Bounds (procesados): [(0.0, 6.0)]
+Iter: f(x)=4.926411e-03 | x=[3.2319313383172523]
+Optimización completada
+Objective evaluations (f_m): 18
+WARNING: 33 of 93 absorptivity coefficients (35%) are at the epsilon>=0 constraint (soft_penalty). Analytic / linearized / one-step uncertainties assume unconstrained absorptivities and are not derived for the constrained estimator; use Bootstrap (full refit) as the reference.
+Soft lower bound final: off
+Timing (s): parse=0.008 solver=0.001 opt=0.021 post=0.008 graphs=0.163 total=0.201
+Optimizer summary: nfev=30 objective_evals=18 best_rms=4.926411e-03
+Procesamiento completado exitosamente
+=== RESULTADOS ===
+----------------------------------------------------------------------------------------
+Constant | log10(K) ± SE(log10K) | % Error (K, Δ-method) | RMS      | s² (var. reducida)
+----------------------------------------------------------------------------------------
+K1       | 3.23e+00 ± 1.43e-02   | 3.29 %                | 4.93e-03 | 8.56e-08          
+
+>>> WARNING (uncertainty model): 33 of 93 absorptivity coefficients (35%) are at the epsilon>=0 constraint (soft_penalty). Analytic / linearized / one-step uncertainties assume unconstrained absorptivities and are not derived for the constrained estimator; use Bootstrap (full refit) as the reference.
+
+>>> UNCERTAINTY: Existing SE are not validated for the constrained or regularized spectral estimator.
+
+Scientific status: VALID
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True (max relative error 6.00e-11, component 0, point 3)
+  inner solver converged: True
+  physical solution valid: True
+  uncertainty status: not_validated_for_constrained_smoothed_estimator
+
+Optimization validation: LOCALLY VERIFIED WITH LIMITATIONS
+  limitation: uncertainty: not_validated
+  Numerical convergence: passed
+  Physical/chemical feasibility: passed
+  Local first-order optimality: first_order_satisfied
+  Parameter identifiability: identifiable
+  Uncertainty reliability: not_validated
+    - technique: not_validated_for_constrained_smoothed_estimator
+  Alternative minima: not_assessed
+    linearized SE (log units): K1 0.0372
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True
+  inner solver converged: True
+  objective improved: True
+  returned start: False
+  inside user bounds: True
+  local optimality verified: True
+  alternative solution found: None
+  search strategy: local
+  requested optimizer: powell
+  actual optimizer: powell
+  jacobian source: none
+  fallback used: False
+  identifiability status: identifiable
+  uncertainty status: not_validated
+  first-order test: a Gauss-Newton step would lower chi^2 by 4.51e-11 s^2 (tolerance 0.001; not a proof of global optimality)
+  scaled Jacobian condition: 1
+
+Estadísticas:
+RMS and MAE: unweighted residuals of the fitted spectral model
+RMS (unconstrained analytic projection, weighted): 2.44e-04
+LOF: 1.33e-02 %
+MAE: 3.11e-03
+Diferencia en C total (%): -0.00
+Eigenvalues: 10
+Optimizer: powell
+Baseline: off
+Weighting: none
+Epsilon solver: soft_penalty
+Absorptivity groups: 3
+Abs groups map: sp1: sp1; sp2: sp2; sp3: sp3
+Iniciando procesamiento...
+Baseline: range 450-600 nm (13 channels)
+Weighting: std (min=0.000212, max=1, power=1)
+Smoothness: alpha=0.02, n_lambda=31, ||L||2=15.9
+Absorptivity groups: 3 (sp1: sp1; sp2: sp2; sp3: sp3)
+Epsilon solver: soft_bound (mu=0.01, delta_mode=relative, delta_rel=0.005, alpha_smooth=0.02)
+Soft lower bound preview: min=-7.99, max=-3.95
+Smoothness penalty is active.
+Optimizer: powell
+Bounds (procesados): [(0.0, 6.0)]
+Iter: f(x)=6.332563e-02 | x=[2.6716669348404447]
+Iter: f(x)=6.332563e-02 | x=[2.671666939709136]
+Optimización completada
+Objective evaluations (f_m): 26
+WARNING: Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.
+WARNING: Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.43e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 65 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels.
+WARNING: A smoothness penalty on the absorptivities is active (alpha_smooth > 0): the linearized covariance does not include the penalty.
+Soft lower bound final: min=-12.8, max=-3.92
+Timing (s): parse=0.008 solver=0.003 opt=0.074 post=0.017 graphs=0.169 total=0.272
+Optimizer summary: nfev=36 objective_evals=26 best_rms=6.332563e-02
+Procesamiento completado exitosamente
+=== RESULTADOS ===
+----------------------------------------------------------------------------------------
+Constant | log10(K) ± SE(log10K) | % Error (K, Δ-method) | RMS      | s² (var. reducida)
+----------------------------------------------------------------------------------------
+K1       | 2.67e+00 ± 1.67e-02   | 3.86 %                | 1.56e-01 | 3.09e-08          
+
+>>> WARNING (uncertainty model): A smoothness penalty on the absorptivities is active (alpha_smooth > 0): the linearized covariance does not include the penalty.
+
+>>> WARNING (inner optimality): Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.
+
+>>> WARNING (regularization scale): Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.43e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 65 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels.
+
+>>> UNCERTAINTY: Existing SE are not validated for the constrained or regularized spectral estimator.
+
+Scientific status: VALID_WITH_WARNINGS
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True (max relative error 2.65e-12, component 0, point 3)
+  inner solver converged: False
+  physical solution valid: True
+  uncertainty status: not_validated_for_constrained_smoothed_estimator
+  warning: the inner solution was not verified as optimal
+
+Optimization validation: FAILED
+  Numerical convergence: failed
+    - the inner (linear) solution was not verified
+  Physical/chemical feasibility: passed
+  Local first-order optimality: first_order_satisfied
+  Parameter identifiability: identifiable
+  Uncertainty reliability: not_validated
+    - technique: not_validated_for_constrained_smoothed_estimator
+  Alternative minima: not_assessed
+    linearized SE (log units): K1 0.0323
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True
+  inner solver converged: False
+  objective improved: True
+  returned start: False
+  inside user bounds: True
+  local optimality verified: True
+  alternative solution found: None
+  search strategy: local
+  requested optimizer: powell
+  actual optimizer: powell
+  jacobian source: none
+  fallback used: False
+  identifiability status: identifiable
+  uncertainty status: not_validated
+  first-order test: a Gauss-Newton step would lower chi^2 by 2.36e-07 s^2 (tolerance 0.001; not a proof of global optimality)
+  scaled Jacobian condition: 1
+
+Estadísticas:
+RMS and MAE: unweighted residuals of the fitted spectral model
+RMS (unconstrained analytic projection, weighted): 1.47e-04
+LOF: 1.32e+01 %
+MAE: 9.38e-02
+Diferencia en C total (%): -0.00
+Eigenvalues: 10
+Optimizer: powell
+Baseline: range
+Weighting: std
+Epsilon solver: soft_bound
+Absorptivity groups: 3
+Abs groups map: sp1: sp1; sp2: sp2; sp3: sp3
+_____________ test_spectro_golden_scientific_fit_quality[3-0.0015] _____________
+
+seed = 3, tail_noise = 0.0015
+tmp_path = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc/test_spectro_golden_scientific2')
+
+    @pytest.mark.scientific_acceptance
+    @pytest.mark.parametrize('seed,tail_noise', [(1, 0.0), (2, 0.0), (3, 1.5e-3)])
+    def test_spectro_golden_scientific_fit_quality(seed: int, tail_noise: float, tmp_path: Path) -> None:
+        out_default, out_enh = _run_golden(seed, tail_noise, tmp_path)
+        rms_default = float(out_default["statistics"]["RMS"])
+        rms_enh = float(out_enh["statistics"]["RMS"])
+        assert np.isfinite(rms_default) and np.isfinite(rms_enh)
+>       assert rms_enh <= (1.5 * rms_default)
+E       assert 0.1521286391861586 <= (1.5 * 0.00490097660274114)
+
+tests/test_spectro_golden_regression.py:153: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Iniciando procesamiento...
+Baseline: off
+Weighting: none (min=1, max=1, power=1)
+Absorptivity groups: 3 (sp1: sp1; sp2: sp2; sp3: sp3)
+Epsilon solver: soft_penalty (mu=0.01, delta_mode=off, delta_rel=0.01, alpha_smooth=0)
+Soft lower bound preview: off
+Optimizer: powell
+Bounds (procesados): [(0.0, 6.0)]
+Iter: f(x)=4.900977e-03 | x=[3.2310862956932813]
+Optimización completada
+Objective evaluations (f_m): 20
+WARNING: 34 of 93 absorptivity coefficients (37%) are at the epsilon>=0 constraint (soft_penalty). Analytic / linearized / one-step uncertainties assume unconstrained absorptivities and are not derived for the constrained estimator; use Bootstrap (full refit) as the reference.
+Soft lower bound final: off
+Timing (s): parse=0.007 solver=0.001 opt=0.023 post=0.008 graphs=0.162 total=0.201
+Optimizer summary: nfev=30 objective_evals=20 best_rms=4.900977e-03
+Procesamiento completado exitosamente
+=== RESULTADOS ===
+----------------------------------------------------------------------------------------
+Constant | log10(K) ± SE(log10K) | % Error (K, Δ-method) | RMS      | s² (var. reducida)
+----------------------------------------------------------------------------------------
+K1       | 3.23e+00 ± 5.17e-02   | 11.90 %               | 4.90e-03 | 1.11e-06          
+
+>>> WARNING (uncertainty model): 34 of 93 absorptivity coefficients (37%) are at the epsilon>=0 constraint (soft_penalty). Analytic / linearized / one-step uncertainties assume unconstrained absorptivities and are not derived for the constrained estimator; use Bootstrap (full refit) as the reference.
+
+>>> UNCERTAINTY: Existing SE are not validated for the constrained or regularized spectral estimator.
+
+Scientific status: VALID
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True (max relative error 5.98e-11, component 0, point 3)
+  inner solver converged: True
+  physical solution valid: True
+  uncertainty status: not_validated_for_constrained_smoothed_estimator
+
+Optimization validation: LOCALLY VERIFIED WITH LIMITATIONS
+  limitation: uncertainty: not_validated
+  Numerical convergence: passed
+  Physical/chemical feasibility: passed
+  Local first-order optimality: first_order_satisfied
+  Parameter identifiability: identifiable
+  Uncertainty reliability: not_validated
+    - technique: not_validated_for_constrained_smoothed_estimator
+  Alternative minima: not_assessed
+    linearized SE (log units): K1 0.0368
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True
+  inner solver converged: True
+  objective improved: True
+  returned start: False
+  inside user bounds: True
+  local optimality verified: True
+  alternative solution found: None
+  search strategy: local
+  requested optimizer: powell
+  actual optimizer: powell
+  jacobian source: none
+  fallback used: False
+  identifiability status: identifiable
+  uncertainty status: not_validated
+  first-order test: a Gauss-Newton step would lower chi^2 by 2.31e-14 s^2 (tolerance 0.001; not a proof of global optimality)
+  scaled Jacobian condition: 1
+
+Estadísticas:
+RMS and MAE: unweighted residuals of the fitted spectral model
+RMS (unconstrained analytic projection, weighted): 8.81e-04
+LOF: 1.32e-02 %
+MAE: 3.07e-03
+Diferencia en C total (%): -0.00
+Eigenvalues: 10
+Optimizer: powell
+Baseline: off
+Weighting: none
+Epsilon solver: soft_penalty
+Absorptivity groups: 3
+Abs groups map: sp1: sp1; sp2: sp2; sp3: sp3
+Iniciando procesamiento...
+Baseline: range 450-600 nm (13 channels)
+Weighting: std (min=0.00161, max=1, power=1)
+Smoothness: alpha=0.02, n_lambda=31, ||L||2=15.9
+Absorptivity groups: 3 (sp1: sp1; sp2: sp2; sp3: sp3)
+Epsilon solver: soft_bound (mu=0.01, delta_mode=relative, delta_rel=0.005, alpha_smooth=0.02)
+Soft lower bound preview: min=-7.96, max=-3.96
+Smoothness penalty is active.
+Optimizer: powell
+Bounds (procesados): [(0.0, 6.0)]
+Iter: f(x)=6.344716e-02 | x=[2.689683793252433]
+Optimización completada
+Objective evaluations (f_m): 18
+WARNING: Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.
+WARNING: Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.46e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 63 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels.
+WARNING: A smoothness penalty on the absorptivities is active (alpha_smooth > 0): the linearized covariance does not include the penalty.
+Soft lower bound final: min=-12.4, max=-3.91
+Timing (s): parse=0.008 solver=0.003 opt=0.051 post=0.016 graphs=0.246 total=0.325
+Optimizer summary: nfev=30 objective_evals=18 best_rms=6.344716e-02
+Procesamiento completado exitosamente
+=== RESULTADOS ===
+----------------------------------------------------------------------------------------
+Constant | log10(K) ± SE(log10K) | % Error (K, Δ-method) | RMS      | s² (var. reducida)
+----------------------------------------------------------------------------------------
+K1       | 2.69e+00 ± 3.18e-02   | 7.32 %                | 1.52e-01 | 1.04e-07          
+
+>>> WARNING (uncertainty model): A smoothness penalty on the absorptivities is active (alpha_smooth > 0): the linearized covariance does not include the penalty.
+
+>>> WARNING (inner optimality): Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.
+
+>>> WARNING (regularization scale): Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.46e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 63 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels.
+
+>>> UNCERTAINTY: Existing SE are not validated for the constrained or regularized spectral estimator.
+
+Scientific status: VALID_WITH_WARNINGS
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True (max relative error 3.06e-12, component 0, point 3)
+  inner solver converged: False
+  physical solution valid: True
+  uncertainty status: not_validated_for_constrained_smoothed_estimator
+  warning: the inner solution was not verified as optimal
+
+Optimization validation: FAILED
+  Numerical convergence: failed
+    - the inner (linear) solution was not verified
+  Physical/chemical feasibility: passed
+  Local first-order optimality: first_order_satisfied
+  Parameter identifiability: identifiable
+  Uncertainty reliability: not_validated
+    - technique: not_validated_for_constrained_smoothed_estimator
+  Alternative minima: not_assessed
+    linearized SE (log units): K1 0.0359
+  optimizer success: True
+  speciation converged: True
+  mass balance valid: True
+  inner solver converged: False
+  objective improved: True
+  returned start: False
+  inside user bounds: True
+  local optimality verified: True
+  alternative solution found: None
+  search strategy: local
+  requested optimizer: powell
+  actual optimizer: powell
+  jacobian source: none
+  fallback used: False
+  identifiability status: identifiable
+  uncertainty status: not_validated
+  first-order test: a Gauss-Newton step would lower chi^2 by 6.92e-07 s^2 (tolerance 0.001; not a proof of global optimality)
+  scaled Jacobian condition: 1
+
+Estadísticas:
+RMS and MAE: unweighted residuals of the fitted spectral model
+RMS (unconstrained analytic projection, weighted): 2.69e-04
+LOF: 1.26e+01 %
+MAE: 9.22e-02
+Diferencia en C total (%): -0.00
+Eigenvalues: 10
+Optimizer: powell
+Baseline: range
+Weighting: std
+Epsilon solver: soft_bound
+Absorptivity groups: 3
+Abs groups map: sp1: sp1; sp2: sp2; sp3: sp3
+=========================== short test summary info ============================
+FAILED tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[1-0.0]
+FAILED tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[2-0.0]
+FAILED tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[3-0.0015]
+3 failed, 1 passed, 1146 deselected in 24.03s

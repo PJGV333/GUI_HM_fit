@@ -1,0 +1,25 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro production --workers 30
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+[production] 480 tasks, 0 done, 480 to run
+[production] 24/480 (18 s)
+[production] 48/480 (31 s)
+[production] 72/480 (51 s)
+[production] 96/480 (70 s)
+[production] 120/480 (79 s)
+[production] 144/480 (86 s)
+[production] 168/480 (93 s)
+[production] 192/480 (96 s)
+[production] 216/480 (99 s)
+[production] 240/480 (103 s)
+[production] 264/480 (107 s)
+[production] 288/480 (111 s)
+[production] 312/480 (114 s)
+[production] 336/480 (117 s)
+[production] 360/480 (120 s)
+[production] 384/480 (123 s)
+[production] 408/480 (126 s)
+[production] 432/480 (129 s)
+[production] 456/480 (133 s)
+[production] 480/480 (135 s)

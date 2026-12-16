@@ -1,0 +1,4 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -c 'import json; from validation import analytical_varpro as V, analytical_varpro_report as R; V.write_json('"'"'summary.json'"'"', {'"'"'provenance'"'"': V.provenance(), '"'"'protocol'"'"': V.CONFIRM_PROTOCOL, '"'"'confirm'"'"': R.summary_confirm()})'
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)

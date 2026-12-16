@@ -1,0 +1,5 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -I /mnt/HDD_4TB/hmfit_validated_4d1e726/validation/golden_audit.py /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/main /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/main.json
+tests/test_spectro_golden_regression.py::test_spectro_golden_regression_soft_bound[1-0.0] passed ratio=0.895 k: [3.048009585263527] [2.6887069411952402]
+tests/test_spectro_golden_regression.py::test_spectro_golden_regression_soft_bound[2-0.0] passed ratio=0.880 k: [3.0455323328789796] [2.67166713375592]
+tests/test_spectro_golden_regression.py::test_spectro_golden_regression_soft_bound[3-0.0015] passed ratio=0.313 k: [3.0526627421958374] [2.6896840102331567]

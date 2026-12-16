@@ -1,0 +1,3707 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m gui --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_gui.xml
+........E.........EEEEEEEEEEEEEEEExEEE..Ex..EEEEE...............EEEEEEEE [ 14%]
+EE.EEEEEEEEEEEEEEEEE.....E..EE.E...............EEEEEE..................E [ 29%]
+EE.E.....E...EE..........EEE.E.EEEE..................................... [ 44%]
+...................EE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE [ 59%]
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............E.. [ 74%]
+.........EEEEEEEEEEEEE.....E....E................ss................E.EEE [ 88%]
+E....E..E.EE...EEE.......EE...EE..........EE..x......E                   [100%]
+==================================== ERRORS ====================================
+________ ERROR at setup of test_xlsx_potentiometry_import_recovers_pka _________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_imposed_ph_spectroscopy_fit_ignores_kw _________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_gui_config_generates_diprotic_species_and_pkw _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____________ ERROR at setup of test_gui_config_default_pkw_is_14 ______________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___________ ERROR at setup of test_gui_config_can_mark_pkw_as_fitted ___________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____________ ERROR at setup of test_gui_detects_ul_volume_column ______________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____________ ERROR at setup of test_gui_detects_emf_signal_column _____________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_basic_mode_does_not_populate_advanced_tables_until_needed _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____________ ERROR at setup of test_basic_fit_checkbox_semantics ______________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____________ ERROR at setup of test_basic_species_generates_matrix _____________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_signal_type_ph_hides_electrode_options _________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_signal_type_emf_shows_electrode_options ________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____________ ERROR at setup of test_mixed_solvent_pkw_suggestion ______________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____________ ERROR at setup of test_pkw_fitting_still_reaches_core _____________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___________ ERROR at setup of test_advanced_mode_exposes_full_model ____________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_acid_base_matrix_uses_species_rows_and_component_columns _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_custom_model_selector_exposes_component_species_editor _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_define_dimensions_forces_custom_without_adding_proton _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_initial_pka_input_lives_in_optimization_table _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_gui_equation_editor_generates_canonical_model _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_gui_potentiometry_import_payload_converts_units_and_preserves_selection _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_analytical_covariance_spectroscopy_pka _________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____________ ERROR at setup of test_potentiometry_analytical_errors ____________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_________________ ERROR at setup of test_nmr_analytical_errors _________________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+______ ERROR at setup of test_gui_result_context_enables_errors_controls _______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_acid_base_export_includes_error_sheets _________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_titration_file_on_the_uvvis_route_explains_and_never_uses_the_volume _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_titration_file_assignment_can_be_corrected_by_hand ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_uvvis_from_the_start_page_recovers_generating_pka ___
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def examples(tmp_path_factory):
+>       out = tmp_path_factory.mktemp("known_ph")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_acid_base_known_ph.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_view_changes_keep_the_fit_and_input_changes_make_it_out_of_date _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def examples(tmp_path_factory):
+>       out = tmp_path_factory.mktemp("known_ph")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_acid_base_known_ph.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_uvvis_export_has_every_signal_and_the_core_numbers ___
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def examples(tmp_path_factory):
+>       out = tmp_path_factory.mktemp("known_ph")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_acid_base_known_ph.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_nmr_from_the_nmr_tab_keeps_pd_and_recovers_generating_pka _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def examples(tmp_path_factory):
+>       out = tmp_path_factory.mktemp("known_ph")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_acid_base_known_ph.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_handover_without_ph_goes_to_the_samples ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def examples(tmp_path_factory):
+>       out = tmp_path_factory.mktemp("known_ph")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_acid_base_known_ph.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_handover_from_spectroscopy_layout_reads_selected_wavelengths _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def examples(tmp_path_factory):
+>       out = tmp_path_factory.mktemp("known_ph")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_acid_base_known_ph.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_save_and_reopen_restores_signals_model_and_result ___
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def examples(tmp_path_factory):
+>       out = tmp_path_factory.mktemp("known_ph")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_acid_base_known_ph.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_runner_inline_data_equals_the_file_path ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def examples(tmp_path_factory):
+>       out = tmp_path_factory.mktemp("known_ph")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_acid_base_known_ph.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_spectroscopy_handover_gives_each_sample_its_own_ph[names] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_spectroscopy_handover_gives_each_sample_its_own_ph[names-shuffled] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_spectroscopy_handover_gives_each_sample_its_own_ph[names-other-column] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_spectroscopy_handover_gives_each_sample_its_own_ph[positional] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_ambiguous_pairing_is_resolved_in_the_preview_before_the_fit _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_confirming_the_proposed_pairing_allows_the_fit _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_nmr_handover_from_one_sheet_reads_the_acidity_and_offers_only_resonances[pD] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_nmr_handover_from_one_sheet_reads_the_acidity_and_offers_only_resonances[pH] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_nmr_handover_from_one_sheet_reads_the_acidity_and_offers_only_resonances[pH*] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_duplicate_names_keep_the_certain_samples_and_leave_the_others_to_the_user _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_______ ERROR at setup of test_duplicate_names_settled_by_typing_the_ph ________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_duplicate_names_another_pairing_needs_an_explicit_choice _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_positional_pairing_stays_automatic_without_identifiers _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_conditions_naming_other_samples_wait_for_the_user_and_another_sheet_pairs_by_name _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_conditions_naming_other_samples_row_order_only_when_chosen _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_conditions_naming_other_samples_settled_by_typing_each_ph _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_numbered_rows_are_not_sample_names_and_pair_by_position _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____________ ERROR at setup of test_project_round_trip_and_ph_roles ____________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_titration_recovers_generating_pka_and_reopens _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_ ERROR at setup of test_potential_in_mv_asks_for_calibration_and_fits_electrode _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+__ ERROR at setup of test_saved_fit_and_entered_constants_are_labelled_apart ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+---------------------------- Captured stderr setup -----------------------------
+This plugin does not support propagateSizeHints()
+_ ERROR at setup of test_processor_trf_and_strategies_report_validation_fields[trf-local] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def golden_file(tmp_path_factory):
+        from test_spectro_golden_regression import _build_dataset
+>       path = tmp_path_factory.mktemp("avp") / "golden.xlsx"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_analytical_varpro_optimization.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_processor_trf_and_strategies_report_validation_fields[trf-multistart] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def golden_file(tmp_path_factory):
+        from test_spectro_golden_regression import _build_dataset
+>       path = tmp_path_factory.mktemp("avp") / "golden.xlsx"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_analytical_varpro_optimization.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_processor_trf_and_strategies_report_validation_fields[powell-profile] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def golden_file(tmp_path_factory):
+        from test_spectro_golden_regression import _build_dataset
+>       path = tmp_path_factory.mktemp("avp") / "golden.xlsx"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_analytical_varpro_optimization.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_processor_trf_and_strategies_report_validation_fields[trf-auto] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def golden_file(tmp_path_factory):
+        from test_spectro_golden_regression import _build_dataset
+>       path = tmp_path_factory.mktemp("avp") / "golden.xlsx"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_analytical_varpro_optimization.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_processor_rejects_unknown_strategy_and_profile_with_two_free_constants _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def golden_file(tmp_path_factory):
+        from test_spectro_golden_regression import _build_dataset
+>       path = tmp_path_factory.mktemp("avp") / "golden.xlsx"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_analytical_varpro_optimization.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_nmr_trf_matches_powell_and_reports_validation _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_dimensionless_fit_is_invariant_to_the_concentration_unit _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_dimensionless_fit_is_invariant_to_a_global_weight_scale _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_full_refit_bootstrap_uses_the_effective_estimator ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_inner_solver_converges_on_a_fine_irregular_mesh ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_acid_base_data_type_is_reachable_and_guessed ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_________ ERROR at setup of test_two_sheets_named_fitted_and_restored __________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_______ ERROR at setup of test_hypothesis_copy_keeps_runs_and_conditions _______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+______ ERROR at setup of test_readiness_names_each_missing_piece_in_order ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_________ ERROR at setup of test_all_zero_concentrations_block_the_fit _________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_editing_the_mechanism_requires_validation_again ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_complete_config_round_trip_restores_datasets ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_legacy_config_concentrations_reach_the_loaded_dataset _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_______ ERROR at setup of test_current_dataset_survives_a_metadata_edit ________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__________ ERROR at setup of test_single_dataset_selector_is_one_line __________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+______ ERROR at setup of test_fit_result_shows_warnings_beside_the_result ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_absolute_mode_propagates_through_spectroscopy_config __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_absolute_mode_full_refit_matches_fitted_model _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-analytic-none_fixed] __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_uncertainty_conventions[spectro-analytic-mixed] ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_uncertainty_conventions[spectro-analytic-all_fixed] __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-analytic-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_uncertainty_conventions[spectro-analytic-dof_le_0] ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_linear-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_linear-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_linear-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_linear-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_linear-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_onestep-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_onestep-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_onestep-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_onestep-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_onestep-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_uncertainty_conventions[nmr-analytic-none_fixed] ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+______ ERROR at setup of test_uncertainty_conventions[nmr-analytic-mixed] ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_uncertainty_conventions[nmr-analytic-all_fixed] ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-analytic-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_uncertainty_conventions[nmr-analytic-dof_le_0] _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_linear-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_linear-mixed] __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_linear-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_linear-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_linear-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_onestep-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_onestep-mixed] __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_onestep-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_onestep-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_onestep-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-analytic-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_uncertainty_conventions[kinetics-analytic-mixed] ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-analytic-all_fixed] __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-analytic-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_uncertainty_conventions[kinetics-analytic-dof_le_0] __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_linear-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_linear-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_linear-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_linear-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_linear-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_onestep-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_onestep-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_onestep-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_onestep-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_onestep-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_uncertainty_conventions[ab-nmr-analytic-none_fixed] __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_uncertainty_conventions[ab-nmr-analytic-mixed] _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_uncertainty_conventions[ab-nmr-analytic-all_fixed] ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-analytic-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_uncertainty_conventions[ab-nmr-analytic-dof_le_0] ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_linear-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_linear-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_linear-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_linear-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_linear-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-analytic-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-analytic-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-analytic-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-analytic-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-analytic-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-analytic-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-analytic-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-analytic-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-analytic-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-analytic-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-none_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-mixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-all_fixed] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-nonidentifiable] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-dof_le_0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_acid_base_export_has_note_column_and_numeric_nan ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_spectral_plot_residuals_match_exported_calculated_spectra _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_final_spectral_result_uses_one_solver_solution _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_spectral_statistics_keep_weighted_projection_distinct _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_processor_rejects_invalid_statistical_weights[-1.0] __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_processor_rejects_invalid_statistical_weights[nan] ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_processor_rejects_invalid_statistical_weights[inf] ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_varying_point_weights_with_regularization_runs[options0] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_varying_point_weights_with_regularization_runs[options1] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_varying_point_weights_with_regularization_runs[options2] _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_processor_uniform_weights_matrix_matches_default ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_processor_per_point_weights_match_reference_profile __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_______ ERROR at setup of test_gui_full_refit_retains_per_point_weights ________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_zero_weights_drop_observations_and_dof _________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_nmr_weight_selection_roundtrips_and_legacy_defaults_to_irls _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_versioned_and_legacy_nmr_runs_keep_selected_estimator _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_kinetics_uses_shared_actions_diagnostics_and_errors __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_potentiometry_shared_actions_plots_and_stale_results __
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____ ERROR at setup of test_import_config_clears_previous_results[spectro] _____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+______ ERROR at setup of test_import_config_clears_previous_results[nmr] _______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+________ ERROR at setup of test_reset_asks_only_when_work_would_be_lost ________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_left_panel_fits_content_and_actions_stay_visible ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_console_filters_never_hide_warnings_and_export_keeps_everything _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_________ ERROR at setup of test_diagnostics_run_lifecycle_in_the_log __________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_plots_pair_colours_follow_theme_and_export_in_publication_style _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_fit_results_and_exports_name_the_equilibrium ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+__ ERROR at setup of test_inverted_initial_values_warn_and_are_not_reordered ___
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+___ ERROR at setup of test_xlsx_export_has_equilibrium_and_convention_sheet ____
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_spectroscopy_reports_status_in_results_text_json_and_xlsx _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_nmr_reports_status_with_exact_zero_component ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_api_suggestion_equals_the_fit_guided_start_and_default_multistart _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def golden(tmp_path_factory):
+        from test_spectro_golden_regression import _base_config, _build_dataset
+>       path = tmp_path_factory.mktemp("sug") / "golden.xlsx"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_suggest_initial_values.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_gui_suggestion_runs_off_the_main_thread_and_applies_only_after_review _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f3399bf9cd0>, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def golden(tmp_path_factory):
+        from test_spectro_golden_regression import _base_config, _build_dataset
+>       path = tmp_path_factory.mktemp("sug") / "golden.xlsx"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_suggest_initial_values.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:130: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:111: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+../GUI_HM_fit/.venv/lib/python3.14/site-packages/_pytest/tmpdir.py:152: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_____ ERROR at setup of test_ols_configuration_is_effectively_unprocessed ______
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_ ERROR at setup of test_hmfit_agrees_with_independent_reference_on_noisy_data _
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+____________ ERROR at setup of test_detect_runtime_context_appimage ____________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No existe el fichero o el directorio: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+=============================== warnings summary ===============================
+tests/test_phase2_completion_critical.py::test_refit_rejects_inner_linear_solver_failure
+tests/test_phase2_completion_critical.py::test_refit_classifies_chemical_solver_failure
+tests/test_phase2_completion_critical.py::test_refit_propagates_bootstrap_cancellation
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_gui_qt/tabs/spectroscopy_tab.py:1950: OptimizeWarning: Unknown solver options: gtol, xatol, fatol
+    return optimize.minimize(
+
+tests/test_phase2_ui_honesty.py: 11 warnings
+tests/test_phase4_ui_style.py: 4 warnings
+tests/test_pka_convention_labels.py: 2 warnings
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_gui_qt/widgets/error_analysis_widget.py:773: DeprecationWarning: Function: 'QTableWidgetItem.setTextAlignment(int alignment)' is marked as deprecated, please check the documentation for more information.
+    item.setTextAlignment(int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter))
+
+tests/test_phase2_ui_honesty.py: 95 warnings
+tests/test_phase4_ui_style.py: 32 warnings
+tests/test_pka_convention_labels.py: 14 warnings
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_gui_qt/widgets/error_analysis_widget.py:775: DeprecationWarning: Function: 'QTableWidgetItem.setTextAlignment(int alignment)' is marked as deprecated, please check the documentation for more information.
+    item.setTextAlignment(int(Qt.AlignmentFlag.AlignCenter))
+
+tests/test_phase3_templates.py::test_synthetic_templates_reach_noise_minimum[Reversible: A <-> B]
+tests/test_phase3_templates.py::test_synthetic_templates_reach_noise_minimum[Michaelis-Menten: E + S <-> ES -> E + P]
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_gui_qt/tabs/kinetics_tab.py:2984: RuntimeWarning: overflow encountered in scalar power
+    ci_high[idx] = estimate[idx] * 10.0 ** (q * se_log)
+
+tests/test_phase3_templates.py::test_synthetic_templates_reach_noise_minimum[Arrhenius (datasets at several temperatures)]
+tests/test_phase3_templates.py::test_synthetic_templates_reach_noise_minimum[Eyring]
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit/kinetics/fit/optimizer.py:255: RuntimeWarning: overflow encountered in power
+    physical = np.where(is_log, 10.0 ** x_opt, x_opt)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_acid_base.py::test_xlsx_potentiometry_import_recovers_pka - ...
+ERROR tests/test_acid_base.py::test_imposed_ph_spectroscopy_fit_ignores_kw - ...
+ERROR tests/test_acid_base.py::test_gui_config_generates_diprotic_species_and_pkw
+ERROR tests/test_acid_base.py::test_gui_config_default_pkw_is_14 - FileNotFou...
+ERROR tests/test_acid_base.py::test_gui_config_can_mark_pkw_as_fitted - FileN...
+ERROR tests/test_acid_base.py::test_gui_detects_ul_volume_column - FileNotFou...
+ERROR tests/test_acid_base.py::test_gui_detects_emf_signal_column - FileNotFo...
+ERROR tests/test_acid_base.py::test_basic_mode_does_not_populate_advanced_tables_until_needed
+ERROR tests/test_acid_base.py::test_basic_fit_checkbox_semantics - FileNotFou...
+ERROR tests/test_acid_base.py::test_basic_species_generates_matrix - FileNotF...
+ERROR tests/test_acid_base.py::test_signal_type_ph_hides_electrode_options - ...
+ERROR tests/test_acid_base.py::test_signal_type_emf_shows_electrode_options
+ERROR tests/test_acid_base.py::test_mixed_solvent_pkw_suggestion - FileNotFou...
+ERROR tests/test_acid_base.py::test_pkw_fitting_still_reaches_core - FileNotF...
+ERROR tests/test_acid_base.py::test_advanced_mode_exposes_full_model - FileNo...
+ERROR tests/test_acid_base.py::test_acid_base_matrix_uses_species_rows_and_component_columns
+ERROR tests/test_acid_base.py::test_custom_model_selector_exposes_component_species_editor
+ERROR tests/test_acid_base.py::test_define_dimensions_forces_custom_without_adding_proton
+ERROR tests/test_acid_base.py::test_initial_pka_input_lives_in_optimization_table
+ERROR tests/test_acid_base.py::test_gui_equation_editor_generates_canonical_model
+ERROR tests/test_acid_base.py::test_gui_potentiometry_import_payload_converts_units_and_preserves_selection
+ERROR tests/test_acid_base_errors.py::test_analytical_covariance_spectroscopy_pka
+ERROR tests/test_acid_base_errors.py::test_potentiometry_analytical_errors - ...
+ERROR tests/test_acid_base_errors.py::test_nmr_analytical_errors - FileNotFou...
+ERROR tests/test_acid_base_errors.py::test_gui_result_context_enables_errors_controls
+ERROR tests/test_acid_base_errors.py::test_acid_base_export_includes_error_sheets
+ERROR tests/test_acid_base_known_ph.py::test_titration_file_on_the_uvvis_route_explains_and_never_uses_the_volume
+ERROR tests/test_acid_base_known_ph.py::test_titration_file_assignment_can_be_corrected_by_hand
+ERROR tests/test_acid_base_known_ph.py::test_uvvis_from_the_start_page_recovers_generating_pka
+ERROR tests/test_acid_base_known_ph.py::test_view_changes_keep_the_fit_and_input_changes_make_it_out_of_date
+ERROR tests/test_acid_base_known_ph.py::test_uvvis_export_has_every_signal_and_the_core_numbers
+ERROR tests/test_acid_base_known_ph.py::test_nmr_from_the_nmr_tab_keeps_pd_and_recovers_generating_pka
+ERROR tests/test_acid_base_known_ph.py::test_handover_without_ph_goes_to_the_samples
+ERROR tests/test_acid_base_known_ph.py::test_handover_from_spectroscopy_layout_reads_selected_wavelengths
+ERROR tests/test_acid_base_known_ph.py::test_save_and_reopen_restores_signals_model_and_result
+ERROR tests/test_acid_base_known_ph.py::test_runner_inline_data_equals_the_file_path
+ERROR tests/test_acid_base_known_ph.py::test_spectroscopy_handover_gives_each_sample_its_own_ph[names]
+ERROR tests/test_acid_base_known_ph.py::test_spectroscopy_handover_gives_each_sample_its_own_ph[names-shuffled]
+ERROR tests/test_acid_base_known_ph.py::test_spectroscopy_handover_gives_each_sample_its_own_ph[names-other-column]
+ERROR tests/test_acid_base_known_ph.py::test_spectroscopy_handover_gives_each_sample_its_own_ph[positional]
+ERROR tests/test_acid_base_known_ph.py::test_ambiguous_pairing_is_resolved_in_the_preview_before_the_fit
+ERROR tests/test_acid_base_known_ph.py::test_confirming_the_proposed_pairing_allows_the_fit
+ERROR tests/test_acid_base_known_ph.py::test_nmr_handover_from_one_sheet_reads_the_acidity_and_offers_only_resonances[pD]
+ERROR tests/test_acid_base_known_ph.py::test_nmr_handover_from_one_sheet_reads_the_acidity_and_offers_only_resonances[pH]
+ERROR tests/test_acid_base_known_ph.py::test_nmr_handover_from_one_sheet_reads_the_acidity_and_offers_only_resonances[pH*]
+ERROR tests/test_acid_base_known_ph.py::test_duplicate_names_keep_the_certain_samples_and_leave_the_others_to_the_user
+ERROR tests/test_acid_base_known_ph.py::test_duplicate_names_settled_by_typing_the_ph
+ERROR tests/test_acid_base_known_ph.py::test_duplicate_names_another_pairing_needs_an_explicit_choice
+ERROR tests/test_acid_base_known_ph.py::test_positional_pairing_stays_automatic_without_identifiers
+ERROR tests/test_acid_base_known_ph.py::test_conditions_naming_other_samples_wait_for_the_user_and_another_sheet_pairs_by_name
+ERROR tests/test_acid_base_known_ph.py::test_conditions_naming_other_samples_row_order_only_when_chosen
+ERROR tests/test_acid_base_known_ph.py::test_conditions_naming_other_samples_settled_by_typing_each_ph
+ERROR tests/test_acid_base_known_ph.py::test_numbered_rows_are_not_sample_names_and_pair_by_position
+ERROR tests/test_acid_base_workspace.py::test_project_round_trip_and_ph_roles
+ERROR tests/test_acid_base_workspace.py::test_titration_recovers_generating_pka_and_reopens
+ERROR tests/test_acid_base_workspace.py::test_potential_in_mv_asks_for_calibration_and_fits_electrode
+ERROR tests/test_acid_base_workspace.py::test_saved_fit_and_entered_constants_are_labelled_apart
+ERROR tests/test_analytical_varpro_optimization.py::test_processor_trf_and_strategies_report_validation_fields[trf-local]
+ERROR tests/test_analytical_varpro_optimization.py::test_processor_trf_and_strategies_report_validation_fields[trf-multistart]
+ERROR tests/test_analytical_varpro_optimization.py::test_processor_trf_and_strategies_report_validation_fields[powell-profile]
+ERROR tests/test_analytical_varpro_optimization.py::test_processor_trf_and_strategies_report_validation_fields[trf-auto]
+ERROR tests/test_analytical_varpro_optimization.py::test_processor_rejects_unknown_strategy_and_profile_with_two_free_constants
+ERROR tests/test_analytical_varpro_optimization.py::test_nmr_trf_matches_powell_and_reports_validation
+ERROR tests/test_dimensionless_regularization.py::test_dimensionless_fit_is_invariant_to_the_concentration_unit
+ERROR tests/test_dimensionless_regularization.py::test_dimensionless_fit_is_invariant_to_a_global_weight_scale
+ERROR tests/test_dimensionless_regularization.py::test_full_refit_bootstrap_uses_the_effective_estimator
+ERROR tests/test_dimensionless_regularization.py::test_inner_solver_converges_on_a_fine_irregular_mesh
+ERROR tests/test_kinetics_gui_reliability.py::test_acid_base_data_type_is_reachable_and_guessed
+ERROR tests/test_kinetics_iteration2.py::test_two_sheets_named_fitted_and_restored
+ERROR tests/test_kinetics_iteration2.py::test_hypothesis_copy_keeps_runs_and_conditions
+ERROR tests/test_kinetics_workflow_gui.py::test_readiness_names_each_missing_piece_in_order
+ERROR tests/test_kinetics_workflow_gui.py::test_all_zero_concentrations_block_the_fit
+ERROR tests/test_kinetics_workflow_gui.py::test_editing_the_mechanism_requires_validation_again
+ERROR tests/test_kinetics_workflow_gui.py::test_complete_config_round_trip_restores_datasets
+ERROR tests/test_kinetics_workflow_gui.py::test_legacy_config_concentrations_reach_the_loaded_dataset
+ERROR tests/test_kinetics_workflow_gui.py::test_current_dataset_survives_a_metadata_edit
+ERROR tests/test_kinetics_workflow_gui.py::test_single_dataset_selector_is_one_line
+ERROR tests/test_kinetics_workflow_gui.py::test_fit_result_shows_warnings_beside_the_result
+ERROR tests/test_phase2_completion_critical.py::test_absolute_mode_propagates_through_spectroscopy_config
+ERROR tests/test_phase2_completion_critical.py::test_absolute_mode_full_refit_matches_fitted_model
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-analytic-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-analytic-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-analytic-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-analytic-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-analytic-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_linear-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_linear-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_linear-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_linear-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_linear-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_onestep-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_onestep-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_onestep-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_onestep-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_onestep-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[spectro-bootstrap_full_refit_audit-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-analytic-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-analytic-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-analytic-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-analytic-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-analytic-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_linear-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_linear-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_linear-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_linear-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_linear-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_onestep-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_onestep-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_onestep-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_onestep-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_onestep-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[nmr-bootstrap_full_refit_audit-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-analytic-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-analytic-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-analytic-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-analytic-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-analytic-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_linear-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_linear-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_linear-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_linear-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_linear-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_onestep-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_onestep-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_onestep-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_onestep-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_onestep-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[kinetics-bootstrap_full_refit_audit-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-analytic-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-analytic-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-analytic-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-analytic-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-analytic-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_linear-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_linear-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_linear-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_linear-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_linear-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-analytic-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-analytic-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-analytic-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-analytic-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-analytic-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-analytic-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-analytic-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-analytic-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-analytic-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-analytic-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_linear-dof_le_0]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-none_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-mixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-all_fixed]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-nonidentifiable]
+ERROR tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-potentiometry-bootstrap_full_refit_audit-dof_le_0]
+ERROR tests/test_phase2_ui_honesty.py::test_acid_base_export_has_note_column_and_numeric_nan
+ERROR tests/test_phase2_weights.py::test_spectral_plot_residuals_match_exported_calculated_spectra
+ERROR tests/test_phase2_weights.py::test_final_spectral_result_uses_one_solver_solution
+ERROR tests/test_phase2_weights.py::test_spectral_statistics_keep_weighted_projection_distinct
+ERROR tests/test_phase2_weights.py::test_processor_rejects_invalid_statistical_weights[-1.0]
+ERROR tests/test_phase2_weights.py::test_processor_rejects_invalid_statistical_weights[nan]
+ERROR tests/test_phase2_weights.py::test_processor_rejects_invalid_statistical_weights[inf]
+ERROR tests/test_phase2_weights.py::test_varying_point_weights_with_regularization_runs[options0]
+ERROR tests/test_phase2_weights.py::test_varying_point_weights_with_regularization_runs[options1]
+ERROR tests/test_phase2_weights.py::test_varying_point_weights_with_regularization_runs[options2]
+ERROR tests/test_phase2_weights.py::test_processor_uniform_weights_matrix_matches_default
+ERROR tests/test_phase2_weights.py::test_processor_per_point_weights_match_reference_profile
+ERROR tests/test_phase2_weights.py::test_gui_full_refit_retains_per_point_weights
+ERROR tests/test_phase2_weights.py::test_zero_weights_drop_observations_and_dof
+ERROR tests/test_phase32_weights_gui.py::test_nmr_weight_selection_roundtrips_and_legacy_defaults_to_irls
+ERROR tests/test_phase32_weights_gui.py::test_versioned_and_legacy_nmr_runs_keep_selected_estimator
+ERROR tests/test_phase4_ui_modules.py::test_kinetics_uses_shared_actions_diagnostics_and_errors
+ERROR tests/test_phase4_ui_modules.py::test_potentiometry_shared_actions_plots_and_stale_results
+ERROR tests/test_phase4_ui_modules.py::test_import_config_clears_previous_results[spectro]
+ERROR tests/test_phase4_ui_modules.py::test_import_config_clears_previous_results[nmr]
+ERROR tests/test_phase4_ui_modules.py::test_reset_asks_only_when_work_would_be_lost
+ERROR tests/test_phase4_ui_style.py::test_left_panel_fits_content_and_actions_stay_visible
+ERROR tests/test_phase4_ui_style.py::test_console_filters_never_hide_warnings_and_export_keeps_everything
+ERROR tests/test_phase4_ui_style.py::test_diagnostics_run_lifecycle_in_the_log
+ERROR tests/test_phase4_ui_style.py::test_plots_pair_colours_follow_theme_and_export_in_publication_style
+ERROR tests/test_pka_convention_labels.py::test_fit_results_and_exports_name_the_equilibrium
+ERROR tests/test_pka_convention_labels.py::test_inverted_initial_values_warn_and_are_not_reordered
+ERROR tests/test_pka_convention_labels.py::test_xlsx_export_has_equilibrium_and_convention_sheet
+ERROR tests/test_scientific_status.py::test_spectroscopy_reports_status_in_results_text_json_and_xlsx
+ERROR tests/test_scientific_status.py::test_nmr_reports_status_with_exact_zero_component
+ERROR tests/test_suggest_initial_values.py::test_api_suggestion_equals_the_fit_guided_start_and_default_multistart
+ERROR tests/test_suggest_initial_values.py::test_gui_suggestion_runs_off_the_main_thread_and_applies_only_after_review
+ERROR tests/test_unprocessed_spectroscopy_audit.py::test_ols_configuration_is_effectively_unprocessed
+ERROR tests/test_unprocessed_spectroscopy_audit.py::test_hmfit_agrees_with_independent_reference_on_noisy_data
+ERROR tests/test_update_utils.py::test_detect_runtime_context_appimage - File...
+SKIPPED [1] tests/test_phase3_jax.py:79: could not import 'jax': No module named 'jax'
+SKIPPED [1] tests/test_phase3_jax.py:98: could not import 'jax': No module named 'jax'
+XFAIL tests/test_acid_base.py::test_custom_model_dimensions_start_without_forced_roles - Pre-existing baseline failure (before Phase 2): custom model dimensions are pre-assigned roles ['analyte', 'spectator'] instead of starting empty. Resolution deferred to Phase 4 (acid-base GUI), pending author decision on the expected behaviour.
+XFAIL tests/test_acid_base.py::test_gui_potentiometry_validation_warns_for_operational_ph - Pre-existing baseline failure (before Phase 2): potentiometry validation emits no warning for operational-pH input. Resolution deferred to Phase 4 (acid-base GUI), pending author decision on the expected behaviour.
+XFAIL tests/test_unprocessed_spectroscopy_audit.py::test_bounded_powell_recovers_noise_free_log_beta_4 - Known defect (audit, Phase 6): with a finite box SciPy's Powell line search spans the whole feasible segment, misses the narrow basin at log beta = 4 (design A) and stops in a false local minimum; HM Fit then reports a 'valid' result. Remove the xfail when fixed.
+261 passed, 2 skipped, 664 deselected, 3 xfailed, 165 warnings, 220 errors in 27.97s
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m gui --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_gui.xml
+..................................x......x.............................. [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+.................................................ss..................... [ 88%]
+..............................................x.......                   [100%]
+=============================== warnings summary ===============================
+tests/test_acid_base_errors.py: 6 warnings
+tests/test_phase2_ui_honesty.py: 11 warnings
+tests/test_phase4_ui_modules.py: 7 warnings
+tests/test_phase4_ui_style.py: 4 warnings
+tests/test_pka_convention_labels.py: 2 warnings
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_gui_qt/widgets/error_analysis_widget.py:773: DeprecationWarning: Function: 'QTableWidgetItem.setTextAlignment(int alignment)' is marked as deprecated, please check the documentation for more information.
+    item.setTextAlignment(int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter))
+
+tests/test_acid_base_errors.py: 28 warnings
+tests/test_phase2_ui_honesty.py: 95 warnings
+tests/test_phase4_ui_modules.py: 37 warnings
+tests/test_phase4_ui_style.py: 32 warnings
+tests/test_pka_convention_labels.py: 14 warnings
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_gui_qt/widgets/error_analysis_widget.py:775: DeprecationWarning: Function: 'QTableWidgetItem.setTextAlignment(int alignment)' is marked as deprecated, please check the documentation for more information.
+    item.setTextAlignment(int(Qt.AlignmentFlag.AlignCenter))
+
+tests/test_dimensionless_regularization.py::test_full_refit_bootstrap_uses_the_effective_estimator
+tests/test_phase2_completion_critical.py::test_refit_rejects_inner_linear_solver_failure
+tests/test_phase2_completion_critical.py::test_refit_classifies_chemical_solver_failure
+tests/test_phase2_completion_critical.py::test_refit_propagates_bootstrap_cancellation
+tests/test_phase2_completion_critical.py::test_absolute_mode_full_refit_matches_fitted_model
+tests/test_phase2_weights.py::test_gui_full_refit_retains_per_point_weights
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_gui_qt/tabs/spectroscopy_tab.py:1950: OptimizeWarning: Unknown solver options: gtol, xatol, fatol
+    return optimize.minimize(
+
+tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-analytic-all_fixed]
+tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_linear-all_fixed]
+tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-nmr-bootstrap_full_refit_audit-all_fixed]
+tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-analytic-all_fixed]
+tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_linear-all_fixed]
+tests/test_phase2_invariants_matrix.py::test_uncertainty_conventions[ab-spectroscopy-bootstrap_full_refit_audit-all_fixed]
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_core/acid_base_errors.py:313: UserWarning: All parameters are fixed; returning zero uncertainty estimates.
+    warnings.warn("All parameters are fixed; returning zero uncertainty estimates.", UserWarning)
+
+tests/test_phase3_templates.py::test_synthetic_templates_reach_noise_minimum[Reversible: A <-> B]
+tests/test_phase3_templates.py::test_synthetic_templates_reach_noise_minimum[Michaelis-Menten: E + S <-> ES -> E + P]
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit_gui_qt/tabs/kinetics_tab.py:2984: RuntimeWarning: overflow encountered in scalar power
+    ci_high[idx] = estimate[idx] * 10.0 ** (q * se_log)
+
+tests/test_phase3_templates.py::test_synthetic_templates_reach_noise_minimum[Arrhenius (datasets at several temperatures)]
+tests/test_phase3_templates.py::test_synthetic_templates_reach_noise_minimum[Eyring]
+  /mnt/HDD_4TB/hmfit_validated_4d1e726/hmfit/kinetics/fit/optimizer.py:255: RuntimeWarning: overflow encountered in power
+    physical = np.where(is_log, 10.0 ** x_opt, x_opt)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_phase3_jax.py:79: could not import 'jax': No module named 'jax'
+SKIPPED [1] tests/test_phase3_jax.py:98: could not import 'jax': No module named 'jax'
+XFAIL tests/test_acid_base.py::test_custom_model_dimensions_start_without_forced_roles - Pre-existing baseline failure (before Phase 2): custom model dimensions are pre-assigned roles ['analyte', 'spectator'] instead of starting empty. Resolution deferred to Phase 4 (acid-base GUI), pending author decision on the expected behaviour.
+XFAIL tests/test_acid_base.py::test_gui_potentiometry_validation_warns_for_operational_ph - Pre-existing baseline failure (before Phase 2): potentiometry validation emits no warning for operational-pH input. Resolution deferred to Phase 4 (acid-base GUI), pending author decision on the expected behaviour.
+XFAIL tests/test_unprocessed_spectroscopy_audit.py::test_bounded_powell_recovers_noise_free_log_beta_4 - Known defect (audit, Phase 6): with a finite box SciPy's Powell line search spans the whole feasible segment, misses the narrow basin at log beta = 4 (design A) and stops in a false local minimum; HM Fit then reports a 'valid' result. Remove the xfail when fixed.
+481 passed, 2 skipped, 664 deselected, 3 xfailed, 252 warnings in 104.50s (0:01:44)

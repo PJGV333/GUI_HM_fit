@@ -1,0 +1,45 @@
+{
+ "git_sha": "4d1e726d3b44295e698276b7c3b956c26a537509",
+ "tracked_changes": "",
+ "phase": "strategies",
+ "seed_base": 7222615,
+ "run_id": "8c5aa3c1b0804e828f5a",
+ "provenance": {
+  "git_head": "4d1e726d3b44295e698276b7c3b956c26a537509",
+  "git_branch": "HEAD",
+  "git_dirty_files": 0,
+  "python": "3.14.10",
+  "numpy": "2.4.2",
+  "scipy": "1.17.1",
+  "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+  "cpu_count": 32,
+  "threads": {
+   "OPENBLAS_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  },
+  "blas": [
+   "\"name\": \"gcc\",",
+   "\"name\": \"cython\",",
+   "\"name\": \"gcc\",",
+   "\"name\": \"scipy-openblas\","
+  ],
+  "seed_base": 7222615,
+  "utc": "2026-12-16T03:05:51Z",
+  "seed_policy": "SeedSequence([SEED_BASE, phase, scenario index, noise index, rep, start index])",
+  "reference_sobol_starts": 32
+ },
+ "n_tasks": 1096,
+ "sessions": [
+  {
+   "argv": [
+    "/mnt/HDD_4TB/hmfit_validated_4d1e726/validation/analytical_varpro.py",
+    "strategies",
+    "--workers",
+    "30"
+   ],
+   "start_utc": "2026-12-16T03:05:51Z"
+  }
+ ]
+}

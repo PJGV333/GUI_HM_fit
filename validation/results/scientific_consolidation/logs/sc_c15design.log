@@ -1,0 +1,23 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c15design --workers 30
+[c15design] run 47f829228992605a65e0: 4000 tasks, 0 done, 4000 to run
+[c15design] 200/4000 (385 s, 0 task errors)
+[c15design] 400/4000 (769 s, 0 task errors)
+[c15design] 600/4000 (1218 s, 0 task errors)
+[c15design] 800/4000 (1273 s, 0 task errors)
+[c15design] 1000/4000 (1298 s, 0 task errors)
+[c15design] 1200/4000 (1317 s, 0 task errors)
+[c15design] 1400/4000 (1339 s, 0 task errors)
+[c15design] 1600/4000 (1363 s, 0 task errors)
+[c15design] 1800/4000 (1390 s, 0 task errors)
+[c15design] 2000/4000 (1415 s, 0 task errors)
+[c15design] 2200/4000 (1432 s, 0 task errors)
+[c15design] 2400/4000 (1456 s, 0 task errors)
+[c15design] 2600/4000 (1484 s, 0 task errors)
+[c15design] 2800/4000 (1514 s, 0 task errors)
+[c15design] 3000/4000 (1537 s, 0 task errors)
+[c15design] 3200/4000 (1561 s, 0 task errors)
+[c15design] 3400/4000 (1605 s, 0 task errors)
+[c15design] 3600/4000 (1647 s, 0 task errors)
+[c15design] 3800/4000 (1679 s, 0 task errors)
+[c15design] 4000/4000 (1711 s, 0 task errors)

@@ -1,0 +1,124 @@
+{
+ "tree": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/main",
+ "sha": "5077e2e503aafa01e99e6ca3d12c83bc74fa0082",
+ "tracked_changes": false,
+ "cases": [
+  {
+   "test": "tests/test_spectro_golden_regression.py::test_spectro_golden_regression_soft_bound[1-0.0]",
+   "seed": 1,
+   "tail_noise": 0.0,
+   "seconds": 0.5856422430006205,
+   "criterion": "RMS(advanced) <= 1.5 * RMS(basic)",
+   "basic": {
+    "k": [
+     3.048009585263527
+    ],
+    "RMS": 0.0001548706498263082,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {},
+    "regularization_scale": null,
+    "A_min": -0.009208733785408025,
+    "lower_bound_min": null,
+    "warnings": []
+   },
+   "advanced": {
+    "k": [
+     2.6887069411952402
+    ],
+    "RMS": 0.00013854168748589265,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {},
+    "regularization_scale": null,
+    "A_min": -12.395659465766341,
+    "lower_bound_min": -12.395659465766341,
+    "warnings": []
+   },
+   "expected": "RMS(advanced) <= 0.000232306",
+   "obtained": 0.00013854168748589265,
+   "ratio": 0.8945638675970629,
+   "abs_difference": -9.376428725356965e-05,
+   "rel_difference": -0.4036240882686248,
+   "passed": true
+  },
+  {
+   "test": "tests/test_spectro_golden_regression.py::test_spectro_golden_regression_soft_bound[2-0.0]",
+   "seed": 2,
+   "tail_noise": 0.0,
+   "seconds": 0.46615076499438146,
+   "criterion": "RMS(advanced) <= 1.5 * RMS(basic)",
+   "basic": {
+    "k": [
+     3.0455323328789796
+    ],
+    "RMS": 0.00016682284074065476,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {},
+    "regularization_scale": null,
+    "A_min": -0.008789200130612074,
+    "lower_bound_min": null,
+    "warnings": []
+   },
+   "advanced": {
+    "k": [
+     2.67166713375592
+    ],
+    "RMS": 0.00014684823130602814,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {},
+    "regularization_scale": null,
+    "A_min": -12.805006242414525,
+    "lower_bound_min": -12.805006242414525,
+    "warnings": []
+   },
+   "expected": "RMS(advanced) <= 0.000250234",
+   "obtained": 0.00014684823130602814,
+   "ratio": 0.8802645408389883,
+   "abs_difference": -0.00010338602980495399,
+   "rel_difference": -0.41315697277400776,
+   "passed": true
+  },
+  {
+   "test": "tests/test_spectro_golden_regression.py::test_spectro_golden_regression_soft_bound[3-0.0015]",
+   "seed": 3,
+   "tail_noise": 0.0015,
+   "seconds": 0.4494086819977383,
+   "criterion": "RMS(advanced) <= 1.5 * RMS(basic)",
+   "basic": {
+    "k": [
+     3.0526627421958374
+    ],
+    "RMS": 0.00086109725298762,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {},
+    "regularization_scale": null,
+    "A_min": -0.011204940755187838,
+    "lower_bound_min": null,
+    "warnings": []
+   },
+   "advanced": {
+    "k": [
+     2.6896840102331567
+    ],
+    "RMS": 0.00026922158301044476,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {},
+    "regularization_scale": null,
+    "A_min": -12.356193982905747,
+    "lower_bound_min": -12.356193982905747,
+    "warnings": []
+   },
+   "expected": "RMS(advanced) <= 0.00129165",
+   "obtained": 0.00026922158301044476,
+   "ratio": 0.312649450542743,
+   "abs_difference": -0.0010224242964709854,
+   "rel_difference": -0.7915670329715048,
+   "passed": true
+  }
+ ]
+}

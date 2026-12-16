@@ -1,0 +1,4 @@
+
+$ git worktree add --force --detach /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/pre_fixes 2a5a84b
+Preparando árbol de trabajo (HEAD desacoplado 2a5a84b)
+HEAD está ahora en 2a5a84b CHANGELOG: TRF optimizer, optimization strategies, validation fields, legacy optimizers, refit without fallback

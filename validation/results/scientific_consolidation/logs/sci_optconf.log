@@ -1,0 +1,23 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconf --workers 30
+[optconf] run 2928882e3fc7e94f3f1c: 720 tasks, 0 done, 720 to run
+[optconf] 36/720 (69 s, 0 task errors)
+[optconf] 72/720 (112 s, 0 task errors)
+[optconf] 108/720 (149 s, 0 task errors)
+[optconf] 144/720 (178 s, 0 task errors)
+[optconf] 180/720 (206 s, 0 task errors)
+[optconf] 216/720 (231 s, 0 task errors)
+[optconf] 252/720 (267 s, 0 task errors)
+[optconf] 288/720 (300 s, 0 task errors)
+[optconf] 324/720 (323 s, 0 task errors)
+[optconf] 360/720 (345 s, 0 task errors)
+[optconf] 396/720 (367 s, 0 task errors)
+[optconf] 432/720 (399 s, 0 task errors)
+[optconf] 468/720 (434 s, 0 task errors)
+[optconf] 504/720 (593 s, 0 task errors)
+[optconf] 540/720 (716 s, 0 task errors)
+[optconf] 576/720 (766 s, 0 task errors)
+[optconf] 612/720 (778 s, 0 task errors)
+[optconf] 648/720 (787 s, 0 task errors)
+[optconf] 684/720 (811 s, 0 task errors)
+[optconf] 720/720 (846 s, 0 task errors)

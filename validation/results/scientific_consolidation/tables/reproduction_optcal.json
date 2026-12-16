@@ -1,0 +1,3345 @@
+{
+ "original": {
+  "phase": "optcal",
+  "amended_labels": false,
+  "n_points": 20657,
+  "labels": {
+   "R04 weakly identifiable": {
+    "not_converged": 1061,
+    "grey": 187,
+    "converged": 436,
+    "unresolved": 293
+   },
+   "pooled": {
+    "not_converged": 8177,
+    "grey": 1214,
+    "converged": 10777,
+    "unresolved": 309,
+    "error": 180
+   },
+   "R10 noise-free": {
+    "not_converged": 507,
+    "grey": 109,
+    "converged": 1092
+   },
+   "R01 OLS": {
+    "not_converged": 692,
+    "converged": 916,
+    "grey": 83
+   },
+   "R02 fixed constant": {
+    "not_converged": 660,
+    "grey": 100,
+    "converged": 920
+   },
+   "R03 active bounds": {
+    "not_converged": 757,
+    "converged": 878,
+    "grey": 89,
+    "unresolved": 16
+   },
+   "R05 wavelength weights": {
+    "not_converged": 606,
+    "grey": 120,
+    "converged": 954
+   },
+   "R06 heteroscedastic OLS": {
+    "not_converged": 593,
+    "converged": 1013,
+    "grey": 74
+   },
+   "R07 heteroscedastic WLS": {
+    "not_converged": 595,
+    "converged": 1016,
+    "grey": 69
+   },
+   "R08 soft penalty": {
+    "not_converged": 630,
+    "converged": 750,
+    "error": 180,
+    "grey": 120
+   },
+   "R09 NNLS": {
+    "not_converged": 729,
+    "converged": 822,
+    "grey": 129
+   },
+   "R11 low dof": {
+    "not_converged": 714,
+    "grey": 70,
+    "converged": 941
+   },
+   "R12 NMR IRLS weights": {
+    "not_converged": 633,
+    "converged": 1039,
+    "grey": 64
+   }
+  },
+  "variants": {
+   "heuristic": {
+    "tau": null,
+    "c": null,
+    "c_table": {
+     "1000.0": {
+      "fp": 0.01642710472279261,
+      "fn": 0.8783410138248848,
+      "n_nc": 487,
+      "n_cv": 1085
+     },
+     "1000000.0": {
+      "fp": 0.01642710472279261,
+      "fn": 0.11981566820276497,
+      "n_nc": 487,
+      "n_cv": 1085
+     },
+     "1000000000.0": {
+      "fp": 0.01642710472279261,
+      "fn": 0.0,
+      "n_nc": 487,
+      "n_cv": 1085
+     }
+    },
+    "table": {
+     "0.1": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 163,
+        "nc": 951,
+        "fn": 51,
+        "cv": 354,
+        "sub_pass": 35,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 2143,
+        "nc": 7980,
+        "fn": 611,
+        "cv": 10586,
+        "sub_pass": 142,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 8,
+        "nc": 487,
+        "fn": 535,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 187,
+        "nc": 687,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 5,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 185,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 222,
+        "nc": 735,
+        "fn": 15,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 180,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 176,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 183,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 217,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 237,
+        "nc": 729,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 200,
+        "nc": 674,
+        "fn": 0,
+        "cv": 936,
+        "sub_pass": 5,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 185,
+        "nc": 633,
+        "fn": 10,
+        "cv": 983,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.268546365914787,
+      "fn": 0.057717740411864726,
+      "sub_pass": 0.743455497382199,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.01": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 37,
+        "nc": 951,
+        "fn": 66,
+        "cv": 354,
+        "sub_pass": 21,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 194,
+        "nc": 7980,
+        "fn": 849,
+        "cv": 10586,
+        "sub_pass": 128,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 8,
+        "nc": 487,
+        "fn": 758,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 1,
+        "nc": 687,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 5,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 2,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 34,
+        "nc": 735,
+        "fn": 15,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 2,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 2,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 1,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 23,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 41,
+        "nc": 729,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 37,
+        "nc": 674,
+        "fn": 0,
+        "cv": 936,
+        "sub_pass": 5,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 6,
+        "nc": 633,
+        "fn": 10,
+        "cv": 983,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.02431077694235589,
+      "fn": 0.08020026450028339,
+      "sub_pass": 0.6701570680628273,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.001": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 12,
+        "nc": 951,
+        "fn": 78,
+        "cv": 354,
+        "sub_pass": 16,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 52,
+        "nc": 7980,
+        "fn": 1071,
+        "cv": 10586,
+        "sub_pass": 118,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 8,
+        "nc": 487,
+        "fn": 953,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 687,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 5,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 32,
+        "nc": 735,
+        "fn": 22,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 729,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 674,
+        "fn": 8,
+        "cv": 936,
+        "sub_pass": 0,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 633,
+        "fn": 10,
+        "cv": 983,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.006516290726817042,
+      "fn": 0.10117135839788399,
+      "sub_pass": 0.6178010471204188,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.0001": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 1,
+        "nc": 951,
+        "fn": 142,
+        "cv": 354,
+        "sub_pass": 14,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 41,
+        "nc": 7980,
+        "fn": 3146,
+        "cv": 10586,
+        "sub_pass": 116,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 8,
+        "nc": 487,
+        "fn": 1042,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 687,
+        "fn": 205,
+        "cv": 910,
+        "sub_pass": 5,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 200,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 32,
+        "nc": 735,
+        "fn": 230,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 195,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 196,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 180,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 158,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 729,
+        "fn": 172,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 674,
+        "fn": 172,
+        "cv": 936,
+        "sub_pass": 0,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 633,
+        "fn": 254,
+        "cv": 983,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.005137844611528822,
+      "fn": 0.29718496126960137,
+      "sub_pass": 0.6073298429319371,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "1e-05": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 1,
+        "nc": 951,
+        "fn": 214,
+        "cv": 354,
+        "sub_pass": 13,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 41,
+        "nc": 7980,
+        "fn": 4412,
+        "cv": 10586,
+        "sub_pass": 115,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 8,
+        "nc": 487,
+        "fn": 1071,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 687,
+        "fn": 300,
+        "cv": 910,
+        "sub_pass": 5,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 294,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 32,
+        "nc": 735,
+        "fn": 306,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 332,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 298,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 337,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 322,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 729,
+        "fn": 343,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 674,
+        "fn": 269,
+        "cv": 936,
+        "sub_pass": 0,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 633,
+        "fn": 326,
+        "cv": 983,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.005137844611528822,
+      "fn": 0.4167768751180805,
+      "sub_pass": 0.6020942408376964,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "1e-06": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 1,
+        "nc": 951,
+        "fn": 260,
+        "cv": 354,
+        "sub_pass": 12,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 41,
+        "nc": 7980,
+        "fn": 5317,
+        "cv": 10586,
+        "sub_pass": 114,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 8,
+        "nc": 487,
+        "fn": 1084,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 687,
+        "fn": 396,
+        "cv": 910,
+        "sub_pass": 5,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 386,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 32,
+        "nc": 735,
+        "fn": 428,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 404,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 414,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 455,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 343,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 729,
+        "fn": 370,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 674,
+        "fn": 328,
+        "cv": 936,
+        "sub_pass": 0,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 633,
+        "fn": 449,
+        "cv": 983,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.005137844611528822,
+      "fn": 0.5022671452862271,
+      "sub_pass": 0.5968586387434555,
+      "regimes_ok": false,
+      "satisfies": false
+     }
+    }
+   },
+   "bounded": {
+    "tau": null,
+    "c": null,
+    "c_table": {
+     "1000.0": {
+      "fp": 0.018480492813141684,
+      "fn": 0.8783410138248848,
+      "n_nc": 487,
+      "n_cv": 1085
+     },
+     "1000000.0": {
+      "fp": 0.018480492813141684,
+      "fn": 0.11981566820276497,
+      "n_nc": 487,
+      "n_cv": 1085
+     },
+     "1000000000.0": {
+      "fp": 0.018480492813141684,
+      "fn": 0.0,
+      "n_nc": 487,
+      "n_cv": 1085
+     }
+    },
+    "table": {
+     "0.1": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 271,
+        "nc": 951,
+        "fn": 1,
+        "cv": 354,
+        "sub_pass": 82,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 2403,
+        "nc": 7980,
+        "fn": 536,
+        "cv": 10586,
+        "sub_pass": 191,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 27,
+        "nc": 487,
+        "fn": 535,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 192,
+        "nc": 687,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 6,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 185,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 275,
+        "nc": 735,
+        "fn": 0,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 180,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 176,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 183,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 217,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 239,
+        "nc": 729,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 270,
+        "nc": 674,
+        "fn": 0,
+        "cv": 936,
+        "sub_pass": 5,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 188,
+        "nc": 633,
+        "fn": 0,
+        "cv": 983,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.3011278195488722,
+      "fn": 0.05063291139240506,
+      "sub_pass": 1.0,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.01": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 94,
+        "nc": 951,
+        "fn": 2,
+        "cv": 354,
+        "sub_pass": 79,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 329,
+        "nc": 7980,
+        "fn": 760,
+        "cv": 10586,
+        "sub_pass": 188,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 24,
+        "nc": 487,
+        "fn": 758,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 4,
+        "nc": 687,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 6,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 2,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 53,
+        "nc": 735,
+        "fn": 0,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 2,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 2,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 1,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 23,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 41,
+        "nc": 729,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 77,
+        "nc": 674,
+        "fn": 0,
+        "cv": 936,
+        "sub_pass": 5,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 6,
+        "nc": 633,
+        "fn": 0,
+        "cv": 983,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.0412280701754386,
+      "fn": 0.07179293406385792,
+      "sub_pass": 0.9842931937172775,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.001": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 30,
+        "nc": 951,
+        "fn": 13,
+        "cv": 354,
+        "sub_pass": 71,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 102,
+        "nc": 7980,
+        "fn": 976,
+        "cv": 10586,
+        "sub_pass": 180,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 9,
+        "nc": 487,
+        "fn": 953,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 687,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 6,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 48,
+        "nc": 735,
+        "fn": 7,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 729,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 15,
+        "nc": 674,
+        "fn": 2,
+        "cv": 936,
+        "sub_pass": 5,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 633,
+        "fn": 1,
+        "cv": 983,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.012781954887218045,
+      "fn": 0.09219724163990176,
+      "sub_pass": 0.9424083769633508,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.0001": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 9,
+        "nc": 951,
+        "fn": 95,
+        "cv": 354,
+        "sub_pass": 49,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 69,
+        "nc": 7980,
+        "fn": 3078,
+        "cv": 10586,
+        "sub_pass": 157,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 9,
+        "nc": 487,
+        "fn": 1042,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 687,
+        "fn": 205,
+        "cv": 910,
+        "sub_pass": 6,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 200,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 47,
+        "nc": 735,
+        "fn": 219,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 195,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 196,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 180,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 158,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 729,
+        "fn": 172,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 4,
+        "nc": 674,
+        "fn": 168,
+        "cv": 936,
+        "sub_pass": 4,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 633,
+        "fn": 248,
+        "cv": 983,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.008646616541353383,
+      "fn": 0.2907613829586246,
+      "sub_pass": 0.8219895287958116,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "1e-05": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 3,
+        "nc": 951,
+        "fn": 176,
+        "cv": 354,
+        "sub_pass": 28,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 57,
+        "nc": 7980,
+        "fn": 4353,
+        "cv": 10586,
+        "sub_pass": 135,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 8,
+        "nc": 487,
+        "fn": 1071,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 687,
+        "fn": 300,
+        "cv": 910,
+        "sub_pass": 6,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 294,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 46,
+        "nc": 735,
+        "fn": 295,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 332,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 298,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 337,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 322,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 729,
+        "fn": 343,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 674,
+        "fn": 265,
+        "cv": 936,
+        "sub_pass": 3,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 633,
+        "fn": 320,
+        "cv": 983,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.007142857142857143,
+      "fn": 0.4112034762894389,
+      "sub_pass": 0.7068062827225131,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "1e-06": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 2,
+        "nc": 951,
+        "fn": 240,
+        "cv": 354,
+        "sub_pass": 17,
+        "sub": 82,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 55,
+        "nc": 7980,
+        "fn": 5282,
+        "cv": 10586,
+        "sub_pass": 123,
+        "sub": 191,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 8,
+        "nc": 487,
+        "fn": 1084,
+        "cv": 1085,
+        "sub_pass": 7,
+        "sub": 7,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 687,
+        "fn": 396,
+        "cv": 910,
+        "sub_pass": 6,
+        "sub": 6,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 386,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 45,
+        "nc": 735,
+        "fn": 418,
+        "cv": 843,
+        "sub_pass": 35,
+        "sub": 35,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 404,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 414,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 455,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 343,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 729,
+        "fn": 370,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 674,
+        "fn": 327,
+        "cv": 936,
+        "sub_pass": 2,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 633,
+        "fn": 445,
+        "cv": 983,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.006892230576441102,
+      "fn": 0.4989608917438126,
+      "sub_pass": 0.643979057591623,
+      "regimes_ok": false,
+      "satisfies": false
+     }
+    }
+   }
+  },
+  "production_pass": {
+   "TRF nfev=prod": {
+    "passed": 1265,
+    "n": 1389
+   },
+   "Powell": {
+    "passed": 552,
+    "n": 714
+   },
+   "Nelder-Mead": {
+    "passed": 566,
+    "n": 718
+   }
+  },
+  "gn_ratio_percentiles_5_25_50_75_95": [
+   0.7138609436598573,
+   1.0009941744557553,
+   1.2443799441981485,
+   5.443473278567045,
+   2948.210510307059
+  ]
+ },
+ "amended": {
+  "phase": "optcal",
+  "amended_labels": true,
+  "n_points": 20657,
+  "labels": {
+   "R04 weakly identifiable": {
+    "not_converged": 835,
+    "grey": 459,
+    "converged": 420,
+    "unresolved": 263
+   },
+   "pooled": {
+    "not_converged": 7663,
+    "grey": 1649,
+    "converged": 10836,
+    "unresolved": 329,
+    "error": 180
+   },
+   "R10 noise-free": {
+    "not_converged": 465,
+    "grey": 110,
+    "converged": 1102,
+    "unresolved": 31
+   },
+   "R01 OLS": {
+    "not_converged": 676,
+    "converged": 920,
+    "grey": 91,
+    "unresolved": 4
+   },
+   "R02 fixed constant": {
+    "not_converged": 660,
+    "grey": 100,
+    "converged": 920
+   },
+   "R03 active bounds": {
+    "not_converged": 688,
+    "converged": 943,
+    "grey": 94,
+    "unresolved": 15
+   },
+   "R05 wavelength weights": {
+    "not_converged": 606,
+    "grey": 120,
+    "converged": 954
+   },
+   "R06 heteroscedastic OLS": {
+    "not_converged": 593,
+    "converged": 1013,
+    "grey": 74
+   },
+   "R07 heteroscedastic WLS": {
+    "not_converged": 595,
+    "converged": 1016,
+    "grey": 69
+   },
+   "R08 soft penalty": {
+    "not_converged": 630,
+    "converged": 750,
+    "error": 180,
+    "grey": 120
+   },
+   "R09 NNLS": {
+    "not_converged": 727,
+    "converged": 822,
+    "grey": 131
+   },
+   "R11 low dof": {
+    "not_converged": 557,
+    "grey": 213,
+    "converged": 939,
+    "unresolved": 16
+   },
+   "R12 NMR IRLS weights": {
+    "not_converged": 631,
+    "converged": 1037,
+    "grey": 68
+   }
+  },
+  "variants": {
+   "heuristic": {
+    "tau": null,
+    "c": 1000000000.0,
+    "c_table": {
+     "1000.0": {
+      "fp": 0.0,
+      "fn": 0.8759191176470589,
+      "n_nc": 461,
+      "n_cv": 1088
+     },
+     "1000000.0": {
+      "fp": 0.0,
+      "fn": 0.11948529411764706,
+      "n_nc": 461,
+      "n_cv": 1088
+     },
+     "1000000000.0": {
+      "fp": 0.0,
+      "fn": 0.0,
+      "n_nc": 461,
+      "n_cv": 1088
+     }
+    },
+    "table": {
+     "0.1": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 137,
+        "nc": 822,
+        "fn": 42,
+        "cv": 334,
+        "sub_pass": 33,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 2071,
+        "nc": 7646,
+        "fn": 83,
+        "cv": 10608,
+        "sub_pass": 170,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 0,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 187,
+        "nc": 676,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 9,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 185,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 190,
+        "nc": 688,
+        "fn": 29,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 180,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 176,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 183,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 217,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 237,
+        "nc": 727,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 194,
+        "nc": 557,
+        "fn": 4,
+        "cv": 934,
+        "sub_pass": 2,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 185,
+        "nc": 631,
+        "fn": 8,
+        "cv": 981,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.27086058069578867,
+      "fn": 0.007824283559577677,
+      "sub_pass": 0.7456140350877193,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.01": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 26,
+        "nc": 822,
+        "fn": 51,
+        "cv": 334,
+        "sub_pass": 24,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 143,
+        "nc": 7646,
+        "fn": 93,
+        "cv": 10608,
+        "sub_pass": 161,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 0,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 1,
+        "nc": 676,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 9,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 2,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 2,
+        "nc": 688,
+        "fn": 29,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 2,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 2,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 1,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 23,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 41,
+        "nc": 727,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 37,
+        "nc": 557,
+        "fn": 5,
+        "cv": 934,
+        "sub_pass": 2,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 6,
+        "nc": 631,
+        "fn": 8,
+        "cv": 981,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.018702589589327752,
+      "fn": 0.008766968325791855,
+      "sub_pass": 0.706140350877193,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.001": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 6,
+        "nc": 822,
+        "fn": 58,
+        "cv": 334,
+        "sub_pass": 18,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 6,
+        "nc": 7646,
+        "fn": 108,
+        "cv": 10608,
+        "sub_pass": 153,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 0,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 676,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 9,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 0,
+        "nc": 688,
+        "fn": 36,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 727,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 557,
+        "fn": 6,
+        "cv": 934,
+        "sub_pass": 0,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 631,
+        "fn": 8,
+        "cv": 981,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.0007847240387130526,
+      "fn": 0.010180995475113122,
+      "sub_pass": 0.6710526315789473,
+      "regimes_ok": true,
+      "satisfies": false
+     },
+     "0.0001": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 0,
+        "nc": 822,
+        "fn": 121,
+        "cv": 334,
+        "sub_pass": 15,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 0,
+        "nc": 7646,
+        "fn": 2093,
+        "cv": 10608,
+        "sub_pass": 150,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 0,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 676,
+        "fn": 205,
+        "cv": 910,
+        "sub_pass": 9,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 200,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 0,
+        "nc": 688,
+        "fn": 244,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 195,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 196,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 180,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 158,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 727,
+        "fn": 172,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 557,
+        "fn": 170,
+        "cv": 934,
+        "sub_pass": 0,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 631,
+        "fn": 252,
+        "cv": 981,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.0,
+      "fn": 0.19730392156862744,
+      "sub_pass": 0.6578947368421053,
+      "regimes_ok": true,
+      "satisfies": false
+     },
+     "1e-05": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 0,
+        "nc": 822,
+        "fn": 193,
+        "cv": 334,
+        "sub_pass": 14,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 0,
+        "nc": 7646,
+        "fn": 3330,
+        "cv": 10608,
+        "sub_pass": 149,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 0,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 676,
+        "fn": 300,
+        "cv": 910,
+        "sub_pass": 9,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 294,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 0,
+        "nc": 688,
+        "fn": 320,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 332,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 298,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 337,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 322,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 727,
+        "fn": 343,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 557,
+        "fn": 267,
+        "cv": 934,
+        "sub_pass": 0,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 631,
+        "fn": 324,
+        "cv": 981,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.0,
+      "fn": 0.31391402714932126,
+      "sub_pass": 0.6535087719298246,
+      "regimes_ok": true,
+      "satisfies": false
+     },
+     "1e-06": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 0,
+        "nc": 822,
+        "fn": 239,
+        "cv": 334,
+        "sub_pass": 13,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 0,
+        "nc": 7646,
+        "fn": 4222,
+        "cv": 10608,
+        "sub_pass": 148,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 0,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 676,
+        "fn": 396,
+        "cv": 910,
+        "sub_pass": 9,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 386,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 0,
+        "nc": 688,
+        "fn": 442,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 404,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 414,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 455,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 343,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 727,
+        "fn": 370,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 557,
+        "fn": 326,
+        "cv": 934,
+        "sub_pass": 0,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 631,
+        "fn": 447,
+        "cv": 981,
+        "sub_pass": 55,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.0,
+      "fn": 0.3980015082956259,
+      "sub_pass": 0.6491228070175439,
+      "regimes_ok": true,
+      "satisfies": false
+     }
+    }
+   },
+   "bounded": {
+    "tau": null,
+    "c": 1000000000.0,
+    "c_table": {
+     "1000.0": {
+      "fp": 0.0021691973969631237,
+      "fn": 0.8759191176470589,
+      "n_nc": 461,
+      "n_cv": 1088
+     },
+     "1000000.0": {
+      "fp": 0.0021691973969631237,
+      "fn": 0.11948529411764706,
+      "n_nc": 461,
+      "n_cv": 1088
+     },
+     "1000000000.0": {
+      "fp": 0.0021691973969631237,
+      "fn": 0.0,
+      "n_nc": 461,
+      "n_cv": 1088
+     }
+    },
+    "table": {
+     "0.1": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 161,
+        "nc": 822,
+        "fn": 5,
+        "cv": 334,
+        "sub_pass": 84,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 2158,
+        "nc": 7646,
+        "fn": 5,
+        "cv": 10608,
+        "sub_pass": 226,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 19,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 187,
+        "nc": 676,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 10,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 185,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 223,
+        "nc": 688,
+        "fn": 0,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 180,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 176,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 183,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 217,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 238,
+        "nc": 727,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 201,
+        "nc": 557,
+        "fn": 0,
+        "cv": 934,
+        "sub_pass": 5,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 188,
+        "nc": 631,
+        "fn": 0,
+        "cv": 981,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.28223907925712793,
+      "fn": 0.000471342383107089,
+      "sub_pass": 0.9912280701754386,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.01": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 29,
+        "nc": 822,
+        "fn": 10,
+        "cv": 334,
+        "sub_pass": 73,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 163,
+        "nc": 7646,
+        "fn": 11,
+        "cv": 10608,
+        "sub_pass": 214,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 16,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 1,
+        "nc": 676,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 10,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 2,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 2,
+        "nc": 688,
+        "fn": 0,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 2,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 2,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 1,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 23,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 41,
+        "nc": 727,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 38,
+        "nc": 557,
+        "fn": 1,
+        "cv": 934,
+        "sub_pass": 4,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 6,
+        "nc": 631,
+        "fn": 0,
+        "cv": 981,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.02131833638503793,
+      "fn": 0.0010369532428355958,
+      "sub_pass": 0.9385964912280702,
+      "regimes_ok": false,
+      "satisfies": false
+     },
+     "0.001": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 6,
+        "nc": 822,
+        "fn": 21,
+        "cv": 334,
+        "sub_pass": 52,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 7,
+        "nc": 7646,
+        "fn": 32,
+        "cv": 10608,
+        "sub_pass": 191,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 1,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 676,
+        "fn": 0,
+        "cv": 910,
+        "sub_pass": 10,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 0,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 0,
+        "nc": 688,
+        "fn": 7,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 0,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 0,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 0,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 0,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 727,
+        "fn": 0,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 557,
+        "fn": 4,
+        "cv": 934,
+        "sub_pass": 2,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 631,
+        "fn": 0,
+        "cv": 981,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.0009155113784985613,
+      "fn": 0.0030165912518853697,
+      "sub_pass": 0.8377192982456141,
+      "regimes_ok": true,
+      "satisfies": false
+     },
+     "0.0001": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 0,
+        "nc": 822,
+        "fn": 93,
+        "cv": 334,
+        "sub_pass": 36,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 1,
+        "nc": 7646,
+        "fn": 2032,
+        "cv": 10608,
+        "sub_pass": 175,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 1,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 676,
+        "fn": 205,
+        "cv": 910,
+        "sub_pass": 10,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 200,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 0,
+        "nc": 688,
+        "fn": 218,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 195,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 196,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 180,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 158,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 727,
+        "fn": 172,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 557,
+        "fn": 169,
+        "cv": 934,
+        "sub_pass": 2,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 631,
+        "fn": 246,
+        "cv": 981,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.00013078733978550875,
+      "fn": 0.19155354449472098,
+      "sub_pass": 0.7675438596491229,
+      "regimes_ok": true,
+      "satisfies": false
+     },
+     "1e-05": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 0,
+        "nc": 822,
+        "fn": 169,
+        "cv": 334,
+        "sub_pass": 23,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 0,
+        "nc": 7646,
+        "fn": 3274,
+        "cv": 10608,
+        "sub_pass": 162,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 0,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 676,
+        "fn": 300,
+        "cv": 910,
+        "sub_pass": 10,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 294,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 0,
+        "nc": 688,
+        "fn": 295,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 332,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 298,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 337,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 322,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 727,
+        "fn": 343,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 557,
+        "fn": 266,
+        "cv": 934,
+        "sub_pass": 2,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 631,
+        "fn": 318,
+        "cv": 981,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.0,
+      "fn": 0.3086349924585219,
+      "sub_pass": 0.7105263157894737,
+      "regimes_ok": true,
+      "satisfies": false
+     },
+     "1e-06": {
+      "rates": {
+       "R04 weakly identifiable": {
+        "fp": 0,
+        "nc": 822,
+        "fn": 218,
+        "cv": 334,
+        "sub_pass": 18,
+        "sub": 86,
+        "na": 0
+       },
+       "pooled": {
+        "fp": 0,
+        "nc": 7646,
+        "fn": 4173,
+        "cv": 10608,
+        "sub_pass": 157,
+        "sub": 228,
+        "na": 0
+       },
+       "R10 noise-free": {
+        "fp": 0,
+        "nc": 461,
+        "fn": 0,
+        "cv": 1088,
+        "sub_pass": 14,
+        "sub": 14,
+        "na": 0
+       },
+       "R01 OLS": {
+        "fp": 0,
+        "nc": 676,
+        "fn": 396,
+        "cv": 910,
+        "sub_pass": 10,
+        "sub": 10,
+        "na": 0
+       },
+       "R02 fixed constant": {
+        "fp": 0,
+        "nc": 660,
+        "fn": 386,
+        "cv": 920,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R03 active bounds": {
+        "fp": 0,
+        "nc": 688,
+        "fn": 419,
+        "cv": 886,
+        "sub_pass": 57,
+        "sub": 57,
+        "na": 0
+       },
+       "R05 wavelength weights": {
+        "fp": 0,
+        "nc": 606,
+        "fn": 404,
+        "cv": 954,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R06 heteroscedastic OLS": {
+        "fp": 0,
+        "nc": 593,
+        "fn": 414,
+        "cv": 1013,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R07 heteroscedastic WLS": {
+        "fp": 0,
+        "nc": 595,
+        "fn": 455,
+        "cv": 1016,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R08 soft penalty": {
+        "fp": 0,
+        "nc": 630,
+        "fn": 343,
+        "cv": 750,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R09 NNLS": {
+        "fp": 0,
+        "nc": 727,
+        "fn": 370,
+        "cv": 822,
+        "sub_pass": 0,
+        "sub": 0,
+        "na": 0
+       },
+       "R11 low dof": {
+        "fp": 0,
+        "nc": 557,
+        "fn": 325,
+        "cv": 934,
+        "sub_pass": 2,
+        "sub": 5,
+        "na": 0
+       },
+       "R12 NMR IRLS weights": {
+        "fp": 0,
+        "nc": 631,
+        "fn": 443,
+        "cv": 981,
+        "sub_pass": 56,
+        "sub": 56,
+        "na": 0
+       }
+      },
+      "fp": 0.0,
+      "fn": 0.39338235294117646,
+      "sub_pass": 0.6885964912280702,
+      "regimes_ok": true,
+      "satisfies": false
+     }
+    }
+   }
+  },
+  "relabelled": {
+   "not_converged -> grey": 323,
+   "unresolved -> grey": 47,
+   "converged -> grey": 80,
+   "not_converged -> converged": 130,
+   "not_converged -> unresolved": 178,
+   "grey -> converged": 11,
+   "unresolved -> not_converged": 117,
+   "unresolved -> converged": 8,
+   "converged -> unresolved": 10,
+   "grey -> unresolved": 4
+  },
+  "production_pass": {
+   "TRF nfev=prod": {
+    "passed": 1263,
+    "n": 1384
+   },
+   "Powell": {
+    "passed": 552,
+    "n": 713
+   },
+   "Nelder-Mead": {
+    "passed": 566,
+    "n": 699
+   }
+  },
+  "gn_ratio_percentiles_5_25_50_75_95": [
+   0.0005628836316502152,
+   0.4196822034524632,
+   0.999537786499576,
+   1.0335899514813598,
+   2.630777885364804
+  ]
+ }
+}

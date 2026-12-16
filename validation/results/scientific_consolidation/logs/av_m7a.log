@@ -1,0 +1,29 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro m7a --workers 30
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/HDD_4TB/hmfit_validated_4d1e726/validation/analytical_varpro.py", line 1568, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/HDD_4TB/hmfit_validated_4d1e726/validation/analytical_varpro.py", line 355, in main
+    PHASE_INLINE[a.phase]()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/mnt/HDD_4TB/hmfit_validated_4d1e726/validation/analytical_varpro.py", line 411, in phase_m7a
+    x0 = np.asarray(rows[("M7a", noise, rep)]["starts"][sname])
+                    ~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: ('M7a', 'low', 0)
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro m7a --workers 30
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+guided: LM-hist fails 60/60; with max scaling 0; TRF 0
+LM stop theta median [ 4.56734     7.85378944  7.31803135 -1.        ] min [ 4.542608    7.82771599  7.27189296 -1.        ] max [ 4.58911668  7.87353471  7.34981817 -1.        ]
+at bound fraction [0. 0. 0. 1.]
+stop column norms median [3.84227683e-01 3.93786371e-01 1.43381914e-01 4.04096183e-14]
+stop species max fraction median [4.40178446e-01 7.68325763e-01 9.03352890e-02 1.06839163e-01
+ 6.12283769e-02 2.39291271e-15]
+reasons {'ftol': 60}
+scaled grad median 0.3171026966758094 cond median 16401455662093.559 clipped steps median 13.0 lambda max median 1.0

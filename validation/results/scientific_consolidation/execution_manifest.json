@@ -1,0 +1,820 @@
+{
+ "sha": "4d1e726d3b44295e698276b7c3b956c26a537509",
+ "branch": "HEAD",
+ "tree": "/mnt/HDD_4TB/hmfit_validated_4d1e726",
+ "out": "/mnt/HDD_4TB/hmfit_definitive_4d1e726",
+ "started_utc": "2026-12-16T02:59:19Z",
+ "git_status_at_start": "",
+ "tracked_files": 1206,
+ "input_data_sha256": {
+  "examples/acid_base/nmr_triprotic_pD_pKa1_2.90_pKa2_6.40_pKa3_9.80.xlsx": "d2e2d153e9baeecd15c40024d01c0d369fd804c6ce85f8195f6ff2b38d35d5bb",
+  "examples/acid_base/uvvis_diprotic_pKa1_4.20_pKa2_8.10.csv": "b473a0f35e23436b428ad2d397b329bb55bb612819a8bec1ac65d53338dd9664",
+  "tests/data/acid_base_project_b8b8876.json": "6e85cdf26b9f26e684784e586915fce025961cb0bbe131180e2abe6db750dea0",
+  "tests/data/literature/.gitignore": "b33273fd721e224f3565ca85a4076f290bf24ec7b8166b3329be92ba466fc7f4",
+  "tests/data/literature/SOURCES.md": "221302237c13be16e6776d5138b81498846c962b0ee6bade6d620c2b6485dca5",
+  "tests/data/literature/r09a-p2-058/baseline.json": "f14099951d31fdd18c18babff0eea57d919924245da4c9c992d32185a6c35ecf",
+  "tests/data/literature/r09a-p2-058/case.json": "01ebf9580c2568875d811459eab6e98367a94835425b3b6e91fa94548046dc12",
+  "tests/data/literature/r09a-p2-058/data.csv": "2f8ef2d7c80daa37cf155cba1e1db83ff64f24709263a6dcf4e987f72536b9f6",
+  "tests/data/literature/r09a-p2-058/tolerances.json": "39964677b28da4351f7d0e3d2962d1ae839fa76f33e8464cff44666ba6f26e50",
+  "tests/data/literature/r09a-p2-106/baseline.json": "360b5ab29145b40697a85f83d82955c157c4330c053c0bbc6a7f604cf3af234f",
+  "tests/data/literature/r09a-p2-106/case.json": "4d54d326d8a820afed3e2281069e0396b6c51b201221fed98aa2ba45997fa643",
+  "tests/data/literature/r09a-p2-106/data.csv": "c7c6d08a9adbbb76cad01490af6d67bebcd8b5badea9fb979591bc78dda5afe2",
+  "tests/data/literature/r09a-p2-106/tolerances.json": "4a38a645a839c047e110e4c6fd89391e465f6c8f5f6c3fdd39c0ad88b3dedcf6",
+  "tests/data/literature/r09a-qx-dil/baseline.json": "9cd7ecc670e8d5afd36774d98b3b764d5df7a4fb4e2d75fcce97dce51361308f",
+  "tests/data/literature/r09a-qx-dil/case.json": "d689ba45dd6df7992e967d940d2b31b0b9b221f2e7313edf1f117b2bc63f28e9",
+  "tests/data/literature/r09a-qx-dil/data.csv": "c3fe1d0153b1f901518821336e46dc48e8fa6a03e4d170e662fd38de1322c41f",
+  "tests/data/literature/r09a-qx-dil/tolerances.json": "e52d4923a328b957effd352e29d762252c24b905d9c3a116db55694bc360fa03",
+  "tests/data/literature/r09a-r1-11-3n/baseline.json": "154b2d320f8713492b7e98506fedf633bd146eb6726b95d0750fb374ea278630",
+  "tests/data/literature/r09a-r1-11-3n/case.json": "2d64996dc5d7f11d9200c2ecf1b27e2fa1ace20d70352b8c92f79e72389d4404",
+  "tests/data/literature/r09a-r1-11-3n/data.csv": "2ebfca6cb34fd18b8ca34f64b69630ab747b3f09e7bfe0debbb4c72c74923444",
+  "tests/data/literature/r09a-r1-11-3n/tolerances.json": "62fb428c1d38adc67dc8f2971b31881af199c9868736599232808440ebbade02",
+  "tests/data/literature/r09a-r1-11-me/baseline.json": "44e2b1db01ef70df7cc3597be23597ab60989f73a450cb63ebc6ab4225db6e2f",
+  "tests/data/literature/r09a-r1-11-me/case.json": "aa34f76e12b5da0dedefec1445ca8947edb99cceb1d8795bfeb21bb281a1ee21",
+  "tests/data/literature/r09a-r1-11-me/data.csv": "ee1442e30f950aff3733a0b69e6d211934278575cb192431a2f7eeae5359d788",
+  "tests/data/literature/r09a-r1-11-me/tolerances.json": "0b964b620504af32f2b634d1c159e65a3dd41fc55adfea2994933ada12a8776e",
+  "tests/data/literature/r09a-r1-3sp/baseline.json": "f83659562898e8d38ceb3d8d96bf16235e95c452ef35b957b2f425bf8f71bda6",
+  "tests/data/literature/r09a-r1-3sp/case.json": "521743d6f0fc2a249fb0970bf9ad0ade45c67ffc40317f1410e640949604d1ba",
+  "tests/data/literature/r09a-r1-3sp/data.csv": "5367fd9690d351ca8434aba7d225e2b7495ad0e0fcc742869e5d5add69bb9ef1",
+  "tests/data/literature/r09a-r1-3sp/tolerances.json": "1d73872933a9a36145ea484643259c3041a85a31ae4f3ec99dc7cafde6c6b298",
+  "tests/data/literature/r09a-r1-5sp/baseline.json": "f845fdf39370047c9e7206cb4649e320eb9b95815c25b70957f5101f59ffc078",
+  "tests/data/literature/r09a-r1-5sp/case.json": "32a3c337e24610c8830bec2c3595fb998320c4d77b26af7f0240b92e54608938",
+  "tests/data/literature/r09a-r1-5sp/data.csv": "5367fd9690d351ca8434aba7d225e2b7495ad0e0fcc742869e5d5add69bb9ef1",
+  "tests/data/literature/r09a-r1-5sp/tolerances.json": "81f457ad2f9537c1ffddf5194cc798424d42f06a9e59afb5fc8588e55d5a5406",
+  "tests/data/literature/r09b-b-qx/baseline.json": "e6527d75da449d2f6cae9d78a14d03904614402a996cca6cca667cc036db13c2",
+  "tests/data/literature/r09b-b-qx/case.json": "68abc4b79a4b25cb101f92914b3b01747b9abfb4e40061ae62fba6b7ea3aaa88",
+  "tests/data/literature/r09b-b-qx/data.csv": "0d13143ffd474258890b80c70ea1ca3fa0715aebfd5e6ebedf74b7bedfaa06fb",
+  "tests/data/literature/r09b-b-qx/tolerances.json": "7c2b5b280a051f69de3aa1be192df8193a6ab239f4b05e71c0e17a9dfc4d736d",
+  "tests/data/literature/r09b-d-qx/case.json": "17f7f550e79fdb1604edf6156fb38f74e5857bb78243282202804f2de0d70121",
+  "tests/data/literature/r09b-d-qx/data.csv": "b684aee4dc63ca6bdd841cac2a184307e3e9308e4689c7f2df4e557fe59604b4",
+  "tests/data/literature/r09b-r-qx/baseline.json": "4688df655b4ed2ad696316e92b769171b9e63c2cd731166fff212b8a499044a7",
+  "tests/data/literature/r09b-r-qx/case.json": "53921b13037bb3700da2fe003b3a59a9f5e685d38891dd75126ca736f62f32c3",
+  "tests/data/literature/r09b-r-qx/data.csv": "5367fd9690d351ca8434aba7d225e2b7495ad0e0fcc742869e5d5add69bb9ef1",
+  "tests/data/literature/r09b-r-qx/tolerances.json": "765f1f78744b6dc91e4c83d499fdcebccd9a7dc0102597e2191bd1dcd3e43950",
+  "tests/data/literature/r09b-spec-b/case.json": "b44748e6ec10cbb7ae3e1a967f55fff79b6bc7b6f4e2dd08ca9f672e1a043657",
+  "tests/data/literature/r09b-spec-b/table.csv": "7c58cb74ed9eece84ea1fad96d8a12733f8bb3361fdc7ad6f6dd91dec725aec0",
+  "tests/data/literature/r09b-spec-d-q/case.json": "ffdb3ec4945b2bafa83d5db546b5f3e71126685d67111b9b624cfaae242e24f1",
+  "tests/data/literature/r09b-spec-d-q/table.csv": "effb77927e26392535915862914812119cf54d39949486850b90e22ee6732d78",
+  "tests/data/literature/r09b-spec-d-x/case.json": "bc475849c534abd0bdd73966016a48dccef0e7ea9c014a1b9fdbc4cc9e25683d",
+  "tests/data/literature/r09b-spec-d-x/table.csv": "c0cd7af8d95c77b3b2b4f0b359c74c2e86e2dca80a60b40ec4c1d4aea8178a57",
+  "tests/data/literature/r09b-spec-r/case.json": "14a028e08781195da70d42c403f7c554231ca7986c8c775c4eab3f191c144947",
+  "tests/data/literature/r09b-spec-r/table.csv": "6a49ff36b1d7db92c194c0cc8ef12fc0b95abfe4cf1bf2341135a4a3b231e3fa",
+  "tests/data/spectroscopy_golden_4967989.json": "3532c3a9ce1aae03a5bdeb1f083f0214dce4251900d25081a58c7a70afb55572"
+ },
+ "thread_environment": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "NUMEXPR_NUM_THREADS": "1",
+  "VECLIB_MAXIMUM_THREADS": "1"
+ },
+ "workers": 30,
+ "python": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python",
+ "seed_bases": {
+  "analytical_varpro": 7222615,
+  "consolidation": 7232616,
+  "independent_analytical_varpro": 7242617,
+  "independent_consolidation": 7252618
+ },
+ "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+ "steps": {
+  "pytest_default": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 285.1744866371155,
+   "start_utc": "2026-12-16T07:03:12Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/default --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_default.xml",
+   "env": {},
+   "kind": "tests"
+  },
+  "pytest_gui_offscreen": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 105.2574200630188,
+   "start_utc": "2026-12-16T07:07:57Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m gui --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_gui.xml",
+   "env": {},
+   "kind": "tests"
+  },
+  "av_jacobian": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 9.409049034118652,
+   "start_utc": "2026-12-16T03:02:31Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro jacobian --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  "av_m7a": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 30.216050624847412,
+   "start_utc": "2026-12-16T07:20:15Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro m7a --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  "av_refmodel": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 33.39617729187012,
+   "start_utc": "2026-12-16T03:02:40Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro refmodel --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  "av_hparams": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 22.251558542251587,
+   "start_utc": "2026-12-16T03:03:14Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro hparams --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  "av_production": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 135.31283164024353,
+   "start_utc": "2026-12-16T03:03:36Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro production --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  "av_strategies": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 392.0964267253876,
+   "start_utc": "2026-12-16T03:05:51Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro strategies --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  "av_confirm": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 1010.0346486568451,
+   "start_utc": "2026-12-16T03:12:23Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro confirm --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  "sc_optcal": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 885.0277676582336,
+   "start_utc": "2026-12-16T03:29:13Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optcal --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  "sc_optconf": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 879.1599407196045,
+   "start_utc": "2026-12-16T03:43:58Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconf --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  "sc_optcalball": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 166.9773771762848,
+   "start_utc": "2026-12-16T03:58:38Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optcalball --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  "sc_optconfball": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 158.2879524230957,
+   "start_utc": "2026-12-16T04:01:25Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconfball --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  "sc_c20": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 305.3575623035431,
+   "start_utc": "2026-12-16T04:04:03Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c20 --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  "sc_boot": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 2885.61071062088,
+   "start_utc": "2026-12-16T04:09:08Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation boot --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  "sc_c15profiles": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 539.2583656311035,
+   "start_utc": "2026-12-16T04:57:14Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c15profiles --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  "sc_c15design": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 1712.1671407222748,
+   "start_utc": "2026-12-16T05:06:13Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c15design --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  "avi_confirm": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 1017.8972272872925,
+   "start_utc": "2026-12-16T05:34:45Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro confirm --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro_independent",
+    "HMFIT_ANALYTICAL_SEED_BASE": "7242617"
+   },
+   "kind": "independent"
+  },
+  "sci_optconf": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 846.8461871147156,
+   "start_utc": "2026-12-16T05:51:43Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconf --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+    "HMFIT_CONSOLIDATION_SEED_BASE": "7252618"
+   },
+   "kind": "independent"
+  },
+  "sci_optconfball": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 157.6689887046814,
+   "start_utc": "2026-12-16T06:05:50Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconfball --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+    "HMFIT_CONSOLIDATION_SEED_BASE": "7252618"
+   },
+   "kind": "independent"
+  },
+  "sci_c20": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 299.5435974597931,
+   "start_utc": "2026-12-16T06:08:28Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c20 --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+    "HMFIT_CONSOLIDATION_SEED_BASE": "7252618"
+   },
+   "kind": "independent"
+  },
+  "sci_boot": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 2926.5007688999176,
+   "start_utc": "2026-12-16T06:13:27Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation boot --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+    "HMFIT_CONSOLIDATION_SEED_BASE": "7252618"
+   },
+   "kind": "independent"
+  },
+  "av_perf": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 37.37758708000183,
+   "start_utc": "2026-12-16T07:02:14Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro perf --workers 8",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  "golden_tree_main": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.010304689407348633,
+   "start_utc": "2026-12-16T07:02:51Z",
+   "command": "git worktree add --force --detach /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/main origin/main",
+   "env": {},
+   "kind": "golden"
+  },
+  "golden_main": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 2.0380020141601562,
+   "start_utc": "2026-12-16T07:02:51Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -I /mnt/HDD_4TB/hmfit_validated_4d1e726/validation/golden_audit.py /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/main /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/main.json",
+   "env": {},
+   "kind": "golden"
+  },
+  "golden_tree_pre_fixes": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.18097710609436035,
+   "start_utc": "2026-12-16T07:02:53Z",
+   "command": "git worktree add --force --detach /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/pre_fixes 2a5a84b",
+   "env": {},
+   "kind": "golden"
+  },
+  "golden_pre_fixes": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 2.333404541015625,
+   "start_utc": "2026-12-16T07:02:53Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -I /mnt/HDD_4TB/hmfit_validated_4d1e726/validation/golden_audit.py /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/pre_fixes /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/pre_fixes.json",
+   "env": {},
+   "kind": "golden"
+  },
+  "golden_validated": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 2.0328073501586914,
+   "start_utc": "2026-12-16T07:02:56Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -I /mnt/HDD_4TB/hmfit_validated_4d1e726/validation/golden_audit.py /mnt/HDD_4TB/hmfit_validated_4d1e726 /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/validated.json",
+   "env": {},
+   "kind": "golden"
+  },
+  "av_report": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 2.414642333984375,
+   "start_utc": "2026-12-16T07:20:45Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro_report",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "report"
+  },
+  "avi_report": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 1.4233036041259766,
+   "start_utc": "2026-12-16T07:03:00Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -c 'import json; from validation import analytical_varpro as V, analytical_varpro_report as R; V.write_json('\"'\"'summary.json'\"'\"', {'\"'\"'provenance'\"'\"': V.provenance(), '\"'\"'protocol'\"'\"': V.CONFIRM_PROTOCOL, '\"'\"'confirm'\"'\"': R.summary_confirm()})'",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro_independent",
+    "HMFIT_ANALYTICAL_SEED_BASE": "7242617"
+   },
+   "kind": "report"
+  },
+  "sc_table_optcal": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.5919194221496582,
+   "start_utc": "2026-12-16T07:03:01Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis optcal --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  "sc_table_optconf": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.598745584487915,
+   "start_utc": "2026-12-16T07:03:02Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis optconf --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  "sc_table_c20": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.41478490829467773,
+   "start_utc": "2026-12-16T07:03:03Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c20 --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  "sc_table_boot": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.07883906364440918,
+   "start_utc": "2026-12-16T07:03:03Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis boot --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  "sc_table_c15profiles": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.08887004852294922,
+   "start_utc": "2026-12-16T07:03:03Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c15profiles --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  "sc_table_c15design": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.13580870628356934,
+   "start_utc": "2026-12-16T07:03:03Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c15design --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  "sci_table_optconf": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.6128764152526855,
+   "start_utc": "2026-12-16T07:03:03Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis optconf --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+   "env": {},
+   "kind": "report"
+  },
+  "sci_table_c20": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.40042781829833984,
+   "start_utc": "2026-12-16T07:03:04Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c20 --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+   "env": {},
+   "kind": "report"
+  },
+  "sci_table_boot": {
+   "status": "done",
+   "returncode": 0,
+   "seconds": 0.07972216606140137,
+   "start_utc": "2026-12-16T07:03:04Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis boot --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+   "env": {},
+   "kind": "report"
+  },
+  "pytest_scientific_acceptance": {
+   "status": "done",
+   "returncode": 1,
+   "seconds": 24.62515115737915,
+   "start_utc": "2026-12-16T07:19:50Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m scientific_acceptance --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_acceptance.xml",
+   "env": {},
+   "kind": "tests"
+  }
+ },
+ "plan": [
+  {
+   "name": "pytest_default",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/default --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_default.xml",
+   "env": {},
+   "kind": "tests"
+  },
+  {
+   "name": "pytest_gui_offscreen",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m gui --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/gui --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_gui.xml",
+   "env": {},
+   "kind": "tests"
+  },
+  {
+   "name": "pytest_slow",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m slow --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_slow.xml",
+   "env": {},
+   "kind": "tests"
+  },
+  {
+   "name": "pytest_scientific_acceptance",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m scientific_acceptance --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_acceptance.xml",
+   "env": {},
+   "kind": "tests"
+  },
+  {
+   "name": "av_jacobian",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro jacobian --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "av_m7a",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro m7a --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "av_refmodel",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro refmodel --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "av_hparams",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro hparams --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "av_production",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro production --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "av_strategies",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro strategies --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "av_confirm",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro confirm --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "sc_optcal",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optcal --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "sc_optconf",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconf --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "sc_optcalball",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optcalball --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "sc_optconfball",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconfball --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "sc_c20",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c20 --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "sc_boot",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation boot --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "sc_c15profiles",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c15profiles --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "sc_c15design",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c15design --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "avi_confirm",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro confirm --workers 30",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro_independent",
+    "HMFIT_ANALYTICAL_SEED_BASE": "7242617"
+   },
+   "kind": "independent"
+  },
+  {
+   "name": "sci_optconf",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconf --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+    "HMFIT_CONSOLIDATION_SEED_BASE": "7252618"
+   },
+   "kind": "independent"
+  },
+  {
+   "name": "sci_optconfball",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation optconfball --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+    "HMFIT_CONSOLIDATION_SEED_BASE": "7252618"
+   },
+   "kind": "independent"
+  },
+  {
+   "name": "sci_c20",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c20 --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+    "HMFIT_CONSOLIDATION_SEED_BASE": "7252618"
+   },
+   "kind": "independent"
+  },
+  {
+   "name": "sci_boot",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation boot --workers 30",
+   "env": {
+    "HMFIT_CONSOLIDATION_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+    "HMFIT_CONSOLIDATION_SEED_BASE": "7252618"
+   },
+   "kind": "independent"
+  },
+  {
+   "name": "av_perf",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro perf --workers 8",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "reproduction"
+  },
+  {
+   "name": "golden_tree_main",
+   "command": "git worktree add --force --detach /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/main origin/main",
+   "env": {},
+   "kind": "golden"
+  },
+  {
+   "name": "golden_main",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -I /mnt/HDD_4TB/hmfit_validated_4d1e726/validation/golden_audit.py /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/main /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/main.json",
+   "env": {},
+   "kind": "golden"
+  },
+  {
+   "name": "golden_tree_pre_fixes",
+   "command": "git worktree add --force --detach /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/pre_fixes 2a5a84b",
+   "env": {},
+   "kind": "golden"
+  },
+  {
+   "name": "golden_pre_fixes",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -I /mnt/HDD_4TB/hmfit_validated_4d1e726/validation/golden_audit.py /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/pre_fixes /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/pre_fixes.json",
+   "env": {},
+   "kind": "golden"
+  },
+  {
+   "name": "golden_validated",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -I /mnt/HDD_4TB/hmfit_validated_4d1e726/validation/golden_audit.py /mnt/HDD_4TB/hmfit_validated_4d1e726 /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/validated.json",
+   "env": {},
+   "kind": "golden"
+  },
+  {
+   "name": "av_report",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro_report",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro"
+   },
+   "kind": "report"
+  },
+  {
+   "name": "avi_report",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -c 'import json; from validation import analytical_varpro as V, analytical_varpro_report as R; V.write_json('\"'\"'summary.json'\"'\"', {'\"'\"'provenance'\"'\"': V.provenance(), '\"'\"'protocol'\"'\"': V.CONFIRM_PROTOCOL, '\"'\"'confirm'\"'\"': R.summary_confirm()})'",
+   "env": {
+    "HMFIT_ANALYTICAL_OUT": "/mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro_independent",
+    "HMFIT_ANALYTICAL_SEED_BASE": "7242617"
+   },
+   "kind": "report"
+  },
+  {
+   "name": "sc_table_optcal",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis optcal --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  {
+   "name": "sc_table_optconf",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis optconf --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  {
+   "name": "sc_table_c20",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c20 --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  {
+   "name": "sc_table_boot",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis boot --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  {
+   "name": "sc_table_c15profiles",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c15profiles --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  {
+   "name": "sc_table_c15design",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c15design --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation",
+   "env": {},
+   "kind": "report"
+  },
+  {
+   "name": "sci_table_optconf",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis optconf --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+   "env": {},
+   "kind": "report"
+  },
+  {
+   "name": "sci_table_c20",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c20 --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+   "env": {},
+   "kind": "report"
+  },
+  {
+   "name": "sci_table_boot",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis boot --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent",
+   "env": {},
+   "kind": "report"
+  }
+ ],
+ "tree_unchanged": {
+  "git_status_at_end": "",
+  "tracked_sha256_identical": true,
+  "changed": []
+ },
+ "finished_utc": "2026-12-16T07:20:48Z",
+ "superseded_steps": [
+  {
+   "name": "pytest_scientific_acceptance",
+   "status": "done",
+   "returncode": 1,
+   "seconds": 22.659724235534668,
+   "start_utc": "2026-12-16T03:02:08Z",
+   "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m scientific_acceptance --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_acceptance.xml",
+   "env": {},
+   "kind": "tests",
+   "superseded_reason": "first run: the harness at 4d1e726 did not create the --basetemp parent, so every tmp_path test errored; the step was accepted on return code 1 alone (fixed in 1535e23). Rerun with the same command after creating the directory.",
+   "superseded_utc": "2026-12-16T07:19:47Z"
+  }
+ ],
+ "manual_interventions": [
+  {
+   "utc": "2026-12-16T07:19:47Z",
+   "action": "created pytest_tmp/; reset pytest_scientific_acceptance (false done); interrupted rerun of pytest_slow to run av_m7a/av_report/acceptance first",
+   "by": "operator"
+  }
+ ]
+}
