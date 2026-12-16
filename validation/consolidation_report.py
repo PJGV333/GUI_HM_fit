@@ -45,6 +45,32 @@ def _cell(v):
     return v
 
 
+def redact_environment(text):
+    """Public copy of environment.txt: the host name and the other users' processes are removed.
+
+    The hardware, OS, libraries and thread settings are kept; the process list keeps only the
+    load it represents (the unredacted file stays in the campaign directory).
+    """
+    import re
+    out, section = [], None
+    for line in text.splitlines():
+        if line.startswith("===== "):
+            section = line
+            out.append(line)
+            continue
+        if section == "===== uname":
+            parts = line.split()
+            if len(parts) > 2:
+                parts[1] = "<host>"
+            line = " ".join(parts)
+        elif section and section.startswith("===== processes"):
+            m = re.match(r"\s*(\d+)\s+([\d.]+)\s+([\d.]+)\s+(\S+)", line)
+            if m:
+                line = f"  {float(m.group(2)):5.1f} %CPU  {float(m.group(3)):4.1f} %MEM  <process>"
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
 def _df(rows):
     import pandas as pd
     if isinstance(rows, dict):
@@ -85,7 +111,7 @@ def build(src, dest, executive=None):
     if state:
         (dest / "tracked_sha256.json").write_text(json.dumps(state["tracked_sha256"], indent=1))
     if (src / "environment.txt").exists():
-        shutil.copy(src / "environment.txt", dest / "environment.txt")
+        (dest / "environment.txt").write_text(redact_environment((src / "environment.txt").read_text()))
     # compressed raw rows and manifests of every campaign
     for d in (sc, sci, av, avi):
         if not (d / "raw").exists():
