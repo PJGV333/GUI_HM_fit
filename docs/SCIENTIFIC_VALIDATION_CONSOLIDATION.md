@@ -201,6 +201,39 @@ linearized SE is adequate for them.
 genuine minimum as not stationary: 38 % of the R04 minima fail. The identifiability
 assessment flags these results anyway.
 
+## 3. C15 identifiability (summary of `PRACTICAL_IDENTIFIABILITY_C15.md`)
+
+**C15 is a practical-identifiability problem rooted in the design.** The original design
+has 0.6 guest equivalents and 9 points.
+
+* HG₂ and H₂G are nearly collinear: correlation 0.995–0.998.
+* The profiles are open, flat or multimodal.
+* 50–91 % of the data sets have several minima inside the 95 % region.
+
+Multi-start removes the optimizer's share: the best minimum is reached in 86–100 % of the
+data sets. It cannot remove the statistical part.
+
+**Design fix:** at least 2 guest equivalents. This gives a condition number of 7–14,
+closed profiles and 98–100 % recovery with a single start. The number of points matters
+little, as about 1/√n.
+
+The "60–79 for every method" statement is corrected: recovery is 9–94 of 200 depending on
+the method.
+
+## 4. C20 heteroscedasticity (summary of `HETEROSCEDASTICITY_C20.md`)
+
+**Production's homoscedastic OLS SE is calibrated for C20.** SE/SD is 0.95–1.00 and
+95 % coverage is 0.93–0.95. The 52/200 came from the old criterion, whose SE_pred used
+only the noise floor and was 24× too small. With the correct SE_pred, 498–500 of 500 are
+recovered.
+
+* WLS with known variances is 1.4–3.3× more precise.
+* The wild bootstrap reproduces the linearized SE at about 100× the cost.
+* An unfloored IRLS variance model diverges in 4 % of low-noise sets; production's NMR
+  IRLS has a floor.
+
+No production formula was changed.
+
 ## 5. Production configuration and GUI (approved decisions; e1d2bbe)
 
 | decision | implementation |
@@ -307,3 +340,17 @@ Discard reasons: Powell's `maxiter` and TRF's function-evaluation limit.
   * offer a full-search refit option when identifiability is weak.
 
   Neither is implemented in production in this phase.
+
+## 7. Golden acceptance (summary of `GOLDEN_ACCEPTANCE_AUDIT.md`)
+
+The 3 `scientific_acceptance` failures are identical on 2a5a84b and on the consolidated
+branch, and pass on `main`. Bisection found two earlier corrections that expose them:
+
+* **7124267:** an exact inner soft-penalty solve replaced a non-converged one. The basic
+  fit's k went from 3.048 to 3.234, and the new value was checked independently.
+* **79974cc:** the RMS now reported is that of the fitted model, no longer of an
+  unconstrained projection that ignored the smoothing.
+
+They are true negatives: α_smooth = 0.02 is about 2.5×10⁴ times the curvature of the data
+at molar concentrations. References and tests are unchanged. A re-specification of the
+advanced test configuration is proposed for approval; with α = 0 all three cases pass.
