@@ -380,6 +380,9 @@ def fit_global(
     """
     from .rate_parameters import _shared_rate_order_error
 
+    # "auto": forward sensitivities where they apply, else 2-point differences (the previous
+    # default); "finite-difference" forces the latter (docs/KINETIC_SENSITIVITIES.md)
+    jacobian_mode = str(kwargs.pop("jacobian", "auto"))
     order_error = _shared_rate_order_error(objective.model)
     if order_error:
         raise ValueError(order_error)
@@ -409,6 +412,16 @@ def fit_global(
             raise ValueError(
                 "Initial value outside its bounds for parameter(s): " + ", ".join(names)
             )
+        jac_stats: dict = {}
+        if "jac" not in kwargs and jacobian_mode == "auto":
+            from .sensitivities import kinetics_jacobian_fn
+
+            jac_fn = kinetics_jacobian_fn(objective, _expand, free, jac_stats, param_names,
+                                          bounds=(lower[free], upper[free]))
+            if jac_fn is not None:
+                kwargs["jac"] = jac_fn
+        elif jacobian_mode != "auto":
+            jac_stats["reasons"] = {"finite differences requested": 1}
         result = scaled_least_squares(
             lambda xf: objective.residuals(_expand(xf)),
             x_start,
@@ -418,6 +431,10 @@ def fit_global(
             loss=loss,
             **kwargs,
         )
+        result.jacobian_stats = jac_stats
+        result.jacobian_source = ("forward-sensitivity" if jac_stats.get("sensitivity") and
+                                  not jac_stats.get("finite_difference") else
+                                  "mixed" if jac_stats.get("sensitivity") else "finite-difference")
         result.x_start = _expand(np.asarray(x_start, dtype=float))
         jac_free = None if result.jac is None else np.asarray(result.jac, dtype=float)
         result.x = _expand(np.asarray(result.x, dtype=float))
