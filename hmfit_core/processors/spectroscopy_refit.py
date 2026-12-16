@@ -25,7 +25,28 @@ class SpectroscopyRefit:
     def __init__(self, context):
         self.context = {k: v for k, v in dict(context or {}).items() if not callable(v)}
 
-    def __call__(self, data_star, theta0, max_iter: int = 30, tol: float = 1e-8):
+    def __call__(self, data_star, theta0, max_iter=None, tol=None):
+        """``max_iter``/``tol``: None = the optimizer's validated defaults (TRF: TRF_DEFAULTS;
+        minimize-based optimizers: 30 iterations, 1e-8); see REFIT_LIMITS_SEMANTICS. The
+        effective settings and the acceptance checks are recorded in ``info``."""
+        from hmfit_core.optimization.local import minimize_refit_options, trf_refit_options
+
+        optimizer = str(self.context.get("optimizer") or "powell")
+        try:
+            if optimizer == "trf":
+                o, src = trf_refit_options(max_iter, tol)
+                settings = dict(o, optimizer="trf", source=src)
+            else:
+                mi, tl, src = minimize_refit_options(max_iter, tol)
+                settings = {"optimizer": optimizer, "maxiter": mi, "tol": tl, "source": src}
+        except ValueError as exc:
+            return np.asarray(theta0, dtype=float), False, {"error": str(exc), "failure_reason": "invalid_settings"}
+        theta, ok, info = self._refit(data_star, theta0, max_iter, tol)
+        info = dict(info or {})
+        info["refit_settings"] = settings
+        return theta, ok, info
+
+    def _refit(self, data_star, theta0, max_iter, tol):
         from hmfit_core.api import FitCancelled
         from hmfit_core.utils.errors import BootstrapCancelled
 
@@ -82,6 +103,13 @@ class SpectroscopyRefit:
                 expected_rows=max(abs(int(modelo.shape[1] - modelo.shape[0])), 0) if modelo.ndim == 2 else None,
             )
             optimizer = str(ctx.get("optimizer") or "powell")
+            from hmfit_core.optimization.local import minimize_refit_options, trf_refit_options
+            if optimizer == "trf":
+                trf_opts, settings_source = trf_refit_options(max_iter, tol)
+                refit_settings = dict(trf_opts, optimizer="trf", source=settings_source)
+            else:
+                max_iter, tol, settings_source = minimize_refit_options(max_iter, tol)
+                refit_settings = {"optimizer": optimizer, "maxiter": max_iter, "tol": tol, "source": settings_source}
             eps_solver_mode = str(ctx.get("eps_solver_mode") or "soft_penalty").strip().lower()
             eps_mu = _parse_float(ctx.get("mu", 1e-2), 1e-2)
             delta_mode = str(ctx.get("delta_mode") or "off").strip().lower()
@@ -288,7 +316,7 @@ class SpectroscopyRefit:
                             row_reduction="auto")
                         _bounds_full = [(float(p0_full[i]), float(p0_full[i])) if fixed_mask[i] else bnds[i]
                                         for i in range(p0_full.size)]
-                        _r = trf_fit(_model, p0_full, _bounds_full)
+                        _r = trf_fit(_model, p0_full, _bounds_full, **trf_opts)
                         from types import SimpleNamespace
                         opt_res = SimpleNamespace(x=np.asarray(_r.x, dtype=float)[free_idx], success=_r.success,
                                                   nit=_r.njev, message=_r.message)
@@ -331,7 +359,13 @@ class SpectroscopyRefit:
                 if (lower is not None and value < lower - 1e-10) or (upper is not None and value > upper + 1e-10):
                     raise RefitFailure("bounds_violated", "Fitted parameter outside bounds")
             final_rms = f_m(theta_star[free_idx] if free_idx.size else np.array([]))
-            ok = bool(success and np.isfinite(final_rms))
+            checks = _final_checks(res, theta_star, Y_star, weights_row, group_map, eps_solver_mode, eps_mu,
+                                   delta_mode, delta_rel, alpha_smooth, smooth_matrix,
+                                   ctx.get("weight_regularization_mode", "legacy"))
+            checks["optimizer"] = "passed" if success else "failed"
+            checks["objective_finite"] = "passed" if np.isfinite(final_rms) else "failed"
+            failed = [k for k, v in checks.items() if isinstance(v, str) and v == "failed"]
+            ok = not failed
             info = {
                 "n_iter": n_iter,
                 "final_rms": final_rms,
@@ -340,7 +374,18 @@ class SpectroscopyRefit:
                 "optimizer_requested": optimizer,
                 "optimizer_used": opt_method if free_idx.size else None,
                 "fallback_used": bool(free_idx.size and opt_method != optimizer),
+                "acceptance_checks": checks,
             }
+            if not ok:
+                order = ("optimizer", "speciation", "mass_balance", "physical_concentrations", "inner_solver",
+                         "objective_finite")
+                first = next(k for k in order if k in failed)
+                info.update(failure_reason={"optimizer": "optimization_failed", "speciation": "chemical_solver_failed",
+                                            "mass_balance": "mass_balance_failed",
+                                            "physical_concentrations": "chemical_solver_failed",
+                                            "inner_solver": "inner_solver_not_converged",
+                                            "objective_finite": "nonfinite_result"}[first],
+                            failure_detail=", ".join(failed), theta_at_failure=theta_star.tolist())
             return theta_star, ok, info
         except (BootstrapCancelled, FitCancelled):
             raise
@@ -348,4 +393,55 @@ class SpectroscopyRefit:
             return np.asarray(theta0, dtype=float), False, {"error": str(exc), "failure_reason": exc.reason}
         except Exception as exc:
             return np.asarray(theta0, dtype=float), False, {"error": str(exc), "failure_reason": "refit_error"}
+
+
+def _final_checks(res, theta, Y_star, weights_row, group_map, eps_solver_mode, eps_mu, delta_mode, delta_rel,
+                  alpha_smooth, smooth_matrix, weight_regularization_mode):
+    """Acceptance checks of a refitted replicate at its final constants.
+
+    Each entry is "passed", "failed" or "not_assessed" (with a reason). Speciation and the
+    independent mass-balance recomputation use the main fit's tolerance (BALANCE_RTOL). The
+    inner (absorptivity) solution is checked with spectral_inner_optimality, the same test
+    as the main fit: first-order / feasibility violations fail the replicate (a numerical
+    failure); a rank-deficient or ill-conditioned design is *not assessed* (identifiability,
+    not a numerical failure) and does not discard it.
+    """
+    from hmfit_core.processors.spectroscopy_processor import _solve_spectral_model, spectral_inner_optimality
+    from hmfit_core.solvers.speciation_core import balance_report
+    from hmfit_core.utils.scientific_status import BALANCE_RTOL, solver_balance_inputs
+
+    out = {}
+    try:
+        C, Co = res.concentraciones(np.asarray(theta, dtype=float))
+        C = np.asarray(C, dtype=float)
+        out["speciation"] = "passed"
+    except Exception as exc:                 # noqa: BLE001 - recorded as a failed check
+        out.update(speciation="failed", speciation_error=str(exc))
+        return out
+    model, totals = solver_balance_inputs(getattr(res, "solver", res))
+    if model is not None and totals is not None and Co is not None:
+        rep = balance_report(model, totals, np.asarray(Co, dtype=float), rtol=BALANCE_RTOL)
+        out["mass_balance"] = "passed" if rep["max_rel_error"] <= BALANCE_RTOL * (1.0 + 1e-6) else "failed"
+        out["mass_balance_max_rel_error"] = rep["max_rel_error"]
+        out["physical_concentrations"] = ("passed" if rep["n_negative_points"] == 0 and rep["n_nonfinite_points"] == 0
+                                          else "failed")
+    else:
+        out["mass_balance"] = out["physical_concentrations"] = "not_assessed"
+        out["mass_balance_reason"] = "solver does not expose its model and totals"
+    try:
+        fit = _solve_spectral_model(C, Y_star.T, group_map=group_map, eps_solver_mode=eps_solver_mode, mu=float(eps_mu),
+                                    delta_mode=delta_mode, delta_rel=float(delta_rel),
+                                    alpha_smooth=float(alpha_smooth), smooth_matrix=smooth_matrix, max_iters=300,
+                                    weights_row=weights_row, weight_regularization_mode=weight_regularization_mode)
+        rep = spectral_inner_optimality(fit["C_eff"], Y_star.T, fit["E_group"], eps_solver_mode=eps_solver_mode,
+                                        weight_regularization_mode=weight_regularization_mode, mu=eps_mu,
+                                        alpha_smooth=alpha_smooth, smooth_matrix=smooth_matrix,
+                                        lower_bound=fit["lower_bound"], delta_mode=delta_mode,
+                                        weights_row=weights_row)
+        status = rep.get("status")
+        out["inner_solver"] = {"verified": "passed", "not_converged": "failed"}.get(status, "not_assessed")
+        out["inner_solver_reason"] = rep.get("reason")
+    except Exception as exc:                 # noqa: BLE001
+        out.update(inner_solver="failed", inner_solver_reason=str(exc))
+    return out
 

@@ -248,7 +248,7 @@ def nmr_residual_model(*, solver, dq, d_cols, mask, weights_per_signal, stoichio
 
 
 def _nmr_trf(*, solver, dq, d_cols, mask, stoich_mat, weights_per_signal, p0_full, free_idx, bounds_free,
-             start_free):
+             start_free, trf_options=None):
     """One bounded TRF refinement of the free constants (IRLS weights held fixed, as in
     every outer subproblem). Returns an OptimizeResult-like namespace over the free
     constants: x, fun (rms), success, message, nit, nfev, plus TRF diagnostics."""
@@ -265,7 +265,7 @@ def _nmr_trf(*, solver, dq, d_cols, mask, stoich_mat, weights_per_signal, p0_ful
     for j, i in enumerate(free_idx):
         lb, ub = bounds_free[j]
         bounds[i] = (-np.inf if lb is None else float(lb), np.inf if ub is None else float(ub))
-    r = trf_fit(model, x0, bounds)
+    r = trf_fit(model, x0, bounds, **dict(trf_options or {}))
     return SimpleNamespace(
         x=np.asarray(r.x, dtype=float)[free_idx], fun=float(r.rms), success=bool(r.success),
         message=str(r.message), nit=int(r.njev), nfev=int(r.nfev),

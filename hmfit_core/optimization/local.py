@@ -28,6 +28,48 @@ from dataclasses import dataclass, field
 import numpy as np
 
 TRF_DEFAULTS = dict(x_scale=1.0, ftol=1e-12, xtol=1e-12, gtol=1e-10, max_nfev=None)
+#: historical full-refit bootstrap limits of the scipy.optimize.minimize-based refits (Powell...)
+MINIMIZE_REFIT_DEFAULTS = dict(maxiter=30, tol=1e-8)
+
+#: what the error panel's "Max iter" / "Tol" mean for each refit optimizer (custom limits only)
+REFIT_LIMITS_SEMANTICS = {
+    "trf": "Max iter = maximum residual evaluations (SciPy max_nfev); Tol = ftol = xtol = gtol",
+    "minimize": "Max iter = optimizer iterations (maxiter); Tol = xtol = ftol (and gtol/xatol/fatol where used)",
+}
+
+
+def trf_refit_options(max_iter=None, tol=None, defaults=None):
+    """Effective TRF options of a bootstrap refit.
+
+    ``None`` for both: the validated ``TRF_DEFAULTS`` (the main fit's settings). A custom
+    ``max_iter`` is a limit on residual evaluations (``max_nfev``: TRF has no separate
+    iteration limit); a custom ``tol`` sets ``ftol = xtol = gtol = tol``. ``defaults``
+    replaces TRF_DEFAULTS for refits whose main fit uses other validated settings
+    (acid-base: 1e-10). Returns (options, source).
+    """
+    base = TRF_DEFAULTS if defaults is None else dict(TRF_DEFAULTS, **defaults)
+    opts = {k: base[k] for k in ("ftol", "xtol", "gtol", "max_nfev")}
+    custom = []
+    if tol is not None:
+        tol = float(tol)
+        if not (np.isfinite(tol) and tol > 0):
+            raise ValueError("tol must be a positive number")
+        opts.update(ftol=tol, xtol=tol, gtol=tol)
+        custom.append("tol")
+    if max_iter is not None:
+        if int(max_iter) < 1:
+            raise ValueError("max_iter must be >= 1")
+        opts["max_nfev"] = int(max_iter)
+        custom.append("max_iter")
+    return opts, ("custom: " + ", ".join(custom)) if custom else (
+        "validated TRF defaults" if defaults is None else "main-fit settings")
+
+
+def minimize_refit_options(max_iter=None, tol=None):
+    """Effective limits of a scipy.optimize.minimize-based refit: (maxiter, tol, source)."""
+    src = "historical bootstrap defaults" if max_iter is None and tol is None else "custom"
+    return (int(MINIMIZE_REFIT_DEFAULTS["maxiter"] if max_iter is None else max_iter),
+            float(MINIMIZE_REFIT_DEFAULTS["tol"] if tol is None else tol), src)
 
 
 @dataclass

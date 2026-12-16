@@ -1634,8 +1634,8 @@ def bootstrap_full_refit(
     B,
     seed=None,
     wild="rademacher",
-    max_iter=30,
-    tol=1e-8,
+    max_iter=None,
+    tol=None,
     fail_policy="skip",
     progress_cb=None,
     cancel_cb=None,
@@ -1734,6 +1734,11 @@ def bootstrap_full_refit(
         out["n_requested_initially"] = B
         out["quality_notes"].append(f"Replicates reduced from {B} to {out['n_requested']} by the user "
                                     "(the first replicates of the same seed).")
+    out["refit_limits_requested"] = {"max_iter": max_iter, "tol": tol,
+                                     "meaning": "optimizer defaults" if max_iter is None and tol is None
+                                     else "custom (see refit_settings of each replicate)"}
+    settings = [r.get("refit_settings") for r in out["replicates"] if r.get("refit_settings")]
+    out["refit_settings"] = settings[0] if settings else None
     out["strategy"] = strategy
     out["n_starts"] = 1 if strategy == "standard" else int(task.n_starts)
     out["seed"] = seed
@@ -1777,7 +1782,7 @@ def failure_side_test(samples, failed_thetas, min_failures=5, alpha=0.05):
 
 
 
-ACCOUNTING_KEYS = ("strategy", "n_starts", "n_requested", "n_requested_initially", "n_executed", "n_converged",
+ACCOUNTING_KEYS = ("strategy", "n_starts", "refit_limits_requested", "refit_settings", "n_requested", "n_requested_initially", "n_executed", "n_converged",
                    "n_valid", "n_discarded", "discard_reasons", "failure_fraction", "n_valid_unconverged",
                    "optimizers_requested", "optimizers_used", "seed", "seed_entropy", "seed_policy", "wild",
                    "refit_strategy", "seconds_total", "seconds_per_replicate", "n_replicates_with_alternative_minima",
@@ -1811,6 +1816,10 @@ def bootstrap_accounting_lines(summary):
              f"{acc.get('n_converged')}, valid {acc.get('n_valid')}, discarded {acc.get('n_discarded')}"
              + (f" ({reasons})" if reasons else "")]
     ex = acc.get("execution") or {}
+    rs = acc.get("refit_settings")
+    if rs:
+        lines.append("Refit settings (" + str(rs.get("source")) + "): " + ", ".join(
+            f"{k}={v}" for k, v in rs.items() if k not in ("source",)))
     if acc.get("seconds_total") is not None:
         lines.append(f"Time: {acc['seconds_total']:.1f} s ({1e3 * (acc.get('seconds_per_replicate') or 0):.1f} ms "
                      f"per replicate); workers {ex.get('workers')} ({ex.get('reason')}); seed {acc.get('seed')} "
@@ -1854,7 +1863,9 @@ def _aggregate_full_refit(theta_hat, records, B):
                "optimizer_used": info_d.get("optimizer_used"),
                "theta": (theta_star.tolist() if ok else
                          (None if at_failure is None else _onp.asarray(at_failure, float).ravel().tolist())),
-               "selected_start": r.get("selected_start"), "seconds": r.get("seconds")}
+               "selected_start": r.get("selected_start"), "seconds": r.get("seconds"),
+               "refit_settings": info_d.get("refit_settings"),
+               "acceptance_checks": info_d.get("acceptance_checks")}
         if "starts" in r:
             robust = True
             rec["starts"] = r["starts"]

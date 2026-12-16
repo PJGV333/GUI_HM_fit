@@ -210,7 +210,7 @@ class ErrorAnalysisWidget(QWidget):
         self.lbl_error_max_iter = QLabel("Max iter", self)
         controls_grid.addWidget(self.lbl_error_max_iter, 2, 0)
         self.spin_error_max_iter = QSpinBox(self)
-        self.spin_error_max_iter.setRange(5, 200)
+        self.spin_error_max_iter.setRange(5, 10000)
         self.spin_error_max_iter.setValue(30)
         controls_grid.addWidget(self.spin_error_max_iter, 2, 1)
 
@@ -222,6 +222,19 @@ class ErrorAnalysisWidget(QWidget):
         self.spin_error_tol.setSingleStep(1e-8)
         self.spin_error_tol.setValue(1e-8)
         controls_grid.addWidget(self.spin_error_tol, 2, 3)
+        self.chk_error_custom_limits = QCheckBox("Custom refit limits", self)
+        self.chk_error_custom_limits.setChecked(False)
+        self.chk_error_custom_limits.setToolTip(
+            "Off (default): every replicate is refitted with the optimizer's validated settings "
+            "(TRF: the main fit's tolerances; acid-base: 1e-10; Powell and other minimizers: "
+            "30 iterations, tol 1e-8).\n"
+            "On: Max iter and Tol below are used.\n"
+            "  TRF / least squares: Max iter = maximum residual evaluations (max_nfev); "
+            "Tol = ftol = xtol = gtol.\n"
+            "  Powell and other minimizers: Max iter = iterations (maxiter); Tol = xtol = ftol.\n"
+            "The effective settings are recorded in the report.")
+        self.chk_error_custom_limits.toggled.connect(self._on_error_custom_limits_changed)
+        controls_grid.addWidget(self.chk_error_custom_limits, 6, 0, 1, 4)
 
         self.lbl_error_fail_policy = QLabel("Fail policy", self)
         controls_grid.addWidget(self.lbl_error_fail_policy, 2, 4)
@@ -462,12 +475,14 @@ class ErrorAnalysisWidget(QWidget):
             self.chk_error_show_corr,
             self.combo_error_strategy,
             self.combo_error_execution,
+            self.chk_error_custom_limits,
         ]
         if self.combo_error_bootstrap is not None:
             controls.append(self.combo_error_bootstrap)
         for widget in controls:
             widget.setEnabled((not running) and has_context)
         self._on_error_execution_changed()
+        self._on_error_custom_limits_changed()
         self._update_robust_availability()
         self.btn_error_compute.setEnabled((not running) and has_context)
         self.btn_error_cancel.setEnabled(running)
@@ -489,6 +504,8 @@ class ErrorAnalysisWidget(QWidget):
         self.spin_error_max_iter.setVisible(is_full_refit)
         self.lbl_error_tol.setVisible(is_full_refit)
         self.spin_error_tol.setVisible(is_full_refit)
+        self.chk_error_custom_limits.setVisible(is_full_refit)
+        self._on_error_custom_limits_changed()
         self.lbl_error_fail_policy.setVisible(is_full_refit)
         self.combo_error_fail_policy.setVisible(is_full_refit)
         self.lbl_error_audit_warning.setText(
@@ -512,6 +529,12 @@ class ErrorAnalysisWidget(QWidget):
         if self._b_default_method is None or current == old_default:
             self.spin_error_b.setValue(int(new_default))
         self._b_default_method = method
+
+    def _on_error_custom_limits_changed(self) -> None:
+        idle = self._errors_worker is None and bool(self._errors_context)
+        custom = self.chk_error_custom_limits.isChecked()
+        self.spin_error_max_iter.setEnabled(custom and idle)
+        self.spin_error_tol.setEnabled(custom and idle)
 
     def _on_error_execution_changed(self) -> None:
         manual = str(self.combo_error_execution.currentData() or "auto") == "manual"
@@ -566,8 +589,9 @@ class ErrorAnalysisWidget(QWidget):
             "lam": float(self.spin_error_lambda.value()),
             "B": int(self.spin_error_b.value()),
             "include_16_84": bool(self.chk_error_ci_16_84.isChecked()),
-            "max_iter": int(self.spin_error_max_iter.value()),
-            "tol": float(self.spin_error_tol.value()),
+            # None: the optimizer's validated defaults (see the Custom refit limits tooltip)
+            "max_iter": int(self.spin_error_max_iter.value()) if self.chk_error_custom_limits.isChecked() else None,
+            "tol": float(self.spin_error_tol.value()) if self.chk_error_custom_limits.isChecked() else None,
             "fail_policy": str(self.combo_error_fail_policy.currentData() or "skip"),
             "bootstrap_strategy": str(self.combo_error_strategy.currentData() or "standard"),
             "execution_policy": str(self.combo_error_execution.currentData() or "auto"),

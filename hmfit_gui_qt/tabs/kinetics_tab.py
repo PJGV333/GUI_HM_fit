@@ -3344,7 +3344,14 @@ def _run_kinetics_fit(
         for warning in diagnostics_warnings:
             results_lines.append(f"- {warning}")
 
-    def refit_fn(data_star, theta0, max_iter=30, tol=1e-8):
+    def refit_fn(data_star, theta0, max_iter=None, tol=None):
+        # max_iter / tol None: the main fit's settings (max_nfev = 300, SciPy's default
+        # tolerances). Custom: max_nfev = max_iter, ftol = xtol = gtol = tol.
+        lsq_limits = {"max_nfev": 300 if max_iter is None else int(max_iter)}
+        if tol is not None:
+            lsq_limits.update(ftol=float(tol), xtol=float(tol), gtol=float(tol))
+        settings = dict(lsq_limits, optimizer=ls_method,
+                        source="main-fit settings" if max_iter is None and tol is None else "custom")
         data_list = data_star if isinstance(data_star, (list, tuple)) else [data_star]
         if len(data_list) != len(datasets):
             return theta0, False, {"error": "Bootstrap data length mismatch."}
@@ -3385,19 +3392,13 @@ def _run_kinetics_fit(
             rng = np.random.default_rng(seed)
             x0 = x0_opt if run_idx == 0 else _randomize_params(x0_opt, bounds, rng, fixed_mask, log_mask)
             try:
-                # max_iter counts optimizer iterations; each finite-difference
-                # Jacobian costs (p_free + 1) evaluations, so budget accordingly.
-                n_free = max(1, sum(1 for f in fixed_mask if not f) if fixed_mask else len(param_names))
                 res = fit_global(
                     obj_star,
                     x0,
                     bounds=bounds,
                     method=ls_method,
                     fixed_mask=fixed_mask,
-                    max_nfev=max(100, int(max_iter) * (n_free + 1) * 2),
-                    ftol=tol,
-                    xtol=tol,
-                    gtol=tol,
+                    **lsq_limits,
                 )
             except Exception as exc:
                 if run_total == 1:
@@ -3421,6 +3422,7 @@ def _run_kinetics_fit(
             "optimizer_used": ls_method,
             "optimizer_requested": ls_method,
             "fallback_used": bool(run_total > 1),
+            "refit_settings": settings,
         }
         return theta_star, True, info
 

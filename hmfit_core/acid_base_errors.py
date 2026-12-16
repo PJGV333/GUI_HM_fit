@@ -492,8 +492,9 @@ def compute_errors_acid_base(
         int(opts.get("B", 50) or 50),
         seed=opts.get("seed"),
         wild=str(opts.get("wild") or "rademacher"),
-        max_iter=int(opts.get("max_iter", 30) or 30),
-        tol=float(opts.get("tol", 1e-8) or 1e-8),
+        # None: the main fit's settings (custom refit limits only when the user asks)
+        max_iter=None if opts.get("max_iter") is None else int(opts["max_iter"]),
+        tol=None if opts.get("tol") is None else float(opts["tol"]),
         fail_policy=str(opts.get("fail_policy") or "skip"),
         progress_cb=progress_cb,
         cancel_cb=cancel_cb,
@@ -1351,20 +1352,30 @@ def _imposed_ph_model(context: Mapping[str, Any], data_star: np.ndarray | None, 
                                row_reduction=row_reduction)
 
 
+#: tolerances of the acid-base main fits (hmfit_core/acid_base.py), reused by bootstrap refits
+ACID_BASE_FIT_TOLERANCES = {"xtol": 1e-10, "ftol": 1e-10, "gtol": 1e-10, "max_nfev": None}
+
 def _refit_from_context(
     context: Mapping[str, Any],
     data_star: np.ndarray,
     theta0: np.ndarray,
     *,
-    max_iter: int = 30,
-    tol: float = 1e-8,
+    max_iter: int | None = None,
+    tol: float | None = None,
 ):
+    """Bounded TRF refit of one bootstrap data set. ``max_iter``/``tol`` None: the main fit's
+    settings (xtol = ftol = gtol = 1e-10, SciPy's default evaluation limit); custom values:
+    max_nfev = max_iter, xtol = ftol = gtol = tol (hmfit_core.optimization.local)."""
+    from hmfit_core.optimization.local import trf_refit_options
+
+    trf_opts, settings_source = trf_refit_options(max_iter, tol, defaults=ACID_BASE_FIT_TOLERANCES)
+    settings = dict(trf_opts, optimizer="trf", source=settings_source)
     theta0 = np.asarray(theta0, dtype=float).reshape(-1)
     fixed_mask = _normalize_fixed_mask(context.get("fixed_mask"), theta0.size)
     lower, upper = _normalize_bounds(context.get("bounds"), theta0.size)
     free_idx = np.where(~fixed_mask)[0]
     if free_idx.size == 0:
-        return theta0.copy(), True, {"message": "All parameters fixed."}
+        return theta0.copy(), True, {"message": "All parameters fixed.", "refit_settings": settings}
 
     # one model per replicate: the QR reduction of Y* is computed once and reused by every start
     model = _imposed_ph_model(context, np.asarray(data_star, dtype=float), row_reduction="auto")
@@ -1382,15 +1393,15 @@ def _refit_from_context(
     extra = {}
     if model is not None:
         extra["jac"] = lambda free_theta: model.jacobian(full_theta(free_theta))[:, free_idx]
-    max_nfev = max(50, int(max_iter) * max(int(free_idx.size), 1) * 10)
+    if trf_opts["max_nfev"] is not None:
+        extra["max_nfev"] = int(trf_opts["max_nfev"])
     opt = least_squares(
         residual_free,
         theta0[free_idx],
         bounds=(lower[free_idx], upper[free_idx]),
-        xtol=float(tol),
-        ftol=float(tol),
-        gtol=float(tol),
-        max_nfev=max_nfev,
+        xtol=float(trf_opts["xtol"]),
+        ftol=float(trf_opts["ftol"]),
+        gtol=float(trf_opts["gtol"]),
         **extra,
     )
     theta_star = theta0.copy()
@@ -1398,7 +1409,14 @@ def _refit_from_context(
     info = {"message": str(opt.message), "nfev": int(opt.nfev), "optimizer_success": bool(opt.success),
             "optimizer_requested": "trf", "optimizer_used": "trf",
             "objective": float(np.sum(np.asarray(opt.fun, dtype=float) ** 2)),
-            "jacobian_source": "analytic" if model is not None else "finite-difference"}
+            "jacobian_source": "analytic" if model is not None else "finite-difference",
+            "refit_settings": settings}
+    finite = bool(np.all(np.isfinite(theta_star)) and np.isfinite(info["objective"]))
+    info["acceptance_checks"] = {"optimizer": "passed" if opt.success else "failed",
+                                 "objective_finite": "passed" if finite else "failed"}
+    if opt.success and not finite:
+        info.update(failure_reason="nonfinite_result", theta_at_failure=theta_star.tolist())
+        return theta_star, False, info
     if not opt.success:
         info.update(failure_reason="optimization_failed", failure_detail="optimizer_not_converged",
                     theta_at_failure=theta_star.tolist())
@@ -1411,7 +1429,7 @@ class _AcidBaseRefit:
     def __init__(self, context):
         self.context = {k: v for k, v in dict(context).items() if not callable(v)}
 
-    def __call__(self, data_star, theta0, max_iter=30, tol=1e-8):
+    def __call__(self, data_star, theta0, max_iter=None, tol=None):
         return _refit_from_context(self.context, np.asarray(data_star, dtype=float),
                                    np.asarray(theta0, dtype=float), max_iter=max_iter, tol=tol)
 

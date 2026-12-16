@@ -143,3 +143,35 @@ Results are in `validation/results/numerical_performance/bootstrap_*.json`.
 * On this well-identified problem Robust found no alternative minima in 200 replicates. Its
   standard errors equal Standard's to 5 digits (0.01201, 0.04533).
 * With Auto execution, Robust TRF with B = 200 took 3.4 s on 15 workers.
+
+## 6. Refit limits and acceptance checks (pre-merge consolidation)
+
+**Refit limits.** The panel's *Max iter* / *Tol* are used only when **Custom refit limits** is
+checked; otherwise every refit keeps the settings validated for its optimizer:
+
+| Refit | Default (no custom limits) | Custom: Max iter | Custom: Tol |
+|---|---|---|---|
+| Spectroscopy / NMR, TRF | `TRF_DEFAULTS` (ftol = xtol = 1e-12, gtol = 1e-10, no evaluation cap) | `max_nfev` (residual evaluations) | ftol = xtol = gtol |
+| Acid-base (all kinds, TRF) | main fit: xtol = ftol = gtol = 1e-10, SciPy's evaluation cap | `max_nfev` | xtol = ftol = gtol |
+| Spectroscopy / NMR, Powell and other minimizers | historical bootstrap limits: maxiter 30, tol 1e-8 | `maxiter` (iterations) | xtol = ftol (and gtol/xatol/fatol where the method uses them) |
+| Kinetics (least squares) | main fit: max_nfev = 300, SciPy's tolerances | `max_nfev` | ftol = xtol = gtol |
+
+Before this change the TRF refits of Spectroscopy and NMR ignored both controls; the acid-base
+refit used the panel's Powell-era defaults (tol 1e-8, `max_nfev = max(50, 10·p·max_iter)`)
+instead of its main fit's 1e-10; Kinetics used `max_nfev = max(100, 2(p+1)·max_iter)` instead of
+300. The effective settings are recorded per replicate (`refit_settings`) and in the summary.
+
+**Acceptance checks.** A Spectroscopy replicate is valid only if, at its final constants:
+the optimizer converged; the speciation succeeds; the independent mass-balance recomputation is
+within the main fit's tolerance (`BALANCE_RTOL` = 1e-8) with finite, non-negative
+concentrations; the objective is finite; and the inner absorptivity solution passes the same
+first-order/feasibility test as the main fit (`spectral_inner_optimality`). An inner solution
+that *fails* that test discards the replicate (`inner_solver_not_converged`); a design where the
+test cannot be made (rank deficient, ill conditioned, unsupported combination) is recorded as
+`not_assessed` and does not discard it — identifiability is not a numerical failure. NMR applies
+the optimizer, speciation and mass-balance checks (its shifts are an exact projection:
+`inner_solver: not_applicable`); acid-base applies optimizer and finiteness (closed-form or
+root-bracketed speciation). Every check is recorded per replicate (`acceptance_checks`) as
+`passed`, `failed`, `not_assessed` or `not_applicable`. Robust selects only among valid starts.
+The objective used for acceptance and Robust ranking (`final_rms`) is the norm of the residual
+the TRF refit minimized (tested for unconstrained and absolute-mode penalized estimators).

@@ -727,8 +727,9 @@ class KineticsModelOptPlotsWidget(QWidget):
         lam = float(options.get("lam") or 1e-3)
         B = int(options.get("B") or 0)
         include_16_84 = bool(options.get("include_16_84"))
-        max_iter = int(options.get("max_iter") or 30)
-        tol = float(options.get("tol") or 1e-8)
+        # None: the refit uses the main fit's settings (custom limits only on request)
+        max_iter = None if options.get("max_iter") is None else int(options["max_iter"])
+        tol = None if options.get("tol") is None else float(options["tol"])
         fail_policy = str(options.get("fail_policy") or "skip")
         wild_block = str(options.get("wild_block") or "row")
 

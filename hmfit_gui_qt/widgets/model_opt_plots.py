@@ -828,8 +828,9 @@ class ModelOptPlotsWidget(QWidget):
         lam = float(opts.get("lam", 1e-3) or 1e-3)
         B = int(opts.get("B", 500) or 500)
         include_16_84 = bool(opts.get("include_16_84", False))
-        max_iter = int(opts.get("max_iter", 30) or 30)
-        tol = float(opts.get("tol", 1e-8) or 1e-8)
+        # None: each refit optimizer's validated defaults (custom limits only on request)
+        max_iter = None if opts.get("max_iter") is None else int(opts["max_iter"])
+        tol = None if opts.get("tol") is None else float(opts["tol"])
         fail_policy = str(opts.get("fail_policy") or "skip")
         wild_block = str(opts.get("wild_block") or "row")
         strategy = str(opts.get("bootstrap_strategy") or "standard")
@@ -1142,7 +1143,12 @@ class ModelOptPlotsWidget(QWidget):
                     kind_default=wild,
                 )
 
-                refit_fn = ctx.get("refit_from_data")
+                if ctx.get("refit_core") == "nmr":
+                    from hmfit_core.processors.nmr_refit import NMRRefit
+
+                    refit_fn = NMRRefit(ctx)
+                else:
+                    refit_fn = ctx.get("refit_from_data")
                 if not callable(refit_fn):
                     raise ValueError("Missing refit function for full refit.")
                 if strategy != "standard":
@@ -1473,8 +1479,10 @@ class ModelOptPlotsWidget(QWidget):
             if method == "bootstrap_full_refit_audit":
                 lines.append("method=full_refit_audit")
                 lines.append(f"B={B}, seed={seed_txt}, wild_type={wild}")
-                if max_iter is not None and tol is not None:
-                    lines.append(f"max_iter={int(max_iter)}, tol={float(tol):.3g}")
+                if max_iter is None and tol is None:
+                    lines.append("Refit limits: the optimizer's validated defaults")
+                else:
+                    lines.append(f"Refit limits (custom): max_iter={max_iter}, tol={tol}")
                 if fail_policy:
                     lines.append(f"fail_policy={fail_policy}")
                 if n_success is not None and n_fail is not None:
