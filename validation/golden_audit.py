@@ -78,6 +78,7 @@ def main(root, out_path):
         rec.update(expected=f"RMS(advanced) <= {1.5 * rb:.6g}", obtained=ra, ratio=ra / rb,
                    abs_difference=ra - 1.5 * rb, rel_difference=(ra - 1.5 * rb) / (1.5 * rb), passed=ra <= 1.5 * rb)
         cases.append(rec)
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Path(out_path).write_text(json.dumps(dict(tree=str(root), sha=sha, tracked_changes=bool(dirty), cases=cases),
                                          indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
     for c in cases:
