@@ -337,10 +337,12 @@ def _run_nmr_strategy(strategy, options, *, f_m, run_optimizer, p0_full, free_id
     free_idx = np.asarray(free_idx, dtype=int)
 
     def objective(theta_full):
+        _raise_if_cancelled()          # global and profile scans call only the objective
         v = float(f_m(np.asarray(theta_full, dtype=float)[free_idx]))
         return v if v < 1e8 else float("inf")      # f_m returns 1e9 for an invalid point
 
     def local(x0_full, label):
+        _raise_if_cancelled()
         x0_full = np.asarray(x0_full, dtype=float)
         try:
             opt = run_optimizer(x0_full[free_idx], seed)

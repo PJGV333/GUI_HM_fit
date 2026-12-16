@@ -333,4 +333,3 @@ def _speciation_checks(res, theta):
     out["physical_concentrations"] = ("passed" if rep["n_negative_points"] == 0 and rep["n_nonfinite_points"] == 0
                                       else "failed")
     return out
-

@@ -444,4 +444,3 @@ def _final_checks(res, theta, Y_star, weights_row, group_map, eps_solver_mode, e
     except Exception as exc:                 # noqa: BLE001
         out.update(inner_solver="failed", inner_solver_reason=str(exc))
     return out
-

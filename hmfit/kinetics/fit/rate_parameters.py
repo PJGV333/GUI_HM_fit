@@ -122,4 +122,3 @@ def _automatic_rate_parameters(model, datasets, user_values=None):
             except ValueError:
                 continue
     return proposals
-

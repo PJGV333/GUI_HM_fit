@@ -82,3 +82,22 @@ def test_nmr_robust_bootstrap_runs_and_selects_valid_starts():
     assert acc["n_valid"] == 4 and "robust" in acc["refit_strategy"].lower()
     for rec in acc["replicates"]:
         assert rec["acceptance_checks"]["mass_balance"] == "passed"
+
+
+def test_cancel_stops_a_global_strategy(nmr_book):
+    from hmfit_core.processors import nmr_processor as P
+    calls = {"n": 0}
+
+    def cancel():
+        calls["n"] += 1
+        return calls["n"] > 20
+
+    def progress(_m):
+        pass
+    progress._hmfit_cancel = cancel
+    from hmfit_core.api import run_nmr_fit
+    with pytest.raises(Exception, match="(?i)cancel"):
+        r = run_nmr_fit(_cfg(nmr_book, optimization_strategy="global", weights_mode="unit"), progress_cb=progress)
+        if not r.get("success") and "cancel" in str(r.get("error", "")).lower():
+            raise RuntimeError("Fit cancelled.")
+    del P

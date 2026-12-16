@@ -87,4 +87,3 @@ class SuggestInitialValuesMixin:
         current, bounds, fixed = self.model_opt_plots.get_optimization()
         self.model_opt_plots.set_optimization(initial_k=list(result["values"]), bounds=bounds, fixed_mask=fixed)
         self.log.info("Suggestion applied to the parameter table (the fit has not been started).")
-

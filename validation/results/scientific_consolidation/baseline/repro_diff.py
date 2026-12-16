@@ -13,7 +13,7 @@ if __name__ == "__main__":
             new = list(ex.map(run, [r["task"] | {"key": r["key"]} for r in rows]))
         stat = collections.defaultdict(lambda: {"n":0,"theta_equal":0,"max_rel_F":0.0,"max_dtheta":0.0,"class_change":0})
         for r, nr in zip(rows, new):
-            ref = r.get("ref") or {}; 
+            ref = r.get("ref") or {};
             Fall=[f.get("F") for f in r["fits"].values() if isinstance(f,dict) and f.get("F") is not None]
             Fb = min([ref.get("ref_F", np.inf)] + Fall); dof = ref.get("dof") or 1
             for m, f in r["fits"].items():
