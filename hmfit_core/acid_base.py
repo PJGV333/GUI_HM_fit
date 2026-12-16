@@ -536,7 +536,15 @@ def _linear_observable_prediction(
     baseline: bool = False,
     sigma: Any = None,
     pure_values: np.ndarray | None = None,
+    column_groups: list | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Observable model Y ~ X E (X = species fractions [+ baseline column]).
+
+    Unknown pure-species values E are the weighted least-squares solution of every channel
+    (``lstsq`` with rcond = 1e-12, the historical rank criterion), computed for all channels
+    that share a design at once (:func:`linear_column_groups`); ``column_groups`` may be
+    passed when prepared beforehand. Known pure values (``pure_values``) are used as given.
+    """
     F = np.asarray(fractions, dtype=float)
     Y = np.asarray(observed, dtype=float)
     if F.ndim != 2 or Y.ndim != 2 or F.shape[0] != Y.shape[0]:
@@ -545,23 +553,20 @@ def _linear_observable_prediction(
     if baseline:
         X = np.column_stack([F, np.ones(F.shape[0], dtype=float)])
 
+    weights = _sigma_array(sigma, Y.shape)
     if pure_values is None:
         coeff = np.full((X.shape[1], Y.shape[1]), np.nan, dtype=float)
         calc = np.full_like(Y, np.nan, dtype=float)
-        weights = _sigma_array(sigma, Y.shape)
-        for j in range(Y.shape[1]):
-            mask = np.isfinite(Y[:, j]) & np.isfinite(X).all(axis=1) & np.isfinite(weights[:, j])
-            if int(mask.sum()) < X.shape[1]:
-                mask = np.isfinite(Y[:, j]) & np.isfinite(X).all(axis=1)
-            if not np.any(mask):
-                continue
-            Xj = X[mask, :]
-            yj = Y[mask, j]
-            wj = 1.0 / np.maximum(weights[mask, j], 1e-300)
-            Xw = Xj * wj[:, None]
-            yw = yj * wj
-            coeff[:, j], *_ = np.linalg.lstsq(Xw, yw, rcond=1e-12)
-            calc[:, j] = X @ coeff[:, j]
+        x_finite = np.isfinite(X).all(axis=1)
+        groups = column_groups
+        if groups is None:
+            groups = linear_column_groups(Y, weights, x_finite, X.shape[1])
+        for cols, rows, w in groups:
+            Xw = X[rows, :] * w[:, None]
+            Yw = Y[np.ix_(rows, cols)] * w[:, None]
+            coeff[:, cols], *_ = np.linalg.lstsq(Xw, Yw, rcond=1e-12)
+        solved = ~np.all(np.isnan(coeff), axis=0)
+        calc[:, solved] = X @ coeff[:, solved]
     else:
         coeff = np.asarray(pure_values, dtype=float)
         if coeff.ndim == 1:
@@ -572,9 +577,43 @@ def _linear_observable_prediction(
             )
         calc = X @ coeff
     residual = Y - calc
-    weights = _sigma_array(sigma, Y.shape)
     residual = residual / weights
     return calc, coeff, residual
+
+
+def linear_column_groups(Y: np.ndarray, weights: np.ndarray, x_finite: np.ndarray, n_coef: int) -> list:
+    """Channels that share one weighted least-squares design.
+
+    Channel j is fitted on the rows ``mask_j`` (finite observation, finite design row,
+    finite sigma; all finite rows when that leaves fewer rows than ``n_coef``) with row
+    multipliers 1/sigma, exactly as the historical per-channel loop. Channels with the same
+    rows and proportional multipliers have the same solution operator (a positive scale
+    cancels), so each group is one least-squares problem with several right-hand sides.
+    Returns ``[(columns, rows, multipliers)]``; it depends on the data and sigma only, so it
+    can be prepared once per data set. Channels without any usable row are omitted.
+    """
+    Y = np.asarray(Y, dtype=float)
+    m, nw = Y.shape
+    y_finite = np.isfinite(Y)
+    w_finite = np.isfinite(weights)
+    if y_finite.all() and w_finite.all() and x_finite.all() and np.all(weights == weights[:, :1]):
+        return [(np.arange(nw), np.arange(m), 1.0 / np.maximum(weights[:, 0], 1e-300))]
+    groups: dict[tuple[bytes, bytes], list[int]] = {}
+    payload: dict[tuple[bytes, bytes], tuple[np.ndarray, np.ndarray]] = {}
+    for j in range(nw):
+        mask = y_finite[:, j] & x_finite & w_finite[:, j]
+        if int(mask.sum()) < n_coef:
+            mask = y_finite[:, j] & x_finite
+        if not np.any(mask):
+            continue
+        rows = np.flatnonzero(mask)
+        w = 1.0 / np.maximum(weights[rows, j], 1e-300)
+        key = (mask.tobytes(), (w / w[0]).tobytes())
+        if key not in groups:
+            groups[key] = []
+            payload[key] = (rows, w)
+        groups[key].append(j)
+    return [(np.asarray(cols), payload[key][0], payload[key][1]) for key, cols in groups.items()]
 
 
 def predict_spectroscopy_acid_base(
@@ -857,10 +896,15 @@ def _count_linear_coefficients(pred: Mapping[str, Any], opts: Mapping[str, Any],
     if R.ndim == 1:
         R = R.reshape(-1, 1)
     total = 0
+    x_finite = np.all(np.isfinite(X), axis=1)
+    ranks: dict[bytes, int] = {}
     for j in range(R.shape[1]):
-        rows = np.isfinite(R[:, j]) & np.all(np.isfinite(X), axis=1)
+        rows = np.isfinite(R[:, j]) & x_finite
         if np.any(rows):
-            total += int(np.linalg.matrix_rank(X[rows, :]))
+            key = rows.tobytes()                     # channels with the same rows: same rank
+            if key not in ranks:
+                ranks[key] = int(np.linalg.matrix_rank(X[rows, :]))
+            total += ranks[key]
     return total
 
 
