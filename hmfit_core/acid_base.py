@@ -93,6 +93,9 @@ class AcidBaseFitResult:
     bounds: Any = None
     fixed_mask: list[bool] = field(default_factory=list)
     parameter_space: str = "pka"
+    #: Jacobian used by the optimizer ("analytic", "finite-difference") and evaluation counts
+    jacobian_source: str = "finite-difference"
+    optimizer_stats: dict = field(default_factory=dict)
 
 
 _PKA_RE = re.compile(r"^pka(?:[_\-\s]*|\[)?(\d+)\]?$", re.IGNORECASE)
@@ -709,6 +712,288 @@ def nmr_acid_base_residuals(
     return residual[np.isfinite(residual)].reshape(-1)
 
 
+class AcidBaseLinearModel:
+    """Residual and analytic Jacobian of the imposed-pH acid-base observable model.
+
+    Residual (exactly :func:`spectroscopy_acid_base_residuals` /
+    :func:`nmr_acid_base_residuals`): r = vec_finite[(Y - X(theta) E) / sigma] with
+    X = species fractions alpha(pH; log beta) [+ baseline] and E the weighted least-squares
+    pure signals (or the known pure signals).
+
+    Jacobian (docs/ACID_BASE_ANALYTICAL_JACOBIAN.md). With alpha_i = beta_i h^i / sum_k beta_k h^k
+    (beta_0 = 1),
+
+        d alpha_i / d log beta_j = ln 10 alpha_i (delta_ij - alpha_j),
+
+    and the chain rule through log beta = T theta: pKa parameters (log beta_n = pKa_1 + ... +
+    pKa_n, T lower-triangular ones), log beta parameters (T = identity columns), fixed
+    parameters handled by the caller. The projected residual is differentiated with the full
+    Golub-Pereyra formula (``ols_varpro_jacobian``) per group of channels sharing a design;
+    known pure signals give dr = -sigma^-1 dX E. Where the design is rank deficient (the
+    projector is then not differentiable) or the parameter naming mixes pKa and log beta,
+    central finite differences are used and the source is reported.
+
+    The last speciation and residual are cached (one entry, this model only): least_squares
+    evaluates ``fun`` and then ``jac`` at the same point. With ``row_reduction='auto'`` and a
+    single shared design with more channels than points, the residual handed to the
+    optimizer is the exact QR-reduced one (docs/EXACT_QR_REDUCTION.md):
+    ||(I - P) W Y|| = ||(I - P) B||, B = R^T from (W Y)^T = Q R; ``residual_full`` and
+    ``jacobian_full`` always use the original data.
+    """
+
+    def __init__(self, dataset, system_template, fit_options=None, *, kind="spectroscopy",
+                 row_reduction="off", analytic=True):
+        from hmfit_core.optimization.varpro import ols_varpro_jacobian  # noqa: F401  (import check)
+
+        opts = dict(fit_options or {})
+        self.kind = str(kind)
+        if self.kind == "spectroscopy":
+            Y, _ = _normalise_observed_matrix(dataset.signal, name="signal")
+            pure_key = "species_signals"
+        elif self.kind == "nmr":
+            if str(getattr(dataset, "exchange_regime", "fast") or "fast").lower() != "fast":
+                raise NotImplementedError("Only fast-exchange NMR is implemented in v1.")
+            Y, _ = _normalise_observed_matrix(dataset.shifts, name="shifts")
+            pure_key = "species_shifts"
+        else:
+            raise ValueError(f"unknown acid-base observable kind {kind!r}")
+        self.pH = np.asarray(dataset.pH, dtype=float).reshape(-1)
+        if Y.shape[0] != self.pH.size:
+            raise ValueError("pH and observations have incompatible lengths.")
+        if not np.all(np.isfinite(self.pH)):
+            raise ValueError("pH contains non-finite values.")
+        self.Y = Y
+        self.opts = opts
+        self.system_template = system_template
+        self.component_index = int(opts.get("component_index", 0) or 0)
+        self.baseline = bool(opts.get("baseline", False))
+        self.weights = _sigma_array(opts.get("sigma"), Y.shape)
+        pure = opts.get(pure_key)
+        self.pure = None if pure is None else np.asarray(pure, dtype=float)
+        if self.pure is not None and self.pure.ndim == 1:
+            self.pure = self.pure.reshape(-1, 1)
+        comp = system_template.components[self.component_index]
+        self.base_log_beta = np.asarray(component_log_beta(comp), dtype=float)
+        self.n_species = self.base_log_beta.size + 1
+        n_cols = self.n_species + (1 if self.baseline else 0)
+        self.groups = linear_column_groups(Y, self.weights, np.ones(Y.shape[0], bool), n_cols)
+        self.analytic = bool(analytic)
+        self._last = None
+        self.stats = {"residual_evaluations": 0, "jacobian_evaluations": 0, "speciations": 0,
+                      "speciations_reused": 0, "analytic_jacobians": 0, "fd_jacobians": 0,
+                      "fallback_reasons": {}}
+        self.row_reduction = {"active": False, "reason": "off"}
+        self._B = None
+        if row_reduction not in ("off", "auto"):
+            raise ValueError("row_reduction must be 'off' or 'auto'")
+        if row_reduction == "auto":
+            self._setup_row_reduction()
+
+    # -------------------------------------------------------------- parameters
+    def _log_beta_and_T(self, theta):
+        """log beta(theta) as :func:`update_system_from_parameter_vector`, and T = d log beta / d theta
+        (None when the naming mixes pKa and log beta entries)."""
+        p = np.asarray(theta, dtype=float).reshape(-1)
+        n = self.base_log_beta.size
+        names_raw = self.opts.get("parameter_names")
+        names = [str(v) for v in names_raw] if names_raw is not None else []
+        T = np.zeros((n, p.size))
+        if not names:
+            k = min(p.size, n)
+            pka = np.asarray(log_beta_to_pka(self.base_log_beta.tolist()), dtype=float)
+            pka[:k] = p[:k]
+            for i in range(k):
+                T[i:, i] = 1.0
+            return np.cumsum(pka), T
+        if len(names) != p.size:
+            raise ValueError("parameter_names length must match params length.")
+        pka = np.asarray(log_beta_to_pka(self.base_log_beta.tolist()), dtype=float)
+        log_beta = self.base_log_beta.copy()
+        pka_idx, lb_idx = {}, {}
+        for i, name in enumerate(names):
+            j = _match_index(_PKA_RE, name)
+            if j is not None:
+                if j >= n:
+                    raise ValueError(f"{name!r} is outside the pKa vector.")
+                pka[j] = p[i]
+                pka_idx[i] = j
+                continue
+            j = _match_index(_LOGBETA_RE, name)
+            if j is not None:
+                if j >= n:
+                    raise ValueError(f"{name!r} is outside the log_beta vector.")
+                log_beta[j] = p[i]
+                lb_idx[i] = j
+        if pka_idx and lb_idx:
+            return None, None
+        if pka_idx:
+            for i, j in pka_idx.items():
+                T[j:, i] = 1.0
+            return np.cumsum(pka), T
+        for i, j in lb_idx.items():
+            T[j, i] = 1.0
+        return log_beta, T
+
+    # ---------------------------------------------------------------- residual
+    def _design(self, theta):
+        key = np.asarray(theta, dtype=float).tobytes()
+        if self._last is not None and self._last[0] == key:
+            self.stats["speciations_reused"] += 1
+            return self._last[1], self._last[2]
+        log_beta, T = self._log_beta_and_T(theta)
+        if log_beta is None:            # mixed naming: the reference parameter path
+            system, _ = update_system_from_parameter_vector(theta, self.system_template, self.opts)
+            log_beta = np.asarray(component_log_beta(system.components[self.component_index]), dtype=float)
+        F = distribution_fractions_from_pH(self.pH, log_beta.tolist())
+        self.stats["speciations"] += 1
+        self._last = (key, F, T)
+        return F, T
+
+    def _X(self, F):
+        return np.column_stack([F, np.ones(F.shape[0])]) if self.baseline else F
+
+    def residual_full(self, theta):
+        """The production residual vector (original data, finite entries, row-major)."""
+        self.stats["residual_evaluations"] += 1
+        F, _ = self._design(theta)
+        _, _, residual = _linear_observable_prediction(
+            F, self.Y, baseline=self.baseline, sigma=self.opts.get("sigma"), pure_values=self.pure,
+            column_groups=self.groups)
+        return residual[np.isfinite(residual)].reshape(-1)
+
+    def residual(self, theta):
+        if self._B is None:
+            return self.residual_full(theta)
+        self.stats["residual_evaluations"] += 1
+        F, _ = self._design(theta)
+        Cw = self._X(F) * self._w[:, None]
+        E = np.linalg.lstsq(Cw, self._B, rcond=1e-12)[0]
+        return (self._B - Cw @ E).reshape(-1)
+
+    __call__ = residual
+
+    # ---------------------------------------------------------------- jacobian
+    def _dX(self, F, T):
+        """d X / d theta: params x points x columns."""
+        n = self.base_log_beta.size
+        ln10 = np.log(10.0)
+        # D[j] = d F / d log beta_(j+1) = ln10 F (e_(j+1) - F[:, j+1])
+        D = -ln10 * F[None, :, :] * F.T[1:, :, None]                       # n x m x (n+1)
+        idx = np.arange(n)
+        D[idx, :, idx + 1] += ln10 * F[:, 1:].T
+        dF = np.tensordot(T.T, D, axes=(1, 0))                              # p x m x (n+1)
+        if self.baseline:
+            dF = np.concatenate([dF, np.zeros(dF.shape[:2] + (1,))], axis=2)
+        return dF
+
+    def _fallback(self, reason):
+        self.stats["fallback_reasons"][reason] = self.stats["fallback_reasons"].get(reason, 0) + 1
+
+    def _fd(self, theta, fun):
+        theta = np.asarray(theta, dtype=float).reshape(-1)
+        h = np.cbrt(np.finfo(float).eps) * np.maximum(np.abs(theta), 1.0)
+        cols = []
+        for j in range(theta.size):
+            e = np.zeros_like(theta)
+            e[j] = h[j]
+            cols.append((fun(theta + e) - fun(theta - e)) / (2.0 * h[j]))
+        self.stats["fd_jacobians"] += 1
+        return np.column_stack(cols) if cols else np.zeros((fun(theta).size, 0))
+
+    def jacobian_full(self, theta):
+        """d residual_full / d theta (analytic where valid, else central differences)."""
+        J, _ = self._jacobian(theta, reduced=False)
+        return J
+
+    def jacobian(self, theta):
+        J, _ = self._jacobian(theta, reduced=self._B is not None)
+        return J
+
+    def residual_jacobian(self, theta):
+        J, info = self._jacobian(theta, reduced=self._B is not None)
+        return self.residual(theta), J, info
+
+    def _jacobian(self, theta, *, reduced):
+        from hmfit_core.optimization.varpro import ols_varpro_jacobian
+
+        self.stats["jacobian_evaluations"] += 1
+        fun = self.residual if reduced else self.residual_full
+        if not self.analytic:
+            return self._fd(theta, fun), {"jacobian_source": "finite-difference", "reason": "requested"}
+        F, T = self._design(theta)
+        if T is None:
+            self._fallback("mixed pKa / log beta naming")
+            return self._fd(theta, fun), {"jacobian_source": "finite-difference",
+                                          "reason": "mixed pKa / log beta naming"}
+        X = self._X(F)
+        dX = self._dX(F, T)
+        p = dX.shape[0]
+        m, nw = self.Y.shape
+        if reduced:
+            Cw = X * self._w[:, None]
+            if not self._full_rank(Cw):
+                self._fallback("rank-deficient design")
+                return self._fd(theta, fun), {"jacobian_source": "finite-difference",
+                                              "reason": "rank-deficient design"}
+            _, _, J0, _ = ols_varpro_jacobian(Cw, dX * self._w[None, :, None], self._B, rcond=None)
+            self.stats["analytic_jacobians"] += 1
+            return J0, {"jacobian_source": "analytic", "path": "qr-reduced"}
+        Jcube = np.full((m, nw, p), np.nan)
+        if self.pure is not None:
+            dmodel = dX @ self.pure                                         # p x m x nw
+            Jcube[...] = -(np.moveaxis(dmodel, 0, 2) / self.weights[:, :, None])
+        else:
+            for cols, rows, w in self.groups:
+                Cw = X[rows] * w[:, None]
+                if not self._full_rank(Cw):
+                    self._fallback("rank-deficient design")
+                    return self._fd(theta, fun), {"jacobian_source": "finite-difference",
+                                                  "reason": "rank-deficient design"}
+                Yw = self.Y[np.ix_(rows, cols)] * w[:, None]
+                _, _, J0, _ = ols_varpro_jacobian(Cw, dX[:, rows, :] * w[None, :, None], Yw, rcond=None)
+                J0 = J0.reshape(rows.size, cols.size, p)
+                # proportional multipliers within the group: residual_j = (w_j / w) R0_j
+                scale = (1.0 / np.maximum(self.weights[rows[0], cols], 1e-300)) / w[0]
+                Jcube[np.ix_(rows, cols)] = J0 * scale[None, :, None]
+        finite = np.isfinite(self._residual_matrix(theta))
+        self.stats["analytic_jacobians"] += 1
+        return Jcube[finite], {"jacobian_source": "analytic", "path": "grouped" if self.pure is None else "known"}
+
+    def _residual_matrix(self, theta):
+        F, _ = self._design(theta)
+        _, _, residual = _linear_observable_prediction(
+            F, self.Y, baseline=self.baseline, sigma=self.opts.get("sigma"), pure_values=self.pure,
+            column_groups=self.groups)
+        return residual
+
+    @staticmethod
+    def _full_rank(Cw):
+        """Full column rank under the production criterion (lstsq rcond = 1e-12)."""
+        s = np.linalg.svd(Cw, compute_uv=False)
+        return bool(s.size == Cw.shape[1] and s[0] > 0 and s[-1] > 1e-12 * s[0])
+
+    # ----------------------------------------------------------- row reduction
+    def _setup_row_reduction(self):
+        m, nw = self.Y.shape
+        why = None
+        if self.pure is not None:
+            why = "known pure signals (no projection)"
+        elif len(self.groups) != 1 or self.groups[0][0].size != nw or self.groups[0][1].size != m:
+            why = "channels with different valid rows or weight profiles"
+        elif nw <= m:
+            why = "no more channels than points"
+        if why is not None:
+            self.row_reduction = {"active": False, "reason": why}
+            return
+        _, rows, w = self.groups[0]
+        scale = (1.0 / np.maximum(self.weights[0, :], 1e-300)) / w[0]     # per-channel factor (1 if common)
+        Yw = self.Y * w[:, None] * scale[None, :]
+        self._w = w
+        self._B = np.ascontiguousarray(np.linalg.qr(Yw.T, mode="r").T)
+        self.row_reduction = {"active": True, "rows_original": int(m * nw), "rows_reduced": int(m * m),
+                              "factor": float(nw / m)}
+
+
 def _covariance_and_correlation(
     opt_result: Any,
     residuals: np.ndarray,
@@ -837,7 +1122,7 @@ def _default_pka_start(
     return arr
 
 
-def _least_squares_with_fixed(residual, x0, bounds, fixed_mask=None, **kwargs):
+def _least_squares_with_fixed(residual, x0, bounds, fixed_mask=None, jac=None, **kwargs):
     """
     least_squares over the free parameters only. Fixed parameters keep x0 exactly; the
     returned result has full-length ``x`` and a full Jacobian (zero columns for fixed).
@@ -872,6 +1157,8 @@ def _least_squares_with_fixed(residual, x0, bounds, fixed_mask=None, **kwargs):
         fun = np.asarray(residual(x0), dtype=float)
         return OptimizeResult(x=x0.copy(), fun=fun, jac=np.zeros((fun.size, n)), success=True,
                               status=1, message="All parameters fixed.", nfev=1), fixed
+    if jac is not None:
+        kwargs = dict(kwargs, jac=lambda xf: np.asarray(jac(full(xf)), dtype=float)[:, free])
     opt = least_squares(lambda xf: residual(full(xf)), x0[free], bounds=(lo[free], hi[free]), **kwargs)
     jac_full = np.zeros((np.asarray(opt.fun).size, n), dtype=float)
     jac_full[:, free] = np.asarray(opt.jac, dtype=float)
@@ -908,29 +1195,47 @@ def _count_linear_coefficients(pred: Mapping[str, Any], opts: Mapping[str, Any],
     return total
 
 
-def fit_spectroscopy_acid_base(
-    dataset: SpectroscopicAcidBaseDataset,
-    system_template: AcidBaseSystem,
-    initial_pka: Sequence[float] | None = None,
-    fit_options: Mapping[str, Any] | None = None,
-) -> AcidBaseFitResult:
+def _fit_imposed_ph(kind, dataset, system_template, initial_pka, fit_options):
+    """Least-squares fit of pKa at imposed pH (UV-Vis or NMR observable). The optimizer uses
+    the analytic Jacobian of :class:`AcidBaseLinearModel` (and the exact QR-reduced residual
+    where it applies); ``fit_options['analytic_jacobian'] = False`` selects the historical
+    finite-difference path. The returned residuals and Jacobian are those of the original
+    data at the solution."""
     opts = dict(fit_options or {})
     x0 = _default_pka_start(system_template, initial_pka)
     bounds = opts.get("bounds", (-5.0, 25.0))
     parameter_names = [f"pKa{i+1}" for i in range(x0.size)]
+    analytic = bool(opts.get("analytic_jacobian", True))
+    pure_key = "species_signals" if kind == "spectroscopy" else "species_shifts"
+    predict = predict_spectroscopy_acid_base if kind == "spectroscopy" else predict_nmr_acid_base
+    reference = spectroscopy_acid_base_residuals if kind == "spectroscopy" else nmr_acid_base_residuals
+    model = None
+    if analytic:
+        model = AcidBaseLinearModel(dataset, system_template, opts, kind=kind,
+                                    row_reduction=str(opts.get("row_reduction", "off")))
 
-    def residual(theta: np.ndarray) -> np.ndarray:
-        return spectroscopy_acid_base_residuals(theta, dataset, system_template, opts)
+        def residual(theta: np.ndarray) -> np.ndarray:
+            return model.residual_full(theta)
 
-    opt, fixed = _least_squares_with_fixed(
-        residual, x0, bounds, opts.get("fixed_mask"), xtol=1e-10, ftol=1e-10, gtol=1e-10
-    )
+        opt, fixed = _least_squares_with_fixed(
+            model.residual, x0, bounds, opts.get("fixed_mask"), jac=model.jacobian,
+            xtol=1e-10, ftol=1e-10, gtol=1e-10,
+        )
+        opt.fun = model.residual_full(opt.x)
+        J = model.jacobian_full(opt.x)
+        J[:, np.asarray(fixed, dtype=bool)] = 0.0
+        opt.jac = J
+    else:
+        def residual(theta: np.ndarray) -> np.ndarray:
+            return reference(theta, dataset, system_template, opts)
+
+        opt, fixed = _least_squares_with_fixed(
+            residual, x0, bounds, opts.get("fixed_mask"), xtol=1e-10, ftol=1e-10, gtol=1e-10
+        )
     opts["fixed_mask"] = fixed.tolist()
     fitted_system = clone_system_with_pka(system_template, opt.x)
-    n_linear = _count_linear_coefficients(
-        predict_spectroscopy_acid_base(dataset, fitted_system, opts), opts, "species_signals"
-    )
-    return _build_fit_result(
+    n_linear = _count_linear_coefficients(predict(dataset, fitted_system, opts), opts, pure_key)
+    result = _build_fit_result(
         opt,
         fitted_system,
         residual(opt.x),
@@ -940,6 +1245,24 @@ def fit_spectroscopy_acid_base(
         parameter_space="pka",
         n_linear=n_linear,
     )
+    if model is not None:
+        src = "analytic" if model.stats["fd_jacobians"] == 0 else (
+            "finite-difference" if model.stats["analytic_jacobians"] == 0 else "mixed")
+        result.jacobian_source = src
+        result.optimizer_stats = dict(model.stats, row_reduction=model.row_reduction,
+                                      nfev=int(getattr(opt, "nfev", 0) or 0), njev=int(getattr(opt, "njev", 0) or 0))
+    else:
+        result.optimizer_stats = {"nfev": int(getattr(opt, "nfev", 0) or 0)}
+    return result
+
+
+def fit_spectroscopy_acid_base(
+    dataset: SpectroscopicAcidBaseDataset,
+    system_template: AcidBaseSystem,
+    initial_pka: Sequence[float] | None = None,
+    fit_options: Mapping[str, Any] | None = None,
+) -> AcidBaseFitResult:
+    return _fit_imposed_ph("spectroscopy", dataset, system_template, initial_pka, fit_options)
 
 
 def fit_nmr_acid_base(
@@ -948,32 +1271,7 @@ def fit_nmr_acid_base(
     initial_pka: Sequence[float] | None = None,
     fit_options: Mapping[str, Any] | None = None,
 ) -> AcidBaseFitResult:
-    opts = dict(fit_options or {})
-    x0 = _default_pka_start(system_template, initial_pka)
-    bounds = opts.get("bounds", (-5.0, 25.0))
-    parameter_names = [f"pKa{i+1}" for i in range(x0.size)]
-
-    def residual(theta: np.ndarray) -> np.ndarray:
-        return nmr_acid_base_residuals(theta, dataset, system_template, opts)
-
-    opt, fixed = _least_squares_with_fixed(
-        residual, x0, bounds, opts.get("fixed_mask"), xtol=1e-10, ftol=1e-10, gtol=1e-10
-    )
-    opts["fixed_mask"] = fixed.tolist()
-    fitted_system = clone_system_with_pka(system_template, opt.x)
-    n_linear = _count_linear_coefficients(
-        predict_nmr_acid_base(dataset, fitted_system, opts), opts, "species_shifts"
-    )
-    return _build_fit_result(
-        opt,
-        fitted_system,
-        residual(opt.x),
-        parameter_names,
-        bounds=bounds,
-        fixed_mask=opts.get("fixed_mask"),
-        parameter_space="pka",
-        n_linear=n_linear,
-    )
+    return _fit_imposed_ph("nmr", dataset, system_template, initial_pka, fit_options)
 
 
 def global_acid_base_residuals(
@@ -1050,6 +1348,7 @@ __all__ = [
     "NMRAcidBaseDataset",
     "GlobalAcidBaseFit",
     "AcidBaseFitResult",
+    "AcidBaseLinearModel",
     "pka_to_log_beta",
     "log_beta_to_pka",
     "distribution_fractions_from_pH",

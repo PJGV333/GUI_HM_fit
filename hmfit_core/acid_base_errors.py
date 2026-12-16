@@ -1312,6 +1312,22 @@ def _make_data_star_fn(context: Mapping[str, Any], fit_values: np.ndarray, *, bl
     return _fn
 
 
+def _imposed_ph_model(context: Mapping[str, Any], data_star: np.ndarray | None, *, row_reduction: str = "off"):
+    """Analytic-Jacobian residual model of a UV-Vis / NMR acid-base context (None for
+    potentiometry, whose pH is an unknown, or when the analytic path is switched off)."""
+    kind = str(context.get("analysis_kind") or "").strip().lower()
+    if kind not in ("spectroscopy", "nmr"):
+        return None
+    if (context.get("fit_options") or {}).get("analytic_jacobian") is False:
+        return None
+    from hmfit_core.acid_base import AcidBaseLinearModel
+
+    objects = _spectroscopy_objects if kind == "spectroscopy" else _nmr_objects
+    dataset, fit_options = objects(context, observed_override=data_star)
+    return AcidBaseLinearModel(dataset, _system_from_context(context), fit_options, kind=kind,
+                               row_reduction=row_reduction)
+
+
 def _refit_from_context(
     context: Mapping[str, Any],
     data_star: np.ndarray,
@@ -1327,13 +1343,21 @@ def _refit_from_context(
     if free_idx.size == 0:
         return theta0.copy(), True, {"message": "All parameters fixed."}
 
-    residual_full = _residual_fn_from_context(context, observed_override=np.asarray(data_star, dtype=float))
+    model = _imposed_ph_model(context, np.asarray(data_star, dtype=float))
+    residual_full = (model.residual if model is not None else
+                     _residual_fn_from_context(context, observed_override=np.asarray(data_star, dtype=float)))
 
-    def residual_free(free_theta: np.ndarray) -> np.ndarray:
+    def full_theta(free_theta: np.ndarray) -> np.ndarray:
         theta = theta0.copy()
         theta[free_idx] = np.asarray(free_theta, dtype=float).reshape(-1)
-        return residual_full(theta)
+        return theta
 
+    def residual_free(free_theta: np.ndarray) -> np.ndarray:
+        return residual_full(full_theta(free_theta))
+
+    extra = {}
+    if model is not None:
+        extra["jac"] = lambda free_theta: model.jacobian(full_theta(free_theta))[:, free_idx]
     max_nfev = max(50, int(max_iter) * max(int(free_idx.size), 1) * 10)
     opt = least_squares(
         residual_free,
@@ -1343,6 +1367,7 @@ def _refit_from_context(
         ftol=float(tol),
         gtol=float(tol),
         max_nfev=max_nfev,
+        **extra,
     )
     theta_star = theta0.copy()
     theta_star[free_idx] = np.asarray(opt.x, dtype=float).reshape(-1)
