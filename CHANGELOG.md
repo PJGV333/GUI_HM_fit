@@ -31,7 +31,48 @@ All notable user-visible changes. Versions follow the GitHub releases
   returned start, bounds, first-order local check, alternative minima, strategy, actual
   optimizer, Jacobian source, fallback, identifiability, uncertainty status.
 
+- Full-refit bootstrap **strategies**:
+  * *Standard* (default): one refit from the fitted constants;
+  * *Robust*: 5 starts per replicate — fitted constants, guided start when available,
+    perturbations within the bounds. The best converged refit is kept, and other minima are
+    reported with an identifiability warning.
+
+  Robust is available for Spectroscopy and acid-base, is never selected automatically, and
+  costs about 5–8× Standard. Details: `docs/BOOTSTRAP_STRATEGIES.md`.
+- **Adaptive execution** of full-refit bootstraps:
+  * *Execution*: Auto (default) / Sequential / Manual workers.
+  * Auto times the first replicates and uses worker processes (physical cores − 1) only when
+    they finish sooner. Results do not depend on the number of workers.
+  * Compact progress: completed/total, workers, elapsed, remaining, failed.
+  * Runs estimated above 10 min ask: Continue / Reduce replicates / Change strategy / Cancel.
+  * Spectroscopy and acid-base bootstraps can use worker processes; NMR and Kinetics run
+    sequentially.
+
+  Details: `docs/ADAPTIVE_PARALLELISM.md`.
+- Spectroscopy: a **negative-absorptivity diagnostic** in the report and export. For each
+  species it gives the most negative value, where it occurs, the count and the wavelength
+  ranges, with a note.
+- Bootstrap: a note when percentile intervals rest on fewer than 1000 valid replicates.
+
 ### Changed
+- **New Spectroscopy projects estimate absorptivities by unconstrained OLS/WLS**
+  ("Unconstrained (OLS/WLS)", a plain linear least-squares step). Previously the default was a
+  soft non-negativity penalty.
+  * Saved projects keep their mode; a configuration without the key still means soft penalty.
+  * Unknown mode names are rejected instead of silently replaced. `ols`, `wls` and `nnls` are
+    accepted aliases.
+  * The golden acceptance test of the advanced configuration uses α_smooth = 0. Excessive
+    smoothing (0.02) is kept as a regression test with unchanged references.
+- Bootstrap defaults: linearized 1000, one-step 500, full refit 200 replicates.
+  * Changing the method no longer overwrites a value the user typed.
+  * Analytical covariance stays the default method.
+- Full-refit bootstrap random numbers: every replicate has its own `SeedSequence` stream
+  (data and Robust starts).
+  * Results for a given seed differ from earlier versions: same distribution, different draws.
+  * They are now independent of the execution mode, and the first *n* replicates of a run
+    equal an *n*-replicate run.
+- NMR full-refit bootstrap discards replicates whose optimizer did not converge, as
+  Spectroscopy and acid-base do. They are recorded, never replaced.
 - **New Spectroscopy projects use the TRF optimizer** (analytic Jacobian). Powell stays
   available, and NMR keeps Powell. Saved projects keep their explicit optimizer; a saved
   configuration without one still means Powell. Local refinement stays the default
@@ -83,6 +124,19 @@ All notable user-visible changes. Versions follow the GitHub releases
   `Free` results are unchanged. Evidence: `tests/test_model_settings_uncertainty.py`.
 
 ### Performance
+- Acid-base UV-Vis/NMR with imposed pH:
+  * channels sharing a design are solved in one least-squares call;
+  * analytic protonation Jacobian, with finite-difference fallback for rank-deficient designs;
+  * exact QR row reduction of the projected residual.
+
+  On 41 pH × 301 λ with 6 pKa the fit runs 43× faster and the bootstrap 52× faster per
+  replicate, with pKa and SE equal within 6 × 10⁻¹¹. Potentiometry is unchanged.
+  `docs/ACID_BASE_ANALYTICAL_JACOBIAN.md`, `docs/EXACT_QR_REDUCTION.md`.
+- Spectroscopy TRF with unconstrained absorptivities uses the exact QR row reduction (same
+  iterates; 8428 → 784 residual rows on a 28 × 301 example).
+- `run_acid_base` result serialization is 6× faster (identical output). Measurements and
+  bottlenecks: `docs/NUMERICAL_PERFORMANCE.md`; native code assessed and not adopted:
+  `docs/NATIVE_ACCELERATION_ASSESSMENT.md`.
 - Equilibrium solver (Newton–Raphson) runs about 2–2.6× faster through a reduced-overhead
   path that performs the same floating-point operations; cases it does not handle use the
   original code unchanged. NMR fits and IRLS refits are about 2.1–2.4× faster and full-refit

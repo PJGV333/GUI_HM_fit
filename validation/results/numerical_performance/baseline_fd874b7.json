@@ -1,0 +1,111 @@
+{
+ "label": "baseline",
+ "environment": {
+  "sha": "fd874b736e11200bdb8565a750737b274b98eba5",
+  "dirty": false,
+  "python": "3.14.10",
+  "numpy": "2.4.2",
+  "scipy": "1.17.1",
+  "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "machine": "x86_64",
+  "logical_cpus": 32,
+  "blas": {
+   "name": "scipy-openblas",
+   "version": "0.3.31.dev",
+   "openblas configuration": "OpenBLAS 0.3.31.dev  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64"
+  },
+  "thread_env": {
+   "OPENBLAS_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  }
+ },
+ "sections": {
+  "acid_base": {
+   "n_points": 41,
+   "n_channels": 301,
+   "n_params": 6,
+   "residual_seconds": 0.006893185000080848,
+   "fd_jacobian_seconds": 0.048888833000091836,
+   "n_residuals": 12341,
+   "analytic_jacobian_seconds": null,
+   "fit_seconds": 0.27120218399795704,
+   "fit_pka": [
+    11.000071875714578,
+    9.398721351507856,
+    7.80029660368055,
+    6.20012599479378,
+    4.600001073033795,
+    3.0003786723227037
+   ],
+   "fit_success": true,
+   "fit_message": "`ftol` termination condition is satisfied.",
+   "fit_chi_square": 0.010324931425752288,
+   "fit_max_abs_pka_error": 0.0012786484921445407,
+   "fit_se": [
+    0.0006724278740659211,
+    0.0006307160093173879,
+    0.0005704214010756415,
+    0.0005011626729964148,
+    0.00042702314608846853,
+    0.000328681887761648
+   ],
+   "run_acid_base_seconds": 0.7641292359985528,
+   "run_acid_base_pka": [
+    11.000071875714578,
+    9.398721351507856,
+    7.800296603680551,
+    6.200125994793781,
+    4.6000010730337975,
+    3.0003786723227064
+   ],
+   "bootstrap_B": 10,
+   "bootstrap_seconds": 1.549347651998687,
+   "bootstrap_seconds_per_replicate": 0.1549347651998687,
+   "bootstrap_n_success": 10,
+   "section_seconds": 3.7126799559991923
+  },
+  "spectroscopy": {
+   "n_points": 28,
+   "n_channels": 301,
+   "modes": {
+    "soft_penalty_mu0": {
+     "residual_seconds": 0.004178773499006638,
+     "jacobian_seconds": 0.002508101002604235,
+     "jacobian_path": "ols",
+     "jacobian_source": "analytic",
+     "fit_seconds": 0.04253180800151313,
+     "nfev": 6,
+     "njev": 6,
+     "rms": 0.0018416171561255832,
+     "theta": [
+      4.499305914567033,
+      7.998369251975348,
+      7.499188937524207
+     ]
+    },
+    "soft_penalty": {
+     "residual_seconds": 0.005063709497335367,
+     "jacobian_seconds": 0.04074373099865625,
+     "jacobian_path": null,
+     "jacobian_source": "finite-difference",
+     "fit_seconds": 0.28411664799932623,
+     "nfev": 8,
+     "njev": 8,
+     "rms": 0.0018737694294628023,
+     "theta": [
+      4.497492171418505,
+      7.998956042879116,
+      7.50057891721976
+     ]
+    },
+    "unconstrained": {
+     "available": false
+    }
+   },
+   "section_seconds": 1.26690136599791
+  }
+ },
+ "total_seconds": 4.9795850790033,
+ "max_rss_mb": 204.7109375
+}

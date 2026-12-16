@@ -1,0 +1,17 @@
+module,quantity,unit,before,after,speedup,kind
+acid_base,"residual evaluation (41x301, 6 pKa)",s,0.006893185000080848,0.0002586069967946969,26.655059938510536,measured
+acid_base,Jacobian,s,0.048888833000091836,0.0015985110003384762,30.583982837615686,measured (before: forward differences; after: analytic)
+acid_base,"fit, TRF",s,0.27120218399795704,0.006347484013531357,42.72593415277883,measured (after: analytic Jacobian + exact QR)
+acid_base,full-refit bootstrap per replicate,s,0.1549347651998687,0.0029553785003372467,52.424677645245325,"measured, B=10, sequential"
+acid_base,run_acid_base incl. figures,s,0.7641292359985528,0.4313673580036266,1.7714118183048255,measured
+spectroscopy,"fit, legacy soft_penalty mu=0.01 (FD Jacobian)",s,0.28411664799932623,0.28831096799694933,0.9854520969952573,measured; unchanged path
+spectroscopy,"fit, new default unconstrained OLS + exact QR (vs legacy soft_penalty default)",s,0.28411664799932623,0.016858798000612296,16.852722714217666,measured; different estimator (OLS vs penalized)
+spectroscopy,"fit, soft_penalty mu=0 vs unconstrained+QR (same estimator)",s,0.04253180800151313,0.016858798000612296,2.5228256486594365,measured
+bootstrap,"spectroscopy Powell full refit B=200, workers=1 (used 1)",s,78.15673533300287,78.15673533300287,1.0,measured
+bootstrap,"spectroscopy Powell full refit B=200, workers=2 (used 2)",s,78.15673533300287,41.32151630599401,1.8914295098523677,measured
+bootstrap,"spectroscopy Powell full refit B=200, workers=4 (used 4)",s,78.15673533300287,23.645474588003708,3.3053570162916035,measured
+bootstrap,"spectroscopy Powell full refit B=200, workers=auto (used 15)",s,78.15673533300287,11.418419060995802,6.844794793000601,measured
+bootstrap,"spectroscopy TRF full refit B=200, standard, workers=1 (used 1)",s,1.1615797859994927,1.1615797859994927,1.0,measured; before = Standard sequential
+bootstrap,"spectroscopy TRF full refit B=200, standard, workers=auto (used 1)",s,1.1615797859994927,1.1475232939992566,1.0122494175706427,measured; before = Standard sequential
+bootstrap,"spectroscopy TRF full refit B=200, robust, workers=1 (used 1)",s,1.1615797859994927,9.500773135005147,0.12226160644965905,measured; before = Standard sequential
+bootstrap,"spectroscopy TRF full refit B=200, robust, workers=auto (used 15)",s,1.1615797859994927,3.365765694004949,0.34511605726699307,measured; before = Standard sequential

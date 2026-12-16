@@ -146,3 +146,20 @@ fits worse still.
   convention is dangerous at molar concentrations. A separate guard test could keep that
   evidence, for example a warning when ρ_α > 1, which already exists in
   `regularization_scale`.
+
+## Resolution (approved by the author; commit 3de05da)
+
+* **Advanced configuration.** The golden acceptance test now uses α_smooth = 0
+  (`ACCEPTANCE_ADVANCED_ALPHA` in `tests/test_spectro_golden_regression.py`).
+* **Unchanged.** Data, seeds, bounds, soft bound, baseline correction, weighting, the criterion
+  RMS(advanced) ≤ 1.5 · RMS(basic) and the tolerances.
+* **Basic configuration.** It keeps its historical estimator explicitly: soft penalty, μ = 10⁻².
+* **Evidence about α = 0.02 is kept.**
+  * `test_spectro_golden_excessive_smoothing_is_detected` (seeds 1 and 3) checks that, at
+    α = 0.02:
+    * the reported RMS is the RMS of the residuals and exceeds 1.5 × basic;
+    * `smoothing_dominates` is flagged and its warning is shown;
+    * the status is not "locally verified" when inner optimality is not verified.
+  * The reference regression test still runs at α = 0.02, with unchanged references.
+* **New test.** `test_spectro_golden_unconstrained_ols_mode` covers the new unconstrained
+  (OLS) default.
