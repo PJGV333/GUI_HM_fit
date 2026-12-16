@@ -9,15 +9,36 @@ the test ends takes that path away; the wrappers left in Python are then invalid
 Only parentless top-level widgets created during the test are destroyed: widgets of module or
 session fixtures exist before the test starts and are kept.
 
+The windows are listed with the cyclic garbage collector paused. ``topLevelWidgets()`` copies Qt's
+list of raw widget pointers and then allocates one Python wrapper per pointer; a collection
+triggered by one of those allocations can free a dropped window held only by cyclic garbage (for
+example through a ``pytest.raises`` traceback) and, with it, the popups it owns that are still in
+the copied list, so the next wrapper is built on freed memory (segmentation fault). With the
+collector paused such a window survives the listing and is destroyed by Qt like any other.
+
 The processors keep the progress callback of the last fit in module globals. A GUI test registers
 its FitWorker there; once that worker is destroyed, a later test that calls the processor directly
 would reach the dead worker. The callbacks a test registered are cleared after it.
 """
 from __future__ import annotations
 
+import gc
 import sys
+from contextlib import contextmanager
 
 import pytest
+
+
+@contextmanager
+def _collector_paused():
+    """Pause the cyclic garbage collector for the enclosed block only."""
+    was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was_enabled:
+            gc.enable()
 
 
 def _windows() -> dict[int, object]:
@@ -31,9 +52,10 @@ def _windows() -> dict[int, object]:
     import shiboken6
 
     out = {}
-    for w in app.topLevelWidgets():
-        if isinstance(w, QWidget) and shiboken6.isValid(w) and w.parentWidget() is None:
-            out[shiboken6.getCppPointer(w)[0]] = w
+    with _collector_paused():
+        for w in app.topLevelWidgets():
+            if isinstance(w, QWidget) and shiboken6.isValid(w) and w.parentWidget() is None:
+                out[shiboken6.getCppPointer(w)[0]] = w
     return out
 
 
