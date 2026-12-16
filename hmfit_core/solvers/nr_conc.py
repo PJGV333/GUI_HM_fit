@@ -112,6 +112,7 @@ class EquilibriumSolutionCache:
         return (_array_key(solver.ctot), _array_key(solver.modelo), _array_key(solver.nas),
                 float(solver.tol), int(solver.max_iter), float(solver.max_step), int(solver.max_backtrack),
                 bool(solver.fast_path and _FAST_SOLVE1 is not None), type(solver).__name__,
+                str(getattr(solver, "batched", "off")),
                 float(getattr(solver, "_damping", 0.0)), SPECIATION_ALGORITHM)
 
     def get(self, solver, K_num):
@@ -356,6 +357,51 @@ class NewtonRaphson:
                                    "reduced_species": info["reduced_species"]})
         return free, info["max_rel_residual"], species
 
+    # ------------------ Batched path (docs/BATCHED_NEWTON_RAPHSON.md) ------------------
+    #: "auto": batched Newton when the call has at least MIN_BATCH_POINTS points; "off": the
+    #: per-point reference solver only; "on": batched whenever possible (tests, benchmarks)
+    batched = "auto"
+    #: cumulative counters of the batched path (points solved, points handed to the reference)
+    batch_stats = None
+
+    def _use_batch(self):
+        mode = self.batched
+        if mode == "off" or self.solve_log is not None or self._damping != 0.0:
+            return False
+        from .batched_newton import MIN_BATCH_POINTS
+        return mode == "on" or self.n_reacciones >= MIN_BATCH_POINTS
+
+    def _solve_batched(self, log_k, c_calculada):
+        """Batched Newton on the points with all totals > 0; returns (done mask, free)."""
+        from .batched_newton import solve_batch
+
+        n = self.n_componentes
+        T = onp.asarray(self.ctot, dtype=float)[:, :n]
+        pos = onp.flatnonzero(onp.all(T > 0.0, axis=1))
+        done = onp.zeros(self.n_reacciones, dtype=bool)
+        free = onp.zeros((self.n_reacciones, n))
+        if pos.size:
+            f, sp, ok, _it, reasons = solve_batch(self.modelo, log_k, T[pos], rtol=self.tol, max_iter=self.max_iter,
+                                                  max_step=self.max_step, max_backtrack=self.max_backtrack)
+            idx = pos[ok]
+            c_calculada[idx] = sp[ok]
+            free[idx] = f[ok]
+            done[idx] = True
+        else:
+            reasons = {}
+        stats = self.batch_stats if self.batch_stats is not None else {}
+        stats["calls"] = stats.get("calls", 0) + 1
+        stats["batched_points"] = stats.get("batched_points", 0) + int(done.sum())
+        stats["reference_points"] = stats.get("reference_points", 0) + int(self.n_reacciones - done.sum())
+        rs = stats.setdefault("reference_reasons", {})
+        for why in reasons.values():
+            rs[why] = rs.get(why, 0) + 1
+        nonpos = int(self.n_reacciones - pos.size)
+        if nonpos:
+            rs["non-positive total"] = rs.get("non-positive total", 0) + nonpos
+        self.batch_stats = stats
+        return done, free
+
     # ------------------ API llamado por la GUI ------------------
 
     def concentraciones(self, k):
@@ -392,8 +438,14 @@ class NewtonRaphson:
         if not (onp.isfinite(K_flat).all() and (K_flat > 0.0).all()):
             raise SpeciationError("non-finite or non-positive formation constant")
         log_k = onp.log(K_flat)
+        solved = None
+        if self._use_batch():
+            solved = self._solve_batched(log_k, c_calculada)
         free_prev = free_prev2 = None
         for i in range(self.n_reacciones):
+            if solved is not None and solved[0][i]:
+                free_prev2, free_prev = free_prev, solved[1][i]
+                continue
             try:
                 hint = warm_start_hints(free_prev, free_prev2)
                 free_i, _, c_spec_i = self._solve_single_nr(self.ctot[i, :], K_num, hint, log_k)
