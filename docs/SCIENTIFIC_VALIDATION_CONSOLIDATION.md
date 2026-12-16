@@ -226,3 +226,84 @@ Tests: `tests/test_suggest_initial_values.py`, which checks:
 
 `tests/test_analytical_varpro_optimization.py` was updated for the advanced-options group
 and `start_kind`.
+
+## 6. Full-refit bootstrap: failures, exclusion bias, conditional vs full search
+
+### 6.1 Code audit (9683b54)
+
+* The sequential and parallel paths call the same refit functions
+  (`SpectroscopyTab._refit_from_data`, `NMRTab._refit_from_data`). Spectroscopy runs its
+  replicates in the `bootstrap_full_refit` loop; the process pool is used only for the
+  multi-start of the main fit.
+* **The silent Nelder–Mead substitution is removed** (approved): a replicate the
+  requested optimizer cannot refit is discarded and counted.
+* Each run now records, in the report, the result (`bootstrap_accounting`) and the XLSX:
+  * requested / executed / converged / valid / discarded replicates, with reasons and a
+    finer `failure_detail`;
+  * the failure fraction;
+  * the optimizers requested and used;
+  * the seed and its policy;
+  * the refit strategy;
+  * one record per replicate;
+  * a two-sided sign test of whether the failed replicates' last iterates sit on one
+    side of the valid median.
+* **Finding: NMR accepts a finite refit whose optimizer reported no convergence;
+  spectroscopy discards it.** This historical rule is kept, but the count
+  (`n_valid_unconverged`) and a warning are now reported. Harmonizing the two is a
+  decision for the owner.
+
+### 6.2 Campaign
+
+* `boot`: 3 scenarios × 2 noise levels × 40 data sets × 200 wild-bootstrap replicates
+  (Rademacher, per titration point, HC1-rescaled residuals).
+* The production refits are emulated: Powell with `maxiter` = 30 and `tol` = 10⁻⁸ (the
+  GUI defaults), and TRF. Both start from θ̂, so the bootstrap is *conditional on the
+  selected minimum*.
+* They are compared with a *full-search* refit: θ̂ plus the guided start and 4
+  perturbations, keeping the best. Development run:
+
+| scenario/noise | refit | discarded % | sets with discards | failures on one side | 95 % percentile coverage | replicates in a worse minimum than full search | s / data set |
+|---|---|---|---|---|---|---|---|
+| C02, C04 (both noises) | Powell / TRF / full | 0 | 0/40 | – | 0.83–0.93 (n = 40) | 0 | Powell 256–361, TRF 5–6, full 49–58 |
+| C15 low | Powell conditional | 0.05 | 1/40 | 0/0 | **0.48**/1/1 | **7671/8000** | 93 |
+| C15 low | TRF conditional | 0.06 | 4/40 | 0/0 | 0.88/0.85/0.85 | 775/8000 | 15 |
+| C15 low | TRF full search | 0.03 | 1/40 | – | 0.90/0.90/0.85 | – | 102 |
+| C15 moderate | Powell conditional | 0.24 | 10/40 | 1/1 | 1/0.93/1 | 6992/8000 | 120 |
+| C15 moderate | TRF conditional | 1.55 | 15/40 | **3/4** | 0.90/0.90/0.78 | 2136/8000 | 31 |
+| C15 moderate | TRF full search | 0 | 0/40 | – | 1/1/1 | – | 207 |
+
+Discard reasons: Powell's `maxiter` and TRF's function-evaluation limit.
+
+### 6.3 Conclusions
+
+* **Discarded replicates are not a material source of bias.**
+  * Well-identified problems have none.
+  * In C15 they are 0.03–1.6 %. In TRF at moderate noise they concentrate on one side
+    (sign test, 3 of the 4 sets with enough failures), but discarding them changes the
+    SD by less than 1 % (median SD valid / SD all = 1.00).
+  * The new accounting and the sign-test warning make any larger case visible.
+* **The bias that matters comes from the conditional design in weakly identifiable
+  problems.**
+  * With Powell (`maxiter` 30), the refit from θ̂ ends in a worse minimum than the full
+    search in 87–96 % of the replicates, and the 95 % percentile interval of log β₁
+    covers the truth in 48 % of the data sets at low noise.
+  * TRF conditional refits are better: 10–27 % worse minima, coverage 0.78–0.90.
+  * The full search covers 0.85–1.0, at 3–7× the cost of TRF conditional.
+* **Which bootstrap HM Fit uses, and why.**
+  * HM Fit keeps the *conditional* bootstrap: it refits every replicate from the
+    selected minimum.
+  * It answers "how variable is this minimum?". For identifiable problems it is
+    identical to the full search (C02, C04: same replicates, 0 worse minima) and 10×
+    cheaper.
+  * It is not a statement about other minima; the alternative-minima assessment covers
+    that.
+  * For weakly identifiable fits (identifiability `weakly_identified` /
+    `poorly_conditioned`, or alternative minima found), the conditional bootstrap
+    under-covers. There, the full-search bootstrap or the profile likelihood of §3 is
+    the appropriate tool.
+* **Recommended (owner's decision):**
+  * refit bootstrap replicates with TRF, now the default optimizer, instead of Powell
+    with `maxiter` 30;
+  * offer a full-search refit option when identifiability is weak.
+
+  Neither is implemented in production in this phase.
