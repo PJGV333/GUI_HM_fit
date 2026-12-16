@@ -10,16 +10,30 @@ concentration solvers.
 
 | situation | optimizer | strategy |
 |---|---|---|
-| any fit with 2–5 free constants | **trf** | Local refinement from a reasonable start, or **Multi-start** (user + guided + 2p + 2 starts) when the start is uncertain |
+| any fit with 2–5 free constants | **trf** | Local refinement from a reasonable start (use *Suggest initial values* for one), or **Multi-start** (default: user + guided + 4 perturbed starts) when the start is uncertain |
 | exactly one free constant with finite bounds | any | **Profile search** (h = 0.5) |
 | poorly designed or weakly identifiable experiment | trf | Multi-start; read *alternative solution found* and *identifiability* in the report |
 | finite bounds, many distinct minima suspected | trf | Global search (differential evolution, then local) |
 | want the program to choose the exploration | trf | Auto (Experimental) |
 | reproduce an existing project | the project's optimizer | Local refinement (nothing changes) |
 
-Powell remains the default optimizer of new projects until the author
-decides otherwise (decision rule 1 of the confirmatory protocol is met: TRF may
-replace it as the recommended optimizer).
+**Defaults.** The author approved these defaults (scientific consolidation, 2026-12):
+
+* New Spectroscopy projects use **trf**. Saved projects keep their explicit optimizer,
+  and a configuration without one still means Powell.
+* NMR keeps Powell until NMR strategies are validated.
+* The default Multi-start is the validated **guided** configuration: the user's start,
+  the guided start and 4 perturbations of ±1 log unit. In C15 it recovered the truth in
+  94 of 200 data sets, against 60–80 for a single guided start.
+* Sobol starts over the bounds (2p + 2 by default) are an explicit choice under
+  *Strategy settings*.
+
+**Suggest initial values** (Spectroscopy, Optimization tab):
+
+* computes the same concentration-guided start that the strategies use;
+* respects fixed constants, bounds, the parameterization and reaction transforms;
+* shows the values for review and replaces the table only after *Apply*;
+* never starts a fit.
 
 ## 2. Why (confirmatory data, pooled over 20 scenarios)
 

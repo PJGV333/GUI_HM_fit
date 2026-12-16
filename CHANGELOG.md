@@ -8,21 +8,57 @@ All notable user-visible changes. Versions follow the GitHub releases
 
 ### Added
 - Spectroscopy and NMR: optimizer `trf` (SciPy bounded trust-region-reflective least
-  squares) with the analytic variable-projection Jacobian of HM Fit's residual. Powell
-  stays the default; existing projects are unchanged. Evidence:
+  squares) with the analytic variable-projection Jacobian of HM Fit's residual (default
+  for new Spectroscopy projects, see *Changed*); existing projects are unchanged. Evidence:
   `docs/ANALYTICAL_VARPRO_OPTIMIZATION.md`, `docs/TRF_CONFIRMATORY_VALIDATION.md`.
 - Spectroscopy: *Optimization strategy* (Local refinement — default —, Multi-start, Global
   search, Profile search for one free constant, Auto (Experimental)). Strategies never change
   the model, fixed constants, bounds or estimator; every decision is logged and exported.
+- Spectroscopy: **Suggest initial values** button (Optimization tab). It computes the
+  concentration-guided starting point in a worker thread. It respects fixed constants,
+  bounds, Free / Step by step / Non-cooperative and reaction transforms, and shows the
+  values for review before they replace the table. It never starts a fit and logs the
+  procedure; it is deterministic, with no seed.
+- Full-refit bootstrap accounting in the error report, the result and the errors XLSX
+  (`Meta` rows and a `Replicates` sheet):
+  * requested / executed / converged / valid / discarded replicates;
+  * discard reasons and failure fraction;
+  * optimizers requested and used, seed, refit strategy;
+  * valid replicates whose optimizer did not report convergence;
+  * a sign test warning when failed replicates sit on one side of the distribution.
 - *Optimization validation* block in the report, the result, `export_data` and the XLSX sheet
   `Optimization_validation`: optimizer success, speciation/balances, objective improved,
   returned start, bounds, first-order local check, alternative minima, strategy, actual
   optimizer, Jacobian source, fallback, identifiability, uncertainty status.
 
 ### Changed
+- **New Spectroscopy projects use the TRF optimizer** (analytic Jacobian). Powell stays
+  available, and NMR keeps Powell. Saved projects keep their explicit optimizer; a saved
+  configuration without one still means Powell. Local refinement stays the default
+  strategy, and Auto stays experimental.
+- **Multi-start defaults to the validated configuration:** the user's start, the guided
+  start and four perturbations of ±1 log unit (5 starts). Sobol starts over the bounds are
+  an explicit choice. A saved multi-start without a start kind keeps its previous meaning
+  (Sobol, 2p + 2).
+- The concentration solver (Newton–Raphson by default) moved to *Advanced options*. It
+  opens by itself for a project that selected Levenberg–Marquardt.
+- Optimization validation **schema v2** (`optimization_validation_v2`). Six separate
+  assessments:
+  * numerical convergence;
+  * physical/chemical feasibility;
+  * local first-order optimality;
+  * identifiability;
+  * uncertainty reliability;
+  * alternative minima.
+
+  Four headlines: LOCALLY VERIFIED, LOCALLY VERIFIED WITH LIMITATIONS, NOT VERIFIED,
+  FAILED. A non-identifiable result is never "verified", and a check that was not made is
+  `not_assessed`. v1 fields are kept and v1 dictionaries are upgraded. The exact-fit
+  (round-off) threshold of the first-order test is now 10⁹ ε relative to the data norm,
+  calibrated in `docs/LOCAL_OPTIMALITY_CALIBRATION.md`; noise-free fits were previously
+  rejected.
 - `cg`, `bfgs`, `slsqp` and `basinhopping` left the ordinary optimizer menu; a project that
-  uses one keeps it, shown as a legacy item. The concentration-solver row is shown only for a
-  project that selected Levenberg–Marquardt.
+  uses one keeps it, shown as a legacy item.
 - Full-refit bootstrap (spectroscopy, NMR): a replicate the requested optimizer cannot refit is
   counted as failed instead of being refitted with Nelder–Mead.
 
