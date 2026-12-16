@@ -100,8 +100,10 @@ def test_qr_row_reduction_preserves_objective_normal_equations_and_fit():
     assert info["path"] == "ols-qr-reduced" and r_r.size == 28 * 28 < r_f.size
     assert np.linalg.norm(r_r) == pytest.approx(np.linalg.norm(r_f), rel=1e-12)
     assert np.linalg.norm(red.residual(x)) == pytest.approx(np.linalg.norm(full.residual(x)), rel=1e-12)
-    np.testing.assert_allclose(J_r.T @ J_r, J_f.T @ J_f, rtol=1e-9, atol=0)
-    np.testing.assert_allclose(J_r.T @ r_r, J_f.T @ r_f, rtol=1e-8, atol=1e-14 * np.linalg.norm(J_f.T @ r_f))
+    # tolerances relative to the matrix norm (small entries can come from cancellation)
+    JtJ = J_f.T @ J_f
+    np.testing.assert_allclose(J_r.T @ J_r, JtJ, rtol=1e-9, atol=1e-10 * np.max(np.abs(JtJ)))
+    np.testing.assert_allclose(J_r.T @ r_r, J_f.T @ r_f, rtol=1e-8, atol=1e-10 * np.linalg.norm(J_f.T @ r_f))
     box = A._box(data["model"])
     fit_f, fit_r = trf_fit(full, x, box), trf_fit(red, x, box)
     assert np.max(np.abs(fit_f.x - fit_r.x)) < 1e-8

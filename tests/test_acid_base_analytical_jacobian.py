@@ -158,8 +158,12 @@ def test_qr_reduction_preserves_objective_and_normal_equations():
     assert rr.size == 31 * 31 < r.size
     assert np.linalg.norm(rr) == pytest.approx(np.linalg.norm(r), rel=1e-12)
     J, Jr = full.jacobian(x), red.jacobian(x)
-    np.testing.assert_allclose(Jr.T @ Jr, J.T @ J, rtol=1e-9)
-    np.testing.assert_allclose(Jr.T @ rr, J.T @ r, rtol=1e-7, atol=1e-12 * np.linalg.norm(J.T @ r))
+    # Elementwise relative tolerance is meaningless for small entries produced by cancellation
+    # (off-diagonal terms ~1e-3 of the largest): rounding is bounded relative to the matrix
+    # norm, so the absolute tolerance scales with max|J^T J| (seen on Windows/py3.11 BLAS).
+    JtJ = J.T @ J
+    np.testing.assert_allclose(Jr.T @ Jr, JtJ, rtol=1e-9, atol=1e-10 * np.max(np.abs(JtJ)))
+    np.testing.assert_allclose(Jr.T @ rr, J.T @ r, rtol=1e-7, atol=1e-10 * np.linalg.norm(J.T @ r))
     np.testing.assert_array_equal(red.residual_full(x), r)          # reporting uses the original data
 
 

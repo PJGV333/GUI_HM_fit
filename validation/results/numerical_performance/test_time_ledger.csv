@@ -31,3 +31,4 @@ phase,label,seconds,rc
 7,test_acid_base_after_serial,7.27,0
 8,bench_final,3.55,0
 8,final_targeted,17.39,0
+8,qr_tests_tolerance_fix,1.09,0
