@@ -165,8 +165,22 @@ Outside C15 and C20 every guided finalist recovers 195–200 of 200 per
 scenario. C20 (52/200 for every method alike) is a limitation of the
 registered criterion, not of the optimizers: SE_pred uses the nominal floor
 σ = 2 × 10⁻⁴, whereas C20's noise is σ_ij = 2 × 10⁻⁴ + 0.01|signal_ij|, so its
-SE is underestimated. C15: 60–79 of 200 for every method (weak
-identifiability). The guided start never fell within 0.05 of the truth
+SE is underestimated. C15 (weak identifiability) depends on the method:
+
+| C15, truth recovered of 200 | n |
+|---|---|
+| TRF, 5 guided starts (multi-start) | 94 |
+| TRF-2-point, guided | 80 |
+| Auto | 79 |
+| LMi, guided | 64 |
+| TRF-analytic, guided | 62 |
+| Powell, guided | 60 |
+| manual (uniform) starts | 9–13 |
+
+*Correction (scientific consolidation, 2026-12):* an earlier version of this paragraph
+said "60–79 of 200 for every method". `summary.json` shows 94 for the multi-start with
+five guided starts and 9–13 from manual starts. The causes are analysed in
+`PRACTICAL_IDENTIFIABILITY_C15.md`. The guided start never fell within 0.05 of the truth
 (`guided_coincides_with_truth` = 0 in all 4 000 data sets), so no control fit
 was needed.
 
