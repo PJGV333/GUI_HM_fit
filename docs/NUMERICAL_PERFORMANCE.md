@@ -126,6 +126,21 @@ typical small run.
 
 ## 6. Further optimizations (proposals, not implemented)
 
+> **Update (pre-merge phase).** Implemented since:
+> * NR batching: `docs/BATCHED_NEWTON_RAPHSON.md`;
+> * potentiometry implicit sensitivities: `docs/POTENTIOMETRY_SENSITIVITIES.md`;
+> * kinetics forward sensitivities: `docs/KINETIC_SENSITIVITIES.md`;
+> * figures on demand: `docs/LAZY_PLOTTING.md`;
+> * NMR TRF for new projects: `docs/NMR_OPTIMIZATION_STRATEGIES.md`;
+> * picklable NMR refit: `hmfit_core/processors/nmr_refit.py`.
+>
+> Still open: chemical-graph precomputation, a picklable Kinetics refit, and an NMR-specific
+> batching threshold.
+>
+> The re-profile and the native-code decision (closed, no Rust) are in
+> `docs/NATIVE_ACCELERATION_ASSESSMENT.md` §5; the overall review is in
+> `docs/PRE_MERGE_REVIEW.md`. The table below is kept as written at the time.
+
 | Proposal | Expected effect | Risk |
 |---|---|---|
 | **NR batching**: one Newton iteration for all titration points at once (stacked small Jacobians, batched `solve`); per-point solver kept as reference | removes most of the per-point Python overhead in bottleneck 2; prerequisite for any native-code decision | medium: convergence safeguards must be reproduced per point; needs an equivalence test |

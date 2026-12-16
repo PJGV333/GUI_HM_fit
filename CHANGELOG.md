@@ -53,8 +53,27 @@ All notable user-visible changes. Versions follow the GitHub releases
   species it gives the most negative value, where it occurs, the count and the wavelength
   ranges, with a note.
 - Bootstrap: a note when percentile intervals rest on fewer than 1000 valid replicates.
+- **NMR**: the optimization strategies (Local, Multi-start with 5 guided starts, Global,
+  Profile, Auto (Experimental)) and **Suggest initial values**, as in Spectroscopy.
+  * With IRLS weights the strategy runs in the first weight cycle, so all candidates are
+    compared with the same weights.
+  * Robust full-refit bootstrap for unit-weight NMR fits.
+  * IRLS errors stay unavailable, with their explanation.
+
+  Details: `docs/NMR_OPTIMIZATION_STRATEGIES.md`.
+- Full-refit bootstraps record, per replicate:
+  * the refit limits used: validated defaults, or the new *Custom refit limits* option;
+  * independent acceptance checks: optimizer, finiteness, speciation, mass balance,
+    concentrations, inner VarPro solver.
+
+  Details: `docs/BOOTSTRAP_STRATEGIES.md` §6.
 
 ### Changed
+- **New NMR projects use TRF** with local refinement. Saved NMR projects keep their
+  optimizer; Powell is used when the project does not name one.
+- Bootstrap refits no longer inherit hidden iteration caps from the dialog:
+  * without *Custom refit limits*, every refit uses the main fit's validated defaults;
+  * Kinetics uses `max_nfev = 300`, as in the main fit.
 - **New Spectroscopy projects estimate absorptivities by unconstrained OLS/WLS**
   ("Unconstrained (OLS/WLS)", a plain linear least-squares step). Previously the default was a
   soft non-negativity penalty.
@@ -124,6 +143,19 @@ All notable user-visible changes. Versions follow the GitHub releases
   `Free` results are unchanged. Evidence: `tests/test_model_settings_uncertainty.py`.
 
 ### Performance
+- **Batched Newton–Raphson speciation** for 20 or more titration points: 2.5–9.6× faster
+  speciation and 1.3–5.8× faster fits, species agreement ≤ 2e-10. Points with zero totals,
+  or that do not converge, fall back to the per-point solver
+  (`docs/BATCHED_NEWTON_RAPHSON.md`).
+- **Figures drawn when first shown**: fit workers no longer render PNG copies that the GUI
+  discarded. Time to results: Spectroscopy 0.29 → 0.04 s, NMR 0.25 → 0.08 s,
+  acid–base 0.17 → 0.01 s. Exported figures are unchanged (`docs/LAZY_PLOTTING.md`).
+- **Potentiometry**: analytic implicit pH sensitivities in the fit and the bootstrap refit;
+  fits are 1.7–2.8× faster (`docs/POTENTIOMETRY_SENSITIVITIES.md`).
+- **Kinetics**: forward sensitivities with the exact VarPro Jacobian for two or more rate
+  constants: 1.0–2.1× faster global fits, |Δk|/SE ≤ 1e-6 (`docs/KINETIC_SENSITIVITIES.md`).
+  Single-constant fits keep finite differences, which are faster there.
+- NMR full-refit bootstraps can use worker processes (picklable `NMRRefit`).
 - Acid-base UV-Vis/NMR with imposed pH:
   * channels sharing a design are solved in one least-squares call;
   * analytic protonation Jacobian, with finite-difference fallback for rank-deficient designs;

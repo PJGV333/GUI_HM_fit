@@ -319,9 +319,11 @@ def test_gui_strategy_controls_and_legacy_optimizer_compatibility():
         assert st.algorithm == "Levenberg-Marquardt" and st.optimization_strategy == "profile"
         nmr = NMRTab()
         try:
-            assert not nmr.model_opt_plots._opt_form.isRowVisible(nmr.model_opt_plots.combo_strategy)
-            with pytest.raises(ValueError, match="local"):
-                nmr.load_config({"optimization_strategy": "auto", "file_path": "does-not-exist.xlsx"})
+            # NMR has the strategy layer since the pre-merge phase (docs/NMR_OPTIMIZATION_STRATEGIES.md):
+            # visible, Local by default, TRF for new projects
+            assert nmr.model_opt_plots._opt_form.isRowVisible(nmr.model_opt_plots.combo_strategy)
+            assert nmr.model_opt_plots.get_strategy()[0] == "local"
+            assert nmr.model_opt_plots.combo_optimizer.currentText() == "trf"
         finally:
             nmr.close()
     finally:

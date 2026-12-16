@@ -51,7 +51,8 @@ Capabilities include:
 - selection and assignment of NMR signals,
 - receptor-guest equilibrium models,
 - global fitting of multiple signals,
-- estimation of equilibrium constants,
+- estimation of equilibrium constants (TRF with an analytic Jacobian for new projects; optional
+  multi-start, global and profile searches; a suggested initial guess),
 - calculation of limiting shifts or linear coefficients,
 - residual-based diagnostics,
 - Excel export of constants, calculated shifts, species concentrations, residuals, and reports.
