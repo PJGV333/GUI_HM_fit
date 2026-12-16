@@ -661,6 +661,558 @@ PHASES["optconf"] = (lambda: _opt_tasks("optconf"), OPT_CONFIG)
 
 
 # ---------------------------------------------------------------------------
+# Phase 3: practical identifiability of C15 (profiles, design)
+# ---------------------------------------------------------------------------
+CHI2_95 = 3.841458820694124          # chi^2_1(0.95): profile-likelihood 95 % interval (Wilks)
+PROFILE_STOP = 12.0                  # stop a profile branch beyond this delta chi^2
+C15 = "C15 weakly identifiable M4"
+
+
+def _search_minima(case, rng, n_sobol=16, extra=()):
+    """Distinct minima from the guided start, extra starts and scrambled Sobol starts."""
+    from scipy.stats import qmc
+
+    from hmfit_core.optimization.local import trf_fit
+    m, box, fixed = case["model"], case["box"], case["fixed"]
+    lo, hi = V.box_arrays(box)
+    sob = qmc.Sobol(len(lo), scramble=True, seed=rng).random(n_sobol) * (hi - lo) + lo
+    sob[:, fixed] = case["theta_true"][fixed]
+    found = []
+    for x0 in [case["guided"], *extra, *sob]:
+        try:
+            r = trf_fit(m, x0, box, fixed_mask=fixed)
+            found.append((r.rms ** 2, np.asarray(r.x, float)))
+        except Exception:
+            pass
+    found.sort(key=lambda z: z[0])
+    distinct = []
+    for rss, x in found:
+        if all(np.max(np.abs(x - y)) > 0.01 for _, y in distinct):
+            distinct.append((rss, x))
+    return distinct
+
+
+def linearized(case, theta, sigma=None):
+    """Linearized covariance at theta: s^2 (J^T J)^-1 over the free constants (s^2 = RSS/dof,
+    or the nominal sigma^2 in residual units when ``sigma`` is given)."""
+    m, fixed = case["model"], case["fixed"]
+    r, J, _ = m.residual_jacobian(np.asarray(theta, float))
+    free = ~fixed
+    Jf = J[:, free]
+    n_data = m.n_data if hasattr(m, "n_data") else r.size
+    s2 = float(r @ r) / case["dof"] if sigma is None else float(sigma) ** 2 / n_data
+    U, sv, Vt = np.linalg.svd(Jf, full_matrices=False)
+    cn = np.linalg.norm(Jf, axis=0)
+    _, svs, Vts = np.linalg.svd(Jf / cn, full_matrices=False)
+    cov = (Vt.T / sv ** 2) @ Vt * s2 if sv[-1] > 0 else np.full((Jf.shape[1],) * 2, np.inf)
+    se = np.sqrt(np.diag(cov))
+    corr = cov / np.outer(se, se)
+    return dict(se=se, corr=corr, sv=sv, sv_scaled=svs, cond_scaled=float(svs[0] / svs[-1]),
+                weakest_direction=Vts[-1], column_sensitivity=cn / np.sqrt(s2), s2=s2)
+
+
+def profile(case, j, theta_hat, rss_hat, minima, *, h0=0.05, hmin=0.01, hmax=1.0, max_pts=60):
+    """Profile of constant j: fix theta_j on an adaptive grid and reoptimize the other free
+    constants (warm start + every distinct minimum with theta_j replaced). Returns the grid
+    and delta chi^2 = dof (RSS_prof - RSS_min) / RSS_min (RSS_min updated if the profile
+    finds a lower value)."""
+    from hmfit_core.optimization.local import trf_fit
+    m, box, fixed, dof = case["model"], case["box"], case["fixed"].copy(), case["dof"]
+    lo, hi = V.box_arrays(box)
+    fx = fixed.copy()
+    fx[j] = True
+    pts = {float(theta_hat[j]): (rss_hat, np.asarray(theta_hat, float))}
+
+    def solve(v, warm):
+        best = None
+        for x0 in [warm, *[x for _, x in minima]]:
+            x0 = np.asarray(x0, float).copy()
+            x0[j] = v
+            try:
+                r = trf_fit(m, x0, box, fixed_mask=fx)
+            except Exception:
+                continue
+            if best is None or r.rms ** 2 < best[0]:
+                best = (r.rms ** 2, np.asarray(r.x, float))
+        return best
+
+    for direction in (1.0, -1.0):
+        v, warm, h = float(theta_hat[j]), np.asarray(theta_hat, float), h0
+        prev = 0.0
+        for _ in range(max_pts):
+            nv = v + direction * h
+            edge = hi[j] if direction > 0 else lo[j]
+            if (direction > 0 and nv >= edge) or (direction < 0 and nv <= edge):
+                nv = edge
+            sol = solve(nv, warm)
+            if sol is None:
+                break
+            d = dof * (sol[0] - rss_hat) / rss_hat
+            if d - prev > 2.0 and h > hmin:
+                h = max(h / 2, hmin)
+                continue
+            pts[nv] = sol
+            v, warm, prev = nv, sol[1], d
+            if d - prev < 0.5:
+                h = min(h * 2, hmax)
+            if d > PROFILE_STOP or nv == edge:
+                break
+    grid = np.array(sorted(pts))
+    rss = np.array([pts[g][0] for g in grid])
+    rmin = min(rss.min(), rss_hat)
+    dchi2 = dof * (rss - rmin) / rmin
+    return grid, dchi2, [pts[g][1].tolist() for g in grid]
+
+
+def profile_features(grid, dchi2, theta_hat_j, lo, hi, level=CHI2_95):
+    """95 % profile interval, open sides, flatness, asymmetry and multimodality."""
+    i0 = int(np.argmin(dchi2))
+    out = {"profile_min_theta": float(grid[i0]), "profile_min_dchi2": float(dchi2[i0])}
+
+    def cross(idx):
+        for a, b in zip(idx[:-1], idx[1:]):
+            if dchi2[b] >= level > dchi2[a]:
+                t = (level - dchi2[a]) / (dchi2[b] - dchi2[a])
+                return float(grid[a] + t * (grid[b] - grid[a]))
+        return None
+    up = cross(list(range(i0, len(grid))))
+    dn = cross(list(range(i0, -1, -1)))
+    out["ci95_low"], out["ci95_high"] = dn, up
+    out["open_low"], out["open_high"] = dn is None, up is None
+    out["flat"] = bool(dn is None and up is None)
+    out["asymmetry"] = (float((up - grid[i0]) / (grid[i0] - dn)) if up is not None and dn is not None
+                        and grid[i0] - dn > 0 else None)
+    out["asymmetric"] = bool(out["asymmetry"] is not None and (out["asymmetry"] > 2 or out["asymmetry"] < 0.5))
+    # other local minima of the profile below the 95 % level, separated by a barrier > 0.5
+    loc = [k for k in range(1, len(grid) - 1) if dchi2[k] <= dchi2[k - 1] and dchi2[k] <= dchi2[k + 1]
+           and dchi2[k] < level and k != i0]
+    modes = []
+    for k in loc:
+        a, b = sorted((k, i0))
+        if dchi2[a:b + 1].max() - dchi2[k] > 0.5:
+            modes.append(float(grid[k]))
+    out["multimodal"] = bool(modes)
+    out["other_modes"] = modes
+    out["at_box_edge"] = bool(abs(grid[i0] - lo) < 1e-9 or abs(grid[i0] - hi) < 1e-9)
+    return out
+
+
+@task
+def t_c15prof(t):
+    data = V.conf_dataset(C15, t["noise"], t["rep"])           # the 200 confirmatory C15 data sets
+    case = spectro_case(data)
+    rng = rng_of(3, 1, V.CONFIRM_NOISES.index(t["noise"]), t["rep"])
+    minima = _search_minima(case, rng)
+    rss_hat, th_hat = minima[0]
+    dof = case["dof"]
+    lo, hi = V.box_arrays(case["box"])
+    lin_hat = linearized(case, th_hat)
+    lin_true = linearized(case, case["theta_true"], sigma=data["sigma"])
+    alts = [dict(theta=x, dchi2=dof * (rss - rss_hat) / rss_hat) for rss, x in minima[1:]]
+    profiles = []
+    for j in range(len(th_hat)):
+        g, d, thetas = profile(case, j, th_hat, rss_hat, minima[:6])
+        f = profile_features(g, d, th_hat[j], lo[j], hi[j])
+        tr = case["theta_true"][j]
+        f.update(grid=g, dchi2=d, thetas=thetas,
+                 truth_in_profile_ci=bool((f["ci95_low"] is None or tr >= f["ci95_low"])
+                                          and (f["ci95_high"] is None or tr <= f["ci95_high"])),
+                 truth_in_linear_ci=bool(abs(th_hat[j] - tr) <= 1.959964 * lin_hat["se"][j]),
+                 linear_ci=[th_hat[j] - 1.959964 * lin_hat["se"][j], th_hat[j] + 1.959964 * lin_hat["se"][j]])
+        profiles.append(f)
+    return dict(theta_hat=th_hat, rss_hat=rss_hat, dof=dof, theta_true=case["theta_true"], sigma=data["sigma"],
+                alternatives=alts, n_alt_within_1=sum(a["dchi2"] < 1 for a in alts),
+                n_alt_within_95=sum(a["dchi2"] < CHI2_95 for a in alts),
+                lin_hat={k: v for k, v in lin_hat.items()}, lin_true={k: v for k, v in lin_true.items()},
+                profiles=profiles)
+
+
+def _c15prof_tasks():
+    return [dict(fn="t_c15prof", key=f"c15prof/{nz}/{rep}", noise=nz, rep=rep, weight=3)
+            for nz in V.CONFIRM_NOISES for rep in range(V.CONFIRM_REPS)]
+
+
+PHASES["c15profiles"] = (_c15prof_tasks, dict(data="the 200 confirmatory C15 data sets (seed base 7222615, word 40)",
+                                              search="guided + 16 Sobol TRF", profile_level=CHI2_95,
+                                              profile_stop=PROFILE_STOP, grid="adaptive h 0.05 (0.01-1.0)"))
+
+DESIGN_POINTS = (9, 15, 25, 40)
+DESIGN_EQUIV = (0.6, 1.0, 1.5, 2.0, 3.0)
+DESIGN_SPACING = ("linear", "geometric")
+DESIGN_REPS = 50
+DESIGN_PROFILE_REPS = 8
+
+
+def c15_design(n, equiv, spacing):
+    h = 1e-3
+    gmax = equiv * h
+    if spacing == "linear":
+        g = np.linspace(0.0, gmax, n)
+    else:                                                    # zero, then log-spaced from 2 % of the maximum
+        g = np.concatenate([[0.0], np.geomspace(0.02 * gmax, gmax, n - 1)])
+    return np.column_stack([np.full(n, h), g])
+
+
+@task
+def t_c15design(t):
+    from hmfit_core.optimization.local import trf_fit
+    from hmfit_core.optimization.search import guided_perturbed_starts  # noqa: F401  (documentation)
+    di = (DESIGN_POINTS.index(t["n"]), DESIGN_EQUIV.index(t["equiv"]), DESIGN_SPACING.index(t["spacing"]),
+          V.CONFIRM_NOISES.index(t["noise"]))
+    rng = rng_of(3, 2, *di, t["rep"])
+    data = scenario_data(C15, t["noise"], rng, design=c15_design(t["n"], t["equiv"], t["spacing"]))
+    case = spectro_case(data)
+    m, box, fixed, dof = case["model"], case["box"], case["fixed"], case["dof"]
+    lo, hi = V.box_arrays(box)
+    lin_true = linearized(case, case["theta_true"], sigma=data["sigma"])
+    single = trf_fit(m, case["guided"], box, fixed_mask=fixed)
+    # five guided starts: the guided start and four perturbations (+-1 log unit, seeded)
+    starts = [case["guided"]] + [np.clip(case["guided"] + rng.uniform(-1, 1, len(lo)), lo, hi) for _ in range(4)]
+    multi = min((trf_fit(m, x0, box, fixed_mask=fixed) for x0 in starts), key=lambda z: z.rms)
+    minima = _search_minima(case, rng, n_sobol=16, extra=[single.x, multi.x])
+    rss_best, th_best = minima[0]
+    out = dict(dof=dof, sigma=data["sigma"], theta_true=case["theta_true"], se_pred=lin_true["se"],
+               cond_scaled_true=lin_true["cond_scaled"], corr_true=lin_true["corr"], sv_scaled_true=lin_true["sv_scaled"],
+               best_theta=th_best, best_rss=rss_best,
+               n_minima_within_1=sum(dof * (r - rss_best) / rss_best < 1 for r, _ in minima),
+               n_minima_within_95=sum(dof * (r - rss_best) / rss_best < CHI2_95 for r, _ in minima))
+    for name, res in (("single", single), ("multi5", multi)):
+        dchi2 = dof * (res.rms ** 2 - rss_best) / rss_best
+        z = np.abs(np.asarray(res.x) - case["theta_true"]) / lin_true["se"]
+        out[name] = dict(theta=res.x, dchi2=dchi2, acceptable=bool(dchi2 < 1), truth_z=z,
+                         truth_recovered=bool(np.all(z <= 3)))
+    if t["rep"] < DESIGN_PROFILE_REPS:
+        out["profiles"] = []
+        for j in range(len(th_best)):
+            g, d, _ = profile(case, j, th_best, rss_best, minima[:4], h0=0.1, max_pts=40)
+            f = profile_features(g, d, th_best[j], lo[j], hi[j])
+            f["truth_in_profile_ci"] = bool((f["ci95_low"] is None or case["theta_true"][j] >= f["ci95_low"])
+                                            and (f["ci95_high"] is None or case["theta_true"][j] <= f["ci95_high"]))
+            out["profiles"].append(f)
+    return out
+
+
+def _c15design_tasks():
+    return [dict(fn="t_c15design", key=f"c15design/{n}/{e}/{sp}/{nz}/{rep}", n=n, equiv=e, spacing=sp, noise=nz,
+                 rep=rep, weight=4 if rep < DESIGN_PROFILE_REPS else 1)
+            for n in DESIGN_POINTS for e in DESIGN_EQUIV for sp in DESIGN_SPACING for nz in V.CONFIRM_NOISES
+            for rep in range(DESIGN_REPS)]
+
+
+PHASES["c15design"] = (_c15design_tasks, dict(points=DESIGN_POINTS, equivalents=DESIGN_EQUIV, spacing=DESIGN_SPACING,
+                                              reps=DESIGN_REPS, profile_reps=DESIGN_PROFILE_REPS,
+                                              model="M4, log beta [4.0, 7.2, 7.0], H 1e-3 M, distinct spectra",
+                                              truth_recovery="max |theta - truth| / SE_pred(truth, nominal sigma) <= 3"))
+
+
+# ---------------------------------------------------------------------------
+# Phase 4: heteroscedastic uncertainty (C20)
+# ---------------------------------------------------------------------------
+C20 = "C20 1:2 heteroscedastic"
+C20_REPS = 500
+C20_BOOT = 200
+Z = {"68": 0.994457883209753, "95": 1.959963984540054, "99": 2.5758293035489}
+
+
+def production_se(case, data, theta, weights=None):
+    """Standard errors of the production routine (hmfit_core.utils.errors)."""
+    from hmfit_core.utils.errors import compute_errors_spectro_varpro
+    m = case["model"]
+    met = compute_errors_spectro_varpro(k=np.asarray(theta, float), res=m.solver, Y=np.asarray(data["y"]).T,
+                                        modelo=data["model"]["M"], nas=list(data["model"]["nas"]),
+                                        weights=weights)
+    return np.asarray(met["SE_log10K"], float)
+
+
+def vp_parts(case, theta):
+    """VarPro residual r (production units), Jacobian J and the per-observation leverage of the
+    full model (linear absorptivities and nonlinear constants)."""
+    m = case["model"]
+    th = np.asarray(theta, float)
+    r, J, _ = m.residual_jacobian(th)
+    C = np.asarray(m.solver.concentraciones(th)[0], float)
+    n_pts, n_wl = m.YT.shape
+    Q, _ = np.linalg.qr(C)
+    h_lin = np.repeat(np.sum(Q ** 2, axis=1)[:, None], n_wl, axis=1).ravel()
+    Jd = J[: n_pts * n_wl]
+    rd = r[: n_pts * n_wl]
+    G = np.linalg.pinv(Jd.T @ Jd)
+    h_nl = np.einsum("ij,jk,ik->i", Jd, G, Jd)
+    return rd, Jd, G, np.clip(h_lin + h_nl, 0.0, 0.999)
+
+
+def sandwich(case, theta, kind="HC1", omega=None):
+    """Heteroscedasticity-consistent covariance of theta for the VarPro estimator:
+    (J^T J)^-1 J^T Omega J (J^T J)^-1 with Omega = diag(r^2) (HC1: x n/dof; HC3: r^2/(1-h)^2,
+    h the full-model leverage) or a given Omega (true variances, residual units)."""
+    rd, Jd, G, h = vp_parts(case, theta)
+    if omega is not None:
+        om = omega
+    elif kind == "HC3":
+        om = rd ** 2 / (1.0 - h) ** 2
+    else:
+        om = rd ** 2 * rd.size / max(case["dof"], 1)
+    cov = G @ (Jd.T * om) @ Jd @ G
+    return cov
+
+
+def _cov_lin(case, theta, sigma_resid=None):
+    """Homoscedastic linearized covariance (s^2 = RSS/dof, or a known residual-unit variance)."""
+    r, J, _ = case["model"].residual_jacobian(np.asarray(theta, float))
+    s2 = float(r @ r) / case["dof"] if sigma_resid is None else sigma_resid
+    return np.linalg.pinv(J.T @ J) * s2
+
+
+def _fit(case, x0=None, starts=()):
+    from hmfit_core.optimization.local import trf_fit
+    m, box, fixed = case["model"], case["box"], case["fixed"]
+    best = None
+    for s0 in [case["guided"] if x0 is None else x0, *starts]:
+        try:
+            r = trf_fit(m, s0, box, fixed_mask=fixed)
+        except Exception:
+            continue
+        if best is None or r.rms < best.rms:
+            best = r
+    return best
+
+
+@task
+def t_c20(t):
+    from scipy.optimize import least_squares
+    nz = t["noise"]
+    rng = rng_of(4, V.CONFIRM_NOISES.index(nz), t["rep"])
+    data = scenario_data(C20, nz, rng)
+    sig = data["sigma_matrix"]
+    truth = V._theta_from_logbeta(data, data["log_beta"])
+    out = {"truth": truth, "methods": {}}
+
+    def record(name, theta, cov, seconds, extra=None, se_prod=None):
+        rec = dict(theta=theta, cov=cov, se=np.sqrt(np.diag(cov)), seconds=seconds)
+        if se_prod is not None:
+            rec["se_production"] = se_prod
+        if extra:
+            rec.update(extra)
+        out["methods"][name] = rec
+
+    # 1-2: OLS, production SE and sandwich covariances
+    case = spectro_case(data)
+    n_data = case["model"].n_data
+    t0 = time.perf_counter()
+    ols = _fit(case)
+    th = np.asarray(ols.x, float)
+    t_fit = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    se_p = production_se(case, data, th)
+    cov_h = _cov_lin(case, th)
+    record("OLS homoscedastic (production)", th, cov_h, t_fit + time.perf_counter() - t0, se_prod=se_p)
+    for kind in ("HC1", "HC3"):
+        t0 = time.perf_counter()
+        record(f"OLS sandwich {kind}", th, sandwich(case, th, kind), t_fit + time.perf_counter() - t0)
+    # predicted (truth) standard errors for the recovery criterion
+    out["se_pred_nominal"] = np.sqrt(np.diag(_cov_lin(case, truth, sigma_resid=data["sigma"] ** 2 / n_data)))
+    om_true = (sig ** 2).ravel() / n_data
+    out["se_pred_ols_true_omega"] = np.sqrt(np.diag(sandwich(case, truth, omega=om_true)))
+    # 3: WLS with the true variances (weights 1/sigma_ij)
+    wcase = spectro_case(data, weights_row=1.0 / sig)
+    t0 = time.perf_counter()
+    wls = _fit(wcase, starts=[th])
+    thw = np.asarray(wls.x, float)
+    t_w = time.perf_counter() - t0
+    record("WLS true variances (s2 estimated, production)", thw, _cov_lin(wcase, thw), t_w,
+           se_prod=production_se(wcase, data, thw, weights=1.0 / sig))
+    record("WLS true variances (known)", thw, _cov_lin(wcase, thw, sigma_resid=1.0 / n_data), t_w)
+    out["se_pred_wls_known"] = np.sqrt(np.diag(_cov_lin(wcase, truth, sigma_resid=1.0 / n_data)))
+    # 4: IRLS with an estimated variance model sigma = a + b |yhat| (weights fixed per cycle)
+    t0 = time.perf_counter()
+    th_i = th.copy()
+    yhat = data["y"] + np.reshape(case["model"].residual(th)[:n_data] * np.sqrt(n_data), data["y"].shape)
+    cyc = 0
+    for cyc in range(1, 6):
+        resid = data["y"] - yhat
+
+        def vm(p):
+            return (np.abs(p[0]) + np.abs(p[1]) * np.abs(yhat)).ravel() * np.sqrt(2 / np.pi) - np.abs(resid).ravel()
+        p_ab = np.abs(least_squares(vm, [np.median(np.abs(resid)), 0.01]).x)
+        sig_hat = np.maximum(p_ab[0] + p_ab[1] * np.abs(yhat), 1e-12)
+        icase = spectro_case(data, weights_row=1.0 / sig_hat)
+        fit_i = _fit(icase, x0=th_i)
+        new = np.asarray(fit_i.x, float)
+        r_i = icase["model"].residual(new)[:n_data] * np.sqrt(n_data)
+        yhat = data["y"] + np.reshape(r_i, data["y"].shape) * sig_hat
+        if np.max(np.abs(new - th_i)) < 1e-6:
+            th_i = new
+            break
+        th_i = new
+    record("IRLS estimated variances (sigma = a + b|yhat|)", th_i, _cov_lin(icase, th_i),
+           time.perf_counter() - t0, extra=dict(cycles=cyc, variance_model=p_ab),
+           se_prod=production_se(icase, data, th_i, weights=1.0 / sig_hat))
+    # 5: wild bootstrap of the OLS fit (Rademacher), percentile and normal intervals
+    t0 = time.perf_counter()
+    yhat_ols = data["y"] + np.reshape(case["model"].residual(th)[:n_data] * np.sqrt(n_data), data["y"].shape)
+    res_ols = data["y"] - yhat_ols
+    reps, fails = [], 0
+    for b in range(C20_BOOT):
+        v = rng.choice([-1.0, 1.0], size=res_ols.shape)
+        db = dict(data, y=yhat_ols + res_ols * v)
+        bc = spectro_case(db)
+        fb = _fit(bc, x0=th)
+        if fb is None or not np.all(np.isfinite(fb.x)):
+            fails += 1
+            continue
+        reps.append(np.asarray(fb.x, float))
+    reps = np.asarray(reps)
+    record("Wild bootstrap (OLS refits)", th, np.cov(reps.T), time.perf_counter() - t0,
+           extra=dict(boot_failures=fails, boot_n=len(reps),
+                      pct={q: np.percentile(reps, [50 - float(q) / 2, 50 + float(q) / 2], axis=0)
+                           for q in ("68", "95", "99")}))
+    return out
+
+
+def _c20_tasks():
+    return [dict(fn="t_c20", key=f"c20/{nz}/{rep}", noise=nz, rep=rep, weight=3)
+            for nz in V.CONFIRM_NOISES for rep in range(C20_REPS)]
+
+
+PHASES["c20"] = (_c20_tasks, dict(reps=C20_REPS, bootstrap=C20_BOOT, noise="sigma_ij = s + 0.01 |signal_ij|",
+                                  methods=["OLS production", "OLS HC1", "OLS HC3", "WLS true (est/known)",
+                                           "IRLS sigma=a+b|yhat|", "wild bootstrap Rademacher"]))
+
+
+# ---------------------------------------------------------------------------
+# Phase 6: full-refit bootstrap failures, exclusion bias, conditional vs full-search refits
+# ---------------------------------------------------------------------------
+BOOT_SCENARIOS = ("C02 1:2", "C04 HG+HG2+H2G", C15)
+BOOT_REPS = 40
+BOOT_B = 200
+
+
+def _powell_refit(case, x0, max_iter=30, tol=1e-8):
+    """The production refit of the bootstrap for optimizer 'powell' (hmfit_gui_qt spectroscopy
+    tab): scipy Powell on the RMS objective, bounds, options maxiter=max_iter and xtol=ftol=tol;
+    a replicate whose optimizer reports no success is discarded."""
+    from scipy import optimize
+    m, fixed = case["model"], case["fixed"]
+    lo, hi = V.box_arrays(case["box"])
+    free = np.flatnonzero(~fixed)
+    full0 = np.asarray(x0, float)
+
+    def pack(z):
+        th = full0.copy()
+        th[free] = z
+        return th
+
+    def f(z):
+        r = m.residual(pack(z))
+        return float(np.sqrt(np.mean(r * r)))
+    res = optimize.minimize(f, full0[free], method="Powell", bounds=list(zip(lo[free], hi[free])),
+                            options=dict(maxiter=max_iter, xtol=tol, ftol=tol))
+    return pack(res.x), bool(res.success), str(res.message)
+
+
+def _guided_perturbed(case, rng, n=5):
+    lo, hi = V.box_arrays(case["box"])
+    g = np.asarray(case["guided"], float)
+    out = [g.copy()]
+    for _ in range(n - 1):
+        x = np.clip(g + rng.uniform(-1.0, 1.0, g.size), lo, hi)
+        x[case["fixed"]] = g[case["fixed"]]
+        out.append(x)
+    return out
+
+
+@task
+def t_boot(t):
+    from hmfit_core.optimization.local import trf_fit
+    from hmfit_core.utils.errors import failure_side_test
+    sc, nz, rep = t["scenario"], t["noise"], t["rep"]
+    rng = rng_of(6, BOOT_SCENARIOS.index(sc), V.CONFIRM_NOISES.index(nz), rep)
+    data = scenario_data(sc, nz, rng)
+    case = spectro_case(data)
+    starts = _guided_perturbed(case, rng)
+    fit = _fit(case, starts=starts[1:])
+    th = np.asarray(fit.x, float)
+    n_data = case["model"].n_data
+    yhat = data["y"] + np.reshape(case["model"].residual(th)[:n_data] * np.sqrt(n_data), data["y"].shape)
+    res0 = data["y"] - yhat
+    n_obs = res0.size
+    p_tot = len(data["absorbing"]) * data["y"].shape[1] + int((~case["fixed"]).sum())
+    res0 = res0 * np.sqrt(n_obs / max(n_obs - p_tot, 1))         # production HC1-type rescaling
+    out = dict(truth=case["theta_true"], theta_hat=th, rss_hat=float(fit.rms ** 2), methods={})
+    recs = {k: [] for k in ("powell_conditional", "trf_conditional", "trf_full_search")}
+    times = dict.fromkeys(recs, 0.0)
+    for b in range(BOOT_B):
+        v = rng.choice([-1.0, 1.0], size=(res0.shape[0], 1))   # one multiplier per titration point
+        bc = spectro_case(dict(data, y=yhat + res0 * v))
+        t0 = time.perf_counter()
+        try:
+            x, ok, msg = _powell_refit(bc, th)
+            rss = float(np.sum(bc["model"].residual(x) ** 2))
+        except Exception as exc:                                 # recorded, never substituted
+            x, ok, msg, rss = None, False, f"exception: {exc}", np.nan
+        times["powell_conditional"] += time.perf_counter() - t0
+        recs["powell_conditional"].append(dict(theta=x, ok=ok, reason=None if ok else msg, rss=rss))
+        t0 = time.perf_counter()
+        try:
+            r = trf_fit(bc["model"], th, bc["box"], fixed_mask=bc["fixed"])
+            recs["trf_conditional"].append(dict(theta=np.asarray(r.x, float), ok=bool(r.success),
+                                                reason=None if r.success else str(r.message), rss=float(r.rms ** 2)))
+        except Exception as exc:
+            recs["trf_conditional"].append(dict(theta=None, ok=False, reason=f"exception: {exc}", rss=np.nan))
+        times["trf_conditional"] += time.perf_counter() - t0
+        t0 = time.perf_counter()
+        best = None
+        for s0 in [th, *_guided_perturbed(bc, rng)]:
+            try:
+                r = trf_fit(bc["model"], s0, bc["box"], fixed_mask=bc["fixed"])
+            except Exception:
+                continue
+            if r.success and (best is None or r.rms < best.rms):
+                best = r
+        times["trf_full_search"] += time.perf_counter() - t0
+        recs["trf_full_search"].append(
+            dict(theta=None if best is None else np.asarray(best.x, float), ok=best is not None,
+                 reason=None if best is not None else "no start converged",
+                 rss=np.nan if best is None else float(best.rms ** 2)))
+    dof = case["dof"]
+    for name, rr in recs.items():
+        valid = np.array([r["theta"] for r in rr if r["ok"]])
+        failed = np.array([r["theta"] for r in rr if not r["ok"] and r["theta"] is not None])
+        allx = np.array([r["theta"] for r in rr if r["theta"] is not None])
+        reasons = {}
+        for r in rr:
+            if not r["ok"]:
+                key = (r["reason"] or "unspecified")[:60]
+                reasons[key] = reasons.get(key, 0) + 1
+        rec = dict(n_valid=int(len(valid)), n_failed=int(BOOT_B - len(valid)), reasons=reasons,
+                   seconds=times[name], side_test=failure_side_test(valid, failed) if len(failed) else [])
+        for tag, xs in (("valid", valid), ("all", allx)):
+            if len(xs) >= 2:
+                rec[f"sd_{tag}"] = xs.std(axis=0, ddof=1)
+                rec[f"pct95_{tag}"] = np.percentile(xs, [2.5, 97.5], axis=0)
+                rec[f"pct68_{tag}"] = np.percentile(xs, [16, 84], axis=0)
+        # replicate-wise: did the conditional refit stay in a worse minimum than the full search?
+        if name != "trf_full_search":
+            full = recs["trf_full_search"]
+            worse = [dof * (a["rss"] - f["rss"]) / f["rss"] for a, f in zip(rr, full)
+                     if a["ok"] and f["ok"] and np.isfinite(a["rss"]) and np.isfinite(f["rss"])]
+            rec["n_worse_than_full_dchi2_gt1"] = int(np.sum(np.asarray(worse) > 1.0))
+        out["methods"][name] = rec
+    return out
+
+
+def _boot_tasks():
+    return [dict(fn="t_boot", key=f"boot/{sc.split()[0]}/{nz}/{rep}", scenario=sc, noise=nz, rep=rep, weight=4)
+            for sc in BOOT_SCENARIOS for nz in V.CONFIRM_NOISES for rep in range(BOOT_REPS)]
+
+
+PHASES["boot"] = (_boot_tasks, dict(scenarios=BOOT_SCENARIOS, reps=BOOT_REPS, B=BOOT_B, wild="Rademacher per point",
+                                    refits=["powell conditional (production: maxiter 30, tol 1e-8)",
+                                            "trf conditional (production)",
+                                            "trf full search (theta_hat + guided + 4 perturbations)"]))
+
+
+# ---------------------------------------------------------------------------
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=sorted(PHASES))
