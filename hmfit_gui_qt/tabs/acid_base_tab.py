@@ -44,6 +44,7 @@ from PySide6.QtWidgets import (
 )
 
 from hmfit_core.api import run_acid_base_fit
+from hmfit_core.run_acid_base import graph_png
 from hmfit_core.acid_base import inverted_pka_warning, log_beta_to_pka, pka_to_log_beta
 from hmfit_core.acid_base_errors import compute_errors_acid_base_from_context
 from hmfit_core.acid_base_model_utils import (
@@ -3119,6 +3120,8 @@ class AcidBaseTab(QWidget):
         if titrant_type == "custom":
             cfg["titrant_concentrations"] = titrant_concentrations
             cfg["titrant_strong_charge"] = custom_strong_charge
+        # figures are drawn when a page is first shown or exported (docs/LAZY_PLOTTING.md)
+        cfg["defer_graphs"] = True
         return cfg
 
     def _selected_plot_ids(self) -> set[str]:
@@ -3648,9 +3651,10 @@ class AcidBaseTab(QWidget):
         selected = self._selected_plot_ids()
         self._plot_pages = []
         graphs = result.get("legacy_graphs") or result.get("graphs") or {}
+        specs = result.get("graph_specs") or {}
         titles = {item.get("id"): item.get("title") for item in (result.get("availablePlots") or [])}
         for key, png in graphs.items():
-            if png and (not selected or str(key) in selected):
+            if (png or specs.get(key)) and (not selected or str(key) in selected):
                 self._plot_pages.append((str(key), str(titles.get(key) or key)))
 
     def _compute_errors_payload(
@@ -3725,8 +3729,11 @@ class AcidBaseTab(QWidget):
             self._update_plot_nav()
             return
         key, title = self._plot_pages[self._plot_index]
-        graphs = self._last_result.get("legacy_graphs") or self._last_result.get("graphs") or {}
-        png = graphs.get(key)
+        try:
+            png = graph_png(self._last_result, key)
+        except Exception as exc:
+            self.log.error(f"Plot render failed: {exc}")
+            png = ""
         if png:
             self.canvas_main.show_image_base64(str(png), title=title)
         else:
@@ -3760,8 +3767,7 @@ class AcidBaseTab(QWidget):
         import base64
 
         key = self._plot_pages[self._plot_index][0]
-        graphs = self._last_result.get("legacy_graphs") or self._last_result.get("graphs") or {}
-        data = str(graphs.get(key) or "")
+        data = graph_png(self._last_result, key)
         if not data:
             return
         path, _ = QFileDialog.getSaveFileName(self, "Export plot PNG", f"{key}.png", "PNG (*.png)")

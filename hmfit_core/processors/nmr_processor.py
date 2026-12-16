@@ -533,6 +533,7 @@ def process_nmr_data(
     weights_mode: str = "irls",
     data_frames=None,
     local_optimality_check: bool = True,
+    render_graphs: bool = True,
 ) -> Dict[str, Any]:
     """
     Main entry point for processing NMR titration data and fitting binding constants.
@@ -1355,16 +1356,20 @@ def process_nmr_data(
         t_graph_start = time.perf_counter()
         x_axis_conc = G if G is not None else H
         x_label_conc = f"[{guest_label}] Total (M)" if G is not None else f"[{receptor_label}] Total (M)"
-        graphs['concentrations'] = generate_figure_base64(
-            x_axis_conc, C_opt, ":o", "[Species], M", x_label_conc, "Concentration Profile"
-        )
-        graphs['fit'] = generate_figure2_base64(
-            x_axis_conc, dq, dq_fit, "o", ":", "δ (ppm)", x_label_conc, 0.5, "Chemical Shifts Fit"
-        )
         residuals = dq - dq_fit
-        graphs['residuals'] = generate_figure_base64(
-            x_axis_conc, residuals, "o", "Residuals (ppm)", x_label_conc, "Residuals"
-        )
+        if render_graphs:
+            # PNG copies for API users; the GUI draws its pages natively (docs/LAZY_PLOTTING.md)
+            graphs['concentrations'] = generate_figure_base64(
+                x_axis_conc, C_opt, ":o", "[Species], M", x_label_conc, "Concentration Profile"
+            )
+            graphs['fit'] = generate_figure2_base64(
+                x_axis_conc, dq, dq_fit, "o", ":", "δ (ppm)", x_label_conc, 0.5, "Chemical Shifts Fit"
+            )
+            graphs['residuals'] = generate_figure_base64(
+                x_axis_conc, residuals, "o", "Residuals (ppm)", x_label_conc, "Residuals"
+            )
+        else:
+            graphs = {"concentrations": "", "fit": "", "residuals": ""}
         stage_times["graphs_s"] = time.perf_counter() - t_graph_start
         export_data = {
             "scientific_status": scientific_status,

@@ -1071,7 +1071,9 @@ class SpectroscopyTab(QWidget):
             "delta_mode": delta_mode,
             "delta_rel": delta_rel,
             "alpha_smooth": alpha_smooth,
-            "render_graphs": bool(self._render_graphs_enabled),
+            # The tab draws every page natively from the numeric results when it is opened
+            # (docs/LAZY_PLOTTING.md); the worker's PNG copies are not needed here.
+            "render_graphs": False,
             "render_quality": str(self._render_quality),
             "skip_optimization": False,
             "preset_k": None,
@@ -1157,6 +1159,10 @@ class SpectroscopyTab(QWidget):
     def _result_has_rendered_graphs(result: dict[str, Any] | None) -> bool:
         if not isinstance(result, dict):
             return False
+        # pages drawn natively from the numeric results (current results)
+        pages = {str(p.get("id")) for p in (result.get("availablePlots") or []) if isinstance(p, dict)}
+        if "spec_fit_overlay" in pages:
+            return True
         graphs = result.get("legacy_graphs") or result.get("graphs") or {}
         if not isinstance(graphs, dict):
             return False

@@ -1,0 +1,27 @@
+{
+ "spectroscopy": {
+  "time_to_results_eager_png_s": 0.2921105380082736,
+  "time_to_results_lazy_s": 0.03593430999899283,
+  "pages": [
+   "spec_fit_overlay",
+   "spec_species_distribution",
+   "spec_molar_absorptivities",
+   "spec_efa_eigenvalues",
+   "spec_efa_components"
+  ],
+  "main_page_native_draw_s": 0.04224547100602649,
+  "first_secondary_open_s": 0.03179237700533122,
+  "secondary_reopen_s": 0.030291817005490884
+ },
+ "nmr": {
+  "time_to_results_eager_png_s": 0.2533885390002979,
+  "time_to_results_lazy_s": 0.08264130201132502
+ },
+ "acid_base_spectroscopy": {
+  "time_to_results_eager_png_s": 0.17430662199330982,
+  "time_to_results_lazy_s": 0.006807950994698331,
+  "first_open_fit_page_s": 0.05582069400406908,
+  "reopen_cached_s": 1.2219970813021064e-06,
+  "excel_export_s": 0.030537295999238268
+ }
+}

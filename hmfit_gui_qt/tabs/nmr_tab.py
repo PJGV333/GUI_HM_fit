@@ -758,6 +758,8 @@ class NMRTab(QWidget):
         runs, seeds = self.model_opt_plots.get_multi_start()
         config = {
             "file_path": self._file_path,
+            # pages are drawn natively when opened; no PNG copies (docs/LAZY_PLOTTING.md)
+            "render_graphs": False,
             "nmr_sheet": nmr_sheet,
             "conc_sheet": conc_sheet,
             "column_names": column_names,

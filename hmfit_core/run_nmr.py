@@ -92,4 +92,5 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
         weights_mode=weights_mode,
         data_frames=data_frames,
         local_optimality_check=bool(cfg.get("local_optimality_check", True)),
+        render_graphs=bool(cfg.get("render_graphs", True)),
     )

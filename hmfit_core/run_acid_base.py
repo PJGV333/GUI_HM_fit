@@ -290,6 +290,44 @@ def _plot_overlay(
     return _figure_to_base64(fig)
 
 
+_GRAPH_RENDERERS = {"overlay": _plot_overlay, "series": _plot_series}
+
+
+def _graph(cfg: Mapping[str, Any], specs: dict[str, Any], key: str, kind: str, *args: Any, **kwargs: Any) -> str:
+    """Render a figure now, or with ``defer_graphs`` record what to draw and return "".
+
+    Deferred figures (docs/LAZY_PLOTTING.md) are drawn by :func:`render_graph_spec` when a
+    page is first shown or exported; the drawing is the same function with the same data.
+    """
+    if not cfg.get("defer_graphs"):
+        return _GRAPH_RENDERERS[kind](*args, **kwargs)
+    specs[key] = {"kind": kind, "args": [np.asarray(a, dtype=float).tolist() for a in args],
+                  "kwargs": {k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in kwargs.items()}}
+    return ""
+
+
+def render_graph_spec(spec: Mapping[str, Any]) -> str:
+    """PNG (base64) of a deferred acid-base figure."""
+    return _GRAPH_RENDERERS[str(spec["kind"])](*spec["args"], **dict(spec.get("kwargs") or {}))
+
+
+def graph_png(result: dict[str, Any], key: str) -> str:
+    """The PNG of page ``key`` of an acid-base result, rendering and caching a deferred one."""
+    graphs = result.get("legacy_graphs") or result.get("graphs") or {}
+    png = graphs.get(key) if isinstance(graphs, dict) else None
+    if png:
+        return str(png)
+    spec = (result.get("graph_specs") or {}).get(key)
+    if not spec:
+        return ""
+    png = render_graph_spec(spec)
+    for name in ("graphs", "legacy_graphs"):
+        target = result.get(name)
+        if isinstance(target, dict):
+            target[key] = png
+    return png
+
+
 PKA_CONVENTION_NOTE = (
     "pKa convention: pKa_n = log beta_n - log beta_(n-1) with cumulative protonation constants "
     "(L + n H+ <=> HnL), so pKa_n belongs to HnL <=> H(n-1)L + H+ and pKa1 is the most basic site "
@@ -487,6 +525,7 @@ def _base_result_payload(
     analysis_kind: str,
     graphs: dict[str, str],
     export_data: dict[str, Any],
+    graph_specs: dict[str, Any] | None = None,
     errors_context: dict[str, Any] | None = None,
     error_output: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -562,6 +601,8 @@ def _base_result_payload(
         "warnings": [serial_note] if serial_note else [],
         "graphs": graphs,
         "legacy_graphs": graphs,
+        # figures not rendered by the worker (defer_graphs): rendered on first display
+        "graph_specs": dict(graph_specs or {}),
         "availablePlots": [
             {"id": key, "title": title, "kind": "image"}
             for key, title in {
@@ -570,7 +611,7 @@ def _base_result_payload(
                 "species_pH": "Species vs pH",
                 "species_volume": "Species vs volume",
             }.items()
-            if graphs.get(key)
+            if graphs.get(key) or (graph_specs or {}).get(key)
         ],
         "export_data": export_data,
         "errors_context": _to_serializable(errors_context) if errors_context is not None else None,
@@ -773,11 +814,12 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
     )
     dist_ph = simulate_species_vs_pH(fitted_system)
     dist_vol = simulate_species_vs_volume(experiment, fitted_system, fit_options)
+    specs: dict[str, Any] = {}
     graphs = {
-        "fit": _plot_overlay(volumes, obs_for_plot, calc_pH, title="pH vs titrant volume", xlabel="volume_mL", ylabel="pH"),
-        "residuals": _plot_series(volumes, residuals, title="Residuals", xlabel="volume_mL", ylabel="observed - calculated", marker="o"),
-        "species_pH": _plot_series(dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
-        "species_volume": _plot_series(dist_vol.x, dist_vol.fractions, title="Species distribution vs volume", xlabel="volume_mL", ylabel="fraction", labels=dist_vol.species_names),
+        "fit": _graph(cfg, specs, "fit", "overlay", volumes, obs_for_plot, calc_pH, title="pH vs titrant volume", xlabel="volume_mL", ylabel="pH"),
+        "residuals": _graph(cfg, specs, "residuals", "series", volumes, residuals, title="Residuals", xlabel="volume_mL", ylabel="observed - calculated", marker="o"),
+        "species_pH": _graph(cfg, specs, "species_pH", "series", dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
+        "species_volume": _graph(cfg, specs, "species_volume", "series", dist_vol.x, dist_vol.fractions, title="Species distribution vs volume", xlabel="volume_mL", ylabel="fraction", labels=dist_vol.species_names),
     }
     export_data = {
         "experimental_vs_calculated": pd.DataFrame(
@@ -850,6 +892,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         result,
         analysis_kind="potentiometry",
         graphs=graphs,
+        graph_specs=specs,
         export_data=export_data,
         errors_context=errors_context,
         error_output=error_output,
@@ -989,10 +1032,11 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
     pred = predict_spectroscopy_acid_base(dataset, fitted_system, {"baseline": bool(cfg.get("baseline", False))})
     residuals = np.asarray(dataset.signal, dtype=float) - np.asarray(pred["calculated"], dtype=float)
     dist_ph = simulate_species_vs_pH(fitted_system)
+    specs: dict[str, Any] = {}
     graphs = {
-        "fit": _plot_overlay(pH, dataset.signal, pred["calculated"], title="Spectroscopic signal vs pH", xlabel="pH", ylabel="signal"),
-        "residuals": _plot_series(pH, residuals, title="Spectroscopy residuals", xlabel="pH", ylabel="observed - calculated", marker="o"),
-        "species_pH": _plot_series(dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
+        "fit": _graph(cfg, specs, "fit", "overlay", pH, dataset.signal, pred["calculated"], title="Spectroscopic signal vs pH", xlabel="pH", ylabel="signal"),
+        "residuals": _graph(cfg, specs, "residuals", "series", pH, residuals, title="Spectroscopy residuals", xlabel="pH", ylabel="observed - calculated", marker="o"),
+        "species_pH": _graph(cfg, specs, "species_pH", "series", dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
         "species_volume": "",
     }
     export_data = {
@@ -1034,6 +1078,7 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
         result,
         analysis_kind="spectroscopy",
         graphs=graphs,
+        graph_specs=specs,
         export_data=export_data,
         errors_context=errors_context,
         error_output=error_output,
@@ -1059,10 +1104,11 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
     pred = predict_nmr_acid_base(dataset, fitted_system)
     residuals = np.asarray(dataset.shifts, dtype=float) - np.asarray(pred["calculated"], dtype=float)
     dist_ph = simulate_species_vs_pH(fitted_system)
+    specs: dict[str, Any] = {}
     graphs = {
-        "fit": _plot_overlay(pH, dataset.shifts, pred["calculated"], title="NMR shifts vs pH", xlabel="pH", ylabel="shift"),
-        "residuals": _plot_series(pH, residuals, title="NMR residuals", xlabel="pH", ylabel="observed - calculated", marker="o"),
-        "species_pH": _plot_series(dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
+        "fit": _graph(cfg, specs, "fit", "overlay", pH, dataset.shifts, pred["calculated"], title="NMR shifts vs pH", xlabel="pH", ylabel="shift"),
+        "residuals": _graph(cfg, specs, "residuals", "series", pH, residuals, title="NMR residuals", xlabel="pH", ylabel="observed - calculated", marker="o"),
+        "species_pH": _graph(cfg, specs, "species_pH", "series", dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
         "species_volume": "",
     }
     export_data = {
@@ -1104,6 +1150,7 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
         result,
         analysis_kind="nmr",
         graphs=graphs,
+        graph_specs=specs,
         export_data=export_data,
         errors_context=errors_context,
         error_output=error_output,

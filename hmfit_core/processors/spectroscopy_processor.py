@@ -3572,8 +3572,10 @@ def process_spectroscopy_data(
     # Build availablePlots list (ordered pages for carousel navigation)
     availablePlots = []
     
-    # Always add these core plots if data is available
-    if graphs.get('fit'):
+    # Pages are listed from the data, not from the PNGs: the GUI draws every page natively
+    # from plot_data["numerics"] when it is opened (docs/LAZY_PLOTTING.md), so a fit run
+    # with render_graphs=False lists the same pages.
+    if y_cal is not None:
         availablePlots.append({
             "id": "spec_fit_overlay",
             "title": "Experimental vs fitted spectra",
@@ -3588,7 +3590,7 @@ def process_spectroscopy_data(
             "kind": "plotly"
         })
     
-    if graphs.get('absorptivities'):
+    if A_solver is not None:
         availablePlots.append({
             "id": "spec_molar_absorptivities",
             "title": "Molar absorptivities",
@@ -3597,13 +3599,13 @@ def process_spectroscopy_data(
     
     # EFA plots only when EFA is enabled
     if efa_enabled:
-        if graphs.get('eigenvalues'):
+        if eigenvalues is not None:
             availablePlots.append({
                 "id": "spec_efa_eigenvalues",
                 "title": "EFA eigenvalues",
                 "kind": "image"
             })
-        if graphs.get('efa'):
+        if G is not None and efa_forward is not None and efa_backward is not None:
             availablePlots.append({
                 "id": "spec_efa_components",
                 "title": "EFA forward/backward",
