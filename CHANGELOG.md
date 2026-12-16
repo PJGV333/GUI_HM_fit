@@ -62,6 +62,19 @@ All notable user-visible changes. Versions follow the GitHub releases
 - Full-refit bootstrap (spectroscopy, NMR): a replicate the requested optimizer cannot refit is
   counted as failed instead of being refitted with Nelder–Mead.
 
+### Validation
+- Scientific consolidation before merge (`docs/SCIENTIFIC_VALIDATION_CONSOLIDATION.md`):
+  * local-optimality tolerance calibrated on separate calibration and confirmation sets;
+  * C15 traced to practical identifiability of its design, with a design that fixes it;
+  * C20 uncertainties shown to be calibrated;
+  * bootstrap failures and conditional-vs-full-search bias measured;
+  * the 3 golden acceptance failures bisected to two earlier correctness fixes.
+- Definitive validation from a clean worktree of the validated SHA `4d1e726`, with an
+  independent confirmation on new seeds. Results, manifest, environment and a 16-sheet
+  workbook are in `validation/results/scientific_consolidation/`; the protocol is in
+  `docs/REPRODUCIBILITY_PROTOCOL.md`. No production formula changed as a result; the only
+  numerical change is the calibrated exact-fit threshold listed under *Changed*.
+
 ### Fixed
 - NMR and UV-Vis analytic standard errors with `Step by step` or `Non-cooperative`
   model settings were computed for the cumulative log β and shown under the stepwise
