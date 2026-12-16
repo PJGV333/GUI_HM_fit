@@ -133,3 +133,45 @@ The round-off factor: the smallest c with noise-free FN ≤ 5 % and FP ≤ 1 %.
 On the **confirmation** set the chosen (τ, c) must satisfy the same rules; if
 not, the next smaller τ that satisfies them on both sets is taken. The current
 τ = 10⁻³ is kept unless the rule selects another value.
+
+### 1.6 Amendment before the campaign ran (pilot findings, 2 × 12 data sets, not used in the analysis)
+
+The pilot exposed three defects of the *reference* (not of the production
+criterion); they were fixed before any calibration or confirmation data were
+generated:
+
+1. **Finite-difference reference.** At points where a species nearly vanishes
+   (log β at the lower bound) the production residual is not smooth at the
+   10⁻³–10⁻² scale (the VarPro least-squares solve changes rank through `rcond`).
+   The default central-difference step then gives a wrong Jacobian (gradient
+   of the wrong sign; Δχ²_GN 0.107 where the analytic and a 5-point h = 10⁻⁵
+   estimate give 3 × 10⁻¹⁰). The reference Jacobian is now a 5-point central
+   difference with the step chosen per column (7 steps from 10⁻³ to 10⁻⁶,
+   relative; the step whose estimate agrees best with the next smaller one).
+   It remains independent of the analytic code.
+2. **Reference refinement.** Flat, curved valleys (C15) and minima on the box
+   edge need more than two TRF runs: the reference now alternates analytic TRF,
+   TRF with `x_scale='jac'` and 3-point TRF, follows any descent direction the
+   second-order check finds, and polishes with Powell (≤ 6 rounds).
+3. **Reference acceptance.** The reference first-order threshold is 10⁻⁴
+   (instead of 10⁻⁶): the finite-difference Jacobian itself carries errors of
+   order 10⁻⁴ in ill-conditioned problems, and a residual Δχ² of 10⁻⁴ at the
+   reference point bounds the label error at a tenth of the "converged"
+   boundary. Exact fits (‖r‖ ≤ 10⁻⁹ ‖data‖, the speciation solver's precision)
+   are accepted as such; a noise-free minimum's residual is the solver's
+   precision (≈ 10⁻¹¹ relative), not round-off.
+
+**Candidate variant of the criterion.** The pilot also showed that the
+production test's treatment of active bounds (dropping columns whose gradient
+points outward) is a heuristic. The exact first-order quantity is the decrease
+of the bounded Gauss–Newton subproblem
+min ‖r + Jδ‖ subject to lo ≤ θ + δ ≤ hi (`gauss_newton_dchi2_bounded`). Both
+variants are recorded for every point. Decision: the τ rule of §1.5 is applied
+to each variant; the bounded variant replaces the current one only if, at its
+selected τ, it has a lower pooled FN rate and an FP rate not higher (both sets).
+
+**Production inner-solver limitation found by the pilot** (reported, not part
+of the calibration): with the absolute soft penalty and a negative true
+spectrum, the weighted Newton inner solve does not converge at 3 of 4 uniform
+starts in the wide box (`WeightedLinearSolveError`); those starts are recorded
+as errors.

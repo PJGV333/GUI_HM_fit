@@ -121,6 +121,41 @@ def gauss_newton_dchi2(J, r, theta, lo, hi, free, dof, *, bound_tol=1e-8):
     return float(int(dof) * (proj @ proj) / rss)
 
 
+def gauss_newton_dchi2_bounded(J, r, theta, lo, hi, free, dof):
+    """chi^2 decrease (units of s^2) of the best Gauss-Newton step that keeps the free
+    constants inside their bounds: min ||r + J d|| s.t. lo <= theta + d <= hi (bounded
+    linear least squares on the column-scaled J). Zero exactly at a KKT point of the
+    linearized problem; equal to ``gauss_newton_dchi2`` when no bound is active."""
+    from scipy.optimize import lsq_linear
+    J = np.asarray(J, float)
+    r = np.asarray(r, float)
+    rss = float(r @ r)
+    if rss == 0.0:
+        return 0.0
+    cols = np.flatnonzero(np.asarray(free, bool))
+    if cols.size == 0:
+        return 0.0
+    Jc = J[:, cols]
+    cn = np.linalg.norm(Jc, axis=0)
+    keep = cn > 0
+    if not keep.any():
+        return 0.0
+    cols, Jc, cn = cols[keep], Jc[:, keep], cn[keep]
+    Js = Jc / cn
+    th = np.asarray(theta, float)
+    lb = (np.asarray(lo, float)[cols] - th[cols]) * cn
+    ub = (np.asarray(hi, float)[cols] - th[cols]) * cn
+    lb = np.minimum(lb, 0.0)
+    ub = np.maximum(ub, 0.0)
+    try:
+        sol = lsq_linear(Js, -r, bounds=(lb, ub), method="bvls", tol=1e-14, lsmr_tol=None)
+        res = r + Js @ sol.x
+        dec = rss - float(res @ res)
+    except Exception:
+        return float("nan")
+    return float(int(dof) * max(dec, 0.0) / rss)
+
+
 def identifiability(J, free, *, r=None, dof=None, names=None, held=None):
     """Structural, conditioning and practical identifiability of the free constants.
 
