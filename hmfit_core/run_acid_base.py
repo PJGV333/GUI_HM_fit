@@ -410,6 +410,8 @@ def _build_errors_context(
         "fixed_constants": fixed_constants,
         "pka_equilibria": equilibria,
         "analysis_kind": str(analysis_kind),
+        # every acid-base full refit is a bounded TRF least-squares refit: several starts are supported
+        "robust_bootstrap": True,
         "theta_hat": theta_hat.tolist(),
         "parameter_names": parameter_names,
         "fixed_mask": (

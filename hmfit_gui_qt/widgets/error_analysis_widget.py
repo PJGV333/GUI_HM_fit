@@ -85,6 +85,33 @@ DEFAULT_BLOCK_TOOLTIP = (
     "dilution, pipetting) are propagated. Recommended default."
 )
 FULL_REFIT_METHODS = frozenset({"bootstrap_full_refit_audit", "bootstrap_full_refit"})
+#: replicates proposed when a method is selected; a value the user typed is kept when the
+#: method changes (only a value still equal to the previous method's default is replaced)
+DEFAULT_REPLICATES = {"bootstrap_linear": 1000, "bootstrap_onestep": 500, "bootstrap_full_refit_audit": 200,
+                      "bootstrap_full_refit": 200}
+BOOTSTRAP_STRATEGY_ITEMS = [
+    ("Standard (1 start)", "standard"),
+    ("Robust (5 starts)", "robust"),
+]
+BOOTSTRAP_STRATEGY_TOOLTIP = (
+    "Standard: every replicate is refitted once, from the fitted constants (a bootstrap conditional on "
+    "the selected minimum).\n"
+    "Robust: every replicate is refitted from 5 starts (the fitted constants, the guided start when "
+    "available and deterministic perturbations within the bounds; fixed constants stay fixed); the "
+    "best converged refit is kept and other minima are reported. About 5 times slower; use it when "
+    "identifiability or competing solutions are suspected. Neither guarantees the global minimum."
+)
+EXECUTION_ITEMS = [
+    ("Auto", "auto"),
+    ("Sequential", "sequential"),
+    ("Manual workers", "manual"),
+]
+EXECUTION_TOOLTIP = (
+    "Auto: the first replicates are timed in this process; worker processes are started only when "
+    "they finish sooner (one per physical core, one core left free).\n"
+    "Sequential: one process.\nManual workers: the number of processes chosen here.\n"
+    "The results do not depend on this choice: every replicate has its own random stream."
+)
 DEFAULT_RESULT_HEADERS = ["Parameter", "Estimate", "Median", "CI 2.5", "CI 97.5", "CI 16", "CI 84", "SE", "%err(K)"]
 
 
@@ -217,6 +244,35 @@ class ErrorAnalysisWidget(QWidget):
             for label, key in self._bootstrap_kinds:
                 self.combo_error_bootstrap.addItem(label, key)
             controls_grid.addWidget(self.combo_error_bootstrap, 4, 1, 1, 3)
+
+        self.lbl_error_strategy = QLabel("Refit strategy", self)
+        controls_grid.addWidget(self.lbl_error_strategy, 5, 0)
+        self.combo_error_strategy = QComboBox(self)
+        for label, key in BOOTSTRAP_STRATEGY_ITEMS:
+            self.combo_error_strategy.addItem(label, key)
+        self.combo_error_strategy.setToolTip(BOOTSTRAP_STRATEGY_TOOLTIP)
+        controls_grid.addWidget(self.combo_error_strategy, 5, 1, 1, 3)
+        self.lbl_error_execution = QLabel("Execution", self)
+        controls_grid.addWidget(self.lbl_error_execution, 5, 4)
+        self.combo_error_execution = QComboBox(self)
+        for label, key in EXECUTION_ITEMS:
+            self.combo_error_execution.addItem(label, key)
+        self.combo_error_execution.setToolTip(EXECUTION_TOOLTIP)
+        self.combo_error_execution.currentIndexChanged.connect(self._on_error_execution_changed)
+        controls_grid.addWidget(self.combo_error_execution, 5, 5)
+        self.spin_error_workers = QSpinBox(self)
+        try:
+            from hmfit_core.compute.resources import detect_hardware, recommended_workers
+
+            _hw = detect_hardware()
+            self.spin_error_workers.setRange(1, max(1, _hw.available_cpus))
+            self.spin_error_workers.setValue(recommended_workers(_hw))
+        except Exception:
+            self.spin_error_workers.setRange(1, 64)
+            self.spin_error_workers.setValue(1)
+        self.spin_error_workers.setToolTip("Worker processes (Manual workers).")
+        controls_grid.addWidget(self.spin_error_workers, 5, 6, 1, 2)
+        self._b_default_method: str | None = None
 
         layout.addLayout(controls_grid)
 
@@ -404,11 +460,15 @@ class ErrorAnalysisWidget(QWidget):
             self.combo_error_block,
             self.chk_error_ci_16_84,
             self.chk_error_show_corr,
+            self.combo_error_strategy,
+            self.combo_error_execution,
         ]
         if self.combo_error_bootstrap is not None:
             controls.append(self.combo_error_bootstrap)
         for widget in controls:
             widget.setEnabled((not running) and has_context)
+        self._on_error_execution_changed()
+        self._update_robust_availability()
         self.btn_error_compute.setEnabled((not running) and has_context)
         self.btn_error_cancel.setEnabled(running)
         self.btn_error_export.setEnabled((not running) and self._errors_last_output is not None)
@@ -436,13 +496,39 @@ class ErrorAnalysisWidget(QWidget):
             "Use Cancel to stop the computation if needed."
         )
         self.lbl_error_audit_warning.setVisible(is_full_refit)
+        for widget in (self.lbl_error_strategy, self.combo_error_strategy, self.lbl_error_execution,
+                       self.combo_error_execution, self.spin_error_workers):
+            widget.setVisible(is_full_refit)
+        self._apply_default_replicates(method)
 
-        if is_full_refit and self.spin_error_b.value() in (300, 500):
-            self.spin_error_b.setValue(50)
-        if is_onestep and self.spin_error_b.value() in (50, 500):
-            self.spin_error_b.setValue(300)
-        if (not is_onestep) and (not is_full_refit) and self.spin_error_b.value() in (50, 300):
-            self.spin_error_b.setValue(500)
+    def _apply_default_replicates(self, method: str) -> None:
+        """Propose the method's default B, keeping a value the user typed."""
+        new_default = DEFAULT_REPLICATES.get(method)
+        if new_default is None:
+            return
+        old_default = DEFAULT_REPLICATES.get(self._b_default_method) if self._b_default_method else None
+        current = int(self.spin_error_b.value())
+        # untouched: still the previous method's default, or the widget's initial value
+        if self._b_default_method is None or current == old_default:
+            self.spin_error_b.setValue(int(new_default))
+        self._b_default_method = method
+
+    def _on_error_execution_changed(self) -> None:
+        manual = str(self.combo_error_execution.currentData() or "auto") == "manual"
+        self.spin_error_workers.setEnabled(manual and self._errors_worker is None and bool(self._errors_context))
+
+    def _update_robust_availability(self) -> None:
+        """Robust is offered only where the refit supports several starts (Spectroscopy and
+        acid-base imposed-pH fits: context key ``robust_bootstrap``)."""
+        supported = bool((self._errors_context or {}).get("robust_bootstrap"))
+        model = self.combo_error_strategy.model()
+        idx = self.combo_error_strategy.findData("robust")
+        item = model.item(idx) if hasattr(model, "item") and idx >= 0 else None
+        if item is not None:
+            item.setEnabled(supported)
+            item.setToolTip("" if supported else "Not available for this technique or fit.")
+        if not supported and self.combo_error_strategy.currentData() == "robust":
+            self.combo_error_strategy.setCurrentIndex(self.combo_error_strategy.findData("standard"))
 
     def _apply_errors_ci_visibility(self) -> None:
         show = bool(self.chk_error_ci_16_84.isChecked())
@@ -483,6 +569,9 @@ class ErrorAnalysisWidget(QWidget):
             "max_iter": int(self.spin_error_max_iter.value()),
             "tol": float(self.spin_error_tol.value()),
             "fail_policy": str(self.combo_error_fail_policy.currentData() or "skip"),
+            "bootstrap_strategy": str(self.combo_error_strategy.currentData() or "standard"),
+            "execution_policy": str(self.combo_error_execution.currentData() or "auto"),
+            "workers": int(self.spin_error_workers.value()),
         }
         if self.combo_error_bootstrap is not None:
             options["bootstrap_kind"] = str(self.combo_error_bootstrap.currentData() or "wild")
@@ -508,6 +597,8 @@ class ErrorAnalysisWidget(QWidget):
         self.btn_error_export.setEnabled(False)
         self._set_errors_busy(True, payload.get("options") or {})
         self._errors_worker = ErrorsWorker(self._compute_errors_payload, payload=payload, parent=self)
+        self._errors_worker.confirm_requested.connect(self._on_error_confirm_requested,
+                                                      Qt.ConnectionType.QueuedConnection)
         worker_thread = self._errors_worker.thread()
         worker_thread.finished.connect(self._on_error_thread_finished, Qt.ConnectionType.QueuedConnection)
         self._errors_worker.progress.connect(self._on_error_progress, Qt.ConnectionType.QueuedConnection)
@@ -525,6 +616,44 @@ class ErrorAnalysisWidget(QWidget):
         cancel_cb=None,
     ) -> dict[str, Any]:
         return self._compute_payload_fn(payload, progress_cb=progress_cb, cancel_cb=cancel_cb)
+
+    def _on_error_confirm_requested(self, estimate: object) -> None:
+        """Long run (estimated > 10 min): Continue / Reduce replicates / Change strategy / Cancel."""
+        worker = self._errors_worker
+        if worker is None:
+            return
+        est = dict(estimate) if isinstance(estimate, dict) else {}
+        secs = float(est.get("remaining_seconds") or 0.0)
+        per = float(est.get("seconds_per_replicate") or 0.0)
+        done = int(est.get("completed") or 0)
+        total = int(est.get("total") or 0)
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle("Errors")
+        box.setText(f"The bootstrap is estimated to need about {secs / 60:.0f} more minutes "
+                    f"({done}/{total} replicates done, {per:.2f} s each, {est.get('workers', 1)} worker(s)).")
+        box.setInformativeText("Continue, run fewer replicates, stop to change the strategy, or cancel.")
+        b_cont = box.addButton("Continue", QMessageBox.ButtonRole.AcceptRole)
+        b_red = box.addButton("Reduce replicates", QMessageBox.ButtonRole.ActionRole)
+        b_chg = box.addButton("Change strategy", QMessageBox.ButtonRole.ActionRole)
+        b_can = box.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(b_cont)
+        box.exec()
+        clicked = box.clickedButton()
+        decision = {"action": "continue"}
+        if clicked is b_red:
+            from PySide6.QtWidgets import QInputDialog
+
+            # replicates that fit in about 5 minutes at the measured rate
+            suggestion = done + int(300.0 / max(secs / max(total - done, 1), 1e-9))
+            n, ok = QInputDialog.getInt(self, "Errors", "Number of replicates:",
+                                        max(done, min(total, suggestion)), max(done, 1), total)
+            decision = {"action": "reduce", "n": int(n)} if ok else {"action": "continue"}
+        elif clicked is b_chg:
+            decision = {"action": "change_strategy"}
+        elif clicked is b_can:
+            decision = {"action": "cancel"}
+        worker.set_confirm_decision(decision)
 
     def _set_errors_busy(self, running: bool, options: dict[str, Any]) -> None:
         if running:
@@ -566,6 +695,8 @@ class ErrorAnalysisWidget(QWidget):
                         self.progress_error.setFormat(
                             f"Bootstrap {current_int}/{total_int} (ok {int(n_success)}, fail {int(n_fail)})"
                         )
+                    if payload.get("text"):
+                        self.lbl_error_status.setText(str(payload.get("note") or payload["text"]))
             return
         if isinstance(payload, str):
             self.lbl_error_status.setText(str(payload))
@@ -583,6 +714,13 @@ class ErrorAnalysisWidget(QWidget):
         QMessageBox.critical(self, "Errors", str(message))
 
     def _on_error_worker_cancelled(self) -> None:
+        reason = getattr(self._errors_worker, "cancel_reason", None) if self._errors_worker is not None else None
+        if reason == "change_strategy":
+            self.text_error_summary.setPlainText(
+                "Stopped to change the strategy: choose another method, strategy or number of replicates "
+                "and press Compute. No partial result is kept.")
+            self.lbl_error_status.setText("Stopped.")
+            return
         self.text_error_summary.setPlainText("Cancelled by user.")
         self.lbl_error_status.setText("Cancelled.")
 

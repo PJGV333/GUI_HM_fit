@@ -24,6 +24,8 @@ from hmfit_core.acid_base import (
 from hmfit_core.acid_base_model_utils import acid_base_system_from_model
 from hmfit_core.potentiometry import PotentiometryExperiment, potentiometry_residuals
 from hmfit_core.utils.errors import (
+    bootstrap_accounting,
+    bootstrap_accounting_lines,
     bootstrap_full_refit,
     bootstrap_linearized_wild,
     block_wild_multipliers,
@@ -495,6 +497,12 @@ def compute_errors_acid_base(
         fail_policy=str(opts.get("fail_policy") or "skip"),
         progress_cb=progress_cb,
         cancel_cb=cancel_cb,
+        strategy=str(opts.get("bootstrap_strategy") or "standard"),
+        strategy_options={"n_starts": int(opts.get("n_starts", 5) or 5),
+                          "bounds": list(zip(*_normalize_bounds(bounds, theta.size))),
+                          "fixed_mask": fixed.tolist()},
+        execution={"policy": str(opts.get("execution_policy") or "auto"), "workers": opts.get("workers")},
+        confirm_cb=opts.get("confirm_cb"),
     )
     result["samples"] = np.asarray(boot_summary.get("samples"), dtype=float)
     result["bootstrap_summary"] = boot_summary
@@ -991,10 +999,16 @@ def _build_acid_base_output(
     )
     if sample_count is not None:
         summary_lines.append(f"bootstrap_samples={sample_count}")
+    boot_full = dict(raw.get("bootstrap_summary") or {})
     if n_success is not None or n_fail is not None:
         summary_lines.append(f"n_success={int(n_success or 0)}, n_fail={int(n_fail or 0)}")
-        for _note in bootstrap_quality_notes(int(n_success or 0), int(n_fail or 0), int(options.get("B", 0) or (int(n_success or 0) + int(n_fail or 0)) or 1)):
-            summary_lines.append(f"WARNING: {_note}")
+        if boot_full:
+            summary_lines.extend(bootstrap_accounting_lines(boot_full))
+            for _note in boot_full.get("quality_notes") or []:
+                summary_lines.append(f"WARNING: {_note}")
+        else:
+            for _note in bootstrap_quality_notes(int(n_success or 0), int(n_fail or 0), int(options.get("B", 0) or (int(n_success or 0) + int(n_fail or 0)) or 1)):
+                summary_lines.append(f"WARNING: {_note}")
     if method == "analytic":
         summary_lines.append(f"CI from Student-t (dof={int(raw.get('dof') or 0)})")
     else:
@@ -1079,6 +1093,9 @@ def _build_acid_base_output(
         "tol": options.get("tol"),
         "n_success": n_success,
         "n_fail": n_fail,
+        "bootstrap_strategy": (raw.get("bootstrap_summary") or {}).get("strategy"),
+        "bootstrap_starts": (raw.get("bootstrap_summary") or {}).get("n_starts"),
+        "bootstrap_accounting": bootstrap_accounting(raw.get("bootstrap_summary")),
         "dof": int(raw.get("dof") or 0),
         "rms": float(raw.get("rms") or 0.0),
         "s2": float(raw.get("s2") or 0.0),
@@ -1276,6 +1293,22 @@ def _linear_structure(context: Mapping[str, Any]) -> tuple[int, np.ndarray | Non
         return n_linear, groups
 
 
+class _AcidBaseDataStar:
+    """Wild bootstrap data of an acid-base context (picklable)."""
+
+    def __init__(self, fitted, observed, residuals, valid, block):
+        self.fitted, self.observed, self.residuals, self.valid, self.block = fitted, observed, residuals, valid, block
+
+    def __call__(self, rng, wild: str = "rademacher"):
+        if self.residuals.ndim <= 1:
+            multipliers = block_wild_multipliers(rng, self.residuals.shape, kind=wild, block="element")
+        else:
+            # rows = pH points: one multiplier per spectrum / NMR row keeps channel correlation
+            multipliers = block_wild_multipliers(rng, self.residuals.shape, kind=wild, block=self.block)
+        star = self.fitted + self.residuals * multipliers
+        return np.where(self.valid, star, self.observed)
+
+
 def _make_data_star_fn(context: Mapping[str, Any], fit_values: np.ndarray, *, block: str = "row",
                        n_params_total: int = 0):
     dataset = dict(context.get("dataset") or {})
@@ -1299,17 +1332,7 @@ def _make_data_star_fn(context: Mapping[str, Any], fit_values: np.ndarray, *, bl
     residuals = np.where(valid, residuals, 0.0)
     # HC1-type correction: fitted (nonlinear + linear) parameters absorb part of the noise.
     residuals = residuals * hc1_rescale_factor(int(np.count_nonzero(valid)), n_params_total)
-
-    def _fn(rng, wild: str = "rademacher"):
-        if residuals.ndim <= 1:
-            multipliers = block_wild_multipliers(rng, residuals.shape, kind=wild, block="element")
-        else:
-            # rows = pH points: one multiplier per spectrum / NMR row keeps channel correlation
-            multipliers = block_wild_multipliers(rng, residuals.shape, kind=wild, block=block)
-        star = fitted_arr + residuals * multipliers
-        return np.where(valid, star, observed_arr)
-
-    return _fn
+    return _AcidBaseDataStar(fitted_arr, observed_arr, residuals, valid, block)
 
 
 def _imposed_ph_model(context: Mapping[str, Any], data_star: np.ndarray | None, *, row_reduction: str = "off"):
@@ -1372,7 +1395,25 @@ def _refit_from_context(
     )
     theta_star = theta0.copy()
     theta_star[free_idx] = np.asarray(opt.x, dtype=float).reshape(-1)
-    return theta_star, bool(opt.success), {"message": str(opt.message), "nfev": int(opt.nfev)}
+    info = {"message": str(opt.message), "nfev": int(opt.nfev), "optimizer_success": bool(opt.success),
+            "optimizer_requested": "trf", "optimizer_used": "trf",
+            "objective": float(np.sum(np.asarray(opt.fun, dtype=float) ** 2)),
+            "jacobian_source": "analytic" if model is not None else "finite-difference"}
+    if not opt.success:
+        info.update(failure_reason="optimization_failed", failure_detail="optimizer_not_converged",
+                    theta_at_failure=theta_star.tolist())
+    return theta_star, bool(opt.success), info
+
+
+class _AcidBaseRefit:
+    """``refit_from_data`` of an acid-base context (picklable: the context is plain data)."""
+
+    def __init__(self, context):
+        self.context = {k: v for k, v in dict(context).items() if not callable(v)}
+
+    def __call__(self, data_star, theta0, max_iter=30, tol=1e-8):
+        return _refit_from_context(self.context, np.asarray(data_star, dtype=float),
+                                   np.asarray(theta0, dtype=float), max_iter=max_iter, tol=tol)
 
 
 def compute_errors_acid_base_from_context(
@@ -1403,13 +1444,7 @@ def compute_errors_acid_base_from_context(
             block=str(opts.get("wild_block") or "row"),
             n_params_total=int(np.count_nonzero(~fixed_mask)) + int(n_linear),
         )
-        call_options["refit_from_data"] = lambda data_star, theta0, max_iter=30, tol=1e-8: _refit_from_context(
-            ctx,
-            np.asarray(data_star, dtype=float),
-            np.asarray(theta0, dtype=float),
-            max_iter=max_iter,
-            tol=tol,
-        )
+        call_options["refit_from_data"] = _AcidBaseRefit(ctx)
     raw = compute_errors_acid_base(
         residual_fn,
         theta_hat,

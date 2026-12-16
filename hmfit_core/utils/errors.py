@@ -1,4 +1,5 @@
 # errors.py
+import time
 import numpy as _onp
 from .np_backend import xp as np
 from ..solvers.lm_conc import pinv_cs  # complex-step-safe
@@ -1097,7 +1098,11 @@ def _wild_weights(rng, shape, wild="rademacher"):
 
 
 class BootstrapCancelled(RuntimeError):
-    pass
+    """Bootstrap stopped; ``reason``: "cancelled" or "change_strategy"."""
+
+    def __init__(self, message="Bootstrap cancelled.", reason="cancelled"):
+        super().__init__(message)
+        self.reason = reason
 
 
 # --- Statistical helpers shared by every module -----------------------------
@@ -1442,6 +1447,13 @@ def _side_notes(side):
             "excluding them biases the interval" for r in side if r.get("concentrated")]
 
 
+IDENTIFIABILITY_UNCERTAINTY_WARNING = (
+    "Parameter identifiability or competing solutions may affect uncertainty estimates. "
+    "Consider Robust Bootstrap or profile likelihood analysis.")
+#: percentile intervals: number of valid replicates recommended (informative; never imposed)
+PERCENTILE_RECOMMENDED_REPLICATES = 1000
+
+
 def bootstrap_quality_notes(n_success, n_fail, B, max_fail_fraction=0.05, min_success=30):
     """Human readable warnings about the reliability of a bootstrap run."""
     notes = []
@@ -1457,7 +1469,30 @@ def bootstrap_quality_notes(n_success, n_fail, B, max_fail_fraction=0.05, min_su
             f"Only {n_success} successful replicates; percentile intervals (2.5/97.5) need "
             "several hundred replicates to be stable. Treat them as indicative."
         )
+    elif n_success < PERCENTILE_RECOMMENDED_REPLICATES:
+        notes.append(
+            f"{n_success} valid replicates: the standard error is usable, but the 2.5/97.5 percentile "
+            f"interval carries Monte Carlo uncertainty; {PERCENTILE_RECOMMENDED_REPLICATES} or more "
+            "replicates are recommended for percentile intervals."
+        )
     return notes
+
+
+class WildDataStar:
+    """``make_data_star_fn(rng, wild=...)`` for full-refit bootstraps (picklable: it can be
+    sent to worker processes). See :func:`make_wild_data_star_fn`."""
+
+    def __init__(self, fitted, observed, valid, moved, point_axis, block, kind_default):
+        self.fitted, self.observed, self.valid, self.moved = fitted, observed, valid, moved
+        self.point_axis, self.block, self.kind_default = point_axis, block, kind_default
+
+    def __call__(self, rng, wild=None):
+        wild = self.kind_default if wild is None else wild
+        v = block_wild_multipliers(rng, self.moved.shape, kind=wild, block=self.block)
+        r_star = (_onp.moveaxis(self.moved * v, 0, self.point_axis) if self.fitted.ndim > 1
+                  else self.moved * v)
+        out = self.fitted + r_star
+        return _onp.where(self.valid, out, self.observed)
 
 
 def make_wild_data_star_fn(fitted, observed, *, point_axis=0, block="row",
@@ -1480,14 +1515,116 @@ def make_wild_data_star_fn(fitted, observed, *, point_axis=0, block="row",
     resid = _onp.where(valid, resid, 0.0)
     resid = resid * hc1_rescale_factor(int(_onp.count_nonzero(valid)), n_params_total)
     moved = _onp.moveaxis(resid, point_axis, 0) if resid.ndim > 1 else resid
+    return WildDataStar(fitted, observed, valid, moved, point_axis, block, kind_default)
 
-    def _fn(rng, wild=kind_default):
-        v = block_wild_multipliers(rng, moved.shape, kind=wild, block=block)
-        r_star = _onp.moveaxis(moved * v, 0, point_axis) if resid.ndim > 1 else moved * v
-        out = fitted + r_star
-        return _onp.where(valid, out, observed)
 
-    return _fn
+BOOTSTRAP_STRATEGIES = ("standard", "robust")
+#: starts of the Robust strategy: the original solution, the guided start when available,
+#: and deterministic perturbations of the original solution
+ROBUST_N_STARTS = 5
+ROBUST_PERTURBATION = 1.0
+#: two converged refits of one replicate are different minima when a constant differs by more
+ALTERNATIVE_MINIMUM_TOL = 1e-2
+
+
+class _ReplicateTask:
+    """One full-refit bootstrap replicate (picklable when its data and refit functions are).
+
+    Data: ``make_data_star_fn(rng, wild=...)`` with the replicate's own generator (stream 0).
+    Standard: one refit from the selected minimum theta_hat. Robust: refits from theta_hat,
+    the guided start (if given) and perturbations of theta_hat drawn from stream 1 (free
+    parameters only, clipped to the bounds); the best converged, valid refit (lowest objective
+    reported by the refit as ``objective`` / ``final_rms``) is kept and the other minima are
+    recorded. Neither strategy is a guarantee of the global minimum.
+    """
+
+    def __init__(self, theta_hat, make_data_star_fn, refit_fn, entropy, wild, max_iter, tol, strategy="standard",
+                 n_starts=ROBUST_N_STARTS, guided_start=None, bounds=None, fixed_mask=None,
+                 perturbation=ROBUST_PERTURBATION):
+        self.theta_hat = _onp.asarray(theta_hat, dtype=float).ravel()
+        self.make_data_star_fn = make_data_star_fn
+        self.refit_fn = refit_fn
+        self.entropy = entropy
+        self.wild = wild
+        self.max_iter = max_iter
+        self.tol = tol
+        self.strategy = strategy
+        self.n_starts = int(n_starts)
+        self.guided_start = None if guided_start is None else _onp.asarray(guided_start, dtype=float).ravel()
+        p = self.theta_hat.size
+        lo = _onp.full(p, -_onp.inf)
+        hi = _onp.full(p, _onp.inf)
+        if bounds is not None:
+            for k, b in enumerate(list(bounds)[:p]):
+                if b is None:
+                    continue
+                a, c = b
+                lo[k] = -_onp.inf if a is None or not _onp.isfinite(float(a)) else float(a)
+                hi[k] = _onp.inf if c is None or not _onp.isfinite(float(c)) else float(c)
+        self.lo, self.hi = lo, hi
+        fm = _onp.zeros(p, bool) if fixed_mask is None or len(fixed_mask) != p else _onp.asarray(fixed_mask, bool)
+        self.fixed = fm | (_onp.isfinite(lo) & (lo == hi))
+        self.perturbation = float(perturbation)
+
+    def starts(self, b):
+        from hmfit_core.compute.replicates import replicate_rng
+        out = [("theta_hat", self.theta_hat.copy())]
+        if self.strategy != "robust":
+            return out
+        if self.guided_start is not None and self.guided_start.size == self.theta_hat.size:
+            g = _onp.where(self.fixed, self.theta_hat, _onp.clip(self.guided_start, self.lo, self.hi))
+            out.append(("guided", g))
+        rng = replicate_rng(self.entropy, b, stream=1)
+        free = ~self.fixed
+        k = 0
+        while len(out) < self.n_starts:
+            x = self.theta_hat.copy()
+            x[free] = x[free] + rng.uniform(-self.perturbation, self.perturbation, int(free.sum()))
+            out.append((f"perturbation_{k + 1}", _onp.clip(x, self.lo, self.hi)))
+            k += 1
+        return out
+
+    def _refit(self, data_star, x0):
+        theta, ok, info = self.refit_fn(data_star, x0, max_iter=self.max_iter, tol=self.tol)
+        theta = _onp.asarray(theta, dtype=float).ravel()
+        info = info if isinstance(info, dict) else {}
+        if ok and (theta.size != self.theta_hat.size or not _onp.all(_onp.isfinite(theta))):
+            ok = False
+            info = dict(info, failure_reason="nonfinite_result", error="Invalid refit parameters")
+        obj = info.get("objective", info.get("final_rms"))
+        obj = float(obj) if obj is not None and _onp.isfinite(float(obj)) else None
+        return theta, bool(ok), info, obj
+
+    def __call__(self, b):
+        from hmfit_core.compute.replicates import replicate_rng
+        t0 = time.perf_counter()
+        data_star = self.make_data_star_fn(replicate_rng(self.entropy, b, stream=0), wild=self.wild)
+        runs = []
+        for label, x0 in self.starts(b):
+            theta, ok, info, obj = self._refit(data_star, x0)
+            runs.append({"label": label, "theta": theta, "ok": ok, "info": info, "objective": obj})
+        good = [r for r in runs if r["ok"]]
+        if self.strategy == "robust":
+            ranked = [r for r in good if r["objective"] is not None] or good
+            best = min(ranked, key=lambda r: r["objective"]) if ranked and ranked[0]["objective"] is not None else (
+                ranked[0] if ranked else runs[0])
+        else:
+            best = runs[0]
+        rec = {"theta": best["theta"], "ok": best["ok"] if best in good else False, "info": best["info"],
+               "selected_start": best["label"], "seconds": time.perf_counter() - t0}
+        if self.strategy == "robust":
+            distinct = [r for r in good if r is not best
+                        and _onp.max(_onp.abs(r["theta"] - best["theta"])) > ALTERNATIVE_MINIMUM_TOL]
+            hat = runs[0]
+            rec["starts"] = [{"label": r["label"], "ok": r["ok"], "objective": r["objective"],
+                              "theta": r["theta"].tolist()} for r in runs]
+            rec["n_converged_starts"] = len(good)
+            rec["alternative_minima"] = len(distinct)
+            rec["conditional_start_worse"] = bool(
+                hat["ok"] and best is not hat and hat["objective"] is not None and best["objective"] is not None
+                and hat["objective"] > best["objective"] * (1 + 1e-9)
+                and _onp.max(_onp.abs(hat["theta"] - best["theta"])) > ALTERNATIVE_MINIMUM_TOL)
+        return rec
 
 
 def bootstrap_full_refit(
@@ -1505,6 +1642,10 @@ def bootstrap_full_refit(
     gc_collect=False,
     gc_every=1,
     refit_strategy=None,
+    strategy="standard",
+    strategy_options=None,
+    execution=None,
+    confirm_cb=None,
 ):
     """
     Full-refit bootstrap: regenerate dataset via wild residuals and refit each replicate.
@@ -1514,8 +1655,17 @@ def bootstrap_full_refit(
     per replicate and a check of whether the failed replicates sit on one side of the valid
     distribution (a sign of exclusion bias).
 
-    refit_strategy: description of the refit procedure (default: local refit of every replicate
-    from the selected minimum, i.e. a bootstrap conditional on the selected minimum).
+    strategy: 'standard' (one refit from the selected minimum: a bootstrap conditional on that
+    minimum) or 'robust' (several starts per replicate, best converged refit kept, other
+    minima recorded; ``strategy_options``: n_starts, guided_start, bounds, fixed_mask,
+    perturbation). A replicate whose refit did not converge is discarded and counted, never
+    replaced.
+
+    Random numbers: replicate b uses SeedSequence(seed, spawn_key=(b, 0)) for its data and
+    (b, 1) for its Robust starts, so a seed gives the same replicates whatever the execution.
+    execution: {"policy": "auto" | "sequential" | "manual", "workers": n}
+    (hmfit_core.compute); worker processes are used only when the data and refit functions
+    can be sent to them. confirm_cb: see hmfit_core.compute.replicates.run_replicates.
     """
     theta_hat = _onp.asarray(theta_hat, dtype=float).ravel()
     B = int(B)
@@ -1526,22 +1676,78 @@ def bootstrap_full_refit(
     gc_every = int(gc_every)
     if gc_every <= 0:
         raise ValueError("gc_every must be >= 1.")
+    strategy = str(strategy or "standard").lower()
+    if strategy not in BOOTSTRAP_STRATEGIES:
+        raise ValueError(f"strategy must be one of {', '.join(BOOTSTRAP_STRATEGIES)}")
+    from hmfit_core.compute.replicates import RunCancelled, resolve_entropy, run_replicates
+
+    entropy = resolve_entropy(seed)
+    sopts = dict(strategy_options or {})
+    task = _ReplicateTask(theta_hat, make_data_star_fn, refit_fn, entropy, wild, max_iter, tol, strategy,
+                          n_starts=int(sopts.get("n_starts", ROBUST_N_STARTS)),
+                          guided_start=sopts.get("guided_start"), bounds=sopts.get("bounds"),
+                          fixed_mask=sopts.get("fixed_mask"),
+                          perturbation=float(sopts.get("perturbation", ROBUST_PERTURBATION)))
+    execution = dict(execution or {})
+    force_seq = None
+    if fail_policy == "stop":
+        force_seq = "fail_policy='stop' runs in order"
+    elif gc_collect:
+        force_seq = "gc_collect runs in this process"
+
+    def status(records):
+        fails = sum(1 for r in records.values() if not r["ok"])
+        return {"n_success": len(records) - fails, "n_fail": fails}
+
+    calls = {"n": 0}
+
+    def _task_with_gc(b):
+        rec = task(b)
+        calls["n"] += 1
+        if gc_collect and calls["n"] % gc_every == 0:
+            import gc
+            gc.collect()
+        if fail_policy == "stop" and not rec["ok"]:
+            raise RuntimeError(f"Bootstrap full-refit failed at replicate {b + 1}: {rec['info']}")
+        return rec
 
     # Replicas share totals and model and revisit identical constants: reuse exact
     # equilibrium solutions (bitwise-identical results; see hmfit_core/solvers/nr_conc.py).
     from hmfit_core.solvers.nr_conc import equilibrium_solution_cache
 
-    with equilibrium_solution_cache():
-        out = _bootstrap_full_refit_loop(
-            theta_hat, make_data_star_fn, refit_fn, B, seed, wild, max_iter, tol, fail_policy,
-            progress_cb, cancel_cb, gc_collect, gc_every)
+    t0 = time.perf_counter()
+    try:
+        with equilibrium_solution_cache():
+            records, run_report = run_replicates(
+                task if force_seq is None else _task_with_gc, B,
+                policy=execution.get("policy", "auto"), manual_workers=execution.get("workers"),
+                progress_cb=progress_cb, cancel_cb=cancel_cb, confirm_cb=confirm_cb, status_fn=status,
+                force_sequential_reason=force_seq)
+    except RunCancelled as exc:
+        raise BootstrapCancelled(str(exc), reason=exc.reason) from exc
+    out = _aggregate_full_refit(theta_hat, records, B)
+    out["seconds_total"] = time.perf_counter() - t0
+    out["seconds_per_replicate"] = out["seconds_total"] / max(len(records), 1)
+    out["execution"] = run_report
+    out["n_requested"] = int(run_report.get("completed", B))
+    if out["n_requested"] != B:
+        out["n_requested_initially"] = B
+        out["quality_notes"].append(f"Replicates reduced from {B} to {out['n_requested']} by the user "
+                                    "(the first replicates of the same seed).")
+    out["strategy"] = strategy
+    out["n_starts"] = 1 if strategy == "standard" else int(task.n_starts)
     out["seed"] = seed
-    out["seed_policy"] = ("numpy.random.default_rng(seed); replicate b uses the b-th block of draws of "
-                          "that single stream (reproducible for a given seed and B)")
+    out["seed_entropy"] = entropy
+    out["seed_policy"] = ("numpy SeedSequence(seed, spawn_key=(replicate, stream)): stream 0 draws the "
+                          "replicate's data, stream 1 its Robust starts; independent of workers, blocks "
+                          "and completion order")
     out["wild"] = wild
     out["refit_strategy"] = refit_strategy or (
         "local refit of every replicate from the selected minimum (bootstrap conditional on the "
-        "selected minimum; the search for other minima is not repeated)")
+        "selected minimum; the search for other minima is not repeated)" if strategy == "standard" else
+        f"Robust: {out['n_starts']} starts per replicate (selected minimum"
+        + (", guided start" if task.guided_start is not None else "")
+        + f", perturbations of +/-{task.perturbation:g}); best converged refit kept")
     return out
 
 
@@ -1570,9 +1776,52 @@ def failure_side_test(samples, failed_thetas, min_failures=5, alpha=0.05):
     return out
 
 
-def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, wild, max_iter, tol,
-                               fail_policy, progress_cb, cancel_cb, gc_collect, gc_every):
-    rng = _onp.random.default_rng(seed)
+
+ACCOUNTING_KEYS = ("strategy", "n_starts", "n_requested", "n_requested_initially", "n_executed", "n_converged",
+                   "n_valid", "n_discarded", "discard_reasons", "failure_fraction", "n_valid_unconverged",
+                   "optimizers_requested", "optimizers_used", "seed", "seed_entropy", "seed_policy", "wild",
+                   "refit_strategy", "seconds_total", "seconds_per_replicate", "n_replicates_with_alternative_minima",
+                   "n_conditional_start_worse", "failure_side_test")
+
+
+def bootstrap_accounting(summary):
+    """The replicate accounting of a full-refit bootstrap (no samples, no per-replicate records),
+    plus the execution (workers, plan, pilot, time estimates)."""
+    if not summary:
+        return None
+    out = {k: summary.get(k) for k in ACCOUNTING_KEYS if k in summary}
+    ex = summary.get("execution") or {}
+    plan = ex.get("plan") or {}
+    out["execution"] = {"workers": ex.get("workers"), "policy": ex.get("policy"), "reason": plan.get("reason"),
+                        "chunk_size": plan.get("chunk_size"), "pilot_replicates": ex.get("pilot"),
+                        "estimates": ex.get("estimates"), "decision": ex.get("decision"),
+                        "parallel_startup_seconds": ex.get("parallel_startup_seconds")}
+    return out
+
+
+def bootstrap_accounting_lines(summary):
+    """Compact human-readable accounting lines."""
+    acc = bootstrap_accounting(summary)
+    if not acc:
+        return []
+    reasons = ", ".join(f"{k} {v}" for k, v in sorted((acc.get("discard_reasons") or {}).items()))
+    lines = [f"Strategy: {acc.get('strategy', 'standard')} ({acc.get('n_starts', 1)} start"
+             f"{'s' if (acc.get('n_starts') or 1) != 1 else ''} per replicate); "
+             f"requested {acc.get('n_requested')}, executed {acc.get('n_executed')}, optimizer converged "
+             f"{acc.get('n_converged')}, valid {acc.get('n_valid')}, discarded {acc.get('n_discarded')}"
+             + (f" ({reasons})" if reasons else "")]
+    ex = acc.get("execution") or {}
+    if acc.get("seconds_total") is not None:
+        lines.append(f"Time: {acc['seconds_total']:.1f} s ({1e3 * (acc.get('seconds_per_replicate') or 0):.1f} ms "
+                     f"per replicate); workers {ex.get('workers')} ({ex.get('reason')}); seed {acc.get('seed')} "
+                     f"(entropy {acc.get('seed_entropy')})")
+    if acc.get("n_replicates_with_alternative_minima") is not None:
+        lines.append(f"Alternative minima: {acc['n_replicates_with_alternative_minima']} replicates; refit from the "
+                     f"selected minimum worse than the best start in {acc.get('n_conditional_start_worse')}")
+    return lines
+
+
+def _aggregate_full_refit(theta_hat, records, B):
     samples_list = []
     n_fail = 0
     fail_info = []
@@ -1584,17 +1833,11 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
     n_converged = 0
     optimizers_requested = {}
     optimizers_used = {}
-
-    for b in range(B):
-        if cancel_cb is not None and cancel_cb():
-            raise BootstrapCancelled("Bootstrap cancelled.")
-        data_star = make_data_star_fn(rng, wild=wild)
-        theta0 = theta_hat.copy()
-        theta_star, ok, info = refit_fn(data_star, theta0, max_iter=max_iter, tol=tol)
-        theta_star = _onp.asarray(theta_star, dtype=float).ravel()
-        if ok and (theta_star.size != theta_hat.size or not _onp.all(_onp.isfinite(theta_star))):
-            ok = False
-            info = {"failure_reason": "nonfinite_result", "error": "Invalid refit parameters"}
+    n_alt = 0
+    n_cond_worse = 0
+    robust = False
+    for b, r in enumerate(records):
+        theta_star, ok, info = r["theta"], r["ok"], r["info"]
         info_d = info if isinstance(info, dict) else {}
         converged = info_d.get("optimizer_success", info_d.get("success", ok))
         n_converged += bool(converged)
@@ -1610,44 +1853,32 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
                "optimizer_requested": info_d.get("optimizer_requested"),
                "optimizer_used": info_d.get("optimizer_used"),
                "theta": (theta_star.tolist() if ok else
-                         (None if at_failure is None else _onp.asarray(at_failure, float).ravel().tolist()))}
+                         (None if at_failure is None else _onp.asarray(at_failure, float).ravel().tolist())),
+               "selected_start": r.get("selected_start"), "seconds": r.get("seconds")}
+        if "starts" in r:
+            robust = True
+            rec["starts"] = r["starts"]
+            rec["alternative_minima"] = r["alternative_minima"]
+            rec["conditional_start_worse"] = r["conditional_start_worse"]
+            n_alt += bool(r["alternative_minima"])
+            n_cond_worse += bool(r["conditional_start_worse"])
         replicates.append(rec)
         if not ok and at_failure is not None:
             failed_thetas.append(_onp.asarray(at_failure, float).ravel())
         if ok:
             samples_list.append(theta_star)
-            if isinstance(info, dict):
-                used = info.get("optimizer_used")
-                requested = info.get("optimizer_requested")
-                fallback_used = bool(info.get("fallback_used"))
-                if fallback_used or (used and requested and used != requested):
-                    n_fallback += 1
-                    if used:
-                        fallback_methods.add(str(used))
+            used = info_d.get("optimizer_used")
+            requested = info_d.get("optimizer_requested")
+            if bool(info_d.get("fallback_used")) or (used and requested and used != requested):
+                n_fallback += 1
+                if used:
+                    fallback_methods.add(str(used))
         else:
             n_fail += 1
-            reason = str(info.get("failure_reason") or "unspecified") if isinstance(info, dict) else "unspecified"
+            reason = str(info_d.get("failure_reason") or "unspecified")
             failure_reasons[reason] = failure_reasons.get(reason, 0) + 1
             if info is not None and len(fail_info) < 3:
                 fail_info.append(info)
-            if fail_policy == "stop":
-                raise RuntimeError(f"Bootstrap full-refit failed at replicate {b + 1}: {info}")
-        if progress_cb is not None:
-            progress_cb(
-                {
-                    "current": b + 1,
-                    "total": B,
-                    "n_success": len(samples_list),
-                    "n_fail": n_fail,
-                }
-            )
-        if gc_collect and ((b + 1) % gc_every == 0):
-            data_star = None
-            theta0 = None
-            theta_star = None
-            info = None
-            import gc
-            gc.collect()
 
     samples = (
         _onp.vstack(samples_list)
@@ -1670,8 +1901,15 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
         corr = sample_correlation(samples)
     side = failure_side_test(samples, failed_thetas) if failed_thetas else []
     n_valid_unconverged = sum(1 for r in replicates if r["status"] == "valid" and r["optimizer_converged"] is False)
+    notes = bootstrap_quality_notes(n_success, n_fail, len(records)) + _side_notes(side) + (
+        [f"{n_valid_unconverged} valid replicates come from refits whose optimizer did not report "
+         "convergence."] if n_valid_unconverged else [])
+    if robust and (n_alt or n_cond_worse):
+        notes.append(f"Robust bootstrap: {n_alt} of {len(records)} replicates had other converged minima; in "
+                     f"{n_cond_worse} the refit from the selected minimum ended in a worse one. "
+                     + IDENTIFIABILITY_UNCERTAINTY_WARNING)
 
-    return {
+    out = {
         "samples": samples,
         "n_attempted": int(n_success + n_fail),
         "n_success": int(n_success),
@@ -1684,9 +1922,7 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
         "p84": p84,
         "corr": corr,
         "fail_info": fail_info,
-        "quality_notes": bootstrap_quality_notes(n_success, n_fail, B) + _side_notes(side) + (
-            [f"{n_valid_unconverged} valid replicates come from refits whose optimizer did not report "
-             "convergence."] if n_valid_unconverged else []),
+        "quality_notes": notes,
         "n_valid_unconverged": int(n_valid_unconverged),
         "n_fallback": int(n_fallback),
         "fallback_methods": sorted(fallback_methods),
@@ -1702,6 +1938,10 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
         "replicates": replicates,
         "failure_side_test": side,
     }
+    if robust:
+        out["n_replicates_with_alternative_minima"] = int(n_alt)
+        out["n_conditional_start_worse"] = int(n_cond_worse)
+    return out
 
 
 def bootstrap_linearized_wild(

@@ -1441,20 +1441,24 @@ class NMRTab(QWidget):
 
             final_rms = f_m(theta_star[free_idx] if free_idx.size else np.array([]))
             theta_star = np.asarray(theta_star, dtype=float).ravel()
-            ok = bool(np.isfinite(final_rms) and np.all(np.isfinite(theta_star)))
+            finite = bool(np.isfinite(final_rms) and np.all(np.isfinite(theta_star)))
+            # Same acceptance rule as Spectroscopy and acid-base: a replicate whose refit
+            # did not converge is recorded and discarded, never kept or replaced.
+            ok = bool(finite and success)
             info = {
                 "n_iter": n_iter,
                 "final_rms": final_rms,
                 "success": success,
-                # NMR accepts a finite refit even when the optimizer reports no convergence
-                # (historical rule, kept); the count of such replicates is reported.
                 "optimizer_success": success,
                 "optimizer_requested": optimizer,
                 "optimizer_used": opt_method if free_idx.size else None,
                 "fallback_used": bool(free_idx.size and opt_method != optimizer),
             }
-            if not ok:
+            if not finite:
                 info["failure_reason"] = "nonfinite_result"
+            elif not success:
+                info.update(failure_reason="optimization_failed", failure_detail="optimizer_not_converged",
+                            theta_at_failure=theta_star.tolist())
             return theta_star, ok, info
         except Exception as exc:
             return np.asarray(theta0, dtype=float), False, {"error": str(exc), "failure_reason": "refit_error"}

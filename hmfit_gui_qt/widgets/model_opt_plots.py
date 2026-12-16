@@ -157,7 +157,35 @@ def resolve_receptor_guest(
     return receptor, guest
 
 
+def _spectro_robust_options(ctx, k_hat, fixed_mask):
+    """Robust starts of a Spectroscopy refit: the fit's bounds, fixed constants and the
+    concentration-guided start (when it can be computed; it is only an extra start)."""
+    from hmfit_core.processors.spectroscopy_processor import _build_bounds_list
+
+    k_hat = np.asarray(k_hat, dtype=float).ravel()
+    bounds = _build_bounds_list(list(ctx.get("bounds") or []))
+    guided = None
+    try:
+        from hmfit_core.optimization import search as S
+        from hmfit_core.utils.solver_param_transform import coerce_param_transform
+
+        modelo = np.asarray(ctx.get("modelo_solver"), dtype=float)
+        transform = coerce_param_transform(ctx.get("solver_param_transform"),
+                                           expected_rows=max(abs(int(modelo.shape[1] - modelo.shape[0])), 0))
+        g = S.guided_parameters(modelo, np.asarray(ctx.get("C_T"), dtype=float),
+                                model_settings=str(ctx.get("solver_model_settings") or ctx.get("model_settings")
+                                                   or "Free"),
+                                transform=transform, n_params=k_hat.size)
+        g = np.asarray(g, dtype=float).ravel()
+        guided = g if g.size == k_hat.size and np.all(np.isfinite(g)) else None
+    except Exception:
+        guided = None
+    return {"bounds": bounds[: k_hat.size], "fixed_mask": np.asarray(fixed_mask, bool).tolist(),
+            "guided_start": guided}
+
+
 @dataclass(frozen=True)
+
 class ModelOptPlotsState:
     n_components: int
     n_species: int
@@ -804,6 +832,9 @@ class ModelOptPlotsWidget(QWidget):
         tol = float(opts.get("tol", 1e-8) or 1e-8)
         fail_policy = str(opts.get("fail_policy") or "skip")
         wild_block = str(opts.get("wild_block") or "row")
+        strategy = str(opts.get("bootstrap_strategy") or "standard")
+        execution = {"policy": str(opts.get("execution_policy") or "auto"), "workers": opts.get("workers")}
+        confirm_cb = opts.get("confirm_cb")
 
         technique = str(ctx.get("technique") or "")
         if technique == "nmr" and ctx.get("weights_mode") != "unit":
@@ -969,7 +1000,13 @@ class ModelOptPlotsWidget(QWidget):
                     kind_default=wild,
                 )
 
-                refit_fn = ctx.get("refit_from_data")
+                if ctx.get("refit_core") == "spectroscopy":
+                    # same refit as the tab's, as a picklable object (worker processes)
+                    from hmfit_core.processors.spectroscopy_refit import SpectroscopyRefit
+
+                    refit_fn = SpectroscopyRefit(ctx)
+                else:
+                    refit_fn = ctx.get("refit_from_data")
                 if not callable(refit_fn):
                     raise ValueError("Missing refit function for full refit.")
 
@@ -985,6 +1022,10 @@ class ModelOptPlotsWidget(QWidget):
                     fail_policy=fail_policy,
                     progress_cb=progress_cb,
                     cancel_cb=cancel_cb,
+                    strategy=strategy,
+                    strategy_options=_spectro_robust_options(ctx, k_hat, fixed_mask) if strategy == "robust" else None,
+                    execution=execution,
+                    confirm_cb=confirm_cb,
                 )
                 samples = boot_summary["samples"]
                 n_success = boot_summary["n_success"]
@@ -1104,6 +1145,9 @@ class ModelOptPlotsWidget(QWidget):
                 refit_fn = ctx.get("refit_from_data")
                 if not callable(refit_fn):
                     raise ValueError("Missing refit function for full refit.")
+                if strategy != "standard":
+                    raise ValueError("Robust bootstrap is available for Spectroscopy and acid-base fits only; "
+                                     "NMR full refit uses the Standard strategy.")
 
                 boot_summary = bootstrap_full_refit(
                     k_hat,
@@ -1117,6 +1161,8 @@ class ModelOptPlotsWidget(QWidget):
                     fail_policy=fail_policy,
                     progress_cb=progress_cb,
                     cancel_cb=cancel_cb,
+                    execution=execution,
+                    confirm_cb=confirm_cb,
                 )
                 samples = boot_summary["samples"]
                 n_success = boot_summary["n_success"]

@@ -921,6 +921,11 @@ class KineticsModelOptPlotsWidget(QWidget):
                 fail_policy=fail_policy,
                 progress_cb=progress_cb,
                 cancel_cb=cancel_cb,
+                # Standard strategy; the kinetics data and refit are closures, so the replicates
+                # run in this process (the long-run estimate and decision still apply)
+                execution={"policy": str(options.get("execution_policy") or "auto"),
+                           "workers": options.get("workers")},
+                confirm_cb=options.get("confirm_cb"),
             )
             samples = boot_summary["samples"]
             n_success = boot_summary.get("n_success")
