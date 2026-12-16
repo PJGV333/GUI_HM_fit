@@ -572,7 +572,13 @@ def fit_potentiometry(
     def residual(theta: np.ndarray) -> np.ndarray:
         return potentiometry_residuals(theta, experiment, system_template, opts)
 
-    opt = least_squares(residual, x0, bounds=bounds, xtol=1e-10, ftol=1e-10, gtol=1e-10)
+    from hmfit_core.potentiometry_sensitivities import potentiometry_jacobian_fn
+
+    # implicit pH sensitivities (docs/POTENTIOMETRY_SENSITIVITIES.md); SciPy's 2-point
+    # differences, the previous default, wherever they do not apply (reason counted)
+    jac_stats: dict[str, Any] = {}
+    jac = potentiometry_jacobian_fn(residual, experiment, system_template, opts, bounds, jac_stats)
+    opt = least_squares(residual, x0, jac=jac, bounds=bounds, xtol=1e-10, ftol=1e-10, gtol=1e-10)
     fitted_system, consumed = update_system_from_parameter_vector(opt.x, system_template, opts)
     _exp, fitted_system, _local_opts = _apply_potentiometry_local_params(
         np.asarray(opt.x, dtype=float),
@@ -581,7 +587,7 @@ def fit_potentiometry(
         fitted_system,
         opts,
     )
-    return _build_fit_result(
+    result = _build_fit_result(
         opt,
         fitted_system,
         residual(opt.x),
@@ -590,6 +596,11 @@ def fit_potentiometry(
         fixed_mask=opts.get("fixed_mask"),
         parameter_space="pka",
     )
+    n_fd = int(jac_stats.get("finite_difference", 0))
+    result.jacobian_source = ("implicit-analytic" if n_fd == 0 else
+                              "finite-difference" if not jac_stats.get("analytic") else "mixed")
+    result.optimizer_stats = dict(result.optimizer_stats or {}, jacobian=dict(jac_stats))
+    return result
 
 
 __all__ = [

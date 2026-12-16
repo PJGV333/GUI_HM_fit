@@ -1391,8 +1391,17 @@ def _refit_from_context(
         return residual_full(full_theta(free_theta))
 
     extra = {}
+    jac_stats: dict[str, Any] = {}
     if model is not None:
         extra["jac"] = lambda free_theta: model.jacobian(full_theta(free_theta))[:, free_idx]
+    elif str(context.get("analysis_kind") or "").strip().lower() == "potentiometry":
+        # implicit pH sensitivities, 2-point differences where they do not apply
+        from hmfit_core.potentiometry_sensitivities import potentiometry_jacobian_fn
+
+        experiment, fit_options = _potentiometry_objects(context, observed_override=np.asarray(data_star, dtype=float))
+        pot_jac = potentiometry_jacobian_fn(residual_full, experiment, _system_from_context(context), fit_options,
+                                            (lower, upper), jac_stats)
+        extra["jac"] = lambda free_theta: np.asarray(pot_jac(full_theta(free_theta)))[:, free_idx]
     if trf_opts["max_nfev"] is not None:
         extra["max_nfev"] = int(trf_opts["max_nfev"])
     opt = least_squares(
@@ -1409,7 +1418,9 @@ def _refit_from_context(
     info = {"message": str(opt.message), "nfev": int(opt.nfev), "optimizer_success": bool(opt.success),
             "optimizer_requested": "trf", "optimizer_used": "trf",
             "objective": float(np.sum(np.asarray(opt.fun, dtype=float) ** 2)),
-            "jacobian_source": "analytic" if model is not None else "finite-difference",
+            "jacobian_source": ("analytic" if model is not None else
+                                "implicit-analytic" if jac_stats.get("analytic") and not jac_stats.get("finite_difference")
+                                else "finite-difference"),
             "refit_settings": settings}
     finite = bool(np.all(np.isfinite(theta_star)) and np.isfinite(info["objective"]))
     info["acceptance_checks"] = {"optimizer": "passed" if opt.success else "failed",
