@@ -1,0 +1,577 @@
+{
+ "profiles": [
+  {
+   "case": "acid_base",
+   "wall_seconds": 0.5041755799902603,
+   "profiled_seconds": 0.5029344650000003,
+   "own_time_share_by_block": {
+    "speciation (nr_conc / NewtonRaphson)": 0.0,
+    "linear least squares (lstsq / qr / svd)": 0.006565080005006215,
+    "plotting (matplotlib)": 0.5881985558496172,
+    "ODE integration (scipy.integrate)": 0.0,
+    "spreadsheet I/O (pandas/openpyxl)": 0.0
+   },
+   "top_cumulative": [
+    {
+     "function": "validation/profile_modules.py:79(<lambda>)",
+     "calls": 1,
+     "cum_s": 0.503335462,
+     "own_s": 4.248000000000001e-06
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:1113(run_acid_base)",
+     "calls": 1,
+     "cum_s": 0.503331214,
+     "own_s": 0.000175193
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:958(_run_spectroscopy)",
+     "calls": 1,
+     "cum_s": 0.5031451800000001,
+     "own_s": 0.000281664
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:227(_plot_series)",
+     "calls": 2,
+     "cum_s": 0.31787876800000003,
+     "own_s": 0.00031750500000000004
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:220(_figure_to_base64)",
+     "calls": 3,
+     "cum_s": 0.24714007400000002,
+     "own_s": 1.6059e-05
+    },
+    {
+     "function": "matplotlib/figure.py:3334(savefig)",
+     "calls": 3,
+     "cum_s": 0.24689428700000002,
+     "own_s": 2.7424e-05
+    },
+    {
+     "function": "matplotlib/backend_bases.py:2051(print_figure)",
+     "calls": 3,
+     "cum_s": 0.24685883900000002,
+     "own_s": 6.7432e-05
+    },
+    {
+     "function": "matplotlib/artist.py:92(draw_wrapper)",
+     "calls": 6,
+     "cum_s": 0.17819584400000002,
+     "own_s": 6.382e-06
+    },
+    {
+     "function": "matplotlib/artist.py:53(draw_wrapper)",
+     "calls": 1330,
+     "cum_s": 0.17818946200000002,
+     "own_s": 0.001419286
+    },
+    {
+     "function": "matplotlib/figure.py:3237(draw)",
+     "calls": 6,
+     "cum_s": 0.178174454,
+     "own_s": 4.9772000000000004e-05
+    },
+    {
+     "function": "matplotlib/image.py:116(_draw_list_compositing_images)",
+     "calls": 12,
+     "cum_s": 0.17695575400000002,
+     "own_s": 0.000212141
+    },
+    {
+     "function": "matplotlib/axes/_base.py:3161(draw)",
+     "calls": 6,
+     "cum_s": 0.17692527800000002,
+     "own_s": 5.1337e-05
+    },
+    {
+     "function": "matplotlib/axes/_base.py:4508(get_tightbbox)",
+     "calls": 6,
+     "cum_s": 0.132293658,
+     "own_s": 0.00014354800000000002
+    },
+    {
+     "function": "matplotlib/backend_bases.py:2042(<lambda>)",
+     "calls": 9,
+     "cum_s": 0.124077529,
+     "own_s": 1.203e-05
+    },
+    {
+     "function": "matplotlib/backends/backend_agg.py:434(print_png)",
+     "calls": 9,
+     "cum_s": 0.124064828,
+     "own_s": 4.270000000000001e-06
+    },
+    {
+     "function": "matplotlib/backends/backend_agg.py:424(_print_pil)",
+     "calls": 9,
+     "cum_s": 0.124060558,
+     "own_s": 2.5037e-05
+    },
+    {
+     "function": "matplotlib/axis.py:1337(get_tightbbox)",
+     "calls": 24,
+     "cum_s": 0.11633183300000001,
+     "own_s": 0.00031808700000000005
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:260(_plot_overlay)",
+     "calls": 1,
+     "cum_s": 0.109698745,
+     "own_s": 3.9736e-05
+    },
+    {
+     "function": "matplotlib/artist.py:1395(_get_tightbbox_for_layout_only)",
+     "calls": 15,
+     "cum_s": 0.104340214,
+     "own_s": 4.3693e-05
+    },
+    {
+     "function": "matplotlib/backends/backend_agg.py:375(draw)",
+     "calls": 9,
+     "cum_s": 0.104114732,
+     "own_s": 3.9502e-05
+    },
+    {
+     "function": "matplotlib/axis.py:1276(_update_ticks)",
+     "calls": 132,
+     "cum_s": 0.09278259500000001,
+     "own_s": 0.002728294
+    },
+    {
+     "function": "matplotlib/figure.py:3608(tight_layout)",
+     "calls": 3,
+     "cum_s": 0.08876286500000001,
+     "own_s": 1.2595e-05
+    },
+    {
+     "function": "matplotlib/layout_engine.py:168(execute)",
+     "calls": 3,
+     "cum_s": 0.088700125,
+     "own_s": 2.4779e-05
+    },
+    {
+     "function": "matplotlib/_tight_layout.py:194(get_tight_layout_figure)",
+     "calls": 3,
+     "cum_s": 0.087243945,
+     "own_s": 3.3198e-05
+    },
+    {
+     "function": "matplotlib/_tight_layout.py:20(_auto_adjust_subplotpars)",
+     "calls": 3,
+     "cum_s": 0.086972058,
+     "own_s": 7.636700000000001e-05
+    }
+   ],
+   "top_own": [
+    {
+     "function": "hmfit_core/run_acid_base.py:325(_to_serializable)",
+     "calls": 25311,
+     "own_s": 0.03040423,
+     "share": 0.06045366169129011
+    },
+    {
+     "function": "~:0(<method 'encode' of 'ImagingEncoder' objects>)",
+     "calls": 6,
+     "own_s": 0.019249773,
+     "share": 0.038274913213593324
+    },
+    {
+     "function": "~:0(<built-in method matplotlib.ft2font.set_text>)",
+     "calls": 264,
+     "own_s": 0.018160422000000002,
+     "share": 0.03610892325702911
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:336(<genexpr>)",
+     "calls": 273051,
+     "own_s": 0.017675713000000003,
+     "share": 0.03514516150727509
+    },
+    {
+     "function": "~:0(<method 'reduce' of 'numpy.ufunc' objects>)",
+     "calls": 12665,
+     "own_s": 0.012719820000000001,
+     "share": 0.025291207672554303
+    },
+    {
+     "function": "~:0(<built-in method matplotlib.backends._backend_agg.draw_markers>)",
+     "calls": 354,
+     "own_s": 0.011653867,
+     "share": 0.023171740675994423
+    },
+    {
+     "function": "~:0(<built-in method builtins.isinstance>)",
+     "calls": 170580,
+     "own_s": 0.010258984,
+     "share": 0.020398252086382657
+    },
+    {
+     "function": "matplotlib/text.py:358(_get_layout)",
+     "calls": 782,
+     "own_s": 0.009918183,
+     "share": 0.019720627020460797
+    },
+    {
+     "function": "matplotlib/transforms.py:2432(get_affine)",
+     "calls": 4626,
+     "own_s": 0.0076894730000000005,
+     "share": 0.015289214669350602
+    },
+    {
+     "function": "matplotlib/lines.py:758(draw)",
+     "calls": 926,
+     "own_s": 0.0073694170000000005,
+     "share": 0.014652837522280356
+    },
+    {
+     "function": "~:0(<built-in method numpy.asarray>)",
+     "calls": 9411,
+     "own_s": 0.005884102,
+     "share": 0.011699540217431702
+    },
+    {
+     "function": "matplotlib/font_manager.py:700(__hash__)",
+     "calls": 5418,
+     "own_s": 0.005503317000000001,
+     "share": 0.010942413739730478
+    },
+    {
+     "function": "~:0(<method 'copy' of 'numpy.ndarray' objects>)",
+     "calls": 17106,
+     "own_s": 0.004713649,
+     "share": 0.009372292670378033
+    },
+    {
+     "function": "~:0(<built-in method builtins.getattr>)",
+     "calls": 31768,
+     "own_s": 0.004451493,
+     "share": 0.008851039866595736
+    },
+    {
+     "function": "matplotlib/lines.py:301(__init__)",
+     "calls": 517,
+     "own_s": 0.004286535,
+     "share": 0.008523048823070811
+    },
+    {
+     "function": "matplotlib/artist.py:315(stale)",
+     "calls": 31483,
+     "own_s": 0.004219797,
+     "share": 0.008390351613703781
+    },
+    {
+     "function": "matplotlib/__init__.py:781(__getitem__)",
+     "calls": 21776,
+     "own_s": 0.0041925600000000006,
+     "share": 0.008336195452423405
+    },
+    {
+     "function": "matplotlib/transforms.py:1887(__init__)",
+     "calls": 7835,
+     "own_s": 0.004013513000000001,
+     "share": 0.007980190818698413
+    },
+    {
+     "function": ".14/copy.py:62(copy)",
+     "calls": 7387,
+     "own_s": 0.003977352,
+     "share": 0.007908290794905053
+    },
+    {
+     "function": "matplotlib/transforms.py:1770(__init__)",
+     "calls": 11184,
+     "own_s": 0.003849588,
+     "share": 0.007654253720710904
+    }
+   ]
+  },
+  {
+   "case": "potentiometry",
+   "wall_seconds": 0.42393867499777116,
+   "profiled_seconds": 0.4235688950000008,
+   "own_time_share_by_block": {
+    "speciation (nr_conc / NewtonRaphson)": 0.0,
+    "linear least squares (lstsq / qr / svd)": 0.0008194912423869071,
+    "plotting (matplotlib)": 0.5744532303298606,
+    "ODE integration (scipy.integrate)": 0.0,
+    "spreadsheet I/O (pandas/openpyxl)": 0.0009342966508435406
+   },
+   "top_cumulative": [
+    {
+     "function": "validation/profile_modules.py:60(<lambda>)",
+     "calls": 1,
+     "cum_s": 0.42391003000000005,
+     "own_s": 6.012300000000001e-05
+    },
+    {
+     "function": "tests/phase1_cases.py:130(potentiometry_case)",
+     "calls": 1,
+     "cum_s": 0.423849907,
+     "own_s": 8.2328e-05
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:1113(run_acid_base)",
+     "calls": 1,
+     "cum_s": 0.41368523300000004,
+     "own_s": 4.1031e-05
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:580(_run_potentiometry)",
+     "calls": 1,
+     "cum_s": 0.413635107,
+     "own_s": 0.000156138
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:227(_plot_series)",
+     "calls": 3,
+     "cum_s": 0.275268186,
+     "own_s": 4.245e-05
+    },
+    {
+     "function": "hmfit_core/run_acid_base.py:220(_figure_to_base64)",
+     "calls": 4,
+     "cum_s": 0.226666155,
+     "own_s": 2.0597000000000003e-05
+    },
+    {
+     "function": "matplotlib/figure.py:3334(savefig)",
+     "calls": 4,
+     "cum_s": 0.22655133700000002,
+     "own_s": 3.4543000000000005e-05
+    },
+    {
+     "function": "matplotlib/backend_bases.py:2051(print_figure)",
+     "calls": 4,
+     "cum_s": 0.22650576300000003,
+     "own_s": 8.925e-05
+    },
+    {
+     "function": "matplotlib/artist.py:92(draw_wrapper)",
+     "calls": 8,
+     "cum_s": 0.159711549,
+     "own_s": 8.556e-06
+    },
+    {
+     "function": "matplotlib/artist.py:53(draw_wrapper)",
+     "calls": 902,
+     "cum_s": 0.15970299300000002,
+     "own_s": 0.001032727
+    },
+    {
+     "function": "matplotlib/figure.py:3237(draw)",
+     "calls": 8,
+     "cum_s": 0.15968473,
+     "own_s": 6.3268e-05
+    },
+    {
+     "function": "matplotlib/image.py:116(_draw_list_compositing_images)",
+     "calls": 16,
+     "cum_s": 0.15816227400000002,
+     "own_s": 6.500600000000001e-05
+    },
+    {
+     "function": "matplotlib/axes/_base.py:3161(draw)",
+     "calls": 8,
+     "cum_s": 0.158125712,
+     "own_s": 6.570500000000001e-05
+    },
+    {
+     "function": "matplotlib/axes/_base.py:4508(get_tightbbox)",
+     "calls": 8,
+     "cum_s": 0.15365388600000002,
+     "own_s": 0.00018450200000000002
+    },
+    {
+     "function": "matplotlib/axis.py:1337(get_tightbbox)",
+     "calls": 32,
+     "cum_s": 0.151448946,
+     "own_s": 0.00043188300000000004
+    },
+    {
+     "function": "matplotlib/artist.py:1395(_get_tightbbox_for_layout_only)",
+     "calls": 20,
+     "cum_s": 0.129603613,
+     "own_s": 5.7889e-05
+    },
+    {
+     "function": "matplotlib/axis.py:1276(_update_ticks)",
+     "calls": 176,
+     "cum_s": 0.125091525,
+     "own_s": 0.0035533210000000003
+    },
+    {
+     "function": "matplotlib/figure.py:3608(tight_layout)",
+     "calls": 4,
+     "cum_s": 0.108774908,
+     "own_s": 1.4539000000000001e-05
+    },
+    {
+     "function": "matplotlib/layout_engine.py:168(execute)",
+     "calls": 4,
+     "cum_s": 0.10870137,
+     "own_s": 2.9561e-05
+    },
+    {
+     "function": "matplotlib/_tight_layout.py:194(get_tight_layout_figure)",
+     "calls": 4,
+     "cum_s": 0.10721321800000001,
+     "own_s": 4.2135e-05
+    },
+    {
+     "function": "matplotlib/_tight_layout.py:20(_auto_adjust_subplotpars)",
+     "calls": 4,
+     "cum_s": 0.10685666,
+     "own_s": 9.637500000000001e-05
+    },
+    {
+     "function": "matplotlib/backend_bases.py:2042(<lambda>)",
+     "calls": 12,
+     "cum_s": 0.104823041,
+     "own_s": 1.6141e-05
+    },
+    {
+     "function": "matplotlib/backends/backend_agg.py:434(print_png)",
+     "calls": 12,
+     "cum_s": 0.10480609,
+     "own_s": 6.632e-06
+    },
+    {
+     "function": "matplotlib/backends/backend_agg.py:424(_print_pil)",
+     "calls": 12,
+     "cum_s": 0.10479945800000001,
+     "own_s": 3.065e-05
+    },
+    {
+     "function": "matplotlib/axis.py:1396(draw)",
+     "calls": 16,
+     "cum_s": 0.093637306,
+     "own_s": 0.00013168
+    }
+   ],
+   "top_own": [
+    {
+     "function": "~:0(<built-in method matplotlib.ft2font.set_text>)",
+     "calls": 334,
+     "own_s": 0.021653383000000002,
+     "share": 0.05112127744885507
+    },
+    {
+     "function": "~:0(<method 'reduce' of 'numpy.ufunc' objects>)",
+     "calls": 16931,
+     "own_s": 0.018335015,
+     "share": 0.04328697224096204
+    },
+    {
+     "function": "hmfit_core/potentiometry.py:304(simulate_pH_titration)",
+     "calls": 23,
+     "own_s": 0.018321267000000002,
+     "share": 0.04325451471123716
+    },
+    {
+     "function": "hmfit_core/potentiometry.py:338(balance)",
+     "calls": 1233,
+     "own_s": 0.016423158,
+     "share": 0.03877328622065124
+    },
+    {
+     "function": "~:0(<method 'encode' of 'ImagingEncoder' objects>)",
+     "calls": 4,
+     "own_s": 0.015857542000000002,
+     "share": 0.03743792848622648
+    },
+    {
+     "function": "matplotlib/text.py:358(_get_layout)",
+     "calls": 944,
+     "own_s": 0.012092669,
+     "share": 0.028549473634035327
+    },
+    {
+     "function": "matplotlib/font_manager.py:700(__hash__)",
+     "calls": 6462,
+     "own_s": 0.00652678,
+     "share": 0.01540901628293548
+    },
+    {
+     "function": "matplotlib/cbook.py:2020(_setattr_cm)",
+     "calls": 4558,
+     "own_s": 0.006330729,
+     "share": 0.014946161237831188
+    },
+    {
+     "function": "matplotlib/ticker.py:2159(_raw_ticks)",
+     "calls": 352,
+     "own_s": 0.0046505290000000005,
+     "share": 0.010979392148235984
+    },
+    {
+     "function": "~:0(<built-in method builtins.getattr>)",
+     "calls": 32888,
+     "own_s": 0.004618263,
+     "share": 0.010903215638627079
+    },
+    {
+     "function": ".14/copy.py:62(copy)",
+     "calls": 8527,
+     "own_s": 0.004547974000000001,
+     "share": 0.010737270969814703
+    },
+    {
+     "function": "numpy/_core/fromnumeric.py:66(_wrapreduction)",
+     "calls": 7688,
+     "own_s": 0.004181504,
+     "share": 0.009872075238197064
+    },
+    {
+     "function": "~:0(<built-in method builtins.isinstance>)",
+     "calls": 43811,
+     "own_s": 0.0037188580000000002,
+     "share": 0.008779818451966341
+    },
+    {
+     "function": "matplotlib/artist.py:315(stale)",
+     "calls": 27874,
+     "own_s": 0.003668445,
+     "share": 0.008660798853041354
+    },
+    {
+     "function": "matplotlib/artist.py:1188(_update_props)",
+     "calls": 1467,
+     "own_s": 0.003589379,
+     "share": 0.008474132643757975
+    },
+    {
+     "function": "matplotlib/axis.py:1276(_update_ticks)",
+     "calls": 176,
+     "own_s": 0.0035533210000000003,
+     "share": 0.008389003635406216
+    },
+    {
+     "function": "matplotlib/__init__.py:781(__getitem__)",
+     "calls": 18469,
+     "own_s": 0.0035442150000000003,
+     "share": 0.008367505361790067
+    },
+    {
+     "function": "matplotlib/transforms.py:750(__init__)",
+     "calls": 3768,
+     "own_s": 0.003537197,
+     "share": 0.008350936628620933
+    },
+    {
+     "function": "matplotlib/transforms.py:2432(get_affine)",
+     "calls": 1506,
+     "own_s": 0.0033793530000000003,
+     "share": 0.007978284146667555
+    },
+    {
+     "function": "~:0(<method 'copy' of 'numpy.ndarray' objects>)",
+     "calls": 11505,
+     "own_s": 0.0032709820000000004,
+     "share": 0.0077224320260816
+    }
+   ]
+  }
+ ],
+ "blas_threads": "1"
+}

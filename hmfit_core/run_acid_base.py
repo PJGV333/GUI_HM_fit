@@ -319,6 +319,9 @@ def _fit_result_tables(result: AcidBaseFitResult) -> tuple[list[dict[str, Any]],
     return pka_table, log_beta_table
 
 
+_PLAIN_SCALARS = frozenset({float, int, str, bool, type(None)})
+
+
 def _to_serializable(value: Any) -> Any:
     if isinstance(value, np.ndarray):
         return value.tolist()
@@ -327,6 +330,11 @@ def _to_serializable(value: Any) -> Any:
     if isinstance(value, dict):
         return {str(key): _to_serializable(val) for key, val in value.items()}
     if isinstance(value, (list, tuple)):
+        # fast path (same output): a list of plain Python scalars is copied without one
+        # recursive call per element (signal matrices, Jacobians: ~10^5 elements)
+        plain = _PLAIN_SCALARS
+        if all(type(item) in plain for item in value):
+            return list(value)
         return [_to_serializable(item) for item in value]
     return value
 
