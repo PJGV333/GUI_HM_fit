@@ -80,3 +80,45 @@ For that prototype, cargo and rustc are present on the development machine; matu
   Rendering them only when requested is a GUI-behaviour change and needs the author's decision.
 * **Kinetics.** Forward sensitivities would replace finite-difference Jacobians, which need p+1
   integrations per Jacobian, by one augmented integration (`docs/NUMERICAL_PERFORMANCE.md` §6).
+
+## 5. Re-assessment after batching, lazy plotting and analytic sensitivities (pre-merge, final)
+
+Re-profile: `validation/profile_modules.py`, output
+`validation/results/pre_merge/profile_modules_after.json`, single-thread BLAS. The baseline is
+`validation/results/numerical_performance/profile_modules.json`.
+
+All three recommendations of §3–§4 were implemented:
+* batched NR: `docs/BATCHED_NEWTON_RAPHSON.md`;
+* figures drawn only when shown: `docs/LAZY_PLOTTING.md`;
+* forward sensitivities for kinetics: `docs/KINETIC_SENSITIVITIES.md`.
+
+| Case (profiled run) | Speciation share | Linear algebra | Plotting* | ODE |
+|---|---|---|---|---|
+| Spectroscopy TRF (0.34 s) | 0.3% | 0.5% | 57% | — |
+| NMR 1:2, 15 points (3.05 s) | ≈ 43% (`_newton_loop` 38% + `solve_point` 5%) | 2.5% | 6% | — |
+| Acid–base (0.51 s) | — | 0.7% | 59% | — |
+| Potentiometry (0.42 s) | — | 0.1% | 59% | — |
+| Kinetics (0.18 s) | — | 3.6% | — | 32% |
+
+\* The profile script calls the core with figure rendering on, as old projects and scripts do.
+The GUI no longer pays this cost (lazy plotting).
+
+**Amdahl.**
+* The only case where a candidate block still exceeds 25% is NMR with fewer than 20 points.
+  It stays on the per-point solver because it is below the batching threshold, which Phase 2
+  validated (`MIN_BATCH_POINTS = 20`; at 10 points with large constants batching was 0.7×).
+* Forcing batching on that 15-point case measured 2.17 s → 1.28 s (1.7×). The ceiling for a
+  native port of the per-point loop is 1/(1 − 0.43) ≈ 1.75×.
+* A Rust/PyO3 kernel would therefore gain at most what vectorized NumPy already gives. It would
+  also add a second speciation implementation that needs its own equivalence campaign, and a
+  build dependency for Windows/Linux wheels.
+* Elsewhere, speciation and linear algebra are below 5%. Kinetics spends 32% in SciPy's own
+  BDF integrator, which a native port of HM Fit code would not touch.
+
+**Decision: the native-acceleration investigation is closed.**
+* No `validation/native_lab/` prototype was built, because the brief's condition (candidate ≥ 25%
+  after cheaper means are exhausted) is not met.
+* Rust is not a dependency, optional or mandatory.
+* Lowering the batching threshold for NMR (or making it depend on the number of constants) is
+  the cheaper follow-up. It is not done here, because it needs its own small equivalence check
+  at 10–20 points with large constants.
