@@ -284,7 +284,8 @@ def optimizer_jacobian_source(optimizer: str) -> str:
 
 
 def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weights, k_start, k_final, bounds,
-                                 fixed_mask, optimizer, optimizer_summary, scientific_status, trf_runs, extra):
+                                 fixed_mask, optimizer, optimizer_summary, scientific_status, trf_runs, extra,
+                                 search_strategy="local"):
     """Result-validation fields with the weights used for the final fit (held fixed)."""
     from hmfit_core.optimization.validation import assess_point, build_optimization_validation
     k_final = np.asarray(k_final, dtype=float).ravel()
@@ -317,9 +318,83 @@ def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weight
     return build_optimization_validation(
         scientific_status=scientific_status, optimizer_success=bool(optimizer_summary.get("success", False)),
         rms_start=rms_start, rms_final=rms_final, theta_start=k_start, theta_final=k_final, bounds=bounds,
-        fixed_mask=fixed, search_strategy="local", requested_optimizer=optimizer, actual_optimizer=optimizer,
+        fixed_mask=fixed, search_strategy=search_strategy, requested_optimizer=optimizer, actual_optimizer=optimizer,
         jacobian_source=jac, fallback_used=False, point_check=point_check,
         uncertainty_status=scientific_status.get("uncertainty_status"), extra=extra)
+
+
+_NMR_STRATEGIES = ("local", "multistart", "global", "profile", "auto")
+DEFAULT_MULTISTART_STARTS = 5
+
+
+def _run_nmr_strategy(strategy, options, *, f_m, run_optimizer, p0_full, free_idx, bounds_full, fixed_mask, c_t,
+                      modelo, model_settings, n_obs, n_linear, seed):
+    """Search strategy around the user's NMR optimizer (hmfit_core.optimization.search), with
+    the weights of the current cycle held fixed. Local runs are the user's optimizer; profile
+    and global scans evaluate the same weighted objective. The user's start is always run."""
+    from hmfit_core.optimization import search as S
+
+    free_idx = np.asarray(free_idx, dtype=int)
+
+    def objective(theta_full):
+        v = float(f_m(np.asarray(theta_full, dtype=float)[free_idx]))
+        return v if v < 1e8 else float("inf")      # f_m returns 1e9 for an invalid point
+
+    def local(x0_full, label):
+        x0_full = np.asarray(x0_full, dtype=float)
+        try:
+            opt = run_optimizer(x0_full[free_idx], seed)
+        except Exception as exc:
+            if _is_fit_cancelled(exc):
+                raise
+            return S.Candidate(x0_full, float("inf"), label, {"success": False, "error": str(exc)})
+        theta = np.asarray(p0_full, dtype=float).copy()
+        theta[free_idx] = np.asarray(opt.x, dtype=float).ravel()
+        rms = float(getattr(opt, "fun", np.inf))
+        info = {"success": bool(getattr(opt, "success", False)), "message": str(getattr(opt, "message", "")),
+                "nit": getattr(opt, "nit", None), "nfev": int(getattr(opt, "nfev", 0) or 0)}
+        return S.Candidate(theta, rms if np.isfinite(rms) and rms < 1e8 else float("inf"), label, info)
+
+    guided = None
+    if strategy in ("multistart", "auto") and options.get("guided_start", True):
+        try:
+            guided = S.guided_parameters(modelo, c_t, model_settings=model_settings, n_params=len(p0_full))
+        except Exception as exc:          # a suggestion only: never blocks the fit
+            log_progress(f"[strategy] guided start not available: {exc}")
+    seed_val = int(options["seed"]) if options.get("seed") is not None else (0 if seed is None else int(seed))
+    problem = S.SearchProblem(objective, local, list(bounds_full), np.asarray(p0_full, dtype=float),
+                              fixed_mask=np.asarray(fixed_mask, dtype=bool), guided=guided, seed=seed_val,
+                              n_obs=n_obs, n_linear=n_linear)
+    if guided is not None:
+        problem.log.append("guided start (suggestion, run in addition to the user's start): "
+                           + str(np.round(problem.guided, 4).tolist()))
+    problem.log.append(f"strategy {strategy}, seed {seed_val}, weights of the first cycle held fixed")
+    if strategy == "multistart":
+        start_kind = str(options.get("start_kind") or "guided").strip().lower()
+        if start_kind not in ("guided", "sobol"):
+            raise ValueError(f"Unknown multi-start start kind {start_kind!r} (guided or sobol).")
+        if start_kind == "guided" and problem.guided is None:
+            raise ValueError("Guided multi-start needs the guided start, which is not available for this "
+                             "model; choose start_kind='sobol' explicitly.")
+        n = int(options.get("n_starts") or DEFAULT_MULTISTART_STARTS)
+        if start_kind == "guided":
+            starts = S.guided_perturbed_starts(problem, n)
+            labels = ["guided"] + [f"guided+{j}" for j in range(1, len(starts))]
+        else:
+            starts = S.sobol_starts(problem, n) if problem.finite_box else S.random_starts(problem, n)
+            labels = [f"start{j}" for j in range(len(starts))]
+        problem.log.append(f"multi-start: user start + {len(starts)} {start_kind} starts")
+        result = S.run_multistart(problem, starts, labels)
+    elif strategy == "global":
+        result = S.run_global(problem)
+    elif strategy == "profile":
+        result = S.run_profile(problem, h=float(options.get("profile_h", 0.5)))
+    elif strategy == "auto":
+        result = S.run_auto(problem)
+    else:
+        raise ValueError(f"unsupported strategy {strategy!r}")
+    result.flags["seed"] = seed_val
+    return result
 
 
 def _run_nmr_single_start(payload: dict[str, Any]) -> dict[str, Any]:
@@ -534,6 +609,8 @@ def process_nmr_data(
     data_frames=None,
     local_optimality_check: bool = True,
     render_graphs: bool = True,
+    optimization_strategy: str = "local",
+    strategy_options: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Main entry point for processing NMR titration data and fitting binding constants.
@@ -589,6 +666,11 @@ def process_nmr_data(
     weights_mode = str(weights_mode).strip().lower()
     if weights_mode not in {"irls", "unit"}:
         raise ValueError("weights_mode must be 'irls' or 'unit'")
+    optimization_strategy = str(optimization_strategy or "local").strip().lower()
+    if optimization_strategy not in _NMR_STRATEGIES:
+        raise ValueError(f"Unknown optimization strategy {optimization_strategy!r}; "
+                         f"use one of {', '.join(_NMR_STRATEGIES)}.")
+    search_result = None
     t_total_start = time.perf_counter()
     stage_times = {
         "parse_s": 0.0,
@@ -897,194 +979,228 @@ def process_nmr_data(
                         )
                     method = optimizer if optimizer != "differential_evolution" else "powell"
                     return optimize.minimize(f_m, start_free, method=method, bounds=bounds_free)
-                # Multi-start optimization: run the optimizer multiple times with different initial guesses
-                best_rms_val = np.inf
-                best_full_params = None
-                ms_runs = max(int(multi_start_runs), 1)
-                seed_list = None
-                if multi_start_seeds is not None:
-                    try:
-                        seeds = [int(s) for s in multi_start_seeds]
-                    except Exception:
-                        seeds = []
-                    if seeds and len(seeds) == ms_runs:
-                        seed_list = seeds
-                start_payloads = []
-                for ms_iter in range(ms_runs):
-                    seed = seed_list[ms_iter] if seed_list else None
-                    if ms_iter == 0:
-                        start_free = k_free0
-                    else:
-                        rng = np.random.default_rng(seed)
-                        start_free = np.empty_like(k_free0, dtype=float)
-                        for ii, (lb, ub) in enumerate(bounds_free):
-                            lb_val = lb if lb is not None and np.isfinite(lb) else None
-                            ub_val = ub if ub is not None and np.isfinite(ub) else None
-                            if lb_val is not None and ub_val is not None:
-                                start_free[ii] = rng.uniform(lb_val, ub_val)
-                            else:
-                                perturb = rng.uniform(-1.0, 1.0)
-                                start_free[ii] = k_free0[ii] + perturb
-                    start_payloads.append((ms_iter, start_free, seed))
-
-                parallel_enabled = bool(multi_start_parallel and ms_runs > 1)
-                if parallel_enabled:
-                    workers = _resolve_ms_workers(ms_runs, multi_start_max_workers)
-                    log_progress(f"[MS] parallel enabled with {workers} workers ({ms_runs} runs).")
-                    common_payload = {
-                        "algorithm": algorithm,
-                        "optimizer": optimizer,
-                        "c_t_array": C_T,
-                        "modelo": modelo,
-                        "nas": nas,
-                        "model_settings": model_settings,
-                        "dq": dq,
-                        "d_cols": D_cols,
-                        "mask": mask,
-                        "stoich_mat": stoich_mat,
-                        "weights_per_signal": weights_per_signal,
-                        "p0_full": p0_full,
-                        "free_idx": free_idx,
-                        "bounds_free": bounds_free,
-                        "cycle_count": cycle_count,
-                    }
-                    try:
-                        with ProcessPoolExecutor(max_workers=workers) as executor:
-                            futures = {}
-                            payload_seeds = {ms_iter: seed for ms_iter, _, seed in start_payloads}
-                            for ms_iter, start_free, seed in start_payloads:
-                                payload = dict(common_payload)
-                                payload["start_free"] = np.asarray(start_free, dtype=float)
-                                payload["seed"] = seed
-                                fut = executor.submit(_run_nmr_single_start, payload)
-                                futures[fut] = ms_iter
-                            pending = set(futures.keys())
-                            while pending:
-                                _raise_if_cancelled()
-                                done, pending = wait(pending, timeout=0.25, return_when=FIRST_COMPLETED)
-                                if not done:
-                                    continue
-                                for fut in done:
-                                    ms_iter = futures[fut]
-                                    try:
-                                        run_result = fut.result()
-                                    except Exception as run_exc:
-                                        run_result = {
-                                            "ok": False,
-                                            "error": str(run_exc),
-                                            "run_rms": np.inf,
-                                            "run_full": None,
-                                            "objective_evaluations": 0,
-                                        }
-                                    _ok = bool(run_result.get("ok", False))
-                                    _rms = float(run_result.get("run_rms", np.inf))
-                                    _record_start(
-                                        ms_iter, payload_seeds.get(ms_iter),
-                                        ("completed" if np.isfinite(_rms) else "invalid_result") if _ok else "exception",
-                                        _ok and bool(run_result.get("success", False)),
-                                        run_result.get("message", "") if _ok else run_result.get("error", ""),
-                                        _rms,
-                                        execution_mode="parallel",
-                                    )
-                                    objective_eval_count_total += int(run_result.get("objective_evaluations", 0) or 0)
-                                    iter_state["errors"] += int(run_result.get("objective_errors", 0) or 0)
-                                    if run_result.get("ok", False):
-                                        fval = float(run_result.get("run_rms", np.inf))
-                                        run_full = run_result.get("run_full")
-                                        current_full = (
-                                            np.asarray(run_full, dtype=float).ravel()
-                                            if run_full is not None
-                                            else None
-                                        )
-                                        if np.isfinite(fval) and current_full is not None and fval < best_rms_val:
-                                            best_rms_val = fval
-                                            best_full_params = current_full
-                                            optimizer_summary = {"success": bool(run_result.get("success", False)),
-                                                                 "message": str(run_result.get("message", "")),
-                                                                 "nit": run_result.get("nit")}
-                                    else:
-                                        log_progress(
-                                            f"[DEBUG] optimization run {ms_iter+1}/{ms_runs} failed: "
-                                            f"{run_result.get('error', '')}"
-                                        )
-                                    if ms_runs > 1:
-                                        best_msg = f"{best_rms_val:.6e}" if np.isfinite(best_rms_val) else "inf"
-                                        log_progress(f"[MS] run {ms_iter+1}/{ms_runs} best={best_msg}")
-                    except Exception as parallel_exc:
-                        if _is_fit_cancelled(parallel_exc):
-                            raise
-                        log_progress(f"[MS] parallel fallback to sequential: {parallel_exc}")
-                        parallel_enabled = False
-                        # Parallel starts already recorded stay in the trace; the
-                        # sequential rerun is distinguished by execution_mode.
-                        multistart_parallel_fallbacks.append({
-                            "cycle": int(cycle_count),
-                            "reason": f"{type(parallel_exc).__name__}: {parallel_exc}",
-                            "parallel_starts_recorded": sum(
-                                1 for r in optimizer_start_records
-                                if r["cycle"] == cycle_count and r["execution_mode"] == "parallel"
-                            ),
-                        })
-
-                if not parallel_enabled:
-                    for ms_iter, start_free, seed in start_payloads:
-                        # Reset iteration state for each run
+                strategy_done = False
+                if optimization_strategy != "local" and cycle_count == 1:
+                    # strategy in the first weight cycle: every candidate is compared with the
+                    # same weights (docs/NMR_OPTIMIZATION_STRATEGIES.md); later IRLS cycles
+                    # refine locally from the previous cycle's constants, as before
+                    def _strategy_local(start_free, seed):
                         iter_state["best"] = np.inf
                         iter_state["cnt"] = 0
-                        run_failed = False
                         try:
-                            opt_res = _run_optimizer(start_free, seed)
-                            try:
-                                fval = float(opt_res.fun)
-                                current_full = pack(opt_res.x)
-                            except Exception:
-                                fval = np.inf
-                                current_full = None
-                            _record_start(
-                                ms_iter, seed,
-                                "completed" if np.isfinite(fval) and current_full is not None else "invalid_result",
-                                getattr(opt_res, "success", False),
-                                getattr(opt_res, "message", ""),
-                                fval,
-                            )
-                            if np.isfinite(fval) and fval < best_rms_val:
-                                best_rms_val = fval
-                                best_full_params = current_full
-                                optimizer_summary = {"success": bool(getattr(opt_res, "success", False)),
-                                                     "message": str(getattr(opt_res, "message", "")),
-                                                     "nit": getattr(opt_res, "nit", None)}
-                        except Exception as run_exc:
-                            if _is_fit_cancelled(run_exc):
+                            return _run_optimizer(start_free, seed)
+                        finally:
+                            nonlocal_counts["evals"] += int(iter_state.get("cnt", 0))
+
+                    nonlocal_counts = {"evals": 0}
+                    search_result = _run_nmr_strategy(
+                        optimization_strategy, dict(strategy_options or {}), f_m=f_m, run_optimizer=_strategy_local,
+                        p0_full=p0_full, free_idx=free_idx, bounds_full=bnds, fixed_mask=fixed_mask,
+                        c_t=np.asarray(C_T, dtype=float), modelo=np.asarray(modelo, dtype=float),
+                        model_settings=model_settings, n_obs=int(np.count_nonzero(mask & np.isfinite(dq))),
+                        n_linear=int(dq.shape[1]) * int(np.asarray(res.concentraciones(p0_full)[0]).shape[1]),
+                        seed=(multi_start_seeds[0] if multi_start_seeds else None))
+                    objective_eval_count_total += int(nonlocal_counts["evals"])
+                    for line in search_result.log:
+                        log_progress("[strategy] " + line)
+                    best_c = search_result.best
+                    k_opt_full = np.asarray(best_c.theta, dtype=float).copy()
+                    info = best_c.info or {}
+                    optimizer_summary = {"success": bool(info.get("success", np.isfinite(best_c.rms))),
+                                         "message": str(info.get("message", best_c.label)),
+                                         "nit": info.get("nit")}
+                    _record_start(str(best_c.label), None, "completed", optimizer_summary["success"],
+                                  optimizer_summary["message"], float(best_c.rms))
+                    strategy_done = True
+                if not strategy_done:
+                    # Multi-start optimization: run the optimizer multiple times with different initial guesses
+                    best_rms_val = np.inf
+                    best_full_params = None
+                    ms_runs = max(int(multi_start_runs), 1)
+                    seed_list = None
+                    if multi_start_seeds is not None:
+                        try:
+                            seeds = [int(s) for s in multi_start_seeds]
+                        except Exception:
+                            seeds = []
+                        if seeds and len(seeds) == ms_runs:
+                            seed_list = seeds
+                    start_payloads = []
+                    for ms_iter in range(ms_runs):
+                        seed = seed_list[ms_iter] if seed_list else None
+                        if ms_iter == 0:
+                            start_free = k_free0
+                        else:
+                            rng = np.random.default_rng(seed)
+                            start_free = np.empty_like(k_free0, dtype=float)
+                            for ii, (lb, ub) in enumerate(bounds_free):
+                                lb_val = lb if lb is not None and np.isfinite(lb) else None
+                                ub_val = ub if ub is not None and np.isfinite(ub) else None
+                                if lb_val is not None and ub_val is not None:
+                                    start_free[ii] = rng.uniform(lb_val, ub_val)
+                                else:
+                                    perturb = rng.uniform(-1.0, 1.0)
+                                    start_free[ii] = k_free0[ii] + perturb
+                        start_payloads.append((ms_iter, start_free, seed))
+
+                    parallel_enabled = bool(multi_start_parallel and ms_runs > 1)
+                    if parallel_enabled:
+                        workers = _resolve_ms_workers(ms_runs, multi_start_max_workers)
+                        log_progress(f"[MS] parallel enabled with {workers} workers ({ms_runs} runs).")
+                        common_payload = {
+                            "algorithm": algorithm,
+                            "optimizer": optimizer,
+                            "c_t_array": C_T,
+                            "modelo": modelo,
+                            "nas": nas,
+                            "model_settings": model_settings,
+                            "dq": dq,
+                            "d_cols": D_cols,
+                            "mask": mask,
+                            "stoich_mat": stoich_mat,
+                            "weights_per_signal": weights_per_signal,
+                            "p0_full": p0_full,
+                            "free_idx": free_idx,
+                            "bounds_free": bounds_free,
+                            "cycle_count": cycle_count,
+                        }
+                        try:
+                            with ProcessPoolExecutor(max_workers=workers) as executor:
+                                futures = {}
+                                payload_seeds = {ms_iter: seed for ms_iter, _, seed in start_payloads}
+                                for ms_iter, start_free, seed in start_payloads:
+                                    payload = dict(common_payload)
+                                    payload["start_free"] = np.asarray(start_free, dtype=float)
+                                    payload["seed"] = seed
+                                    fut = executor.submit(_run_nmr_single_start, payload)
+                                    futures[fut] = ms_iter
+                                pending = set(futures.keys())
+                                while pending:
+                                    _raise_if_cancelled()
+                                    done, pending = wait(pending, timeout=0.25, return_when=FIRST_COMPLETED)
+                                    if not done:
+                                        continue
+                                    for fut in done:
+                                        ms_iter = futures[fut]
+                                        try:
+                                            run_result = fut.result()
+                                        except Exception as run_exc:
+                                            run_result = {
+                                                "ok": False,
+                                                "error": str(run_exc),
+                                                "run_rms": np.inf,
+                                                "run_full": None,
+                                                "objective_evaluations": 0,
+                                            }
+                                        _ok = bool(run_result.get("ok", False))
+                                        _rms = float(run_result.get("run_rms", np.inf))
+                                        _record_start(
+                                            ms_iter, payload_seeds.get(ms_iter),
+                                            ("completed" if np.isfinite(_rms) else "invalid_result") if _ok else "exception",
+                                            _ok and bool(run_result.get("success", False)),
+                                            run_result.get("message", "") if _ok else run_result.get("error", ""),
+                                            _rms,
+                                            execution_mode="parallel",
+                                        )
+                                        objective_eval_count_total += int(run_result.get("objective_evaluations", 0) or 0)
+                                        iter_state["errors"] += int(run_result.get("objective_errors", 0) or 0)
+                                        if run_result.get("ok", False):
+                                            fval = float(run_result.get("run_rms", np.inf))
+                                            run_full = run_result.get("run_full")
+                                            current_full = (
+                                                np.asarray(run_full, dtype=float).ravel()
+                                                if run_full is not None
+                                                else None
+                                            )
+                                            if np.isfinite(fval) and current_full is not None and fval < best_rms_val:
+                                                best_rms_val = fval
+                                                best_full_params = current_full
+                                                optimizer_summary = {"success": bool(run_result.get("success", False)),
+                                                                     "message": str(run_result.get("message", "")),
+                                                                     "nit": run_result.get("nit")}
+                                        else:
+                                            log_progress(
+                                                f"[DEBUG] optimization run {ms_iter+1}/{ms_runs} failed: "
+                                                f"{run_result.get('error', '')}"
+                                            )
+                                        if ms_runs > 1:
+                                            best_msg = f"{best_rms_val:.6e}" if np.isfinite(best_rms_val) else "inf"
+                                            log_progress(f"[MS] run {ms_iter+1}/{ms_runs} best={best_msg}")
+                        except Exception as parallel_exc:
+                            if _is_fit_cancelled(parallel_exc):
                                 raise
-                            _record_start(ms_iter, seed, "exception", False, f"{type(run_exc).__name__}: {run_exc}")
-                            run_failed = True
-                            log_progress(f"[DEBUG] optimization run {ms_iter+1}/{ms_runs} failed: {run_exc}")
+                            log_progress(f"[MS] parallel fallback to sequential: {parallel_exc}")
+                            parallel_enabled = False
+                            # Parallel starts already recorded stay in the trace; the
+                            # sequential rerun is distinguished by execution_mode.
+                            multistart_parallel_fallbacks.append({
+                                "cycle": int(cycle_count),
+                                "reason": f"{type(parallel_exc).__name__}: {parallel_exc}",
+                                "parallel_starts_recorded": sum(
+                                    1 for r in optimizer_start_records
+                                    if r["cycle"] == cycle_count and r["execution_mode"] == "parallel"
+                                ),
+                            })
+
+                    if not parallel_enabled:
+                        for ms_iter, start_free, seed in start_payloads:
+                            # Reset iteration state for each run
+                            iter_state["best"] = np.inf
+                            iter_state["cnt"] = 0
+                            run_failed = False
+                            try:
+                                opt_res = _run_optimizer(start_free, seed)
+                                try:
+                                    fval = float(opt_res.fun)
+                                    current_full = pack(opt_res.x)
+                                except Exception:
+                                    fval = np.inf
+                                    current_full = None
+                                _record_start(
+                                    ms_iter, seed,
+                                    "completed" if np.isfinite(fval) and current_full is not None else "invalid_result",
+                                    getattr(opt_res, "success", False),
+                                    getattr(opt_res, "message", ""),
+                                    fval,
+                                )
+                                if np.isfinite(fval) and fval < best_rms_val:
+                                    best_rms_val = fval
+                                    best_full_params = current_full
+                                    optimizer_summary = {"success": bool(getattr(opt_res, "success", False)),
+                                                         "message": str(getattr(opt_res, "message", "")),
+                                                         "nit": getattr(opt_res, "nit", None)}
+                            except Exception as run_exc:
+                                if _is_fit_cancelled(run_exc):
+                                    raise
+                                _record_start(ms_iter, seed, "exception", False, f"{type(run_exc).__name__}: {run_exc}")
+                                run_failed = True
+                                log_progress(f"[DEBUG] optimization run {ms_iter+1}/{ms_runs} failed: {run_exc}")
+                            objective_eval_count_total += int(iter_state.get("cnt", 0))
+                            if ms_runs > 1:
+                                best_msg = f"{best_rms_val:.6e}" if np.isfinite(best_rms_val) else "inf"
+                                log_progress(f"[MS] run {ms_iter+1}/{ms_runs} best={best_msg}")
+                            if run_failed:
+                                continue
+                    if best_full_params is not None:
+                        k_opt_full = best_full_params
+                    else:
+                        iter_state["best"] = np.inf
+                        iter_state["cnt"] = 0
+                        _fb_seed = seed_list[0] if seed_list else None
+                        try:
+                            opt_res = _run_optimizer(k_free0, _fb_seed)
+                        except Exception as fb_exc:
+                            if not _is_fit_cancelled(fb_exc):
+                                _record_start("fallback", _fb_seed, "exception", False,
+                                              f"{type(fb_exc).__name__}: {fb_exc}")
+                            raise
+                        _record_start("fallback", _fb_seed, "completed", getattr(opt_res, "success", False),
+                                      getattr(opt_res, "message", ""), getattr(opt_res, "fun", None))
                         objective_eval_count_total += int(iter_state.get("cnt", 0))
-                        if ms_runs > 1:
-                            best_msg = f"{best_rms_val:.6e}" if np.isfinite(best_rms_val) else "inf"
-                            log_progress(f"[MS] run {ms_iter+1}/{ms_runs} best={best_msg}")
-                        if run_failed:
-                            continue
-                if best_full_params is not None:
-                    k_opt_full = best_full_params
-                else:
-                    iter_state["best"] = np.inf
-                    iter_state["cnt"] = 0
-                    _fb_seed = seed_list[0] if seed_list else None
-                    try:
-                        opt_res = _run_optimizer(k_free0, _fb_seed)
-                    except Exception as fb_exc:
-                        if not _is_fit_cancelled(fb_exc):
-                            _record_start("fallback", _fb_seed, "exception", False,
-                                          f"{type(fb_exc).__name__}: {fb_exc}")
-                        raise
-                    _record_start("fallback", _fb_seed, "completed", getattr(opt_res, "success", False),
-                                  getattr(opt_res, "message", ""), getattr(opt_res, "fun", None))
-                    objective_eval_count_total += int(iter_state.get("cnt", 0))
-                    k_opt_full = pack(opt_res.x)
-                    optimizer_summary = {"success": bool(getattr(opt_res, "success", False)),
-                                         "message": str(getattr(opt_res, "message", "")),
-                                         "nit": getattr(opt_res, "nit", None)}
+                        k_opt_full = pack(opt_res.x)
+                        optimizer_summary = {"success": bool(getattr(opt_res, "success", False)),
+                                             "message": str(getattr(opt_res, "message", "")),
+                                             "nit": getattr(opt_res, "nit", None)}
                 p0_full = k_opt_full
         except Exception as e:
             if _is_fit_cancelled(e):
@@ -1271,7 +1387,14 @@ def process_nmr_data(
             fixed_mask=fixed_mask, optimizer=optimizer, optimizer_summary=optimizer_summary,
             scientific_status=scientific_status, trf_runs=trf_runs,
             extra={"irls_cycles": int(cycle_count), "irls_stop_reason": irls_stop_reason,
-                   "nelder_mead_polish_status": local_optimality.get("status")},
+                   "nelder_mead_polish_status": local_optimality.get("status"),
+                   **({} if search_result is None else {
+                       "strategy_cycle": 1, "alternative_minima": search_result.alternatives,
+                       "strategy_local_runs": int(search_result.local_runs),
+                       "strategy_objective_evaluations": int(search_result.objective_evaluations),
+                       "strategy_seed": search_result.flags.get("seed"),
+                       "profile": search_result.profile})},
+            search_strategy=optimization_strategy,
         )
         if scientific_status["scientific_status"] == "invalid":
             free_mask = ~np.asarray(fixed_mask, dtype=bool)  # fixed constants keep SE 0

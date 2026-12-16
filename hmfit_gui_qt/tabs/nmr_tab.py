@@ -39,6 +39,7 @@ from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
+from hmfit_gui_qt.tabs.suggest_mixin import SuggestInitialValuesMixin
 
 
 def _list_excel_sheets(file_path: str) -> list[str]:
@@ -55,7 +56,7 @@ def _list_excel_columns(file_path: str, sheet_name: str) -> list[str]:
     return [str(c) for c in df.columns]
 
 
-class NMRTab(QWidget):
+class NMRTab(SuggestInitialValuesMixin, QWidget):
     pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -183,8 +184,13 @@ class NMRTab(QWidget):
 
         # Model-definition area inside Model tab: matrix or equations.
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
-        # the NMR processor has no strategy layer yet: local refinement only
-        self.model_opt_plots.set_strategy_available(False)
+        # optimization strategies and the guided suggestion, as in Spectroscopy
+        # (docs/NMR_OPTIMIZATION_STRATEGIES.md)
+        self.model_opt_plots.set_strategy_available(True)
+        self.model_opt_plots.set_suggest_available(True)
+        self.model_opt_plots.suggest_requested.connect(self._on_suggest_initial_values)
+        self._suggest_worker: FitWorker | None = None
+        self._apply_new_project_defaults()
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
@@ -772,6 +778,8 @@ class NMRTab(QWidget):
             "algorithm": state.algorithm,
             "model_settings": state.model_settings,
             "optimizer": state.optimizer,
+            "optimization_strategy": state.optimization_strategy,
+            "strategy_options": dict(state.strategy_options or {}),
             "weights_mode": str(self.combo_weights.currentData()),
             "weights_schema_version": WEIGHTS_SCHEMA_VERSION,
             "initial_k": state.initial_k,
@@ -1089,6 +1097,9 @@ class NMRTab(QWidget):
             fixed_mask=fixed_mask,
             receptor_label=str(config.get("receptor_label") or ""),
             guest_label=str(config.get("guest_label") or ""),
+            # saved projects without the key used local refinement (no strategy layer then)
+            optimization_strategy=str(config.get("optimization_strategy") or "local"),
+            strategy_options=dict(config.get("strategy_options") or {}),
         )
         self.model_opt_plots.apply_state(state)
         self.combo_weights.setCurrentIndex(self.combo_weights.findData(weights_mode))
@@ -1127,6 +1138,14 @@ class NMRTab(QWidget):
         """Data, model or results that Reset Calculation would discard."""
         return bool(bool(self._file_path) or self._last_result is not None)
 
+    #: new NMR projects: TRF with the analytic Jacobian and local refinement; saved projects
+    #: keep their optimizer (Powell when the key is absent)
+    NEW_PROJECT_OPTIMIZER = "trf"
+
+    def _apply_new_project_defaults(self) -> None:
+        self.model_opt_plots.set_optimization(optimizer=self.NEW_PROJECT_OPTIMIZER)
+        self.model_opt_plots.set_strategy("local", {"n_starts": 5})
+
     def reset_tab(self) -> None:
         if self._worker is not None:
             QMessageBox.warning(self, "Busy", "Cancel the running fit before resetting.")
@@ -1143,6 +1162,7 @@ class NMRTab(QWidget):
         if self.equation_editor is not None:
             self.equation_editor.set_text("")
         self.model_opt_plots.reset()
+        self._apply_new_project_defaults()
         self.combo_weights.setCurrentIndex(self.combo_weights.findData("unit"))
 
         self.canvas_main.clear()
@@ -1197,6 +1217,7 @@ class NMRTab(QWidget):
             "refit_from_data": self._refit_from_data,
             # the same refit as a picklable object (worker processes)
             "refit_core": "nmr",
+            "robust_bootstrap": True,
         }
         self._last_fit_context = dict(context)
         self.model_opt_plots.set_errors_context(context, auto_compute=True)

@@ -1151,10 +1151,6 @@ class ModelOptPlotsWidget(QWidget):
                     refit_fn = ctx.get("refit_from_data")
                 if not callable(refit_fn):
                     raise ValueError("Missing refit function for full refit.")
-                if strategy != "standard":
-                    raise ValueError("Robust bootstrap is available for Spectroscopy and acid-base fits only; "
-                                     "NMR full refit uses the Standard strategy.")
-
                 boot_summary = bootstrap_full_refit(
                     k_hat,
                     make_data_star_fn,
@@ -1167,6 +1163,9 @@ class ModelOptPlotsWidget(QWidget):
                     fail_policy=fail_policy,
                     progress_cb=progress_cb,
                     cancel_cb=cancel_cb,
+                    strategy=strategy,
+                    # same robust starts as Spectroscopy: bounds, fixed constants, guided start
+                    strategy_options=_spectro_robust_options(ctx, k_hat, fixed_mask) if strategy == "robust" else None,
                     execution=execution,
                     confirm_cb=confirm_cb,
                 )

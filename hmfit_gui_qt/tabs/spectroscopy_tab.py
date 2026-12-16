@@ -39,6 +39,7 @@ from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlo
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.widgets.channel_spec import DEFAULT_CHANNEL_TOL, parse_channel_spec, parse_channels_spec
 from hmfit_gui_qt.workers.fit_worker import FitWorker
+from hmfit_gui_qt.tabs.suggest_mixin import SuggestInitialValuesMixin
 
 
 def _list_excel_sheets(file_path: str) -> list[str]:
@@ -88,7 +89,7 @@ def _axis_range_text(axis_values: list[float]) -> str:
     return f"{_format_axis_val(min(axis_values))}–{_format_axis_val(max(axis_values))}"
 
 
-class SpectroscopyTab(QWidget):
+class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
     _MIN_CHANNELS_FOR_EFA = 10
     pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
 
@@ -1238,6 +1239,9 @@ class SpectroscopyTab(QWidget):
         self._set_running(True)
         self._worker.start()
 
+    def _suggest_function(self):
+        return suggest_spectroscopy_initial_values      # module global (patched in tests)
+
     # ---- new projects, saved projects -------------------------------------------------
     NEW_PROJECT_OPTIMIZER = "trf"
     #: unconstrained OLS / WLS absorptivities; penalties are an explicit choice
@@ -1267,74 +1271,6 @@ class SpectroscopyTab(QWidget):
                 n_free = sum(1 for i, _ in enumerate(config.get("initial_k") or []) if not (i < len(fixed) and fixed[i]))
                 opts["n_starts"] = max(2, 2 * n_free + 2)
         return opts
-
-    # ---- Suggest initial values ---------------------------------------------------------
-    def _on_suggest_initial_values(self) -> None:
-        if self._suggest_worker is not None:
-            return
-        try:
-            cfg = self._collect_config()
-        except Exception as exc:
-            QMessageBox.warning(self, "Suggest initial values", str(exc))
-            return
-        if not cfg.get("file_path"):
-            QMessageBox.warning(self, "Suggest initial values", "Load the data first.")
-            return
-        self.model_opt_plots.set_suggest_busy(True)
-        worker = FitWorker(suggest_spectroscopy_initial_values, config=cfg, parent=self)
-        self._suggest_worker = worker
-        worker.result.connect(self._on_suggestion_result, Qt.ConnectionType.QueuedConnection)
-        worker.error.connect(self._on_suggestion_error, Qt.ConnectionType.QueuedConnection)
-        worker.finished.connect(self._on_suggestion_finished, Qt.ConnectionType.QueuedConnection)
-        worker.start()
-
-    def _on_suggestion_error(self, message: str) -> None:
-        QMessageBox.warning(self, "Suggest initial values", f"No suggestion: {message}")
-
-    def _on_suggestion_finished(self) -> None:
-        worker, self._suggest_worker = self._suggest_worker, None
-        self.model_opt_plots.set_suggest_busy(False)
-        if worker is not None:
-            worker.deleteLater()
-
-    def _suggestion_rows(self, result: dict[str, Any]) -> list[str]:
-        names = [self.model_opt_plots.params_table.item(r, 0).text()
-                 if self.model_opt_plots.params_table.item(r, 0) is not None else f"K{r + 1}"
-                 for r in range(self.model_opt_plots.params_table.rowCount())]
-        current, _, _ = self.model_opt_plots.get_optimization()
-        rows = []
-        for i, v in enumerate(result.get("values") or []):
-            name = names[i] if i < len(names) else f"K{i + 1}"
-            cur = current[i] if i < len(current) else float("nan")
-            note = (" (fixed: kept)" if i in result.get("kept_fixed", [])
-                    else " (clipped to a bound)" if i in result.get("clipped_to_bounds", []) else "")
-            rows.append(f"{name}: {cur:.4g} -> {float(v):.4g}{note}")
-        return rows
-
-    def _confirm_suggestion(self, result: dict[str, Any]) -> bool:
-        box = QMessageBox(self)
-        box.setWindowTitle("Suggest initial values")
-        box.setIcon(QMessageBox.Icon.Question)
-        box.setText("Suggested initial values (no fit has been run):\n\n" + "\n".join(self._suggestion_rows(result))
-                    + "\n\nApply them to the parameter table? You can edit them afterwards.")
-        box.setDetailedText(str(result.get("procedure", "")))
-        apply_btn = box.addButton("Apply", QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(QMessageBox.StandardButton.Cancel)
-        box.exec()
-        return box.clickedButton() is apply_btn
-
-    def _on_suggestion_result(self, result: object) -> None:
-        if not isinstance(result, dict):
-            return
-        rows = self._suggestion_rows(result)
-        self.log.info("Suggested initial values (guided start; seed: none, deterministic): " + "; ".join(rows))
-        self.log.info("Procedure: " + str(result.get("procedure", "")))
-        if not self._confirm_suggestion(result):
-            self.log.info("Suggestion not applied.")
-            return
-        current, bounds, fixed = self.model_opt_plots.get_optimization()
-        self.model_opt_plots.set_optimization(initial_k=list(result["values"]), bounds=bounds, fixed_mask=fixed)
-        self.log.info("Suggestion applied to the parameter table (the fit has not been started).")
 
     def _on_cancel_clicked(self) -> None:
         if self._worker is None:
