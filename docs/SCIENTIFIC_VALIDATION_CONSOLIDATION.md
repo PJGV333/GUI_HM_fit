@@ -232,9 +232,9 @@ and `start_kind`.
 ### 6.1 Code audit (9683b54)
 
 * The sequential and parallel paths call the same refit functions
-  (`SpectroscopyTab._refit_from_data`, `NMRTab._refit_from_data`). Spectroscopy runs its
-  replicates in the `bootstrap_full_refit` loop; the process pool is used only for the
-  multi-start of the main fit.
+  (`SpectroscopyTab._refit_from_data`, `NMRTab._refit_from_data`). Replicates run in the
+  `bootstrap_full_refit` loop. The process pools of both processors serve only the legacy
+  multi-start (`multi_start_parallel`) of the main fit.
 * **The silent Nelder–Mead substitution is removed** (approved): a replicate the
   requested optimizer cannot refit is discarded and counted.
 * Each run now records, in the report, the result (`bootstrap_accounting`) and the XLSX:
