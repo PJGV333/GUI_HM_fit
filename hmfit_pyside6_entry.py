@@ -8,4 +8,8 @@ import hmfit_gui_qt.main  # noqa: F401
 
 
 if __name__ == "__main__":
+    # worker processes (bootstrap, multi-start) in frozen builds (PyInstaller); no-op otherwise
+    import multiprocessing
+
+    multiprocessing.freeze_support()
     raise SystemExit(gui_main())

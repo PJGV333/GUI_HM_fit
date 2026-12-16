@@ -34,4 +34,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # worker processes (bootstrap, multi-start) in frozen builds (PyInstaller); no-op otherwise
+    import multiprocessing
+
+    multiprocessing.freeze_support()
     raise SystemExit(main())
