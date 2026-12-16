@@ -142,3 +142,50 @@ def test_nmr_fit_analytic_equals_finite_difference():
     a = fit_nmr_acid_base(ds, system, initial_pka=x0)
     f = fit_nmr_acid_base(ds, system, initial_pka=x0, fit_options={"analytic_jacobian": False})
     assert np.max(np.abs(np.asarray(a.fitted_pka) - f.fitted_pka)) < 1e-6
+
+
+# ------------------------------------------------------------------ exact QR row reduction
+def test_qr_reduction_preserves_objective_and_normal_equations():
+    ds, _ = _spectro(n_wl=90)
+    system = make_simple_acid_base_system(pka=PKA, base_charge=-3)
+    sigma = 1e-3 * (1 + np.random.default_rng(5).random(ds.signal.shape[0]))   # per sample
+    opts = {"sigma": sigma, "baseline": True}
+    full = AcidBaseLinearModel(ds, system, opts, kind="spectroscopy")
+    red = AcidBaseLinearModel(ds, system, opts, kind="spectroscopy", row_reduction="auto")
+    assert red.row_reduction["active"] and red.row_reduction["rows_reduced"] == 31 * 31
+    x = np.asarray(PKA) + np.array([0.3, -0.2, 0.25])
+    r, rr = full.residual(x), red.residual(x)
+    assert rr.size == 31 * 31 < r.size
+    assert np.linalg.norm(rr) == pytest.approx(np.linalg.norm(r), rel=1e-12)
+    J, Jr = full.jacobian(x), red.jacobian(x)
+    np.testing.assert_allclose(Jr.T @ Jr, J.T @ J, rtol=1e-9)
+    np.testing.assert_allclose(Jr.T @ rr, J.T @ r, rtol=1e-7, atol=1e-12 * np.linalg.norm(J.T @ r))
+    np.testing.assert_array_equal(red.residual_full(x), r)          # reporting uses the original data
+
+
+@pytest.mark.parametrize("case,reason", [("nan", "different valid rows"), ("sigma_obs", "different valid rows"),
+                                         ("known", "known pure"), ("narrow", "no more channels")])
+def test_qr_reduction_disabled_where_not_exact(case, reason):
+    ds, _ = _spectro(n_wl=8 if case == "narrow" else 40, nan=case == "nan")
+    system = make_simple_acid_base_system(pka=PKA, base_charge=-3)
+    opts = {}
+    if case == "sigma_obs":
+        opts["sigma"] = 1e-3 * (1 + np.random.default_rng(1).random(ds.signal.shape))
+    if case == "known":
+        opts["species_signals"] = np.ones((4, ds.signal.shape[1]))
+    red = AcidBaseLinearModel(ds, system, opts, kind="spectroscopy", row_reduction="auto")
+    assert red.row_reduction["active"] is False and reason in red.row_reduction["reason"]
+
+
+def test_fit_with_qr_reduction_equals_unreduced_fit():
+    ds, _ = _spectro(n_wl=120)
+    system = make_simple_acid_base_system(pka=PKA, base_charge=-3)
+    x0 = np.asarray(PKA) + np.array([0.4, -0.3, 0.3])
+    a = fit_spectroscopy_acid_base(ds, system, initial_pka=x0, fit_options={"row_reduction": "auto"})
+    b = fit_spectroscopy_acid_base(ds, system, initial_pka=x0, fit_options={"row_reduction": "off"})
+    assert a.optimizer_stats["row_reduction"]["active"]
+    assert np.max(np.abs(np.asarray(a.fitted_pka) - b.fitted_pka)) < 1e-8
+    assert a.chi_square == pytest.approx(b.chi_square, rel=1e-10)
+    assert a.residuals.size == b.residuals.size == ds.signal.size
+    assert a.reduced_chi_square == pytest.approx(b.reduced_chi_square, rel=1e-10)
+    np.testing.assert_allclose(a.parameter_table["stderr"], b.parameter_table["stderr"], rtol=1e-6)

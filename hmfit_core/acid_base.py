@@ -1212,7 +1212,7 @@ def _fit_imposed_ph(kind, dataset, system_template, initial_pka, fit_options):
     model = None
     if analytic:
         model = AcidBaseLinearModel(dataset, system_template, opts, kind=kind,
-                                    row_reduction=str(opts.get("row_reduction", "off")))
+                                    row_reduction=str(opts.get("row_reduction", "auto")))
 
         def residual(theta: np.ndarray) -> np.ndarray:
             return model.residual_full(theta)

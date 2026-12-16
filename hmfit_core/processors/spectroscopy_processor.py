@@ -2011,16 +2011,18 @@ def optimizer_jacobian_source(optimizer: str) -> str:
 
 def spectro_residual_model(*, solver, y_transposed, weights_row, eps_solver_mode, eps_mu, delta_mode, delta_rel,
                            alpha_smooth, smooth_matrix, abs_group_map=None, weight_regularization_mode="legacy",
-                           jacobian="auto"):
+                           jacobian="auto", row_reduction="off"):
     """Residual model whose squared norm is this processor's objective (rms^2); see
-    hmfit_core.optimization.spectroscopy. The estimator is never altered."""
+    hmfit_core.optimization.spectroscopy. The estimator is never altered. ``row_reduction``
+    'auto' lets the optimizer work on the exact QR-reduced residual where it applies (same
+    objective, fewer rows); diagnostics keep 'off'."""
     from hmfit_core.optimization.spectroscopy import SpectroscopyResidualModel
     return SpectroscopyResidualModel(
         solver=solver, y_transposed=y_transposed, weights_row=weights_row, eps_solver_mode=eps_solver_mode,
         eps_mu=eps_mu, delta_mode=delta_mode, delta_rel=delta_rel, alpha_smooth=alpha_smooth,
         smooth_matrix=smooth_matrix, abs_group_map=abs_group_map,
         weight_regularization_mode=weight_regularization_mode, jacobian=jacobian,
-        cancel_check=_raise_if_cancelled)
+        cancel_check=_raise_if_cancelled, row_reduction=row_reduction)
 
 
 def _run_spectro_trf(*, solver, start_k, processed_bounds, **estimator):
@@ -2028,7 +2030,7 @@ def _run_spectro_trf(*, solver, start_k, processed_bounds, **estimator):
     production residual with the analytic VarPro Jacobian (finite differences
     only where the analytic form does not apply; reported)."""
     from hmfit_core.optimization.local import trf_fit
-    model = spectro_residual_model(solver=solver, **estimator)
+    model = spectro_residual_model(solver=solver, row_reduction="auto", **estimator)
     x0 = onp.asarray(start_k, dtype=float).ravel()
     try:
         r = trf_fit(model, x0, processed_bounds)

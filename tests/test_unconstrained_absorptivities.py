@@ -72,6 +72,8 @@ def _model(row_reduction, est=None, weights=None, nw=301):
     if weights is not None:
         kw["weights_row"] = weights
     model = AV.prod_model(data, **kw)
+    if row_reduction == "auto":
+        model._setup_row_reduction()
     return data, model
 
 
@@ -82,6 +84,42 @@ def test_unconstrained_analytic_jacobian_matches_finite_differences():
     assert info["jacobian_source"] == "analytic" and info["path"] == "ols"
     _, Jfd = model._fd_jacobian(x)
     assert np.max(np.abs(J - Jfd)) <= 1e-6 * np.max(np.abs(Jfd))
+
+
+def test_qr_row_reduction_preserves_objective_normal_equations_and_fit():
+    from hmfit_core.optimization.local import trf_fit
+    from validation import solver_optimizer_audit as A
+    rng = np.random.default_rng(0)
+    w = 0.5 + rng.random(301)                                    # per-wavelength weights
+    data, full = _model("off", weights=w[None, :])
+    _, red = _model("auto", weights=w[None, :])
+    assert red.row_reduction["active"] and red.row_reduction["rows_reduced"] == 28 * 28
+    x = np.asarray(data["log_beta"], float) + np.array([0.3, -0.2, 0.2])
+    r_f, J_f, _ = full.residual_jacobian(x)
+    r_r, J_r, info = red.residual_jacobian(x)
+    assert info["path"] == "ols-qr-reduced" and r_r.size == 28 * 28 < r_f.size
+    assert np.linalg.norm(r_r) == pytest.approx(np.linalg.norm(r_f), rel=1e-12)
+    assert np.linalg.norm(red.residual(x)) == pytest.approx(np.linalg.norm(full.residual(x)), rel=1e-12)
+    np.testing.assert_allclose(J_r.T @ J_r, J_f.T @ J_f, rtol=1e-9, atol=0)
+    np.testing.assert_allclose(J_r.T @ r_r, J_f.T @ r_f, rtol=1e-8, atol=1e-14 * np.linalg.norm(J_f.T @ r_f))
+    box = A._box(data["model"])
+    fit_f, fit_r = trf_fit(full, x, box), trf_fit(red, x, box)
+    assert np.max(np.abs(fit_f.x - fit_r.x)) < 1e-8
+    assert fit_r.rms == pytest.approx(fit_f.rms, rel=1e-10)
+
+
+@pytest.mark.parametrize("est,weights,reason", [
+    (dict(eps_solver_mode="soft_penalty", eps_mu=1e-2), None, "constrained"),
+    (dict(eps_solver_mode="nnls_hard"), None, "constrained"),
+    (dict(alpha_smooth=1e-3, smooth_matrix=sp._build_smoothness_laplacian(301)), None, "smoothing"),
+    ({}, "per_point", "per-point"),
+])
+def test_qr_row_reduction_is_disabled_where_it_would_change_the_estimator(est, weights, reason):
+    W = None
+    if weights == "per_point":
+        W = 1.0 + np.random.default_rng(1).random((28, 301))
+    _, red = _model("auto", est=est, weights=W)
+    assert red.row_reduction["active"] is False and reason in red.row_reduction["reason"]
 
 
 def test_new_spectroscopy_project_defaults_to_unconstrained(qtbot=None):

@@ -23,6 +23,18 @@ finite differences (central, relative step)
 
 The estimator requested by the user is never altered to obtain an analytic
 Jacobian; the regime actually used is reported per evaluation.
+
+Exact row reduction (docs/EXACT_QR_REDUCTION.md). For the unconstrained estimator without
+per-point weights or smoothing, every wavelength column shares the projector P = C C^+, so
+with the reduced QR factorization (Y diag(w))^T = Q R and B = R^T (points x points),
+
+    || (I - P) Y diag(w) ||_F = || (I - P) B ||_F      and      J_Y = (I (x) Q) J_B,
+
+i.e. the objective, J^T J and J^T r are identical. With ``row_reduction='auto'`` the model
+returns the reduced residual and Jacobian (fewer rows, same normalization) when the spectra
+have more channels than points. The reduction is not a truncation: no singular value is
+dropped. Everything reported (absorptivities, residual spectra, diagnostics) is computed
+by the processor from the original data.
 """
 from __future__ import annotations
 
@@ -47,7 +59,7 @@ class SpectroscopyResidualModel:
     def __init__(self, *, solver, y_transposed, weights_row, eps_solver_mode="soft_penalty", eps_mu=0.0,
                  delta_mode="off", delta_rel=0.01, alpha_smooth=0.0, smooth_matrix=None, abs_group_map=None,
                  weight_regularization_mode="legacy", jacobian="auto", form="golub-pereyra",
-                 cancel_check=None):
+                 cancel_check=None, row_reduction="off"):
         from hmfit_core.processors import spectroscopy_processor as sp
 
         self._sp = sp
@@ -79,6 +91,12 @@ class SpectroscopyResidualModel:
         if self.W is None:
             self.W = np.ones((m, nw))
         self.regime, self.regime_reason = self._static_regime()
+        self.row_reduction = None
+        self._B = None
+        if row_reduction not in ("off", "auto"):
+            raise ValueError("row_reduction must be 'off' or 'auto'")
+        if row_reduction == "auto":
+            self._setup_row_reduction()
         self.stats = {"residual_evaluations": 0, "jacobian_evaluations": 0, "speciations": 0,
                       "analytic_jacobians": 0, "fd_jacobians": 0, "fd_fallbacks": 0, "fallback_reasons": {},
                       "seconds": {"speciation": 0.0, "sensitivities": 0.0, "projection": 0.0,
@@ -92,6 +110,32 @@ class SpectroscopyResidualModel:
             return float(np.linalg.norm(np.nan_to_num(self.YT * w)) / np.sqrt(self.YT.size))
         except ValueError:
             return None
+
+    # --------------------------------------------------------- row reduction
+    def _setup_row_reduction(self):
+        """B with ||(I-P) Y diag(w)||_F = ||(I-P) B||_F (module docstring); only where exact."""
+        m, nw = self.YT.shape
+        why = None
+        if self.eps_solver_mode != "unconstrained":
+            why = "constrained or penalized absorptivities"
+        elif self.alpha_smooth > 0.0 and self.smooth_matrix is not None:
+            why = "spectral smoothing couples the wavelengths"
+        elif self.per_point:
+            why = "per-point weights"
+        elif self.mode not in ("legacy", "absolute"):
+            why = f"regularization mode {self.mode!r}"
+        elif not np.all(np.isfinite(self.YT)):
+            why = "non-finite data"
+        elif nw <= m:
+            why = "no more channels than points"
+        if why is not None:
+            self.row_reduction = {"active": False, "reason": why}
+            return
+        Yw = self.YT * self.W[0][None, :]          # per-wavelength weights (constant along points)
+        R = np.linalg.qr(Yw.T, mode="r")            # m x m (reduced QR; Q is never formed)
+        self._B = np.ascontiguousarray(R.T)
+        self.row_reduction = {"active": True, "rows_original": int(m * nw), "rows_reduced": int(m * m),
+                              "factor": float(nw / m)}
 
     # ------------------------------------------------------------------ regime
     def _static_regime(self):
@@ -114,6 +158,15 @@ class SpectroscopyResidualModel:
         self.stats["seconds"]["projection"] += time.perf_counter() - t0
         return fit, np.asarray(r, dtype=float)
 
+    def _reduced_residual(self, C_abs):
+        t0 = time.perf_counter()
+        C, _ = self._sp._apply_abs_group_map(C_abs, group_map=self.opts["group_map"])
+        C = np.asarray(C, dtype=float)
+        E = np.linalg.lstsq(C, self._B, rcond=None)[0]
+        r = (C @ E - self._B).ravel() / np.sqrt(self.n_data)
+        self.stats["seconds"]["projection"] += time.perf_counter() - t0
+        return r
+
     def residual(self, theta):
         if self.cancel_check is not None:
             self.cancel_check()
@@ -125,6 +178,8 @@ class SpectroscopyResidualModel:
         self.stats["seconds"]["speciation"] += time.perf_counter() - t0
         self.stats["speciations"] += 1
         self.stats["residual_evaluations"] += 1
+        if self._B is not None:
+            return self._reduced_residual(C_abs)
         _, r = self._fit(C_abs)
         return r
 
@@ -187,6 +242,17 @@ class SpectroscopyResidualModel:
         self.stats["seconds"]["sensitivities"] += ev.seconds["sensitivities"]
         C_abs = ev.concentrations
         dC_abs = np.moveaxis(ev.absorbing_sensitivities, 2, 0)          # p x m x A
+        if self._B is not None:
+            t0 = time.perf_counter()
+            C, G = self._sp._apply_abs_group_map(C_abs, group_map=self.opts["group_map"])
+            C = np.asarray(C, dtype=float)
+            R0, _, J0, vinfo = ols_varpro_jacobian(C, dC_abs @ np.asarray(G, dtype=float), self._B, form=self.form)
+            self.stats["seconds"]["projection"] += time.perf_counter() - t0
+            sq = np.sqrt(self.n_data)
+            return (-R0.ravel() / sq, -J0 / sq,
+                    {"jacobian_source": "analytic", "condition_equilibrium": ev.condition_number,
+                     "path": "ols-qr-reduced", "rank": vinfo["rank"], "rank_deficient": vinfo["rank_deficient"],
+                     "spectral_condition": vinfo["condition"], "reliable": bool(vinfo["condition"] < 1e12)})
         fit, r = self._fit(C_abs)
         G = np.asarray(fit["group_map"], dtype=float)
         C = np.asarray(fit["C_eff"], dtype=float)

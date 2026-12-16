@@ -1343,7 +1343,8 @@ def _refit_from_context(
     if free_idx.size == 0:
         return theta0.copy(), True, {"message": "All parameters fixed."}
 
-    model = _imposed_ph_model(context, np.asarray(data_star, dtype=float))
+    # one model per replicate: the QR reduction of Y* is computed once and reused by every start
+    model = _imposed_ph_model(context, np.asarray(data_star, dtype=float), row_reduction="auto")
     residual_full = (model.residual if model is not None else
                      _residual_fn_from_context(context, observed_override=np.asarray(data_star, dtype=float)))
 

@@ -1993,7 +1993,8 @@ class SpectroscopyTab(QWidget):
                             eps_solver_mode=eps_solver_mode, eps_mu=float(eps_mu), delta_mode=delta_mode,
                             delta_rel=float(delta_rel), alpha_smooth=float(alpha_smooth),
                             smooth_matrix=smooth_matrix, abs_group_map=group_map,
-                            weight_regularization_mode=ctx.get("weight_regularization_mode", "legacy"))
+                            weight_regularization_mode=ctx.get("weight_regularization_mode", "legacy"),
+                            row_reduction="auto")
                         _bounds_full = [(float(p0_full[i]), float(p0_full[i])) if fixed_mask[i] else bnds[i]
                                         for i in range(p0_full.size)]
                         _r = trf_fit(_model, p0_full, _bounds_full)
