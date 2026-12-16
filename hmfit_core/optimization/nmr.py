@@ -46,6 +46,16 @@ class NMRResidualModel:
                       "analytic_jacobians": 0, "fd_jacobians": 0, "fd_fallbacks": 0, "fallback_reasons": {},
                       "seconds": {"speciation": 0.0, "sensitivities": 0.0, "projection": 0.0, "jacobian": 0.0}}
 
+    @property
+    def data_norm(self):
+        """Norm of the data in the residual's units (residual of a zero model)."""
+        valid = self.mask & np.isfinite(self.dq)
+        n = int(valid.sum())
+        if n == 0:
+            return None
+        sw = np.sqrt(np.broadcast_to(self.w[None, :], self.dq.shape))
+        return float(np.linalg.norm((sw * np.nan_to_num(self.dq))[valid]) / np.sqrt(n))
+
     # ------------------------------------------------------------------
     def _signal_design(self, C, j, dC=None):
         """(rows, F, dF or None) for signal j; dC is params x points x species."""

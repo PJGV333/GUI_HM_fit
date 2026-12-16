@@ -2001,7 +2001,7 @@ def _run_spectro_strategy(strategy, options, *, common_payload, solver, k_start,
 
 def _spectro_optimization_validation(*, solver, common_payload, k_start, k_final, processed_bounds, fixed_mask,
                                      optimizer, strategy, search_result, optimizer_summary, rms_final,
-                                     scientific_status, uncertainty_status, skipped):
+                                     scientific_status, uncertainty_status, skipped, param_names=None):
     """Result-validation fields (hmfit_core.optimization.validation) of the returned constants."""
     from hmfit_core.optimization.validation import assess_point, build_optimization_validation
     est = {key: common_payload[key] for key in (
@@ -2021,7 +2021,7 @@ def _spectro_optimization_validation(*, solver, common_payload, k_start, k_final
             n_free = int(sum(1 for f in fixed_mask if not f)) if len(fixed_mask) else len(k_final)
             dof = n_obs - n_abs * int(onp.asarray(common_payload["y_transposed"]).shape[1]) - n_free
             point_check = assess_point(model, onp.asarray(k_final, dtype=float), processed_bounds, fixed_mask,
-                                       dof=dof if dof > 0 else None)
+                                       dof=dof, names=param_names)
     except Exception as exc:
         if _is_fit_cancelled(exc):
             raise
@@ -2985,6 +2985,7 @@ def process_spectroscopy_data(
         strategy=optimization_strategy, search_result=search_result, optimizer_summary=optimizer_summary,
         rms_final=float(best_result["rms"]), scientific_status=scientific_status,
         uncertainty_status=uncertainty_status, skipped=bool(skip_optimization),
+        param_names=[str(n) for n in k_names] if k_names is not None else None,
     )
     constraint_report = absorptivity_constraint_report(
         A_solver,

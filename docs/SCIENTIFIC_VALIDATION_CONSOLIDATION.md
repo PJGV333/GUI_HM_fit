@@ -103,3 +103,71 @@ Consequences:
    different code/configuration (implemented for Phase 8).
 
 Evidence: `validation/results/scientific_consolidation/baseline/`.
+
+## 1. Separated scientific diagnostics (schema v2)
+
+**Defect reproduced.** With a Jacobian containing a zero column and a residual
+orthogonal to the other columns, schema v1 returned
+`validation_status = verified` together with
+`identifiability_status = not_identifiable` and
+`scaled_jacobian_condition = inf`: the overall status ignored identifiability.
+Two further defects were found in the same path:
+
+* when the estimator had no residual degrees of freedom the processors passed
+  `dof=None` and `assess_point` replaced it by `len(r) − n_free`, which ignores
+  the linear parameters (absorptivities, shifts) and invents degrees of freedom;
+* `uncertainty_status` was only the technique's passthrough label (for OLS
+  spectroscopy, `not_assessed`); nothing assessed whether the reported standard
+  errors could be used.
+
+**New structure** (`hmfit_core/optimization/validation.py`,
+`optimization_validation_v2`). Six assessments, each with its own status and
+reasons; a check that was not made is `not_assessed` and never counts as
+favourable:
+
+| assessment | statuses | inputs |
+|---|---|---|
+| numerical convergence | passed, passed_with_warnings, failed, not_assessed | optimizer flag, inner solver, objective improved, finite objective |
+| physical/chemical feasibility | passed, failed, not_assessed | speciation, mass balances, non-negative concentrations, user bounds |
+| local first-order optimality | first_order_satisfied, first_order_not_satisfied, not_assessed | Gauss–Newton Δχ² ≤ tol on free constants not held by a KKT-consistent active bound; not assessed when dof ≤ 0; round-off-level residuals (noise-free data) recognised |
+| parameter identifiability | identifiable, weakly_identified, poorly_conditioned, not_identifiable, no_free_parameters, not_assessed | structural (rank of the column-scaled Jacobian, undetermined constants named from the null space), conditioning (cond > 10⁸), practical (linearized SE > 1 log unit) |
+| uncertainty reliability | linearized, not_validated, unreliable, not_available, not_assessed | dof, identifiability, constants at active bounds, alternative minima, technique status |
+| alternative minima | found, none_found, not_assessed | candidates within Δχ² < 1 among those the strategy explored |
+
+`overall_status` (also written to `validation_status`):
+
+* `failed`: numerical failure or infeasible result;
+* `not_verified`: feasible, but the first-order test failed or could not be made,
+  or feasibility was not assessed;
+* `locally_verified_with_limitations`: the *fit* is converged to a local
+  stationary point but a constant is not determined, the uncertainty cannot be
+  used or an equally good minimum exists (limitations listed);
+* `locally_verified`: every assessed property is favourable. The word
+  *locally* is deliberate: a first-order test never certifies a global minimum.
+
+Compatibility: the schema-v1 flat fields keep their names and meaning;
+`upgrade_validation` converts a v1 dictionary (a v1 `verified` with a
+non-identifiable or unassessed constant becomes
+`locally_verified_with_limitations`). GUI and console show `validation_text`,
+the XLSX sheet `Optimization_validation` uses `validation_rows`, and the JSON
+result is the dictionary itself; all three are built from the same object
+(tested). The processors now pass the estimator's dof unchanged and the
+constant names.
+
+End-to-end: the golden data set fitted with TRF and no regularization is
+`locally_verified`, with a linearized SE(log K1) = 0.0157 equal to the
+production SE (0.015698); with the golden smoothing configuration it is
+`locally_verified_with_limitations (uncertainty: not_validated)`. The NMR
+example is `locally_verified`; linearized SE within 6 % of the production SE
+(the production NMR SE uses a different dof convention).
+
+Tests: `tests/test_optimization_validation_schema.py` (17 cases: full rank,
+null column, linear dependence, weak identifiability, poor conditioning, fixed
+constants, active bounds, dof = 0, unknown dof, uncertainty not validated,
+invalid balances, speciation failure, unassessed feasibility, numerical failure
+vs limitation, alternative minima, stationary point with an undetermined
+combination, round-off residual, v1 upgrade).
+
+The practical threshold `WEAK_SE_LOG10 = 1` and the condition threshold are
+reporting thresholds; §3 (`PRACTICAL_IDENTIFIABILITY_C15.md`) tests whether the
+linearized SE is adequate for them.

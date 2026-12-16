@@ -302,7 +302,8 @@ def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weight
         C = np.asarray(solver.concentraciones(k_final)[0], dtype=float)
         n_obs = int(np.count_nonzero(mask & np.isfinite(dq)))
         dof = n_obs - int(dq.shape[1]) * int(C.shape[1]) - int((~fixed).sum())
-        point_check = assess_point(model, k_final, bounds, fixed, dof=dof if dof > 0 else None)
+        point_check = assess_point(model, k_final, bounds, fixed, dof=dof,
+                                   names=[f"K{i + 1}" for i in range(k_final.size)])
         rms_final = float(model.objective(k_final))
     except Exception as exc:
         if _is_fit_cancelled(exc):

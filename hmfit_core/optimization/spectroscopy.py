@@ -81,6 +81,15 @@ class SpectroscopyResidualModel:
                       "seconds": {"speciation": 0.0, "sensitivities": 0.0, "projection": 0.0,
                                   "jacobian": 0.0}}
 
+    @property
+    def data_norm(self):
+        """Norm of the data in the residual's units (residual of a zero model)."""
+        w = 1.0 if self.weights_row is None else self.weights_row
+        try:
+            return float(np.linalg.norm(np.nan_to_num(self.YT * w)) / np.sqrt(self.YT.size))
+        except ValueError:
+            return None
+
     # ------------------------------------------------------------------ regime
     def _static_regime(self):
         if self.jacobian == "finite-difference":

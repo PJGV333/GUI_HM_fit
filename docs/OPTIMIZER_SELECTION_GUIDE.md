@@ -49,26 +49,32 @@ costs 2p evaluations.
 
 ## 3. Reading the result
 
-The report's *Optimization validation* block (also in the XLSX sheet
-*Optimization_validation*):
+The report's *Optimization validation* block (also the XLSX sheet
+*Optimization_validation* and `optimization_validation` in the JSON result)
+answers six separate questions:
 
-* **validation status** — `verified` only if speciation and balances are valid,
-  the inner solution converged, the returned point passes the first-order test
-  and no equally good alternative minimum was found; `failed` if the optimizer,
-  the speciation or the balances failed or a constant left the bounds;
-  `not_verified` otherwise.
-* **local optimality verified** — a Gauss–Newton step from the returned point
-  would lower χ² by at most 10⁻³ s² (active bounds excluded). A first-order
-  test; not a proof of global optimality.
-* **alternative solution found** — only assessed when several starts were
-  explored; another distinct minimum within Δχ² < 1 means the data do not
-  decide between them.
-* **identifiability status** — condition number of the column-scaled Jacobian
-  (`poorly_identified` above 10⁸, `not_identifiable` if rank deficient).
-* **jacobian source** — `analytic`, `finite-difference`, `mixed` or `none`
-  (derivative-free optimizer).
-* **fallback used** — always false: no optimizer replaces the one requested,
-  neither in the fit nor in the full-refit bootstrap.
+| question | where |
+|---|---|
+| Did the optimization finish properly? | Numerical convergence |
+| Is the speciation valid (balances, no negative concentrations, inside the bounds)? | Physical/chemical feasibility |
+| Is the returned point a local stationary point? | Local first-order optimality: a Gauss–Newton step would lower χ² by at most 10⁻³ s² (active bounds excluded). Local only: it never proves a global minimum |
+| Do the data determine every free constant? | Parameter identifiability: structural (a constant or a combination without effect), conditioning, and practical (linearized SE above 1 log unit) |
+| Can the standard errors be used? | Uncertainty reliability: `linearized` (usable as linearized SE), `not_validated` (constrained/smoothed estimators), `unreliable` (weak constants, active bounds, alternative minima), `not_available` |
+| Is there an equally good alternative solution? | Alternative minima: only assessed when several starts were explored |
+
+The headline is one of:
+
+* **LOCALLY VERIFIED**: everything assessed is favourable;
+* **LOCALLY VERIFIED WITH LIMITATIONS**: the fit converged, but the listed
+  limitations apply (e.g. a constant is not identifiable): do not report those
+  constants or their errors as determined;
+* **NOT VERIFIED**: the point did not pass, or could not be given, the
+  first-order test;
+* **FAILED**: numerical failure or an infeasible speciation.
+
+`not_assessed` always means the check was not made, never that it passed.
+**fallback used** is always false: no optimizer replaces the one requested,
+neither in the fit nor in the full-refit bootstrap.
 
 ## 4. Legacy and discouraged optimizers
 

@@ -206,14 +206,20 @@ def test_validation_status_never_reports_verified_without_a_local_check():
                   requested_optimizer="trf", actual_optimizer="trf", jacobian_source="analytic")
     v = build_optimization_validation(**common)
     assert v["validation_status"] == "not_verified" and v["local_optimality_verified"] is None
+    # a first-order pass without an identifiability assessment is not a favourable identifiability
     ok = build_optimization_validation(**common, point_check={"local_optimality_verified": True})
-    assert ok["validation_status"] == "verified" and ok["objective_improved"] and not ok["returned_start"]
-    alt = build_optimization_validation(**common, point_check={"local_optimality_verified": True},
+    assert ok["validation_status"] == "locally_verified_with_limitations"
+    assert ok["identifiability_status"] == "not_assessed" and ok["objective_improved"] and not ok["returned_start"]
+    good = {"local_optimality_verified": True, "residual_dof": 20,
+            "identifiability": {"status": "identifiable", "structural": "identifiable"}}
+    ok = build_optimization_validation(**common, point_check=good)
+    assert ok["validation_status"] == "locally_verified" and ok["limitations"] == []
+    alt = build_optimization_validation(**common, point_check=good,
                                         alternatives=[{"theta": [5.0], "rms": 0.5, "delta_chi2": 0.3}],
                                         explored_multiple_starts=True)
-    assert alt["alternative_solution_found"] and alt["validation_status"] == "not_verified"
-    out = build_optimization_validation(**dict(common, theta_final=[10.0]),
-                                        point_check={"local_optimality_verified": True})
+    assert alt["alternative_solution_found"] and alt["validation_status"] == "locally_verified_with_limitations"
+    assert alt["uncertainty_status"] == "unreliable"
+    out = build_optimization_validation(**dict(common, theta_final=[10.0]), point_check=good)
     assert not out["inside_user_bounds"] and out["validation_status"] == "failed"
 
 
@@ -246,17 +252,19 @@ def test_processor_trf_and_strategies_report_validation_fields(golden_file, tmp_
     assert (rss - rss_ref) / (rss_ref / v["diagnostics"]["residual_dof"]) < 1e-3
     assert v == out["export_data"]["optimization_validation"]
     assert v["search_strategy"] == strategy and v["requested_optimizer"] == optimizer
-    assert v["local_optimality_verified"] is True and v["validation_status"] == "verified"
+    assert v["local_optimality_verified"] is True and v["validation_status"] == "locally_verified"
+    assert v["identifiability_status"] == "identifiable" and v["uncertainty_status"] == "linearized"
     assert v["fallback_used"] is False and v["inside_user_bounds"]
     if strategy != "local":
         assert v["alternative_solution_found"] is False and v["search_log"]
-    assert "Optimization validation: VERIFIED" in out["results_text"]
+    assert "Optimization validation: LOCALLY VERIFIED\n" in out["results_text"]
     xlsx = tmp_path / "out.xlsx"
     write_results_xlsx(xlsx, constants=out["constants"], statistics=out["statistics"],
                        results_text=out["results_text"], export_data=out["export_data"])
     sheet = pd.read_excel(xlsx, sheet_name="Optimization_validation", header=1)
     values = dict(zip(sheet["metric"], sheet["value"]))
-    assert values["validation_status"] == "verified" and values["search_strategy"] == strategy
+    assert values["validation_status"] == "locally_verified" and values["search_strategy"] == strategy
+    assert values["schema_version"] == "2"
 
 
 def test_processor_rejects_unknown_strategy_and_profile_with_two_free_constants(golden_file):
