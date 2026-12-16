@@ -223,3 +223,28 @@ weights required`.
 This is a defect of the validation harness of that campaign, not of HM Fit. It is reported
 for the owner; the test is not changed here. Tiers 3, 4 and 9 run for hours; their result
 is in §5.5.
+
+### 5.5 Slow tests: stopped, partial result
+
+The third rerun of `pytest_slow` (`logs/driver_rerun3.log`) started at 2026-12-16 06:20 UTC
+and was stopped at 13:24 UTC, at the owner's request, because its remaining runtime was
+open-ended (more than a day).
+
+| tier | result |
+|---|---|
+| 1, 2 | failed: the pre-existing defect of §5.4 |
+| 3 (130 cells) | interrupted: 54 cells complete (36 × 500 and 18 × 200 replicates, 21 600 fits, all `fit_ok`); one cell partial (`uvvis-12zero-15-iid-rec~fr`, 136/500); 75 not started |
+| 4 (96 cells), 9 (5 cells) | not run |
+
+* Tier 3 slowed from about 12 cells per hour to about 2 per hour as it reached the heavier
+  cells.
+* No JUnit file was written, so the step has no verdict; `state.json` records it as
+  `interrupted`, with the stop in `manual_interventions`.
+* The validated tree was still clean at the stop (HEAD 4d1e726, empty `git status`).
+* The partial cell files are not committed: they are coverage estimates of an incomplete
+  tier and stay in the campaign directory.
+
+**Rule for later campaigns.** `pytest -m slow` is not part of the definitive validation
+gate. Each coverage tier is a separate campaign with its own budget, run on purpose with
+`pytest -m slow -k "tier and N"` and a time limit. The gate is the default suite, the GUI
+suite and the acceptance suite (§2).

@@ -488,6 +488,12 @@
    "command": "/mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m scientific_acceptance --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/acc --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_acceptance.xml",
    "env": {},
    "kind": "tests"
+  },
+  "pytest_slow": {
+   "status": "interrupted",
+   "utc_stopped": "2026-12-16T13:24:00Z",
+   "result": "tier[1], tier[2] failed (pre-existing: NMR coverage needs explicit unit weights, from 23633ff); tier[3] interrupted after 54/130 complete cells (21600/21600 replicates fit_ok) + 1 partial cell (136/500); tier[4], tier[9] not run",
+   "junit": null
   }
  },
  "plan": [
@@ -814,6 +820,11 @@
   {
    "utc": "2026-12-16T07:19:47Z",
    "action": "created pytest_tmp/; reset pytest_scientific_acceptance (false done); interrupted rerun of pytest_slow to run av_m7a/av_report/acceptance first",
+   "by": "operator"
+  },
+  {
+   "utc": "2026-12-16T13:24:00Z",
+   "action": "stopped pytest_slow (driver_rerun3) at owner's request: open-ended runtime (>1 day remaining)",
    "by": "operator"
   }
  ]

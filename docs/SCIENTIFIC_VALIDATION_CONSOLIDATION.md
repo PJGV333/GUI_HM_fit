@@ -401,4 +401,7 @@ advanced test configuration is proposed for approval; with α = 0 all three case
 
 See `REPRODUCIBILITY_PROTOCOL.md` §5.4–§5.5. Tiers 1 and 2 of the coverage campaign fail on
 a pre-existing harness inconsistency (NMR cells without explicit unit weights; identical at
-2a5a84b, absent on `main`).
+2a5a84b, absent on `main`). The run was stopped after 7 h at the owner's request: tier 3
+had completed 54 of 130 cells (21 600 fits, all converged), and tiers 4 and 9 were not run.
+The slow tier campaigns are therefore not part of this validation; they need their own
+budgeted runs.
