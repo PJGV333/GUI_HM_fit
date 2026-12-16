@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -156,7 +157,35 @@ def resolve_receptor_guest(
     return receptor, guest
 
 
+def _spectro_robust_options(ctx, k_hat, fixed_mask):
+    """Robust starts of a Spectroscopy refit: the fit's bounds, fixed constants and the
+    concentration-guided start (when it can be computed; it is only an extra start)."""
+    from hmfit_core.processors.spectroscopy_processor import _build_bounds_list
+
+    k_hat = np.asarray(k_hat, dtype=float).ravel()
+    bounds = _build_bounds_list(list(ctx.get("bounds") or []))
+    guided = None
+    try:
+        from hmfit_core.optimization import search as S
+        from hmfit_core.utils.solver_param_transform import coerce_param_transform
+
+        modelo = np.asarray(ctx.get("modelo_solver"), dtype=float)
+        transform = coerce_param_transform(ctx.get("solver_param_transform"),
+                                           expected_rows=max(abs(int(modelo.shape[1] - modelo.shape[0])), 0))
+        g = S.guided_parameters(modelo, np.asarray(ctx.get("C_T"), dtype=float),
+                                model_settings=str(ctx.get("solver_model_settings") or ctx.get("model_settings")
+                                                   or "Free"),
+                                transform=transform, n_params=k_hat.size)
+        g = np.asarray(g, dtype=float).ravel()
+        guided = g if g.size == k_hat.size and np.all(np.isfinite(g)) else None
+    except Exception:
+        guided = None
+    return {"bounds": bounds[: k_hat.size], "fixed_mask": np.asarray(fixed_mask, bool).tolist(),
+            "guided_start": guided}
+
+
 @dataclass(frozen=True)
+
 class ModelOptPlotsState:
     n_components: int
     n_species: int
@@ -170,6 +199,38 @@ class ModelOptPlotsState:
     fixed_mask: list[bool]
     receptor_label: str
     guest_label: str
+    optimization_strategy: str = "local"
+    strategy_options: dict | None = None
+
+
+#: optimizers offered in the ordinary menu (powell stays the default)
+OPTIMIZERS = (
+    "powell",
+    "trf",
+    "nelder-mead",
+    "trust-constr",
+    "l-bfgs-b",
+    "tnc",
+    "cobyla",
+    "differential_evolution",
+    "dual_annealing",
+    "global_local",
+)
+#: kept for historical projects only: shown (marked legacy) when a project names them
+LEGACY_OPTIMIZERS = ("cg", "bfgs", "slsqp", "basinhopping")
+OPTIMIZER_TOOLTIPS = {
+    "trf": "Bounded trust-region-reflective least squares (SciPy) with the analytic "
+           "variable-projection Jacobian of HM Fit's residual.",
+    "powell": "Derivative-free bounded Powell (SciPy); historical default.",
+}
+#: (label, value) of the optimization strategies; Auto is experimental and never the default
+STRATEGY_ITEMS = (
+    ("Local refinement", "local"),
+    ("Multi-start", "multistart"),
+    ("Global search", "global"),
+    ("Profile search (one free constant)", "profile"),
+    ("Auto (Experimental)", "auto"),
+)
 
 
 class ModelOptPlotsWidget(QWidget):
@@ -182,6 +243,7 @@ class ModelOptPlotsWidget(QWidget):
     """
 
     model_defined = Signal(int, int)  # n_components, n_species
+    suggest_requested = Signal()      # "Suggest initial values" (handled by the technique tab)
 
     def __init__(self, parent: QWidget | None = None, *, enable_equation_editor: bool = False) -> None:
         super().__init__(parent)
@@ -212,8 +274,8 @@ class ModelOptPlotsWidget(QWidget):
         if self._enable_equation_editor:
             mode_row = QHBoxLayout()
             mode_row.addWidget(QLabel("Model definition", model_tab))
-            self.radio_mode_matrix = QRadioButton("Matriz estequiometrica", model_tab)
-            self.radio_mode_equations = QRadioButton("Editor de ecuaciones", model_tab)
+            self.radio_mode_matrix = QRadioButton("Stoichiometric matrix", model_tab)
+            self.radio_mode_equations = QRadioButton("Equation editor", model_tab)
             self.radio_mode_matrix.setChecked(True)
             self.radio_mode_matrix.toggled.connect(self._sync_model_mode_ui)
             self.radio_mode_equations.toggled.connect(self._sync_model_mode_ui)
@@ -267,8 +329,8 @@ class ModelOptPlotsWidget(QWidget):
             equations_layout.setContentsMargins(0, 0, 0, 0)
             equations_layout.addWidget(
                 QLabel(
-                    "Define el modelo con ecuaciones. "
-                    "La matriz se actualiza automaticamente al validar.",
+                    "Define the model with equations. "
+                    "The matrix is updated when the model is validated.",
                     equations_page,
                 )
             )
@@ -284,9 +346,12 @@ class ModelOptPlotsWidget(QWidget):
         opt_layout = QVBoxLayout(opt_tab)
 
         opt_form = QFormLayout()
+        # Concentration solver: an implementation detail, kept under "Advanced options".
         self.combo_algorithm = QComboBox(opt_tab)
         self.combo_algorithm.addItems(["Newton-Raphson", "Levenberg-Marquardt"])
-        opt_form.addRow("Algorithm for C", self.combo_algorithm)
+        self.combo_algorithm.setToolTip(
+            "Solver of the mass balances. Newton-Raphson (default) and Levenberg-Marquardt share the same "
+            "core and give the same concentrations; the choice is kept for historical projects.")
 
         self.combo_model_settings = QComboBox(opt_tab)
         self.combo_model_settings.addItems(["Free", "Step by step", "Non-cooperative"])
@@ -294,28 +359,52 @@ class ModelOptPlotsWidget(QWidget):
         opt_form.addRow("Model settings", self.combo_model_settings)
 
         self.combo_optimizer = QComboBox(opt_tab)
-        self.combo_optimizer.addItems(
-            [
-                "powell",
-                "nelder-mead",
-                "trust-constr",
-                "cg",
-                "bfgs",
-                "l-bfgs-b",
-                "tnc",
-                "cobyla",
-                "slsqp",
-                "differential_evolution",
-                "dual_annealing",
-                "basinhopping",
-                "global_local",
-            ]
-        )
+        self.combo_optimizer.addItems(list(OPTIMIZERS))
+        for name, tip in OPTIMIZER_TOOLTIPS.items():
+            ix = self.combo_optimizer.findText(name)
+            if ix >= 0:
+                self.combo_optimizer.setItemData(ix, tip, Qt.ItemDataRole.ToolTipRole)
         opt_form.addRow("Optimizer", self.combo_optimizer)
+
+        self.combo_strategy = QComboBox(opt_tab)
+        for label, value in STRATEGY_ITEMS:
+            self.combo_strategy.addItem(label, value)
+        self.combo_strategy.setToolTip(
+            "How starts are explored around the chosen optimizer. No strategy changes the model, "
+            "fixed constants, bounds or estimator; every decision is written to the log and the report.")
+        self.combo_strategy.currentIndexChanged.connect(self._sync_strategy_ui)
+        opt_form.addRow("Optimization strategy", self.combo_strategy)
+
+        self.strategy_advanced = QGroupBox("Strategy settings", opt_tab)
+        adv = QFormLayout(self.strategy_advanced)
+        self.combo_start_kind = QComboBox(self.strategy_advanced)
+        self.combo_start_kind.addItem("Guided + perturbations (validated)", "guided")
+        self.combo_start_kind.addItem("Sobol over the bounds", "sobol")
+        self.combo_start_kind.setToolTip(
+            "Guided: the equilibrium-scale suggestion and perturbations of +-1 log unit around it "
+            "(the validated configuration). Sobol: quasi-random starts over the bounds (random when a "
+            "bound is infinite). The user's start is always refined as well.")
+        adv.addRow("Starts", self.combo_start_kind)
+        self.spin_strategy_starts = QSpinBox(self.strategy_advanced)
+        self.spin_strategy_starts.setRange(2, 500)
+        self.spin_strategy_starts.setValue(5)
+        self.spin_strategy_starts.setToolTip("Number of starts besides the user's start (default 5).")
+        adv.addRow("Number of starts", self.spin_strategy_starts)
+        self.edit_profile_step = QLineEdit("0.5", self.strategy_advanced)
+        self.edit_profile_step.setToolTip("Grid step in log units; every sampled local minimum is refined.")
+        adv.addRow("Profile step (log units)", self.edit_profile_step)
+        self.spin_strategy_seed = QSpinBox(self.strategy_advanced)
+        self.spin_strategy_seed.setRange(0, 2_147_483_647)
+        self.spin_strategy_seed.setToolTip("Seed of the strategy's starts (recorded in the report).")
+        adv.addRow("Seed", self.spin_strategy_seed)
+        self.lbl_strategy_note = QLabel("", self.strategy_advanced)
+        self.lbl_strategy_note.setWordWrap(True)
+        adv.addRow(self.lbl_strategy_note)
+        opt_form.addRow(self.strategy_advanced)
 
         self.chk_multistart = QCheckBox("Multi-start", opt_tab)
         self.edit_multistart = QLineEdit(opt_tab)
-        self.edit_multistart.setPlaceholderText("runs o rango de semillas (ej. 10 o 1-10)")
+        self.edit_multistart.setPlaceholderText("runs or seed range (e.g. 10 or 1-10)")
         self.edit_multistart.setEnabled(False)
         self.chk_multistart.toggled.connect(self.edit_multistart.setEnabled)
         multi_widget = QWidget(opt_tab)
@@ -324,9 +413,36 @@ class ModelOptPlotsWidget(QWidget):
         multi_layout.addWidget(self.chk_multistart)
         multi_layout.addWidget(self.edit_multistart, 1)
         opt_form.addRow(multi_widget)
+        self._multi_widget = multi_widget
+        self._opt_form = opt_form
         opt_layout.addLayout(opt_form)
 
-        opt_layout.addWidget(QLabel("Parameters (Initial Estimates)"), 0)
+        self.btn_advanced = QToolButton(opt_tab)
+        self.btn_advanced.setText("Advanced options")
+        self.btn_advanced.setCheckable(True)
+        self.btn_advanced.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.btn_advanced.setArrowType(Qt.ArrowType.RightArrow)
+        self.btn_advanced.setAutoRaise(True)
+        self.btn_advanced.toggled.connect(self._set_advanced_visible)
+        opt_layout.addWidget(self.btn_advanced)
+        self.advanced_group = QGroupBox(opt_tab)
+        adv_form = QFormLayout(self.advanced_group)
+        adv_form.addRow("Concentration solver", self.combo_algorithm)
+        opt_layout.addWidget(self.advanced_group)
+        self.advanced_group.setVisible(False)
+        self._sync_strategy_ui()
+
+        params_header = QHBoxLayout()
+        params_header.addWidget(QLabel("Parameters (Initial Estimates)"), 1)
+        self.btn_suggest = QPushButton("Suggest initial values", opt_tab)
+        self.btn_suggest.setToolTip(
+            "Compute a guided starting point from the model and the total concentrations (no fit is run). "
+            "The values are shown for review before they replace the table; fixed constants and bounds "
+            "are respected.")
+        self.btn_suggest.clicked.connect(self.suggest_requested.emit)
+        self.btn_suggest.setVisible(False)
+        params_header.addWidget(self.btn_suggest, 0)
+        opt_layout.addLayout(params_header)
 
         self.params_table = QTableWidget(opt_tab)
         self.params_table.setColumnCount(5)
@@ -440,7 +556,15 @@ class ModelOptPlotsWidget(QWidget):
     def set_errors_context(self, context: dict[str, Any] | None, *, auto_compute: bool = False) -> None:
         self._errors_context = context
         if self.errors_panel is not None:
-            self.errors_panel.set_errors_context(context, auto_compute=auto_compute)
+            unsupported = bool(context and context.get("technique") == "nmr" and context.get("weights_mode") != "unit")
+            self.errors_panel.set_errors_context(context, auto_compute=auto_compute and not unsupported)
+            if unsupported:
+                self.errors_panel.text_error_summary.setPlainText(
+                    "IRLS or unknown-weight NMR Errors are unavailable: this calculation "
+                    "does not reproduce the fitted weighting procedure."
+                )
+                self.errors_panel.lbl_error_status.setText("Errors unavailable for these weights.")
+                self.errors_panel.btn_error_compute.setEnabled(False)
 
     def _on_error_method_changed(self) -> None:
         method = str(self.combo_error_method.currentData() or "")
@@ -691,8 +815,9 @@ class ModelOptPlotsWidget(QWidget):
             bootstrap_one_step_spectro,
             compute_errors_nmr_varpro,
             compute_errors_spectro_varpro,
+            make_wild_data_star_fn,
             percent_error_log10K,
-            wild_multipliers,
+            t_quantile,
         )
         from hmfit_core.processors.nmr_processor import build_D_cols
 
@@ -703,11 +828,21 @@ class ModelOptPlotsWidget(QWidget):
         lam = float(opts.get("lam", 1e-3) or 1e-3)
         B = int(opts.get("B", 500) or 500)
         include_16_84 = bool(opts.get("include_16_84", False))
-        max_iter = int(opts.get("max_iter", 30) or 30)
-        tol = float(opts.get("tol", 1e-8) or 1e-8)
+        # None: each refit optimizer's validated defaults (custom limits only on request)
+        max_iter = None if opts.get("max_iter") is None else int(opts["max_iter"])
+        tol = None if opts.get("tol") is None else float(opts["tol"])
         fail_policy = str(opts.get("fail_policy") or "skip")
+        wild_block = str(opts.get("wild_block") or "row")
+        strategy = str(opts.get("bootstrap_strategy") or "standard")
+        execution = {"policy": str(opts.get("execution_policy") or "auto"), "workers": opts.get("workers")}
+        confirm_cb = opts.get("confirm_cb")
 
         technique = str(ctx.get("technique") or "")
+        if technique == "nmr" and ctx.get("weights_mode") != "unit":
+            raise ValueError(
+                "IRLS or unknown-weight NMR Errors are unavailable: this calculation "
+                "does not reproduce the fitted weighting procedure."
+            )
         k_hat_raw = ctx.get("k_hat")
         k_hat = np.asarray(k_hat_raw if k_hat_raw is not None else [], dtype=float).ravel()
         if k_hat.size == 0:
@@ -739,11 +874,13 @@ class ModelOptPlotsWidget(QWidget):
             else [f"K{i+1}" for i in range(k_hat.size)]
         )
         fixed_mask_raw = ctx.get("fixed_mask")
-        fixed_mask = (
-            np.asarray(fixed_mask_raw, dtype=bool)
-            if fixed_mask_raw is not None
-            else np.zeros(k_hat.size, dtype=bool)
-        )
+        fixed_mask = np.zeros(k_hat.size, dtype=bool)
+        if fixed_mask_raw is not None:
+            fm = np.asarray(fixed_mask_raw, dtype=bool).ravel()
+            # An empty / mismatched mask means "nothing fixed" (it used to make every
+            # parameter look fixed and silently return SE = 0).
+            if fm.size == k_hat.size:
+                fixed_mask = fm
         stoich_raw = ctx.get("stoichiometry_map")
         stoichiometry = None
         if stoich_raw is not None:
@@ -798,6 +935,7 @@ class ModelOptPlotsWidget(QWidget):
                 weights=weights,
                 group_map=group_map,
                 param_transform=solver_param_transform,
+                fixed_mask=fixed_mask,
             )
 
             if method == "bootstrap_linear":
@@ -814,6 +952,12 @@ class ModelOptPlotsWidget(QWidget):
                         wild=wild,
                         rcond=1e-10,
                         ridge=0.0,
+                        groups=(
+                            np.repeat(np.arange(Y.shape[1]), Y.shape[0])
+                            if wild_block == "row"
+                            else None
+                        ),
+                        n_linear=int(base_metrics.get("n_linear", 0) or 0),
                     )
                     samples = np.tile(k_hat, (B, 1))
                     samples[:, free_idx] = boot["samples"]
@@ -833,6 +977,8 @@ class ModelOptPlotsWidget(QWidget):
                     weights=weights,
                     group_map=group_map,
                     param_transform=solver_param_transform,
+                    wild_block=wild_block,
+                    fixed_mask=fixed_mask,
                 )
                 samples = boot["samples"]
             elif method == "bootstrap_full_refit_audit":
@@ -844,13 +990,24 @@ class ModelOptPlotsWidget(QWidget):
                     raise ValueError(
                         f"y_fit shape {y_fit_hat.shape} does not match Y {Y.shape}."
                     )
-                r_hat = Y - y_fit_hat
+                # Y is (n_lambda x n_points): titration points live on axis 1.
+                make_data_star_fn = make_wild_data_star_fn(
+                    y_fit_hat,
+                    Y,
+                    point_axis=1,
+                    block=wild_block,
+                    n_params_total=int(np.count_nonzero(~fixed_mask))
+                    + int(base_metrics.get("n_linear", 0) or 0),
+                    kind_default=wild,
+                )
 
-                def make_data_star_fn(rng, wild=wild):
-                    v = wild_multipliers(rng, r_hat.size, kind=wild).reshape(r_hat.shape)
-                    return y_fit_hat + r_hat * v
+                if ctx.get("refit_core") == "spectroscopy":
+                    # same refit as the tab's, as a picklable object (worker processes)
+                    from hmfit_core.processors.spectroscopy_refit import SpectroscopyRefit
 
-                refit_fn = ctx.get("refit_from_data")
+                    refit_fn = SpectroscopyRefit(ctx)
+                else:
+                    refit_fn = ctx.get("refit_from_data")
                 if not callable(refit_fn):
                     raise ValueError("Missing refit function for full refit.")
 
@@ -866,6 +1023,10 @@ class ModelOptPlotsWidget(QWidget):
                     fail_policy=fail_policy,
                     progress_cb=progress_cb,
                     cancel_cb=cancel_cb,
+                    strategy=strategy,
+                    strategy_options=_spectro_robust_options(ctx, k_hat, fixed_mask) if strategy == "robust" else None,
+                    execution=execution,
+                    confirm_cb=confirm_cb,
                 )
                 samples = boot_summary["samples"]
                 n_success = boot_summary["n_success"]
@@ -896,7 +1057,10 @@ class ModelOptPlotsWidget(QWidget):
 
             mask = ctx.get("mask")
             if mask is None:
-                mask = np.isfinite(dq) & np.isfinite(D_cols) & (np.abs(D_cols) > 0)
+                # The linear solver applies its own per-signal denominator test.
+                # With a stoichiometry map that denominator is C @ S_j, not the
+                # guessed parent column D_cols; zero parent can still be valid.
+                mask = np.isfinite(dq) & np.isfinite(D_cols)
 
             base_metrics = compute_errors_nmr_varpro(
                 k_hat,
@@ -930,6 +1094,8 @@ class ModelOptPlotsWidget(QWidget):
                         wild=wild,
                         rcond=1e-10,
                         ridge=0.0,
+                        groups=(base_metrics.get("row_index") if wild_block == "row" else None),
+                        n_linear=int(base_metrics.get("n_linear", 0) or 0),
                     )
                     samples = np.tile(k_hat, (B, 1))
                     samples[:, free_idx] = boot["samples"]
@@ -954,6 +1120,7 @@ class ModelOptPlotsWidget(QWidget):
                     rcond_cov=1e-10,
                     ridge=1e-8,
                     ridge_cov=0.0,
+                    wild_block=wild_block,
                 )
                 samples = boot["samples"]
             elif method == "bootstrap_full_refit_audit":
@@ -965,18 +1132,25 @@ class ModelOptPlotsWidget(QWidget):
 
                 mask_full = np.asarray(mask, dtype=bool)
                 mask_full &= np.isfinite(dq_fit)
-                r_hat = dq - dq_fit
+                make_data_star_fn = make_wild_data_star_fn(
+                    dq_fit,
+                    dq,
+                    point_axis=0,
+                    block=wild_block,
+                    n_params_total=int(np.count_nonzero(~fixed_mask))
+                    + int(base_metrics.get("n_linear", 0) or 0),
+                    mask=mask_full,
+                    kind_default=wild,
+                )
 
-                def make_data_star_fn(rng, wild=wild):
-                    v = wild_multipliers(rng, r_hat.size, kind=wild).reshape(r_hat.shape)
-                    dq_star = dq_fit + r_hat * v
-                    dq_star[~mask_full] = dq[~mask_full]
-                    return dq_star
+                if ctx.get("refit_core") == "nmr":
+                    from hmfit_core.processors.nmr_refit import NMRRefit
 
-                refit_fn = ctx.get("refit_from_data")
+                    refit_fn = NMRRefit(ctx)
+                else:
+                    refit_fn = ctx.get("refit_from_data")
                 if not callable(refit_fn):
                     raise ValueError("Missing refit function for full refit.")
-
                 boot_summary = bootstrap_full_refit(
                     k_hat,
                     make_data_star_fn,
@@ -989,6 +1163,11 @@ class ModelOptPlotsWidget(QWidget):
                     fail_policy=fail_policy,
                     progress_cb=progress_cb,
                     cancel_cb=cancel_cb,
+                    strategy=strategy,
+                    # same robust starts as Spectroscopy: bounds, fixed constants, guided start
+                    strategy_options=_spectro_robust_options(ctx, k_hat, fixed_mask) if strategy == "robust" else None,
+                    execution=execution,
+                    confirm_cb=confirm_cb,
                 )
                 samples = boot_summary["samples"]
                 n_success = boot_summary["n_success"]
@@ -1005,8 +1184,11 @@ class ModelOptPlotsWidget(QWidget):
             perc_raw = base_metrics.get("percK")
             se_log10 = np.asarray(se_raw if se_raw is not None else [], dtype=float).ravel()
             perc_err = np.asarray(perc_raw if perc_raw is not None else [], dtype=float).ravel()
-            z95 = 1.96
-            z68 = 1.0
+            # Student-t quantiles with the residual dof (z=1.96 is too narrow for
+            # small titrations).
+            dof_ci = base_metrics.get("dof")
+            z95 = t_quantile(dof_ci, 0.975)
+            z68 = t_quantile(dof_ci, 0.8413447460685429)
             median = k_hat.copy()
             ci_2p5 = k_hat - z95 * se_log10
             ci_97p5 = k_hat + z95 * se_log10
@@ -1102,6 +1284,97 @@ class ModelOptPlotsWidget(QWidget):
             n_fallback=n_fallback,
             fallback_methods=fallback_methods,
         )
+        extra_lines = []
+        if base_metrics.get("n_linear") is not None:
+            extra_lines.append(
+                f"n_obs={int(base_metrics.get('nobs') or 0)}, linear params (VarPro)={int(base_metrics.get('n_linear') or 0)}"
+            )
+        if method != "analytic":
+            from hmfit_core.utils.errors import resampling_notes
+
+            extra_lines.append(
+                f"resampling unit={'titration point' if wild_block == 'row' else 'data element'}; "
+                "residuals rescaled by the global HC1-type factor sqrt(n/(n-p_total))"
+            )
+            if technique == "spectro":
+                n_points = int(np.asarray(ctx.get("Y")).shape[1]) if np.asarray(ctx.get("Y")).ndim == 2 else 0
+            else:
+                _dq = np.asarray(ctx.get("dq"), dtype=float)
+                n_points = int(np.count_nonzero(np.any(np.isfinite(_dq), axis=1))) if _dq.ndim == 2 else 0
+            for _note in resampling_notes(
+                n_points if wild_block == "row" else int(base_metrics.get("nobs") or 0),
+                wild_block,
+                int(np.count_nonzero(~fixed_mask)),
+            ):
+                extra_lines.append(f"NOTE: {_note}")
+        if method == "analytic":
+            extra_lines.append(f"CI from Student-t (dof={base_metrics.get('dof')})")
+        for _note in base_metrics.get("notes") or []:
+            extra_lines.append(f"WARNING: {_note}")
+        if technique == "spectro" and method != "bootstrap_full_refit_audit":
+            from hmfit_core.processors.spectroscopy_processor import absorptivity_constraint_report
+
+            _rep = absorptivity_constraint_report(
+                base_metrics.get("A"),
+                eps_solver_mode=str(ctx.get("eps_solver_mode") or "soft_penalty"),
+                delta_mode=str(ctx.get("delta_mode") or "off"),
+                alpha_smooth=float(ctx.get("alpha_smooth") or 0.0),
+            )
+            if _rep["note"]:
+                extra_lines.append(f"WARNING: {_rep['note']}")
+        if boot_summary is not None:
+            if "n_requested" in boot_summary:
+                reasons = ", ".join(f"{k} {v}" for k, v in sorted((boot_summary.get("discard_reasons") or {}).items()))
+                extra_lines.append(
+                    f"Replicates: requested {boot_summary['n_requested']}, executed {boot_summary['n_executed']}, "
+                    f"optimizer converged {boot_summary['n_converged']}, valid {boot_summary['n_valid']}, "
+                    f"discarded {boot_summary['n_discarded']} ({100 * boot_summary['failure_fraction']:.1f}%"
+                    + (f": {reasons}" if reasons else "") + "); "
+                    f"optimizer used {boot_summary.get('optimizers_used') or {}}; seed {boot_summary.get('seed')}")
+                extra_lines.append(f"Refit: {boot_summary.get('refit_strategy')}")
+            for note in boot_summary.get("quality_notes") or []:
+                extra_lines.append(f"WARNING: {note}")
+        if extra_lines:
+            summary = summary + "\n" + "\n".join(extra_lines)
+
+        from hmfit_core.utils.errors import enforce_uncertainty_convention, parameter_status_codes
+
+        # One convention for every method: fixed -> SE 0; non-identifiable or dof <= 0
+        # -> NaN SE/intervals; any correlation involving them -> NaN.
+        se_log10, ci_2p5, ci_97p5, corr, (ci_16, ci_84), conv_notes = enforce_uncertainty_convention(
+            k_hat,
+            se_log10,
+            ci_2p5,
+            ci_97p5,
+            corr,
+            fixed_mask=fixed_mask,
+            nonidentifiable=base_metrics.get("nonidentifiable"),
+            dof=base_metrics.get("dof"),
+            extra_ci=(ci_16, ci_84),
+        )
+        bound_raw = ctx.get("active_bound_mask")
+        bound_mask = np.asarray(bound_raw if bound_raw is not None else [], dtype=bool).ravel()
+        if bound_mask.size != k_hat.size:
+            bound_mask = np.zeros(k_hat.size, dtype=bool)
+        bound_mask &= ~fixed_mask
+        if np.any(bound_mask):
+            se_log10 = np.asarray(se_log10, dtype=float).copy()
+            se_log10[bound_mask] = np.nan
+            for interval in (ci_2p5, ci_97p5, ci_16, ci_84):
+                if interval is not None and np.asarray(interval).size == k_hat.size:
+                    interval[bound_mask] = np.nan
+            if corr is not None and np.asarray(corr).shape == (k_hat.size, k_hat.size):
+                corr = np.asarray(corr, dtype=float).copy()
+                corr[bound_mask, :] = np.nan
+                corr[:, bound_mask] = np.nan
+            summary += "\nWARNING: parameter at a bound; SE not valid: " + ", ".join(
+                param_names[i] for i in np.flatnonzero(bound_mask))
+        perc_err = np.asarray(perc_err, dtype=float).reshape(-1)
+        if perc_err.size == se_log10.size:
+            perc_err = np.where(np.isnan(se_log10), np.nan, np.where(se_log10 == 0.0, 0.0, perc_err))
+        for _note in conv_notes:
+            if _note not in summary:
+                summary = summary + "\nWARNING: " + _note
 
         rms_val = base_metrics.get("RMS")
         if rms_val is None:
@@ -1132,43 +1405,49 @@ class ModelOptPlotsWidget(QWidget):
             "tol": tol,
             "n_success": n_success,
             "n_fail": n_fail,
+            "bootstrap_accounting": None if boot_summary is None or "n_requested" not in boot_summary else {
+                k: boot_summary.get(k) for k in (
+                    "n_requested", "n_executed", "n_converged", "n_valid", "n_discarded", "discard_reasons",
+                    "failure_fraction", "n_valid_unconverged", "optimizers_requested", "optimizers_used",
+                    "seed", "seed_policy", "wild", "refit_strategy", "failure_side_test", "replicates")},
             "rms": rms_val,
             "s2": s2_val,
             "dof": dof_val,
+            "param_status": [
+                "bound" if bound_mask[i] else code
+                for i, code in enumerate(parameter_status_codes(
+                    se_log10, fixed_mask=fixed_mask,
+                    nonidentifiable=base_metrics.get("nonidentifiable"), dof=dof_val,
+                ))
+            ],
         }
 
     def _corr_from_cov(self, metrics: dict[str, Any], p_total: int) -> np.ndarray:
-        cov_full = np.zeros((p_total, p_total), dtype=float)
-        if "Cov_log10K" in metrics:
-            cov = np.asarray(metrics["Cov_log10K"], dtype=float)
-            cov_full = cov
-        elif "Cov_log10K_free" in metrics:
-            cov_free_raw = metrics.get("Cov_log10K_free")
-            cov_free = np.asarray(cov_free_raw if cov_free_raw is not None else [], dtype=float)
-            free_idx = np.arange(p_total)
-            if "SE_log10K" in metrics:
-                se_log10 = np.asarray(metrics["SE_log10K"], dtype=float).ravel()
-                free_idx = np.where(se_log10 > 0)[0]
-            if cov_free.size > 0:
-                cov_full = np.zeros((p_total, p_total), dtype=float)
-                cov_full[np.ix_(free_idx, free_idx)] = cov_free
+        """Correlation from the analytic covariance; undefined entries (fixed or
+        non-identifiable parameters) are NaN, never 0 or 1."""
+        from hmfit_core.utils.errors import correlation_from_covariance
 
-        d = np.sqrt(np.clip(np.diag(cov_full), 1e-30, None))
-        denom = np.outer(d, d)
-        corr = np.divide(cov_full, denom, where=denom > 0)
-        corr = np.clip(corr, -1.0, 1.0)
-        for i in range(p_total):
-            corr[i, i] = 1.0
-        return corr
+        cov_full = np.full((p_total, p_total), np.nan, dtype=float)
+        if "Cov_log10K" in metrics:
+            cov_full = np.asarray(metrics["Cov_log10K"], dtype=float)
+        elif "Cov_log10K_free" in metrics:
+            cov_free = np.asarray(metrics.get("Cov_log10K_free") if metrics.get("Cov_log10K_free") is not None else [], dtype=float)
+            free_idx = metrics.get("free_idx")
+            if free_idx is None:
+                fixed = np.asarray(metrics.get("fixed_mask") if metrics.get("fixed_mask") is not None else np.zeros(p_total, bool), dtype=bool)
+                free_idx = np.where(~fixed)[0]
+            free_idx = np.asarray(free_idx, dtype=int).reshape(-1)
+            cov_full = np.zeros((p_total, p_total), dtype=float)
+            if cov_free.size and cov_free.shape == (free_idx.size, free_idx.size):
+                cov_full[np.ix_(free_idx, free_idx)] = cov_free
+        return correlation_from_covariance(cov_full, metrics.get("nonidentifiable"))
 
     def _corr_from_samples(self, samples: np.ndarray) -> np.ndarray:
-        if samples.shape[0] < 2:
-            return np.eye(samples.shape[1], dtype=float)
-        corr = np.corrcoef(samples, rowvar=False)
-        corr = np.nan_to_num(corr, nan=0.0)
-        for i in range(corr.shape[0]):
-            corr[i, i] = 1.0
-        return corr
+        """Sample correlation; constant (fixed) or non-finite (non-identifiable) columns
+        give NaN correlations instead of 0/1."""
+        from hmfit_core.utils.errors import sample_correlation
+
+        return sample_correlation(samples)
 
     def _build_errors_summary(
         self,
@@ -1199,8 +1478,10 @@ class ModelOptPlotsWidget(QWidget):
             if method == "bootstrap_full_refit_audit":
                 lines.append("method=full_refit_audit")
                 lines.append(f"B={B}, seed={seed_txt}, wild_type={wild}")
-                if max_iter is not None and tol is not None:
-                    lines.append(f"max_iter={int(max_iter)}, tol={float(tol):.3g}")
+                if max_iter is None and tol is None:
+                    lines.append("Refit limits: the optimizer's validated defaults")
+                else:
+                    lines.append(f"Refit limits (custom): max_iter={max_iter}, tol={tol}")
                 if fail_policy:
                     lines.append(f"fail_policy={fail_policy}")
                 if n_success is not None and n_fail is not None:
@@ -1378,7 +1659,16 @@ class ModelOptPlotsWidget(QWidget):
                 ("n_success", n_success_val),
                 ("n_fail", n_fail_val),
             ]
+            acc = output.get("bootstrap_accounting") or {}
+            for key in ("n_requested", "n_executed", "n_converged", "n_valid", "n_discarded", "failure_fraction",
+                        "n_valid_unconverged", "discard_reasons", "optimizers_requested", "optimizers_used",
+                        "refit_strategy", "seed_policy"):
+                if key in acc:
+                    val = acc[key]
+                    meta_rows.append((key, val if isinstance(val, (int, float, str)) or val is None else str(val)))
             df_meta = pd.DataFrame(meta_rows, columns=["Key", "Value"])
+            df_reps = pd.DataFrame([{k: (str(v) if isinstance(v, list) else v) for k, v in rec.items()}
+                                    for rec in (acc.get("replicates") or [])])
 
             corr = output.get("corr")
             if corr is None:
@@ -1390,6 +1680,8 @@ class ModelOptPlotsWidget(QWidget):
                 df.to_excel(writer, sheet_name="Results", index=False)
                 df_corr.to_excel(writer, sheet_name="Correlation")
                 df_meta.to_excel(writer, sheet_name="Meta", index=False)
+                if not df_reps.empty:
+                    df_reps.to_excel(writer, sheet_name="Replicates", index=False)
         except Exception as exc:
             QMessageBox.critical(self, "Export error", str(exc))
             return
@@ -1752,6 +2044,23 @@ class ModelOptPlotsWidget(QWidget):
         if fixed_it is not None:
             self._on_params_item_changed(fixed_it)
 
+    def validate_parameter_table(self) -> None:
+        """Raise ValueError with readable, per-parameter messages for invalid entries
+        (non-numeric or NaN values/bounds, lower bound > upper bound)."""
+        from hmfit_gui_qt.widgets.param_validation import parameter_issues, raise_if_issues
+
+        issues: list[str] = []
+        for row in range(self.params_table.rowCount()):
+            texts = [
+                self.params_table.item(row, col).text() if self.params_table.item(row, col) is not None else ""
+                for col in range(4)
+            ]
+            fixed_item = self.params_table.item(row, 4)
+            fixed = fixed_item is not None and fixed_item.checkState() == Qt.CheckState.Checked
+            name = texts[0].strip() or f"K{row + 1}"
+            issues += parameter_issues(name, texts[1], texts[2], texts[3], fixed=fixed)
+        raise_if_issues(issues)
+
     def get_optimization(self) -> tuple[list[float], list[tuple[float | None, float | None]], list[bool]]:
         initial_k: list[float] = []
         bounds: list[tuple[float | None, float | None]] = []
@@ -1800,8 +2109,18 @@ class ModelOptPlotsWidget(QWidget):
             ix = self.combo_model_settings.findText(str(model_settings))
             if ix >= 0:
                 self.combo_model_settings.setCurrentIndex(ix)
+        if algorithm and self.combo_algorithm.currentText() != "Newton-Raphson":
+            # a project that chose a non-default concentration solver keeps it, visibly
+            self.btn_advanced.setChecked(True)
         if optimizer:
             ix = self.combo_optimizer.findText(str(optimizer))
+            if ix < 0 and str(optimizer).strip().lower() in LEGACY_OPTIMIZERS:
+                # historical project: keep its optimizer, visibly marked, never replace it silently
+                self.combo_optimizer.addItem(str(optimizer).strip().lower())
+                ix = self.combo_optimizer.count() - 1
+                self.combo_optimizer.setItemData(
+                    ix, "Legacy optimizer kept for a historical project; not recommended "
+                        "(see docs/OPTIMIZER_SELECTION_GUIDE.md).", Qt.ItemDataRole.ToolTipRole)
             if ix >= 0:
                 self.combo_optimizer.setCurrentIndex(ix)
 
@@ -1855,6 +2174,82 @@ class ModelOptPlotsWidget(QWidget):
             it = self.params_table.item(row, 4)
             if it is not None:
                 self._on_params_item_changed(it)
+
+    def _set_advanced_visible(self, visible: bool) -> None:
+        self.advanced_group.setVisible(bool(visible))
+        self.btn_advanced.setArrowType(Qt.ArrowType.DownArrow if visible else Qt.ArrowType.RightArrow)
+
+    def set_suggest_available(self, available: bool) -> None:
+        """Techniques with a validated guided start offer "Suggest initial values"."""
+        self.btn_suggest.setVisible(bool(available))
+
+    def set_suggest_busy(self, busy: bool) -> None:
+        self.btn_suggest.setEnabled(not busy)
+        self.btn_suggest.setText("Suggesting..." if busy else "Suggest initial values")
+
+    # ---- Optimization strategy ----
+    def _sync_strategy_ui(self) -> None:
+        value = str(self.combo_strategy.currentData() or "local")
+        self.strategy_advanced.setVisible(value != "local")
+        form = self.strategy_advanced.layout()
+        form.setRowVisible(self.combo_start_kind, value == "multistart")
+        form.setRowVisible(self.spin_strategy_starts, value == "multistart")
+        form.setRowVisible(self.edit_profile_step, value == "profile")
+        form.setRowVisible(self.spin_strategy_seed, value in ("multistart", "global", "auto"))
+        notes = {
+            "multistart": "The user's start and the chosen starts are refined; the best feasible point "
+                          "is kept and distinct minima are reported.",
+            "global": "Differential evolution over the bounds (all must be finite), then a local refinement.",
+            "profile": "Exactly one free constant with finite bounds: the whole interval is scanned and "
+                       "every sampled minimum refined. A finite scan is evidence, not a proof.",
+            "auto": "Experimental: profile search for one free constant; otherwise guided + user starts, "
+                    "then multi-start/global only if they disagree or a check fails. Never changes the "
+                    "model, fixed constants, bounds or estimator.",
+        }
+        self.lbl_strategy_note.setText(notes.get(value, ""))
+        # the historical random multi-start belongs to local refinement only
+        self._multi_widget.setVisible(value == "local")
+
+    def get_strategy(self) -> tuple[str, dict]:
+        value = str(self.combo_strategy.currentData() or "local")
+        opts: dict[str, Any] = {}
+        if value == "multistart":
+            opts["start_kind"] = str(self.combo_start_kind.currentData() or "guided")
+            opts["n_starts"] = int(self.spin_strategy_starts.value())
+        if value == "profile":
+            try:
+                h = float(self.edit_profile_step.text())
+                if h > 0:
+                    opts["profile_h"] = h
+            except ValueError:
+                pass
+        if value in ("multistart", "global", "auto"):
+            opts["seed"] = int(self.spin_strategy_seed.value())
+        return value, opts
+
+    def set_strategy(self, strategy: str | None, options: dict | None = None) -> None:
+        value = str(strategy or "local").strip().lower()
+        ix = self.combo_strategy.findData(value)
+        if ix < 0:
+            raise ValueError(f"Unknown optimization strategy {strategy!r}.")
+        self.combo_strategy.setCurrentIndex(ix)
+        options = dict(options or {})
+        kind = str(options.get("start_kind") or "guided").strip().lower()
+        kix = self.combo_start_kind.findData(kind)
+        if kix < 0:
+            raise ValueError(f"Unknown multi-start start kind {kind!r}.")
+        self.combo_start_kind.setCurrentIndex(kix)
+        self.spin_strategy_starts.setValue(int(options.get("n_starts") or 5))
+        self.edit_profile_step.setText(str(options.get("profile_h", 0.5)))
+        self.spin_strategy_seed.setValue(int(options.get("seed") or 0))
+        self._sync_strategy_ui()
+
+    def set_strategy_available(self, available: bool) -> None:
+        """Techniques whose processor has no strategy layer keep local refinement only."""
+        if not available:
+            self.combo_strategy.setCurrentIndex(0)
+        self._opt_form.setRowVisible(self.combo_strategy, bool(available))
+        self._sync_strategy_ui()
 
     def get_multi_start(self) -> tuple[int, list[int] | None]:
         if not self.chk_multistart.isChecked():
@@ -1930,6 +2325,8 @@ class ModelOptPlotsWidget(QWidget):
             algorithm=str(self.combo_algorithm.currentText()),
             model_settings=str(self.combo_model_settings.currentText()),
             optimizer=str(self.combo_optimizer.currentText()),
+            optimization_strategy=self.get_strategy()[0],
+            strategy_options=self.get_strategy()[1],
             initial_k=initial_k,
             bounds=bounds,
             fixed_mask=fixed_mask,
@@ -1949,6 +2346,7 @@ class ModelOptPlotsWidget(QWidget):
             bounds=state.bounds,
             fixed_mask=state.fixed_mask,
         )
+        self.set_strategy(getattr(state, "optimization_strategy", "local"), getattr(state, "strategy_options", None))
 
         # Restore roles if possible
         self.set_available_conc_columns(self._available_conc_columns)
@@ -1984,6 +2382,8 @@ class ModelOptPlotsWidget(QWidget):
         self.combo_algorithm.setCurrentIndex(0)
         self.combo_model_settings.setCurrentIndex(0)
         self.combo_optimizer.setCurrentIndex(0)
+        self.set_strategy("local")
+        self.btn_advanced.setChecked(False)
         self.params_table.setRowCount(0)
         self.chk_multistart.setChecked(False)
         self.edit_multistart.clear()

@@ -1,0 +1,654 @@
+{
+ "n_rows": 240,
+ "task_errors": 0,
+ "groups": {
+  "C02/low": {
+   "powell_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.925,
+      0.825
+     ],
+     "percentile68_valid": [
+      0.55,
+      0.55
+     ],
+     "percentile95_all": [
+      0.925,
+      0.825
+     ],
+     "percentile68_all": [
+      0.55,
+      0.55
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 277.4664087703224
+   },
+   "trf_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.925,
+      0.825
+     ],
+     "percentile68_valid": [
+      0.55,
+      0.55
+     ],
+     "percentile95_all": [
+      0.925,
+      0.825
+     ],
+     "percentile68_all": [
+      0.55,
+      0.55
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 4.8305740973782125
+   },
+   "trf_full_search": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.925,
+      0.825
+     ],
+     "percentile68_valid": [
+      0.55,
+      0.55
+     ],
+     "percentile95_all": [
+      0.925,
+      0.825
+     ],
+     "percentile68_all": [
+      0.55,
+      0.55
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 49.10794248695574
+   }
+  },
+  "C02/moderate": {
+   "powell_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.875,
+      0.9
+     ],
+     "percentile68_valid": [
+      0.6,
+      0.625
+     ],
+     "percentile95_all": [
+      0.875,
+      0.9
+     ],
+     "percentile68_all": [
+      0.6,
+      0.625
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 255.83233802029963
+   },
+   "trf_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.875,
+      0.9
+     ],
+     "percentile68_valid": [
+      0.6,
+      0.625
+     ],
+     "percentile95_all": [
+      0.875,
+      0.9
+     ],
+     "percentile68_all": [
+      0.6,
+      0.625
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 6.402795403948494
+   },
+   "trf_full_search": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.875,
+      0.9
+     ],
+     "percentile68_valid": [
+      0.6,
+      0.625
+     ],
+     "percentile95_all": [
+      0.875,
+      0.9
+     ],
+     "percentile68_all": [
+      0.6,
+      0.625
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 56.53156439864806
+   }
+  },
+  "C04/low": {
+   "powell_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.9,
+      0.925,
+      0.925
+     ],
+     "percentile68_valid": [
+      0.55,
+      0.675,
+      0.5
+     ],
+     "percentile95_all": [
+      0.9,
+      0.925,
+      0.925
+     ],
+     "percentile68_all": [
+      0.55,
+      0.675,
+      0.5
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 361.491286662769
+   },
+   "trf_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.9,
+      0.925,
+      0.925
+     ],
+     "percentile68_valid": [
+      0.55,
+      0.675,
+      0.5
+     ],
+     "percentile95_all": [
+      0.9,
+      0.925,
+      0.925
+     ],
+     "percentile68_all": [
+      0.55,
+      0.675,
+      0.5
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 4.664844892172914
+   },
+   "trf_full_search": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.9,
+      0.925,
+      0.925
+     ],
+     "percentile68_valid": [
+      0.55,
+      0.675,
+      0.5
+     ],
+     "percentile95_all": [
+      0.9,
+      0.925,
+      0.925
+     ],
+     "percentile68_all": [
+      0.55,
+      0.675,
+      0.5
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 51.60673302444447
+   }
+  },
+  "C04/moderate": {
+   "powell_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.925,
+      0.875,
+      0.9
+     ],
+     "percentile68_valid": [
+      0.7,
+      0.65,
+      0.575
+     ],
+     "percentile95_all": [
+      0.925,
+      0.875,
+      0.9
+     ],
+     "percentile68_all": [
+      0.7,
+      0.65,
+      0.575
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 342.31837095532546
+   },
+   "trf_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.925,
+      0.875,
+      0.9
+     ],
+     "percentile68_valid": [
+      0.7,
+      0.65,
+      0.575
+     ],
+     "percentile95_all": [
+      0.925,
+      0.875,
+      0.9
+     ],
+     "percentile68_all": [
+      0.7,
+      0.65,
+      0.575
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 6.098240442250517
+   },
+   "trf_full_search": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.925,
+      0.875,
+      0.9
+     ],
+     "percentile68_valid": [
+      0.7,
+      0.65,
+      0.575
+     ],
+     "percentile95_all": [
+      0.925,
+      0.875,
+      0.9
+     ],
+     "percentile68_all": [
+      0.7,
+      0.65,
+      0.575
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 57.98249876457148
+   }
+  },
+  "C15/low": {
+   "powell_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0005,
+    "sets_with_failures": 1,
+    "max_failures": 4,
+    "reasons": {
+     "Maximum number of iterations has been exceeded.": 4
+    },
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.475,
+      1.0,
+      1.0
+     ],
+     "percentile68_valid": [
+      0.325,
+      0.7,
+      0.85
+     ],
+     "percentile95_all": [
+      0.475,
+      1.0,
+      1.0
+     ],
+     "percentile68_all": [
+      0.325,
+      0.7,
+      0.85
+     ]
+    },
+    "sd_valid_over_all": [
+     1.0088540713895762,
+     1.010045037277243,
+     1.0088540431602893
+    ],
+    "worse_than_full": 7671,
+    "seconds": 92.77779632067923
+   },
+   "trf_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.000625,
+    "sets_with_failures": 4,
+    "max_failures": 2,
+    "reasons": {
+     "The maximum number of function evaluations is exceeded.": 5
+    },
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.875,
+      0.85,
+      0.85
+     ],
+     "percentile68_valid": [
+      0.475,
+      0.5,
+      0.625
+     ],
+     "percentile95_all": [
+      0.875,
+      0.85,
+      0.85
+     ],
+     "percentile68_all": [
+      0.475,
+      0.5,
+      0.625
+     ]
+    },
+    "sd_valid_over_all": [
+     1.0012749403601897,
+     1.001155180443626,
+     1.0014602572062792
+    ],
+    "worse_than_full": 775,
+    "seconds": 14.677332239351472
+   },
+   "trf_full_search": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.00025,
+    "sets_with_failures": 1,
+    "max_failures": 2,
+    "reasons": {
+     "no start converged": 2
+    },
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      0.9,
+      0.9,
+      0.85
+     ],
+     "percentile68_valid": [
+      0.575,
+      0.575,
+      0.7
+     ],
+     "percentile95_all": [
+      0.9,
+      0.9,
+      0.85
+     ],
+     "percentile68_all": [
+      0.575,
+      0.575,
+      0.7
+     ]
+    },
+    "sd_valid_over_all": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "worse_than_full": 0,
+    "seconds": 102.20614372976816
+   }
+  },
+  "C15/moderate": {
+   "powell_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.002375,
+    "sets_with_failures": 10,
+    "max_failures": 7,
+    "reasons": {
+     "Maximum number of iterations has been exceeded.": 19
+    },
+    "side_test_sets": 1,
+    "side_concentrated_sets": 1,
+    "coverage": {
+     "percentile95_valid": [
+      1.0,
+      0.925,
+      1.0
+     ],
+     "percentile68_valid": [
+      0.7,
+      0.575,
+      0.6
+     ],
+     "percentile95_all": [
+      1.0,
+      0.925,
+      1.0
+     ],
+     "percentile68_all": [
+      0.7,
+      0.575,
+      0.6
+     ]
+    },
+    "sd_valid_over_all": [
+     0.9985231931074756,
+     1.002443304647732,
+     1.0024179133650681
+    ],
+    "worse_than_full": 6992,
+    "seconds": 119.81085274899715
+   },
+   "trf_conditional": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0155,
+    "sets_with_failures": 15,
+    "max_failures": 57,
+    "reasons": {
+     "The maximum number of function evaluations is exceeded.": 124
+    },
+    "side_test_sets": 4,
+    "side_concentrated_sets": 3,
+    "coverage": {
+     "percentile95_valid": [
+      0.9,
+      0.9,
+      0.775
+     ],
+     "percentile68_valid": [
+      0.75,
+      0.5,
+      0.5
+     ],
+     "percentile95_all": [
+      0.9,
+      0.925,
+      0.775
+     ],
+     "percentile68_all": [
+      0.75,
+      0.5,
+      0.5
+     ]
+    },
+    "sd_valid_over_all": [
+     0.9999371031626991,
+     1.0006333653721051,
+     1.002511349846019
+    ],
+    "worse_than_full": 2136,
+    "seconds": 31.127838976372914
+   },
+   "trf_full_search": {
+    "n_sets": 40,
+    "B": 200,
+    "failure_rate": 0.0,
+    "sets_with_failures": 0,
+    "max_failures": 0,
+    "reasons": {},
+    "side_test_sets": 0,
+    "side_concentrated_sets": 0,
+    "coverage": {
+     "percentile95_valid": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "percentile68_valid": [
+      0.925,
+      0.875,
+      0.85
+     ],
+     "percentile95_all": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "percentile68_all": [
+      0.925,
+      0.875,
+      0.85
+     ]
+    },
+    "sd_valid_over_all": null,
+    "worse_than_full": 0,
+    "seconds": 207.02479970067088
+   }
+  }
+ }
+}

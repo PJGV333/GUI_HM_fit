@@ -1,0 +1,5 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -I /mnt/HDD_4TB/hmfit_validated_4d1e726/validation/golden_audit.py /mnt/HDD_4TB/hmfit_validated_4d1e726 /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/validated.json
+tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[1-0.0] FAILED ratio=30.963 k: [3.233751413989237] [2.688706694657623]
+tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[2-0.0] FAILED ratio=31.682 k: [3.2319313383172523] [2.671666939709136]
+tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[3-0.0015] FAILED ratio=31.040 k: [3.2310862956932813] [2.689683793252433]

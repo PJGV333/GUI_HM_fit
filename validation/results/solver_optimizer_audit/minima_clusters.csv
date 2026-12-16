@@ -1,0 +1,17 @@
+scenario,noise,realizations,clusters_total,realizations_with_comparable_alternative,clusters_far_dchi2_gt_1e3
+M2-neg,low,100,372,0,272
+M2-neg,none,1,1,0,0
+M2-stat-corr,low,100,437,0,337
+M2-stat-corr,none,1,1,0,0
+M3,low,100,340,0,240
+M3,none,1,1,0,0
+M4,low,100,545,0,445
+M4,none,1,1,0,0
+M5,low,100,261,0,161
+M5,none,1,1,0,0
+M6,low,100,274,0,174
+M6,none,1,1,0,0
+M7a,low,100,670,0,569
+M7a,none,1,1,0,0
+M7b,low,100,563,0,463
+M7b,none,1,1,0,0

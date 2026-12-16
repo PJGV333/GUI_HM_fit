@@ -1,0 +1,106 @@
+[
+ {
+  "name": "NMR fit p11-hetero irls",
+  "seconds_uncached": 0.35016128300048877,
+  "instance": {
+   "hit_rate": 0.4353932584269663,
+   "calls": 356,
+   "entries": 201,
+   "seconds_traced": 1.0843972039983782,
+   "tracemalloc_peak_MB": 0.49838924407958984,
+   "differences_vs_uncached": [],
+   "mutated_entries": 0,
+   "seconds": 0.2329153540013067,
+   "speedup_vs_uncached": 1.5033842852563695
+  },
+  "process": {
+   "hit_rate": 0.4353932584269663,
+   "calls": 356,
+   "entries": 201,
+   "seconds_traced": 0.8839721389995248,
+   "tracemalloc_peak_MB": 0.35546302795410156,
+   "differences_vs_uncached": [],
+   "mutated_entries": 0,
+   "seconds": 0.226796289000049,
+   "speedup_vs_uncached": 1.543946263602281
+  }
+ },
+ {
+  "name": "NMR fit p12-hetero irls",
+  "seconds_uncached": 0.7843726980026986,
+  "instance": {
+   "hit_rate": 0.023140495867768594,
+   "calls": 605,
+   "entries": 591,
+   "seconds_traced": 3.5700138159991184,
+   "tracemalloc_peak_MB": 1.2993106842041016,
+   "differences_vs_uncached": [],
+   "mutated_entries": 0,
+   "seconds": 0.7926959739997983,
+   "speedup_vs_uncached": 0.9895000400278281
+  },
+  "process": {
+   "hit_rate": 0.023140495867768594,
+   "calls": 605,
+   "entries": 591,
+   "seconds_traced": 3.380996922001941,
+   "tracemalloc_peak_MB": 1.1004886627197266,
+   "differences_vs_uncached": [],
+   "mutated_entries": 0,
+   "seconds": 0.790531472001021,
+   "speedup_vs_uncached": 0.9922093247183024
+  }
+ },
+ {
+  "name": "bootstrap pilot p11-hetero (B=10, all methods)",
+  "seconds_uncached": 5.004625801000657,
+  "instance": {
+   "hit_rate": 0.5999130245705588,
+   "calls": 4599,
+   "entries": 1840,
+   "seconds_traced": 10.72280118600247,
+   "tracemalloc_peak_MB": 3.764293670654297,
+   "differences_vs_uncached": [],
+   "mutated_entries": 0,
+   "seconds": 2.380703602997528,
+   "speedup_vs_uncached": 2.102162484527417
+  },
+  "process": {
+   "hit_rate": 0.6686236138290933,
+   "calls": 4599,
+   "entries": 1524,
+   "seconds_traced": 9.296541239000362,
+   "tracemalloc_peak_MB": 3.1175594329833984,
+   "differences_vs_uncached": [],
+   "mutated_entries": 0,
+   "seconds": 2.1237830919999396,
+   "speedup_vs_uncached": 2.356467484769296
+  }
+ },
+ {
+  "name": "bootstrap pilot p12-hetero (B=4, all methods)",
+  "seconds_uncached": 6.467876030001207,
+  "instance": {
+   "hit_rate": 0.013680781758957655,
+   "calls": 4605,
+   "entries": 4542,
+   "seconds_traced": 32.94117159099915,
+   "tracemalloc_peak_MB": 10.177605628967285,
+   "differences_vs_uncached": [],
+   "mutated_entries": 0,
+   "seconds": 6.521234366002318,
+   "speedup_vs_uncached": 0.991817755196886
+  },
+  "process": {
+   "hit_rate": 0.2479913137893594,
+   "calls": 4605,
+   "entries": 3463,
+   "seconds_traced": 25.85424261300068,
+   "tracemalloc_peak_MB": 7.7260847091674805,
+   "differences_vs_uncached": [],
+   "mutated_entries": 0,
+   "seconds": 5.146282133999193,
+   "speedup_vs_uncached": 1.2568055659581567
+  }
+ }
+]

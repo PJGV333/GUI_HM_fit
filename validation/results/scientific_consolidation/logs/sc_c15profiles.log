@@ -1,0 +1,23 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation c15profiles --workers 30
+[c15profiles] run c4f6f5ffdbffbd4caf30: 200 tasks, 0 done, 200 to run
+[c15profiles] 10/200 (36 s, 0 task errors)
+[c15profiles] 20/200 (45 s, 0 task errors)
+[c15profiles] 30/200 (66 s, 0 task errors)
+[c15profiles] 40/200 (80 s, 0 task errors)
+[c15profiles] 50/200 (98 s, 0 task errors)
+[c15profiles] 60/200 (116 s, 0 task errors)
+[c15profiles] 70/200 (136 s, 0 task errors)
+[c15profiles] 80/200 (153 s, 0 task errors)
+[c15profiles] 90/200 (163 s, 0 task errors)
+[c15profiles] 100/200 (190 s, 0 task errors)
+[c15profiles] 110/200 (216 s, 0 task errors)
+[c15profiles] 120/200 (253 s, 0 task errors)
+[c15profiles] 130/200 (302 s, 0 task errors)
+[c15profiles] 140/200 (326 s, 0 task errors)
+[c15profiles] 150/200 (378 s, 0 task errors)
+[c15profiles] 160/200 (418 s, 0 task errors)
+[c15profiles] 170/200 (449 s, 0 task errors)
+[c15profiles] 180/200 (482 s, 0 task errors)
+[c15profiles] 190/200 (501 s, 0 task errors)
+[c15profiles] 200/200 (539 s, 0 task errors)

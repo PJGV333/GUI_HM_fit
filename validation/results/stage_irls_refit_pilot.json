@@ -1,0 +1,897 @@
+{
+  "design": "exploratory; four outer fits per scenario; not calibrated",
+  "python": "3.14.10",
+  "numpy": "2.4.2",
+  "scipy": "1.17.1",
+  "seconds": 11.31624731300144,
+  "records": [
+    {
+      "scenario": "homoscedastic",
+      "seed": 310,
+      "sigma": [
+        0.002,
+        0.002
+      ],
+      "truth": [
+        3.5,
+        6.5
+      ],
+      "replicates_requested": 4,
+      "bootstrap_seed": 20261201,
+      "status": "ok",
+      "estimate": [
+        3.455398899190558,
+        6.5
+      ],
+      "weights": [
+        728800.6843933241,
+        669553.4877875192
+      ],
+      "irls_diagnostics": {
+        "cycles": 2,
+        "stop_reason": "weights_stable",
+        "max_relative_weight_change": 0.0012635916119578927,
+        "optimizer_success": true
+      },
+      "at_bound": false,
+      "bootstrap_attempted": 4,
+      "bootstrap_success": 4,
+      "bootstrap_fail": 0,
+      "bootstrap_failure_reasons": {},
+      "conditional_interval": [
+        3.424743893062255,
+        3.495944761915162
+      ],
+      "conditional_contains_truth": false,
+      "samples": [
+        [
+          3.4969168929890575,
+          6.5
+        ],
+        [
+          3.483955145337116,
+          6.5
+        ],
+        [
+          3.423375278709684,
+          6.5
+        ],
+        [
+          3.4416234700772983,
+          6.5
+        ]
+      ],
+      "attempts": [
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.013111757141833907,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1106718.1817546203,
+            711014.7514462508
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.008311641812736728,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            883136.812360887,
+            750879.6171655422
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.006721267727167974,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1265376.6859591438,
+            683914.5365043584
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.00018752445782674245,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            801238.6538617451,
+            721664.2104870927
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "homoscedastic",
+      "seed": 311,
+      "sigma": [
+        0.002,
+        0.002
+      ],
+      "truth": [
+        3.5,
+        6.5
+      ],
+      "replicates_requested": 4,
+      "bootstrap_seed": 20261202,
+      "status": "ok",
+      "estimate": [
+        3.5533401808165603,
+        6.5
+      ],
+      "weights": [
+        718743.4617547501,
+        316555.37765799154
+      ],
+      "irls_diagnostics": {
+        "cycles": 3,
+        "stop_reason": "weights_stable",
+        "max_relative_weight_change": 0.004501938125714465,
+        "optimizer_success": true
+      },
+      "at_bound": false,
+      "bootstrap_attempted": 4,
+      "bootstrap_success": 4,
+      "bootstrap_fail": 0,
+      "bootstrap_failure_reasons": {},
+      "conditional_interval": [
+        3.527309434681533,
+        3.5594250644929986
+      ],
+      "conditional_contains_truth": false,
+      "samples": [
+        [
+          3.5598701458707733,
+          6.5
+        ],
+        [
+          3.5300092856687155,
+          6.5
+        ],
+        [
+          3.5539357275004413,
+          6.5
+        ],
+        [
+          3.527090527844734,
+          6.5
+        ]
+      ],
+      "attempts": [
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.005523776241708654,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            859711.3422512283,
+            324760.2295236745
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.008127182006512829,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1515621.4560452264,
+            439294.6920581954
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.00017565613679794488,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            725840.36505249,
+            401759.0453959628
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.004382437326059478,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1188243.4018631524,
+            796089.6401247149
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "homoscedastic",
+      "seed": 312,
+      "sigma": [
+        0.002,
+        0.002
+      ],
+      "truth": [
+        3.5,
+        6.5
+      ],
+      "replicates_requested": 4,
+      "bootstrap_seed": 20261203,
+      "status": "ok",
+      "estimate": [
+        3.4812692660564784,
+        6.5
+      ],
+      "weights": [
+        213119.5836466434,
+        249869.6785563041
+      ],
+      "irls_diagnostics": {
+        "cycles": 2,
+        "stop_reason": "weights_stable",
+        "max_relative_weight_change": 0.020042595322533666,
+        "optimizer_success": true
+      },
+      "at_bound": false,
+      "bootstrap_attempted": 4,
+      "bootstrap_success": 4,
+      "bootstrap_fail": 0,
+      "bootstrap_failure_reasons": {},
+      "conditional_interval": [
+        3.4156137446481476,
+        3.554172481918973
+      ],
+      "conditional_contains_truth": true,
+      "samples": [
+        [
+          3.4411051140467253,
+          6.5
+        ],
+        [
+          3.4135468768590735,
+          6.5
+        ],
+        [
+          3.5591545183360926,
+          6.5
+        ],
+        [
+          3.4927273661078337,
+          6.5
+        ]
+      ],
+      "attempts": [
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.019152409289600835,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            269454.09640938544,
+            488400.06369833177
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.033526284333086,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            347799.5994586149,
+            258167.31555032067
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.0021206024851276985,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            326332.87199390936,
+            596569.0055535715
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.014324444320161788,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            332664.97950385755,
+            382372.78784236056
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "homoscedastic",
+      "seed": 313,
+      "sigma": [
+        0.002,
+        0.002
+      ],
+      "truth": [
+        3.5,
+        6.5
+      ],
+      "replicates_requested": 4,
+      "bootstrap_seed": 20261204,
+      "status": "ok",
+      "estimate": [
+        3.5290567477034434,
+        6.5
+      ],
+      "weights": [
+        250001.82385511504,
+        250358.45170168442
+      ],
+      "irls_diagnostics": {
+        "cycles": 2,
+        "stop_reason": "weights_stable",
+        "max_relative_weight_change": 1.8385484413867933e-05,
+        "optimizer_success": true
+      },
+      "at_bound": false,
+      "bootstrap_attempted": 4,
+      "bootstrap_success": 4,
+      "bootstrap_fail": 0,
+      "bootstrap_failure_reasons": {},
+      "conditional_interval": [
+        3.4546335903691854,
+        3.572053858818466
+      ],
+      "conditional_contains_truth": true,
+      "samples": [
+        [
+          3.4531382059913405,
+          6.5
+        ],
+        [
+          3.4730766643626056,
+          6.5
+        ],
+        [
+          3.573971913742145,
+          6.5
+        ],
+        [
+          3.5483978480930936,
+          6.5
+        ]
+      ],
+      "attempts": [
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.037496107690336074,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            225412.1127119405,
+            487487.4205908125
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.00011768277186720331,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            439635.80327363726,
+            285434.1285136622
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.022073395470729593,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            239233.50820229622,
+            319020.8058556682
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.000637096640323733,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            255401.54361863033,
+            475987.9543082798
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "heteroscedastic",
+      "seed": 310,
+      "sigma": [
+        0.001,
+        0.004
+      ],
+      "truth": [
+        3.5,
+        6.5
+      ],
+      "replicates_requested": 4,
+      "bootstrap_seed": 20261201,
+      "status": "ok",
+      "estimate": [
+        3.4796350828000073,
+        6.5
+      ],
+      "weights": [
+        2872356.3762230854,
+        146123.88028299785
+      ],
+      "irls_diagnostics": {
+        "cycles": 3,
+        "stop_reason": "weights_stable",
+        "max_relative_weight_change": 0.022579400149666688,
+        "optimizer_success": true
+      },
+      "at_bound": false,
+      "bootstrap_attempted": 4,
+      "bootstrap_success": 4,
+      "bootstrap_fail": 0,
+      "bootstrap_failure_reasons": {},
+      "conditional_interval": [
+        3.45647494253246,
+        3.5085095001027264
+      ],
+      "conditional_contains_truth": true,
+      "samples": [
+        [
+          3.50893177910614,
+          6.5
+        ],
+        [
+          3.503301392393961,
+          6.5
+        ],
+        [
+          3.4551897999600825,
+          6.5
+        ],
+        [
+          3.4723250342584495,
+          6.5
+        ]
+      ],
+      "attempts": [
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.006219745303662773,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            4561012.278471949,
+            160664.33011976193
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.031494440707455364,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            3615157.742646316,
+            152386.52892909365
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.0010454186016976865,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            5387622.744344764,
+            151710.07115182318
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.00021974316415362431,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            3230438.419378442,
+            166700.90780654672
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "heteroscedastic",
+      "seed": 311,
+      "sigma": [
+        0.001,
+        0.004
+      ],
+      "truth": [
+        3.5,
+        6.5
+      ],
+      "replicates_requested": 4,
+      "bootstrap_seed": 20261202,
+      "status": "ok",
+      "estimate": [
+        3.5368146191055914,
+        6.5
+      ],
+      "weights": [
+        2901345.201835405,
+        85443.31906483098
+      ],
+      "irls_diagnostics": {
+        "cycles": 2,
+        "stop_reason": "weights_stable",
+        "max_relative_weight_change": 0.035921402592516284,
+        "optimizer_success": true
+      },
+      "at_bound": false,
+      "bootstrap_attempted": 4,
+      "bootstrap_success": 4,
+      "bootstrap_fail": 0,
+      "bootstrap_failure_reasons": {},
+      "conditional_interval": [
+        3.5212614831943165,
+        3.53845449126916
+      ],
+      "conditional_contains_truth": false,
+      "samples": [
+        [
+          3.53828651985041,
+          6.5
+        ],
+        [
+          3.5229933298467055,
+          6.5
+        ],
+        [
+          3.538468110573383,
+          6.5
+        ],
+        [
+          3.521121063195474,
+          6.5
+        ]
+      ],
+      "attempts": [
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.010551911339762104,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            3571734.893535993,
+            88881.44455553617
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 2,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.00016637224100105532,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            5582861.008000147,
+            111548.89056455424
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 9.819369107853397e-05,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            3075994.1698862775,
+            99900.59755611783
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.020409508686521374,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            4680446.797862858,
+            168923.26173635686
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "heteroscedastic",
+      "seed": 312,
+      "sigma": [
+        0.001,
+        0.004
+      ],
+      "truth": [
+        3.5,
+        6.5
+      ],
+      "replicates_requested": 4,
+      "bootstrap_seed": 20261203,
+      "status": "ok",
+      "estimate": [
+        3.4613483031878194,
+        6.5
+      ],
+      "weights": [
+        946180.5195053346,
+        64134.33030821883
+      ],
+      "irls_diagnostics": {
+        "cycles": 3,
+        "stop_reason": "weights_stable",
+        "max_relative_weight_change": 0.010374094214611185,
+        "optimizer_success": true
+      },
+      "at_bound": false,
+      "bootstrap_attempted": 4,
+      "bootstrap_success": 4,
+      "bootstrap_fail": 0,
+      "bootstrap_failure_reasons": {},
+      "conditional_interval": [
+        3.4222865508694014,
+        3.5047710981392632
+      ],
+      "conditional_contains_truth": true,
+      "samples": [
+        [
+          3.4620220463087032,
+          6.5
+        ],
+        [
+          3.4190647539418904,
+          6.5
+        ],
+        [
+          3.5053702922730494,
+          6.5
+        ],
+        [
+          3.4973810371558987,
+          6.5
+        ]
+      ],
+      "attempts": [
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 4,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.007924992353491882,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1420314.0533647682,
+            98009.77425833752
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 5.177736148736049e-05,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1416660.029839944,
+            69974.55138527816
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.04682465523470167,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1199367.3521118548,
+            120418.89769180343
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.010998376028656043,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1678904.3151865127,
+            95096.63768980057
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "heteroscedastic",
+      "seed": 313,
+      "sigma": [
+        0.001,
+        0.004
+      ],
+      "truth": [
+        3.5,
+        6.5
+      ],
+      "replicates_requested": 4,
+      "bootstrap_seed": 20261204,
+      "status": "ok",
+      "estimate": [
+        3.5248695102442866,
+        6.5
+      ],
+      "weights": [
+        1012131.908288138,
+        63411.628420558714
+      ],
+      "irls_diagnostics": {
+        "cycles": 2,
+        "stop_reason": "weights_stable",
+        "max_relative_weight_change": 0.0018210612757656778,
+        "optimizer_success": true
+      },
+      "at_bound": false,
+      "bootstrap_attempted": 4,
+      "bootstrap_success": 4,
+      "bootstrap_fail": 0,
+      "bootstrap_failure_reasons": {},
+      "conditional_interval": [
+        3.4957017764241534,
+        3.539270581486014
+      ],
+      "conditional_contains_truth": true,
+      "samples": [
+        [
+          3.513634661177405,
+          6.5
+        ],
+        [
+          3.4942477587414573,
+          6.5
+        ],
+        [
+          3.5394823578990504,
+          6.5
+        ],
+        [
+          3.5366586723919,
+          6.5
+        ]
+      ],
+      "attempts": [
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 4,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.04032256409058752,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1113636.0844909025,
+            77128.18466033864
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.0004891964535463496,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1740787.049070054,
+            68663.80530440953
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.03873456554742109,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            979349.2506927415,
+            70002.91097102058
+          ]
+        },
+        {
+          "failure_reason": null,
+          "irls_diagnostics": {
+            "cycles": 3,
+            "stop_reason": "weights_stable",
+            "max_relative_weight_change": 0.0003179252577803679,
+            "optimizer_success": true
+          },
+          "weights_used_for_fit": [
+            1040101.4612531719,
+            115555.12513565127
+          ]
+        }
+      ]
+    }
+  ]
+}

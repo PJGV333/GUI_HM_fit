@@ -1,0 +1,39 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c20 --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation
+## C20 heteroscedastic: 1000 data sets, 0 task errors
+
+### noise low (n = 500); SE_pred nominal 0.000854/0.000965, OLS true-Omega 0.0205/0.0217, WLS known 0.0067/0.00739
+| method | bias | RMSE | SD | mean SE | SE/SD | cov68 | cov95 | cov99 | simult. 68/95/99 | s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| OLS homoscedastic (production) | 0.000524/0.00158 | 0.0204/0.0221 | 0.0205/0.022 | 0.0194/0.0219 | 0.95/0.997 | 0.656/0.672 | 0.93/0.95 | 0.986/0.99 | 0.732/0.966/0.990 | 0.06 |
+|  production SE / this SE (median) | 1/1 | | | | | | | | | |
+| OLS sandwich HC1 | 0.000524/0.00158 | 0.0204/0.0221 | 0.0205/0.022 | 0.021/0.0238 | 1.03/1.08 | 0.704/0.72 | 0.952/0.956 | 0.99/0.996 | 0.756/0.968/0.998 | 0.06 |
+| OLS sandwich HC3 | 0.000524/0.00158 | 0.0204/0.0221 | 0.0205/0.022 | 0.0234/0.0266 | 1.15/1.21 | 0.752/0.78 | 0.97/0.982 | 0.996/0.996 | 0.804/0.990/1.000 | 0.06 |
+| WLS true variances (s2 estimated, production) | 0.00033/0.000418 | 0.00613/0.00717 | 0.00613/0.00717 | 0.0067/0.0074 | 1.09/1.03 | 0.726/0.67 | 0.96/0.96 | 0.996/0.994 | 0.702/0.960/0.992 | 0.25 |
+|  production SE / this SE (median) | 1/1 | | | | | | | | | |
+| WLS true variances (known) | 0.00033/0.000418 | 0.00613/0.00717 | 0.00613/0.00717 | 0.0067/0.0074 | 1.09/1.03 | 0.728/0.672 | 0.96/0.96 | 0.996/0.994 | 0.704/0.962/0.990 | 0.25 |
+| IRLS estimated variances (sigma = a + b|yhat|) | -0.0571/0.0653 | 0.784/1.2 | 0.782/1.19 | 2.84e+03/3.17e+03 | 3.63e+03/2.65e+03 | 0.734/0.7 | 0.968/0.95 | 0.988/0.986 | 0.708/0.940/0.972 | 0.58 |
+|  production SE / this SE (median) | 1/1 | | | | | | | | | |
+| IRLS estimated variances, floored (sigma >= 0.1 median) | 0.000262/0.000229 | 0.0065/0.00749 | 0.0065/0.00749 | 0.00711/0.008 | 1.09/1.07 | 0.71/0.69 | 0.972/0.968 | 0.994/0.996 | 0.718/0.962/0.990 | 0.46 |
+|  production SE / this SE (median) | 1/1 | | | | | | | | | |
+| Wild bootstrap (OLS refits) | 0.000524/0.00158 | 0.0204/0.0221 | 0.0205/0.022 | 0.0192/0.0218 | 0.94/0.989 | 0.648/0.67 | 0.932/0.94 | 0.984/0.988 | 0.696/0.944/0.992 | 7.42 |
+|  percentile intervals | | | | | | 0.658/0.668 | 0.934/0.932 | 0.966/0.976 | basic 95: 0.91/0.938; failed refits 0 | |
+truth recovery (max |z| <= 3): {"OLS homoscedastic (production) / se_pred_nominal": 8, "WLS true variances (known) / se_pred_nominal": 72, "OLS homoscedastic (production) / se_pred_ols_true_omega": 498, "WLS true variances (known) / se_pred_ols_true_omega": 500, "OLS homoscedastic (production) / se_pred_wls_known": 281, "WLS true variances (known) / se_pred_wls_known": 498}
+
+### noise moderate (n = 500); SE_pred nominal 0.00854/0.00964, OLS true-Omega 0.0268/0.0287, WLS known 0.0173/0.019
+| method | bias | RMSE | SD | mean SE | SE/SD | cov68 | cov95 | cov99 | simult. 68/95/99 | s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| OLS homoscedastic (production) | 5.72e-05/0.0014 | 0.026/0.0289 | 0.026/0.0289 | 0.0249/0.0281 | 0.958/0.971 | 0.668/0.666 | 0.938/0.944 | 0.986/0.99 | 0.676/0.966/0.988 | 0.06 |
+|  production SE / this SE (median) | 1/1.001 | | | | | | | | | |
+| OLS sandwich HC1 | 5.72e-05/0.0014 | 0.026/0.0289 | 0.026/0.0289 | 0.0272/0.0306 | 1.05/1.06 | 0.718/0.712 | 0.956/0.968 | 0.99/0.992 | 0.710/0.974/0.998 | 0.06 |
+| OLS sandwich HC3 | 5.72e-05/0.0014 | 0.026/0.0289 | 0.026/0.0289 | 0.0299/0.034 | 1.15/1.17 | 0.756/0.764 | 0.978/0.982 | 0.996/1 | 0.774/0.980/0.998 | 0.06 |
+| WLS true variances (s2 estimated, production) | 0.000219/0.000274 | 0.0181/0.0205 | 0.0181/0.0205 | 0.0173/0.019 | 0.957/0.928 | 0.64/0.628 | 0.944/0.938 | 0.992/0.982 | 0.640/0.934/0.982 | 0.27 |
+|  production SE / this SE (median) | 1/1.001 | | | | | | | | | |
+| WLS true variances (known) | 0.000219/0.000274 | 0.0181/0.0205 | 0.0181/0.0205 | 0.0173/0.019 | 0.957/0.928 | 0.642/0.624 | 0.94/0.944 | 0.99/0.976 | 0.648/0.932/0.982 | 0.27 |
+| IRLS estimated variances (sigma = a + b|yhat|) | 0.000329/0.000339 | 0.0181/0.0204 | 0.0181/0.0204 | 0.0174/0.0191 | 0.964/0.936 | 0.646/0.632 | 0.944/0.938 | 0.992/0.98 | 0.646/0.938/0.980 | 0.48 |
+|  production SE / this SE (median) | 1/1.001 | | | | | | | | | |
+| IRLS estimated variances, floored (sigma >= 0.1 median) | 0.000329/0.000339 | 0.0181/0.0204 | 0.0181/0.0204 | 0.0174/0.0191 | 0.964/0.936 | 0.646/0.632 | 0.944/0.938 | 0.992/0.98 | 0.646/0.938/0.980 | 0.48 |
+|  production SE / this SE (median) | 1/1.001 | | | | | | | | | |
+| Wild bootstrap (OLS refits) | 5.72e-05/0.0014 | 0.026/0.0289 | 0.026/0.0289 | 0.025/0.0281 | 0.962/0.971 | 0.672/0.666 | 0.934/0.944 | 0.982/0.99 | 0.646/0.950/0.984 | 7.79 |
+|  percentile intervals | | | | | | 0.656/0.652 | 0.938/0.94 | 0.978/0.974 | basic 95: 0.92/0.942; failed refits 0 | |
+truth recovery (max |z| <= 3): {"OLS homoscedastic (production) / se_pred_nominal": 270, "WLS true variances (known) / se_pred_nominal": 389, "OLS homoscedastic (production) / se_pred_ols_true_omega": 498, "WLS true variances (known) / se_pred_ols_true_omega": 500, "OLS homoscedastic (production) / se_pred_wls_known": 463, "WLS true variances (known) / se_pred_wls_known": 497}

@@ -15,15 +15,20 @@ def _normalize_config(config: Mapping[str, Any] | Any) -> dict[str, Any]:
     raise TypeError("config must be a dict-like mapping or a dataclass instance")
 
 
-def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = None) -> dict[str, Any]:
+def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = None, *, data_frames=None) -> dict[str, Any]:
     """
     Run the NMR workflow using `hmfit_core.processors.nmr_processor`.
 
     This directly calls `process_nmr_data(...)`.
     """
+    cfg = _normalize_config(config)
+    from hmfit_core.api import _reject_retired_optimizer
+    from hmfit_core.nmr_weighting import resolve_nmr_weights_mode
+
+    _reject_retired_optimizer(cfg)
+    weights_mode = resolve_nmr_weights_mode(cfg)
     from hmfit_core.processors.nmr_processor import process_nmr_data, set_progress_callback
 
-    cfg = _normalize_config(config)
     set_progress_callback(progress_cb, loop=None)
 
     multi_runs = int(cfg.get("multi_start_runs", 1) or 1)
@@ -63,7 +68,7 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
                 progress_cb(f"[DEBUG] stoichiometry_map raw shape=<error: {exc}>")
 
     return process_nmr_data(
-        file_path=str(cfg["file_path"]),
+        file_path=str(cfg["file_path"]) if data_frames is None else str(cfg.get("file_path") or ""),
         spectra_sheet=str(cfg["nmr_sheet"]),
         conc_sheet=str(cfg["conc_sheet"]),
         column_names=list(cfg["column_names"]),
@@ -84,4 +89,10 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
         multi_start_seeds=multi_seeds,
         multi_start_parallel=bool(cfg.get("multi_start_parallel", False)),
         multi_start_max_workers=cfg.get("multi_start_max_workers"),
+        weights_mode=weights_mode,
+        data_frames=data_frames,
+        local_optimality_check=bool(cfg.get("local_optimality_check", True)),
+        render_graphs=bool(cfg.get("render_graphs", True)),
+        optimization_strategy=str(cfg.get("optimization_strategy") or "local"),
+        strategy_options=dict(cfg.get("strategy_options") or {}),
     )

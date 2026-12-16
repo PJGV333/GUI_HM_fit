@@ -1,0 +1,4123 @@
+{
+ "provenance": {
+  "git_head": "e9c3f7fe7f6f18e85ffb60e07cc82b25502983ba",
+  "git_branch": "validation/solver-optimizer-comparative-audit",
+  "git_dirty_files": 2,
+  "python": "3.14.10",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+  "cpu_count": 32,
+  "threads": {
+   "OPENBLAS_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  },
+  "blas": [
+   "name: cblas",
+   "name: lapack",
+   "name: gcc",
+   "name: gcc"
+  ],
+  "seed_base": 7212614,
+  "utc": "2026-12-15T03:58:37Z"
+ },
+ "rows": [
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9586973281688165
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.00016831702185287183
+    },
+    "1": {
+     "theta": [
+      2.95869732816577
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.00016831702185287045
+    },
+    "1000": {
+     "theta": [
+      2.958697328174429
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.0001683170218528803
+    }
+   },
+   "max_theta_spread": 8.658851413656521e-12
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.958725170898438
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.00016831702298402874
+    },
+    "1": {
+     "theta": [
+      2.958725170898438
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.0001683170229840231
+    },
+    "1000": {
+     "theta": [
+      2.958725170898438
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.0001683170229840286
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9612123479135253
+     ],
+     "calls": 6,
+     "success": true,
+     "rms_over_scale": 0.00016832481632892757
+    },
+    "1": {
+     "theta": [
+      2.9587396170691185
+     ],
+     "calls": 8,
+     "success": true,
+     "rms_over_scale": 0.0001683170243226707
+    },
+    "1000": {
+     "theta": [
+      2.958694877644255
+     ],
+     "calls": 52,
+     "success": true,
+     "rms_over_scale": 0.0001683170218446761
+    }
+   },
+   "max_theta_spread": 0.0025174702692702944
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.001
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.00017050799244421193
+    },
+    "1": {
+     "theta": [
+      2.9598246652911038
+     ],
+     "calls": 22,
+     "success": true,
+     "rms_over_scale": 0.00016831859251532888
+    },
+    "1000": {
+     "theta": [
+      2.9586953722635063
+     ],
+     "calls": 10,
+     "success": true,
+     "rms_over_scale": 0.00016831702184521742
+    }
+   },
+   "max_theta_spread": 0.04230462773649357
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.001
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.00017050799244421193
+    },
+    "1": {
+     "theta": [
+      2.9586661928238196
+     ],
+     "calls": 14,
+     "success": true,
+     "rms_over_scale": 0.00016831702284797795
+    },
+    "1000": {
+     "theta": [
+      2.958694271581251
+     ],
+     "calls": 8,
+     "success": true,
+     "rms_over_scale": 0.00016831702184498166
+    }
+   },
+   "max_theta_spread": 0.042333807176180294
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.001
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.00017050799244421193
+    },
+    "1": {
+     "theta": [
+      2.9594275726884924
+     ],
+     "calls": 6,
+     "success": true,
+     "rms_over_scale": 0.00016831768260672285
+    },
+    "1000": {
+     "theta": [
+      2.958696319777861
+     ],
+     "calls": 10,
+     "success": true,
+     "rms_over_scale": 0.00016831702184782603
+    }
+   },
+   "max_theta_spread": 0.04230368022213904
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.001
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.00017050799244421193
+    },
+    "1": {
+     "theta": [
+      2.9586991399751925
+     ],
+     "calls": 58,
+     "success": true,
+     "rms_over_scale": 0.00016831702186845398
+    },
+    "1000": {
+     "theta": [
+      2.958694344448152
+     ],
+     "calls": 76,
+     "success": true,
+     "rms_over_scale": 0.00016831702184488448
+    }
+   },
+   "max_theta_spread": 0.04230565555184773
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9587000000000003
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.00016831702187871468
+    },
+    "1": {
+     "theta": [
+      2.9587000000000003
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.00016831702187871493
+    },
+    "1000": {
+     "theta": [
+      2.9587000000000003
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.00016831702187871715
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.001
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.00017050799244421193
+    },
+    "1": {
+     "theta": [
+      3.001
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.00017050799244420838
+    },
+    "1000": {
+     "theta": [
+      2.9592433112445753
+     ],
+     "calls": 5,
+     "success": true,
+     "rms_over_scale": 0.0001683173921190671
+    }
+   },
+   "max_theta_spread": 0.0417566887554246
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9587447195487298
+     ],
+     "calls": 137,
+     "success": true,
+     "rms_over_scale": 0.00016831702491816293
+    },
+    "1": {
+     "theta": [
+      2.9587447195487298
+     ],
+     "calls": 137,
+     "success": true,
+     "rms_over_scale": 0.00016831702491816518
+    },
+    "1000": {
+     "theta": [
+      2.958694157633812
+     ],
+     "calls": 141,
+     "success": true,
+     "rms_over_scale": 0.0001683170218451077
+    }
+   },
+   "max_theta_spread": 5.0561914917590656e-05
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9571400696323655
+     ],
+     "calls": 2009,
+     "success": true,
+     "rms_over_scale": 0.00016831999782717115
+    },
+    "1": {
+     "theta": [
+      2.958481549816658
+     ],
+     "calls": 2011,
+     "success": true,
+     "rms_over_scale": 0.00016831707778467513
+    },
+    "1000": {
+     "theta": [
+      2.9586981157991143
+     ],
+     "calls": 2011,
+     "success": true,
+     "rms_over_scale": 0.00016831702185869394
+    }
+   },
+   "max_theta_spread": 0.0015580461667488166
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.001
+     ],
+     "calls": 202,
+     "success": true,
+     "rms_over_scale": 0.00017050799244421193
+    },
+    "1": {
+     "theta": [
+      2.9586966801964096
+     ],
+     "calls": 912,
+     "success": true,
+     "rms_over_scale": 0.0001683170218492833
+    },
+    "1000": {
+     "theta": [
+      2.9586948448520425
+     ],
+     "calls": 1110,
+     "success": true,
+     "rms_over_scale": 0.0001683170218446653
+    }
+   },
+   "max_theta_spread": 0.04230515514795741
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "manual",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9677231502581707
+     ],
+     "calls": 54,
+     "success": true,
+     "rms_over_scale": 0.000168417090980558
+    },
+    "1": {
+     "theta": [
+      2.9676789201598024
+     ],
+     "calls": 58,
+     "success": true,
+     "rms_over_scale": 0.00016841611392474988
+    },
+    "1000": {
+     "theta": [
+      2.958694164187092
+     ],
+     "calls": 60,
+     "success": true,
+     "rms_over_scale": 0.00016831702184506254
+    }
+   },
+   "max_theta_spread": 0.009028986071078826
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.958694765468007
+     ],
+     "calls": 66,
+     "success": true,
+     "rms_over_scale": 0.00016831702184465377
+    },
+    "1": {
+     "theta": [
+      2.9586947431891426
+     ],
+     "calls": 67,
+     "success": true,
+     "rms_over_scale": 0.00016831702184464623
+    },
+    "1000": {
+     "theta": [
+      2.9586946973870902
+     ],
+     "calls": 66,
+     "success": true,
+     "rms_over_scale": 0.00016831702184465873
+    }
+   },
+   "max_theta_spread": 6.808091690402307e-08
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9586950619068912
+     ],
+     "calls": 34,
+     "success": true,
+     "rms_over_scale": 0.00016831702184478078
+    },
+    "1": {
+     "theta": [
+      2.9586950619068912
+     ],
+     "calls": 34,
+     "success": true,
+     "rms_over_scale": 0.00016831702184478417
+    },
+    "1000": {
+     "theta": [
+      2.9586950619068912
+     ],
+     "calls": 34,
+     "success": true,
+     "rms_over_scale": 0.00016831702184478411
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9607308456009442
+     ],
+     "calls": 12,
+     "success": true,
+     "rms_over_scale": 0.00016832212069049576
+    },
+    "1": {
+     "theta": [
+      2.958697498946141
+     ],
+     "calls": 16,
+     "success": true,
+     "rms_over_scale": 0.00016831702185408857
+    },
+    "1000": {
+     "theta": [
+      2.958694757308023
+     ],
+     "calls": 66,
+     "success": true,
+     "rms_over_scale": 0.00016831702184466352
+    }
+   },
+   "max_theta_spread": 0.0020360882929213453
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.346933166028424
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0026145233635153
+    },
+    "1": {
+     "theta": [
+      2.9582642039363485
+     ],
+     "calls": 44,
+     "success": true,
+     "rms_over_scale": 0.00016831724999746082
+    },
+    "1000": {
+     "theta": [
+      2.9586949292923967
+     ],
+     "calls": 16,
+     "success": true,
+     "rms_over_scale": 0.00016831702184475598
+    }
+   },
+   "max_theta_spread": 1.3886689620920754
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.346933166028424
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0026145233635153
+    },
+    "1": {
+     "theta": [
+      2.958904829436219
+     ],
+     "calls": 20,
+     "success": true,
+     "rms_over_scale": 0.0001683170761569304
+    },
+    "1000": {
+     "theta": [
+      2.958696755648654
+     ],
+     "calls": 14,
+     "success": true,
+     "rms_over_scale": 0.00016831702184967048
+    }
+   },
+   "max_theta_spread": 1.3882364103797697
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.346933166028424
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0026145233635153
+    },
+    "1": {
+     "theta": [
+      2.958987671478205
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.0001683171274332456
+    },
+    "1000": {
+     "theta": [
+      2.9586914735976304
+     ],
+     "calls": 14,
+     "success": true,
+     "rms_over_scale": 0.0001683170218579447
+    }
+   },
+   "max_theta_spread": 1.3882416924307934
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9326679577818098
+     ],
+     "calls": 12,
+     "success": true,
+     "rms_over_scale": 0.0001691596013157533
+    },
+    "1": {
+     "theta": [
+      2.9586876496330614
+     ],
+     "calls": 66,
+     "success": true,
+     "rms_over_scale": 0.00016831702190663484
+    },
+    "1000": {
+     "theta": [
+      2.9586276669203007
+     ],
+     "calls": 60,
+     "success": true,
+     "rms_over_scale": 0.00016831702738215402
+    }
+   },
+   "max_theta_spread": 0.026019691851251636
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.958733166028424
+     ],
+     "calls": 25,
+     "success": true,
+     "rms_over_scale": 0.00016831702366139234
+    },
+    "1": {
+     "theta": [
+      2.958733166028424
+     ],
+     "calls": 25,
+     "success": true,
+     "rms_over_scale": 0.0001683170236613982
+    },
+    "1000": {
+     "theta": [
+      2.9587331660284235
+     ],
+     "calls": 26,
+     "success": true,
+     "rms_over_scale": 0.0001683170236614406
+    }
+   },
+   "max_theta_spread": 4.440892098500626e-16
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.346933166028424
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0026145233635153
+    },
+    "1": {
+     "theta": [
+      2.966031895794729
+     ],
+     "calls": 14,
+     "success": true,
+     "rms_over_scale": 0.00016838313818828092
+    },
+    "1000": {
+     "theta": [
+      2.9588551863952204
+     ],
+     "calls": 11,
+     "success": true,
+     "rms_over_scale": 0.00016831705352205858
+    }
+   },
+   "max_theta_spread": 1.3880779796332035
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.957724159589689
+     ],
+     "calls": 167,
+     "success": true,
+     "rms_over_scale": 0.00016831818152340434
+    },
+    "1": {
+     "theta": [
+      2.957724159589689
+     ],
+     "calls": 167,
+     "success": true,
+     "rms_over_scale": 0.00016831818152340464
+    },
+    "1000": {
+     "theta": [
+      2.9586946588539362
+     ],
+     "calls": 215,
+     "success": true,
+     "rms_over_scale": 0.00016831702184465973
+    }
+   },
+   "max_theta_spread": 0.0009704992642474153
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9571400696323655
+     ],
+     "calls": 2009,
+     "success": true,
+     "rms_over_scale": 0.00016831999782717115
+    },
+    "1": {
+     "theta": [
+      2.958481549816658
+     ],
+     "calls": 2011,
+     "success": true,
+     "rms_over_scale": 0.00016831707778467513
+    },
+    "1000": {
+     "theta": [
+      2.9586981157991143
+     ],
+     "calls": 2011,
+     "success": true,
+     "rms_over_scale": 0.00016831702185869394
+    }
+   },
+   "max_theta_spread": 0.0015580461667488166
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.598885941777259
+     ],
+     "calls": 202,
+     "success": true,
+     "rms_over_scale": 0.000832795990246599
+    },
+    "1": {
+     "theta": [
+      2.95869380737966
+     ],
+     "calls": 950,
+     "success": true,
+     "rms_over_scale": 0.00016831702184576787
+    },
+    "1000": {
+     "theta": [
+      2.95869474221242
+     ],
+     "calls": 1122,
+     "success": true,
+     "rms_over_scale": 0.0001683170218446704
+    }
+   },
+   "max_theta_spread": 0.6401921343975991
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random0",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9653371850268657
+     ],
+     "calls": 74,
+     "success": true,
+     "rms_over_scale": 0.00016837122000401696
+    },
+    "1": {
+     "theta": [
+      2.9653046083373833
+     ],
+     "calls": 78,
+     "success": true,
+     "rms_over_scale": 0.0001683706901387058
+    },
+    "1000": {
+     "theta": [
+      2.9586938612097153
+     ],
+     "calls": 80,
+     "success": true,
+     "rms_over_scale": 0.00016831702184563025
+    }
+   },
+   "max_theta_spread": 0.006643323817150382
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9586973281688165
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.00016831702185287183
+    },
+    "1": {
+     "theta": [
+      2.9586973281700795
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.0001683170218528856
+    },
+    "1000": {
+     "theta": [
+      2.958697328167359
+     ],
+     "calls": 24,
+     "success": true,
+     "rms_over_scale": 0.00016831702185298437
+    }
+   },
+   "max_theta_spread": 2.7204904995414836e-12
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.958705636336396
+     ],
+     "calls": 42,
+     "success": true,
+     "rms_over_scale": 0.0001683170219906718
+    },
+    "1": {
+     "theta": [
+      2.958705636336396
+     ],
+     "calls": 42,
+     "success": true,
+     "rms_over_scale": 0.00016831702199066964
+    },
+    "1000": {
+     "theta": [
+      2.958705636336396
+     ],
+     "calls": 42,
+     "success": true,
+     "rms_over_scale": 0.00016831702199066975
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9580992989327335
+     ],
+     "calls": 22,
+     "success": true,
+     "rms_over_scale": 0.00016831745826392477
+    },
+    "1": {
+     "theta": [
+      2.958701979454977
+     ],
+     "calls": 26,
+     "success": true,
+     "rms_over_scale": 0.00016831702190911156
+    },
+    "1000": {
+     "theta": [
+      0.5166195732219067
+     ],
+     "calls": 160,
+     "success": true,
+     "rms_over_scale": 0.0018381051482804487
+    }
+   },
+   "max_theta_spread": 2.4420824062330704
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.41119906099351633
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0018452430349404007
+    },
+    "1": {
+     "theta": [
+      2.957316408383231
+     ],
+     "calls": 40,
+     "success": true,
+     "rms_over_scale": 0.00016831936088123505
+    },
+    "1000": {
+     "theta": [
+      2.9586943260809164
+     ],
+     "calls": 28,
+     "success": true,
+     "rms_over_scale": 0.00016831702184488326
+    }
+   },
+   "max_theta_spread": 2.5474952650874
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.41119906099351633
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0018452430349404007
+    },
+    "1": {
+     "theta": [
+      2.9550000621371746
+     ],
+     "calls": 34,
+     "success": true,
+     "rms_over_scale": 0.0001683338412868213
+    },
+    "1000": {
+     "theta": [
+      2.9586952837000777
+     ],
+     "calls": 28,
+     "success": true,
+     "rms_over_scale": 0.00016831702184505633
+    }
+   },
+   "max_theta_spread": 2.5474962227065614
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.41119905609235513
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0018452430358045808
+    },
+    "1": {
+     "theta": [
+      0.41119905609235513
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0018452430358047614
+    },
+    "1000": {
+     "theta": [
+      2.9586942913809913
+     ],
+     "calls": 30,
+     "success": true,
+     "rms_over_scale": 0.00016831702184494468
+    }
+   },
+   "max_theta_spread": 2.547495235288636
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.41119905609235513
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0018452430358045808
+    },
+    "1": {
+     "theta": [
+      2.9586808211605544
+     ],
+     "calls": 58,
+     "success": true,
+     "rms_over_scale": 0.00016831702208338413
+    },
+    "1000": {
+     "theta": [
+      2.958695283406069
+     ],
+     "calls": 72,
+     "success": true,
+     "rms_over_scale": 0.0001683170218450578
+    }
+   },
+   "max_theta_spread": 2.547496227313714
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9586990460923546
+     ],
+     "calls": 28,
+     "success": true,
+     "rms_over_scale": 0.00016831702186755594
+    },
+    "1": {
+     "theta": [
+      2.958699046092355
+     ],
+     "calls": 26,
+     "success": true,
+     "rms_over_scale": 0.0001683170218675411
+    },
+    "1000": {
+     "theta": [
+      2.9586990460923546
+     ],
+     "calls": 28,
+     "success": true,
+     "rms_over_scale": 0.00016831702186755458
+    }
+   },
+   "max_theta_spread": 4.440892098500626e-16
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.41119906099351633
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0018452430349404007
+    },
+    "1": {
+     "theta": [
+      0.41119906099351633
+     ],
+     "calls": 2,
+     "success": true,
+     "rms_over_scale": 0.0018452430349403914
+    },
+    "1000": {
+     "theta": [
+      2.958670986349157
+     ],
+     "calls": 21,
+     "success": true,
+     "rms_over_scale": 0.00016831702253938593
+    }
+   },
+   "max_theta_spread": 2.547471925355641
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.957724159589689
+     ],
+     "calls": 167,
+     "success": true,
+     "rms_over_scale": 0.00016831818152340434
+    },
+    "1": {
+     "theta": [
+      2.957724159589689
+     ],
+     "calls": 167,
+     "success": true,
+     "rms_over_scale": 0.00016831818152340464
+    },
+    "1000": {
+     "theta": [
+      2.9586946588539362
+     ],
+     "calls": 215,
+     "success": true,
+     "rms_over_scale": 0.00016831702184465973
+    }
+   },
+   "max_theta_spread": 0.0009704992642474153
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9571400696323655
+     ],
+     "calls": 2009,
+     "success": true,
+     "rms_over_scale": 0.00016831999782717115
+    },
+    "1": {
+     "theta": [
+      2.958481549816658
+     ],
+     "calls": 2011,
+     "success": true,
+     "rms_over_scale": 0.00016831707778467513
+    },
+    "1000": {
+     "theta": [
+      2.9586981157991143
+     ],
+     "calls": 2011,
+     "success": true,
+     "rms_over_scale": 0.00016831702185869394
+    }
+   },
+   "max_theta_spread": 0.0015580461667488166
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.111847155943163
+     ],
+     "calls": 202,
+     "success": true,
+     "rms_over_scale": 0.0001986576833971266
+    },
+    "1": {
+     "theta": [
+      2.9586953294322873
+     ],
+     "calls": 954,
+     "success": true,
+     "rms_over_scale": 0.00016831702184511135
+    },
+    "1000": {
+     "theta": [
+      2.9586946703725854
+     ],
+     "calls": 1140,
+     "success": true,
+     "rms_over_scale": 0.00016831702184466087
+    }
+   },
+   "max_theta_spread": 0.15315248557057748
+  },
+  {
+   "scenario": "M1-lb3",
+   "start": "random1",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9653845948067925
+     ],
+     "calls": 74,
+     "success": true,
+     "rms_over_scale": 0.0001683719957755864
+    },
+    "1": {
+     "theta": [
+      2.9653517905839304
+     ],
+     "calls": 78,
+     "success": true,
+     "rms_over_scale": 0.00016837145840982695
+    },
+    "1000": {
+     "theta": [
+      2.958691866670686
+     ],
+     "calls": 80,
+     "success": true,
+     "rms_over_scale": 0.0001683170218548966
+    }
+   },
+   "max_theta_spread": 0.006692728136106663
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.998057973806106,
+      7.498885106445116
+     ],
+     "calls": 167,
+     "success": true,
+     "rms_over_scale": 0.00018607697114483707
+    },
+    "1": {
+     "theta": [
+      4.998057975709949,
+      7.498885113231847
+     ],
+     "calls": 166,
+     "success": true,
+     "rms_over_scale": 0.0001860769711448448
+    },
+    "1000": {
+     "theta": [
+      4.998057972291472,
+      7.498885101048172
+     ],
+     "calls": 176,
+     "success": true,
+     "rms_over_scale": 0.00018607697114484238
+    }
+   },
+   "max_theta_spread": 1.2183674513721598e-08
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.998051685005992,
+      7.498848099460613
+     ],
+     "calls": 82,
+     "success": true,
+     "rms_over_scale": 0.0001860771995949364
+    },
+    "1": {
+     "theta": [
+      4.998051685005992,
+      7.498848099460613
+     ],
+     "calls": 82,
+     "success": true,
+     "rms_over_scale": 0.00018607719959493535
+    },
+    "1000": {
+     "theta": [
+      4.998051685005992,
+      7.498848099460613
+     ],
+     "calls": 82,
+     "success": true,
+     "rms_over_scale": 0.00018607719959493762
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.9980526311522535,
+      7.4988630644085585
+     ],
+     "calls": 294,
+     "success": true,
+     "rms_over_scale": 0.00018607704163522924
+    },
+    "1": {
+     "theta": [
+      4.998057547907558,
+      7.498884699862857
+     ],
+     "calls": 69,
+     "success": true,
+     "rms_over_scale": 0.00018607697114240255
+    },
+    "1000": {
+     "theta": [
+      4.99805754945318,
+      7.498884771844795
+     ],
+     "calls": 246,
+     "success": true,
+     "rms_over_scale": 0.00018607697114167088
+    }
+   },
+   "max_theta_spread": 2.1707436236084732e-05
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.546090367426814,
+      6.473544653834551
+     ],
+     "calls": 30,
+     "success": true,
+     "rms_over_scale": 0.007864059637780882
+    },
+    "1": {
+     "theta": [
+      4.9980576134345505,
+      7.498884785053055
+     ],
+     "calls": 90,
+     "success": true,
+     "rms_over_scale": 0.000186076971139514
+    },
+    "1000": {
+     "theta": [
+      4.998057688999733,
+      7.498884876603522
+     ],
+     "calls": 120,
+     "success": true,
+     "rms_over_scale": 0.0001860769711377799
+    }
+   },
+   "max_theta_spread": 1.0253402227689703
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.546090367426814,
+      6.473544653834551
+     ],
+     "calls": 30,
+     "success": true,
+     "rms_over_scale": 0.007864059637780882
+    },
+    "1": {
+     "theta": [
+      4.998057743425212,
+      7.498886695658482
+     ],
+     "calls": 72,
+     "success": true,
+     "rms_over_scale": 0.0001860769718492969
+    },
+    "1000": {
+     "theta": [
+      4.998057717508618,
+      7.49888490841273
+     ],
+     "calls": 78,
+     "success": true,
+     "rms_over_scale": 0.00018607697113756758
+    }
+   },
+   "max_theta_spread": 1.0253420418239303
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.000017703718438,
+      6.00000541935952
+     ],
+     "calls": 6,
+     "success": true,
+     "rms_over_scale": 0.02900635240971487
+    },
+    "1": {
+     "theta": [
+      4.998054307916272,
+      7.498890754586648
+     ],
+     "calls": 54,
+     "success": true,
+     "rms_over_scale": 0.0001860769913123615
+    },
+    "1000": {
+     "theta": [
+      4.998057724788456,
+      7.498884908531694
+     ],
+     "calls": 117,
+     "success": true,
+     "rms_over_scale": 0.00018607697113754993
+    }
+   },
+   "max_theta_spread": 1.9980400210700182
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.99546009932013,
+      7.496586071088547
+     ],
+     "calls": 177,
+     "success": true,
+     "rms_over_scale": 0.00018688588774683435
+    },
+    "1": {
+     "theta": [
+      4.997991268177318,
+      7.498843871798716
+     ],
+     "calls": 210,
+     "success": true,
+     "rms_over_scale": 0.00018607760005956303
+    },
+    "1000": {
+     "theta": [
+      4.630653156022674,
+      7.291609545102367
+     ],
+     "calls": 183,
+     "success": true,
+     "rms_over_scale": 0.003118593351479895
+    }
+   },
+   "max_theta_spread": 0.36733811215464485
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.998349095138935,
+      7.499305019037627
+     ],
+     "calls": 72,
+     "success": true,
+     "rms_over_scale": 0.0001860921381848553
+    },
+    "1": {
+     "theta": [
+      4.997893092863535,
+      7.498611706514247
+     ],
+     "calls": 58,
+     "success": true,
+     "rms_over_scale": 0.00018608349404087158
+    },
+    "1000": {
+     "theta": [
+      4.9981107146086705,
+      7.498941685004702
+     ],
+     "calls": 61,
+     "success": true,
+     "rms_over_scale": 0.00018607731814279768
+    }
+   },
+   "max_theta_spread": 0.0006933125233805626
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.000000014901161,
+      6.0
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.029006694757281997
+    },
+    "1": {
+     "theta": [
+      4.997045389124652,
+      7.497142573345746
+     ],
+     "calls": 53,
+     "success": true,
+     "rms_over_scale": 0.00018634565300727914
+    },
+    "1000": {
+     "theta": [
+      4.9980284258047645,
+      7.498827495475949
+     ],
+     "calls": 72,
+     "success": true,
+     "rms_over_scale": 0.00018607728188075587
+    }
+   },
+   "max_theta_spread": 1.9980284109036033
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.997660698631009,
+      7.498668991119606
+     ],
+     "calls": 813,
+     "success": true,
+     "rms_over_scale": 0.00018610131163945902
+    },
+    "1": {
+     "theta": [
+      4.997861194145985,
+      7.4986274376777615
+     ],
+     "calls": 819,
+     "success": true,
+     "rms_over_scale": 0.0001860828395067696
+    },
+    "1000": {
+     "theta": [
+      4.998057734337484,
+      7.498884930360929
+     ],
+     "calls": 831,
+     "success": true,
+     "rms_over_scale": 0.00018607697113751285
+    }
+   },
+   "max_theta_spread": 0.00039703570647553477
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      5.1828969372272695,
+      7.656337027117455
+     ],
+     "calls": 4034,
+     "success": true,
+     "rms_over_scale": 0.001153301521203276
+    },
+    "1": {
+     "theta": [
+      4.998042271110454,
+      7.498867373587229
+     ],
+     "calls": 4112,
+     "success": true,
+     "rms_over_scale": 0.0001860770018965834
+    },
+    "1000": {
+     "theta": [
+      4.998057712473649,
+      7.498884911797955
+     ],
+     "calls": 4127,
+     "success": true,
+     "rms_over_scale": 0.00018607697113756704
+    }
+   },
+   "max_theta_spread": 0.18485466611681556
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      5.627734328406231,
+      8.062593931638526
+     ],
+     "calls": 369,
+     "success": true,
+     "rms_over_scale": 0.003116743889923934
+    },
+    "1": {
+     "theta": [
+      4.998057728331593,
+      7.498884917055439
+     ],
+     "calls": 4518,
+     "success": true,
+     "rms_over_scale": 0.00018607697113749467
+    },
+    "1000": {
+     "theta": [
+      4.998057732335083,
+      7.498884930541158
+     ],
+     "calls": 5100,
+     "success": true,
+     "rms_over_scale": 0.00018607697113748689
+    }
+   },
+   "max_theta_spread": 0.6296766000746388
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "manual",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.999328966380402,
+      7.500389281186463
+     ],
+     "calls": 406,
+     "success": true,
+     "rms_over_scale": 0.00018629252018339672
+    },
+    "1": {
+     "theta": [
+      4.998054175698874,
+      7.498881328681866
+     ],
+     "calls": 418,
+     "success": true,
+     "rms_over_scale": 0.00018607697266610553
+    },
+    "1000": {
+     "theta": [
+      4.998057738324533,
+      7.498884931600964
+     ],
+     "calls": 424,
+     "success": true,
+     "rms_over_scale": 0.00018607697113753071
+    }
+   },
+   "max_theta_spread": 0.001507952504597121
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      8.144251426748873,
+      10.602045098028677
+     ],
+     "calls": 56,
+     "success": true,
+     "rms_over_scale": 0.005197268661334414
+    },
+    "1": {
+     "theta": [
+      8.144251426856322,
+      10.602045098579074
+     ],
+     "calls": 56,
+     "success": true,
+     "rms_over_scale": 0.005197268661337044
+    },
+    "1000": {
+     "theta": [
+      8.144251427228236,
+      10.6020450989382
+     ],
+     "calls": 56,
+     "success": true,
+     "rms_over_scale": 0.0051972686613464035
+    }
+   },
+   "max_theta_spread": 9.095231234823586e-10
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      9.0,
+      11.4576618924865
+     ],
+     "calls": 198,
+     "success": true,
+     "rms_over_scale": 0.005206709104235669
+    },
+    "1": {
+     "theta": [
+      9.0,
+      11.4576618924865
+     ],
+     "calls": 198,
+     "success": true,
+     "rms_over_scale": 0.005206709104235671
+    },
+    "1000": {
+     "theta": [
+      9.0,
+      11.4576618924865
+     ],
+     "calls": 198,
+     "success": true,
+     "rms_over_scale": 0.005206709104235671
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.1359455813065059,
+      14.847866423671947
+     ],
+     "calls": 6,
+     "success": true,
+     "rms_over_scale": 0.015269612442664988
+    },
+    "1": {
+     "theta": [
+      4.998057593768082,
+      7.49888467459989
+     ],
+     "calls": 159,
+     "success": true,
+     "rms_over_scale": 0.00018607697114343067
+    },
+    "1000": {
+     "theta": [
+      4.998057630026195,
+      7.498884743747619
+     ],
+     "calls": 297,
+     "success": true,
+     "rms_over_scale": 0.0001860769711406443
+    }
+   },
+   "max_theta_spread": 7.348981749072057
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.06539545278040082,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.01526964494018027
+    },
+    "1": {
+     "theta": [
+      0.06539545278040082,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.015269644940180271
+    },
+    "1000": {
+     "theta": [
+      4.994796897060593,
+      7.586781116046504
+     ],
+     "calls": 222,
+     "success": false,
+     "rms_over_scale": 0.0008254952316266214
+    }
+   },
+   "max_theta_spread": 7.276571275603711
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.06539545278040082,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.01526964494018027
+    },
+    "1": {
+     "theta": [
+      0.06539545278040082,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.015269644940180271
+    },
+    "1000": {
+     "theta": [
+      4.998057688324859,
+      7.498884869063734
+     ],
+     "calls": 503,
+     "success": true,
+     "rms_over_scale": 0.00018607697113787362
+    }
+   },
+   "max_theta_spread": 7.364467522586481
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.06539544787923962,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.015269644940180262
+    },
+    "1": {
+     "theta": [
+      0.06539544787923962,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.015269644940180268
+    },
+    "1000": {
+     "theta": [
+      0.2953779557267367,
+      11.367823885263526
+     ],
+     "calls": 48,
+     "success": true,
+     "rms_over_scale": 0.015222169138703008
+    }
+   },
+   "max_theta_spread": 3.495528506386689
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.06539544787923962,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.015269644940180262
+    },
+    "1": {
+     "theta": [
+      0.14156827263860805,
+      11.366884748288788
+     ],
+     "calls": 60,
+     "success": true,
+     "rms_over_scale": 0.01522217672270254
+    },
+    "1000": {
+     "theta": [
+      0.14335212357149274,
+      11.367298909589998
+     ],
+     "calls": 108,
+     "success": true,
+     "rms_over_scale": 0.015222176603803313
+    }
+   },
+   "max_theta_spread": 3.4964676433614272
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      8.63638673184249,
+      11.094398193221528
+     ],
+     "calls": 1000,
+     "success": false,
+     "rms_over_scale": 0.005204702141529575
+    },
+    "1": {
+     "theta": [
+      8.594068290999202,
+      11.050866968008124
+     ],
+     "calls": 1000,
+     "success": false,
+     "rms_over_scale": 0.005204345738548395
+    },
+    "1000": {
+     "theta": [
+      8.60347214764157,
+      11.061660596028304
+     ],
+     "calls": 1000,
+     "success": false,
+     "rms_over_scale": 0.005204424768981502
+    }
+   },
+   "max_theta_spread": 0.043531225213403246
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.06539545278040082,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.01526964494018027
+    },
+    "1": {
+     "theta": [
+      0.06539545278040082,
+      14.863352391650215
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.015269644940180271
+    },
+    "1000": {
+     "theta": [
+      0.06549070182445497,
+      11.370179753741139
+     ],
+     "calls": 37,
+     "success": true,
+     "rms_over_scale": 0.015222179734167497
+    }
+   },
+   "max_theta_spread": 3.493172637909076
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.998265260544354,
+      7.498967094182803
+     ],
+     "calls": 813,
+     "success": true,
+     "rms_over_scale": 0.00018608498247851154
+    },
+    "1": {
+     "theta": [
+      4.99815098779076,
+      7.49900505551342
+     ],
+     "calls": 819,
+     "success": true,
+     "rms_over_scale": 0.00018607825976819716
+    },
+    "1000": {
+     "theta": [
+      4.998057741409146,
+      7.498884937478692
+     ],
+     "calls": 834,
+     "success": true,
+     "rms_over_scale": 0.00018607697113751128
+    }
+   },
+   "max_theta_spread": 0.00020751913520822285
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      5.1828969372272695,
+      7.656337027117455
+     ],
+     "calls": 4034,
+     "success": true,
+     "rms_over_scale": 0.001153301521203276
+    },
+    "1": {
+     "theta": [
+      4.998042271110454,
+      7.498867373587229
+     ],
+     "calls": 4112,
+     "success": true,
+     "rms_over_scale": 0.0001860770018965834
+    },
+    "1000": {
+     "theta": [
+      4.998057712473649,
+      7.498884911797955
+     ],
+     "calls": 4127,
+     "success": true,
+     "rms_over_scale": 0.00018607697113756704
+    }
+   },
+   "max_theta_spread": 0.18485466611681556
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.44047986874218,
+      14.944160996514414
+     ],
+     "calls": 303,
+     "success": true,
+     "rms_over_scale": 0.015269251858807365
+    },
+    "1": {
+     "theta": [
+      3.44047986874218,
+      14.944160996514414
+     ],
+     "calls": 303,
+     "success": true,
+     "rms_over_scale": 0.015269251858807367
+    },
+    "1000": {
+     "theta": [
+      4.998057721499046,
+      7.498884920061771
+     ],
+     "calls": 5103,
+     "success": true,
+     "rms_over_scale": 0.0001860769711375085
+    }
+   },
+   "max_theta_spread": 7.445276076452643
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random0",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.997963221161549,
+      7.499135035167091
+     ],
+     "calls": 486,
+     "success": true,
+     "rms_over_scale": 0.00018610441867224735
+    },
+    "1": {
+     "theta": [
+      4.998125136419897,
+      7.498966623864336
+     ],
+     "calls": 492,
+     "success": true,
+     "rms_over_scale": 0.00018607759397271077
+    },
+    "1000": {
+     "theta": [
+      4.998057729100964,
+      7.4988849163341404
+     ],
+     "calls": 504,
+     "success": true,
+     "rms_over_scale": 0.00018607697113753267
+    }
+   },
+   "max_theta_spread": 0.0002501188329508963
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.998058012732077,
+      7.498885204468727
+     ],
+     "calls": 181,
+     "success": true,
+     "rms_over_scale": 0.00018607697114680764
+    },
+    "1": {
+     "theta": [
+      4.998058012731968,
+      7.498885204467031
+     ],
+     "calls": 181,
+     "success": true,
+     "rms_over_scale": 0.00018607697114681902
+    },
+    "1000": {
+     "theta": [
+      4.998058012732171,
+      7.498885204467803
+     ],
+     "calls": 181,
+     "success": true,
+     "rms_over_scale": 0.00018607697114680254
+    }
+   },
+   "max_theta_spread": 1.695532603207539e-12
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.998030158399822,
+      7.498859609834479
+     ],
+     "calls": 115,
+     "success": true,
+     "rms_over_scale": 0.00018607706189963344
+    },
+    "1": {
+     "theta": [
+      4.998030158399822,
+      7.498859609834479
+     ],
+     "calls": 115,
+     "success": true,
+     "rms_over_scale": 0.00018607706189963197
+    },
+    "1000": {
+     "theta": [
+      4.998030158399822,
+      7.498859609834479
+     ],
+     "calls": 115,
+     "success": true,
+     "rms_over_scale": 0.00018607706189963238
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      7.6479935884094195,
+      10.11217212884715
+     ],
+     "calls": 63,
+     "success": true,
+     "rms_over_scale": 0.0051743868138913515
+    },
+    "1": {
+     "theta": [
+      4.998057604054807,
+      7.498884688726909
+     ],
+     "calls": 252,
+     "success": true,
+     "rms_over_scale": 0.00018607697114282352
+    },
+    "1000": {
+     "theta": [
+      4.998057531580471,
+      7.498884793054032
+     ],
+     "calls": 165,
+     "success": true,
+     "rms_over_scale": 0.00018607697114303938
+    }
+   },
+   "max_theta_spread": 2.649936056828948
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      5.205345093586384,
+      12.84150537389904
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.014898938214264386
+    },
+    "1": {
+     "theta": [
+      8.598201760642269,
+      11.055980094776649
+     ],
+     "calls": 81,
+     "success": true,
+     "rms_over_scale": 0.005204376154070538
+    },
+    "1000": {
+     "theta": [
+      4.998057722734534,
+      7.498884928963134
+     ],
+     "calls": 147,
+     "success": true,
+     "rms_over_scale": 0.0001860769711375642
+    }
+   },
+   "max_theta_spread": 5.342620444935905
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      5.205345093586384,
+      12.84150537389904
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.014898938214264386
+    },
+    "1": {
+     "theta": [
+      8.60055484141469,
+      11.058666725791765
+     ],
+     "calls": 51,
+     "success": true,
+     "rms_over_scale": 0.005204398455660101
+    },
+    "1000": {
+     "theta": [
+      4.99805769760806,
+      7.498884884302265
+     ],
+     "calls": 147,
+     "success": true,
+     "rms_over_scale": 0.0001860769711376985
+    }
+   },
+   "max_theta_spread": 5.342620489596775
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      5.205345088685223,
+      12.84150537389904
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.014898938218187168
+    },
+    "1": {
+     "theta": [
+      5.028239576386948,
+      7.496767428401909
+     ],
+     "calls": 93,
+     "success": true,
+     "rms_over_scale": 0.00039380264163931287
+    },
+    "1000": {
+     "theta": [
+      4.998057765124747,
+      7.498884964153599
+     ],
+     "calls": 114,
+     "success": true,
+     "rms_over_scale": 0.0001860769711376403
+    }
+   },
+   "max_theta_spread": 5.344737945497131
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      6.984472727648743,
+      9.450291531184686
+     ],
+     "calls": 84,
+     "success": true,
+     "rms_over_scale": 0.005056740748124126
+    },
+    "1": {
+     "theta": [
+      4.998043295066552,
+      7.498870488400908
+     ],
+     "calls": 162,
+     "success": true,
+     "rms_over_scale": 0.00018607699622025494
+    },
+    "1000": {
+     "theta": [
+      5.062543222776925,
+      7.559586551436672
+     ],
+     "calls": 300,
+     "success": false,
+     "rms_over_scale": 0.0004562580690012651
+    }
+   },
+   "max_theta_spread": 1.9864294325821916
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      8.59011332583122,
+      11.048017359848494
+     ],
+     "calls": 1000,
+     "success": false,
+     "rms_over_scale": 0.005204303857608299
+    },
+    "1": {
+     "theta": [
+      8.55621732807449,
+      11.014427614146244
+     ],
+     "calls": 1000,
+     "success": false,
+     "rms_over_scale": 0.00520398628546737
+    },
+    "1000": {
+     "theta": [
+      8.806650659929229,
+      11.264482325485467
+     ],
+     "calls": 32,
+     "success": true,
+     "rms_over_scale": 0.0052058494676260145
+    }
+   },
+   "max_theta_spread": 0.2504333318547385
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      5.205345093586384,
+      12.84150537389904
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.014898938214264386
+    },
+    "1": {
+     "theta": [
+      5.205345093586384,
+      12.84150537389904
+     ],
+     "calls": 3,
+     "success": true,
+     "rms_over_scale": 0.014898938214264386
+    },
+    "1000": {
+     "theta": [
+      4.998058097152109,
+      7.498909834608124
+     ],
+     "calls": 67,
+     "success": true,
+     "rms_over_scale": 0.00018607711024761446
+    }
+   },
+   "max_theta_spread": 5.342595539290915
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.997845932156876,
+      7.498948533809839
+     ],
+     "calls": 753,
+     "success": true,
+     "rms_over_scale": 0.00018609807257609484
+    },
+    "1": {
+     "theta": [
+      4.998008991049885,
+      7.498828064194463
+     ],
+     "calls": 756,
+     "success": true,
+     "rms_over_scale": 0.0001860772842104449
+    },
+    "1000": {
+     "theta": [
+      4.998057720990672,
+      7.49888490131941
+     ],
+     "calls": 771,
+     "success": true,
+     "rms_over_scale": 0.00018607697113757847
+    }
+   },
+   "max_theta_spread": 0.0002117888337958007
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      5.1828969372272695,
+      7.656337027117455
+     ],
+     "calls": 4034,
+     "success": true,
+     "rms_over_scale": 0.001153301521203276
+    },
+    "1": {
+     "theta": [
+      4.998042271110454,
+      7.498867373587229
+     ],
+     "calls": 4112,
+     "success": true,
+     "rms_over_scale": 0.0001860770018965834
+    },
+    "1000": {
+     "theta": [
+      4.998057712473649,
+      7.498884911797955
+     ],
+     "calls": 4127,
+     "success": true,
+     "rms_over_scale": 0.00018607697113756704
+    }
+   },
+   "max_theta_spread": 0.18485466611681556
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      7.578001715843653,
+      13.47152609908923
+     ],
+     "calls": 303,
+     "success": true,
+     "rms_over_scale": 0.008986838169357277
+    },
+    "1": {
+     "theta": [
+      4.99805772859552,
+      7.498884931947043
+     ],
+     "calls": 4578,
+     "success": true,
+     "rms_over_scale": 0.00018607697113753736
+    },
+    "1000": {
+     "theta": [
+      4.998057737047023,
+      7.498884926458055
+     ],
+     "calls": 5049,
+     "success": true,
+     "rms_over_scale": 0.00018607697113750773
+    }
+   },
+   "max_theta_spread": 5.972641172631175
+  },
+  {
+   "scenario": "M2-neg",
+   "start": "random1",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.998075003540785,
+      7.499411272963668
+     ],
+     "calls": 426,
+     "success": true,
+     "rms_over_scale": 0.00018613696767407845
+    },
+    "1": {
+     "theta": [
+      4.998242199323368,
+      7.49911179186677
+     ],
+     "calls": 435,
+     "success": true,
+     "rms_over_scale": 0.00018608171568501564
+    },
+    "1000": {
+     "theta": [
+      4.9980577254441885,
+      7.4988849291524335
+     ],
+     "calls": 444,
+     "success": true,
+     "rms_over_scale": 0.0001860769711375198
+    }
+   },
+   "max_theta_spread": 0.0005263438112343977
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499283273037547,
+      8.00032775132561,
+      7.498257426489987
+     ],
+     "calls": 386,
+     "success": true,
+     "rms_over_scale": 0.00018122903824003054
+    },
+    "1": {
+     "theta": [
+      4.4992832700496415,
+      8.000327749210408,
+      7.498257419706399
+     ],
+     "calls": 386,
+     "success": true,
+     "rms_over_scale": 0.00018122903824012527
+    },
+    "1000": {
+     "theta": [
+      4.499283086768224,
+      8.00032761319198,
+      7.498257006679714
+     ],
+     "calls": 394,
+     "success": true,
+     "rms_over_scale": 0.0001812290380766019
+    }
+   },
+   "max_theta_spread": 4.1981027276705163e-07
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499293785605315,
+      8.00032630016588,
+      7.498225440776126
+     ],
+     "calls": 161,
+     "success": true,
+     "rms_over_scale": 0.00018122895171230634
+    },
+    "1": {
+     "theta": [
+      4.499293785605315,
+      8.00032630016588,
+      7.498225440776126
+     ],
+     "calls": 161,
+     "success": true,
+     "rms_over_scale": 0.00018122895171230797
+    },
+    "1000": {
+     "theta": [
+      4.499293785605315,
+      8.00032630016588,
+      7.498225440776126
+     ],
+     "calls": 161,
+     "success": true,
+     "rms_over_scale": 0.0001812289517123054
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499290600992778,
+      8.000305552507385,
+      7.49825953607738
+     ],
+     "calls": 124,
+     "success": true,
+     "rms_over_scale": 0.00018122865546674107
+    },
+    "1": {
+     "theta": [
+      4.499287896164649,
+      8.000304685450523,
+      7.498261250551801
+     ],
+     "calls": 352,
+     "success": true,
+     "rms_over_scale": 0.00018122865319196226
+    },
+    "1000": {
+     "theta": [
+      4.499288167556205,
+      8.000304793401842,
+      7.498261607254531
+     ],
+     "calls": 408,
+     "success": true,
+     "rms_over_scale": 0.00018122865313638522
+    }
+   },
+   "max_theta_spread": 2.704828129473924e-06
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.8657938990527327,
+      8.045579617166823,
+      6.244352893711493
+     ],
+     "calls": 40,
+     "success": true,
+     "rms_over_scale": 0.009457231484983989
+    },
+    "1": {
+     "theta": [
+      4.499287643562052,
+      8.000300189087596,
+      7.498236454682922
+     ],
+     "calls": 260,
+     "success": true,
+     "rms_over_scale": 0.00018122871982444966
+    },
+    "1000": {
+     "theta": [
+      4.499282965502762,
+      8.000300510121125,
+      7.498253802304476
+     ],
+     "calls": 430,
+     "success": false,
+     "rms_over_scale": 0.00018122865967467203
+    }
+   },
+   "max_theta_spread": 1.6334937445093196
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.8855632571634904,
+      7.744322095485682,
+      6.2083723650856495
+     ],
+     "calls": 40,
+     "success": true,
+     "rms_over_scale": 0.009051730237435761
+    },
+    "1": {
+     "theta": [
+      4.499268299231155,
+      8.000295065221803,
+      7.498228068993974
+     ],
+     "calls": 212,
+     "success": true,
+     "rms_over_scale": 0.00018122874918236834
+    },
+    "1000": {
+     "theta": [
+      4.499292247202302,
+      8.000306565974407,
+      7.49826421682068
+     ],
+     "calls": 340,
+     "success": false,
+     "rms_over_scale": 0.0001812286553282744
+    }
+   },
+   "max_theta_spread": 1.6137289900388114
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      2.9999984641239363,
+      6.000023419898972,
+      6.000002796406786
+     ],
+     "calls": 8,
+     "success": true,
+     "rms_over_scale": 0.03191642353226735
+    },
+    "1": {
+     "theta": [
+      4.499276408955017,
+      8.000296581457938,
+      7.498263902590249
+     ],
+     "calls": 116,
+     "success": true,
+     "rms_over_scale": 0.0001812286810198677
+    },
+    "1000": {
+     "theta": [
+      4.499289439784535,
+      8.000305903727316,
+      7.498259183409311
+     ],
+     "calls": 304,
+     "success": true,
+     "rms_over_scale": 0.00018122865419793619
+    }
+   },
+   "max_theta_spread": 2.000282483828344
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.580678167708097,
+      8.077901922158208,
+      7.354704160152984
+     ],
+     "calls": 356,
+     "success": true,
+     "rms_over_scale": 0.0012690619990840483
+    },
+    "1": {
+     "theta": [
+      4.381793264326097,
+      7.930439290348571,
+      7.406127729422767
+     ],
+     "calls": 400,
+     "success": false,
+     "rms_over_scale": 0.000841515928851202
+    },
+    "1000": {
+     "theta": [
+      4.52777485091437,
+      8.032092418662923,
+      7.502673799205215
+     ],
+     "calls": 404,
+     "success": false,
+     "rms_over_scale": 0.00032526535928199514
+    }
+   },
+   "max_theta_spread": 0.19888490338199993
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.4990649910518865,
+      8.000160793383571,
+      7.497824550052046
+     ],
+     "calls": 108,
+     "success": true,
+     "rms_over_scale": 0.00018124224285736535
+    },
+    "1": {
+     "theta": [
+      4.499188288738545,
+      8.000207152890196,
+      7.498152054399642
+     ],
+     "calls": 109,
+     "success": true,
+     "rms_over_scale": 0.0001812306336697942
+    },
+    "1000": {
+     "theta": [
+      4.499422585419335,
+      8.000489745925925,
+      7.498352588744794
+     ],
+     "calls": 103,
+     "success": true,
+     "rms_over_scale": 0.00018123581357957355
+    }
+   },
+   "max_theta_spread": 0.0005280386927477565
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.0,
+      6.000000014901161,
+      6.0
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.03191698161755008
+    },
+    "1": {
+     "theta": [
+      4.499758872181636,
+      8.000515032441287,
+      7.498993578015238
+     ],
+     "calls": 137,
+     "success": true,
+     "rms_over_scale": 0.00018127786063100516
+    },
+    "1000": {
+     "theta": [
+      4.499263154833799,
+      8.000296357167365,
+      7.4982178686355265
+     ],
+     "calls": 113,
+     "success": true,
+     "rms_over_scale": 0.0001812288367273126
+    }
+   },
+   "max_theta_spread": 2.000515017540126
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499386642511026,
+      8.000544969896142,
+      7.498587809177911
+     ],
+     "calls": 1714,
+     "success": true,
+     "rms_over_scale": 0.0001812533351797703
+    },
+    "1": {
+     "theta": [
+      4.499446614634793,
+      8.00041812800932,
+      7.498519669339238
+     ],
+     "calls": 1726,
+     "success": true,
+     "rms_over_scale": 0.00018123388551727506
+    },
+    "1000": {
+     "theta": [
+      4.499280109945566,
+      8.00030049957758,
+      7.498249143167283
+     ],
+     "calls": 1790,
+     "success": true,
+     "rms_over_scale": 0.00018122866782764843
+    }
+   },
+   "max_theta_spread": 0.0003386660106281525
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.799920587679966,
+      8.278176679828096,
+      8.291034061320616
+     ],
+     "calls": 6041,
+     "success": true,
+     "rms_over_scale": 0.00327612791627737
+    },
+    "1": {
+     "theta": [
+      4.499314822085061,
+      8.000327164102682,
+      7.498289714861093
+     ],
+     "calls": 6245,
+     "success": true,
+     "rms_over_scale": 0.00018122875966108192
+    },
+    "1000": {
+     "theta": [
+      4.499277816059861,
+      8.000293790294975,
+      7.498253543096006
+     ],
+     "calls": 6257,
+     "success": true,
+     "rms_over_scale": 0.000181228677923529
+    }
+   },
+   "max_theta_spread": 0.7927805182246104
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.2324536061463505,
+      7.650345070557682,
+      5.263593240106338
+     ],
+     "calls": 596,
+     "success": true,
+     "rms_over_scale": 0.007367770524378056
+    },
+    "1": {
+     "theta": [
+      4.499287295467747,
+      8.00030374765811,
+      7.498261758354337
+     ],
+     "calls": 7672,
+     "success": true,
+     "rms_over_scale": 0.0001812286535411978
+    },
+    "1000": {
+     "theta": [
+      4.499288700855056,
+      8.000305100446848,
+      7.498262493192963
+     ],
+     "calls": 12836,
+     "success": true,
+     "rms_over_scale": 0.00018122865310032788
+    }
+   },
+   "max_theta_spread": 2.2346692530866257
+  },
+  {
+   "scenario": "M4",
+   "start": "manual",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.501244668481522,
+      8.001621772143162,
+      7.495050200233937
+     ],
+     "calls": 1118,
+     "success": true,
+     "rms_over_scale": 0.0001834548527270003
+    },
+    "1": {
+     "theta": [
+      4.499290472869409,
+      8.000288112622968,
+      7.498266547707124
+     ],
+     "calls": 1150,
+     "success": true,
+     "rms_over_scale": 0.0001812288403414665
+    },
+    "1000": {
+     "theta": [
+      4.499276795637601,
+      8.0002944472196,
+      7.498253538076003
+     ],
+     "calls": 1218,
+     "success": true,
+     "rms_over_scale": 0.00018122867563766704
+    }
+   },
+   "max_theta_spread": 0.00321634747318722
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499259425941697,
+      8.000320884684484,
+      7.498234197090931
+     ],
+     "calls": 414,
+     "success": true,
+     "rms_over_scale": 0.00018122946668332508
+    },
+    "1": {
+     "theta": [
+      4.499259478199542,
+      8.000320911545739,
+      7.4982343348476155
+     ],
+     "calls": 424,
+     "success": true,
+     "rms_over_scale": 0.00018122946587500866
+    },
+    "1000": {
+     "theta": [
+      4.499259385541051,
+      8.000320874797842,
+      7.498234099655646
+     ],
+     "calls": 417,
+     "success": true,
+     "rms_over_scale": 0.00018122946773199808
+    }
+   },
+   "max_theta_spread": 2.3519196989951752e-07
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -0.5413668280547193,
+      7.925252651928296,
+      -0.6629758095628653
+     ],
+     "calls": 98,
+     "success": true,
+     "rms_over_scale": 0.010915115133274627
+    },
+    "1": {
+     "theta": [
+      -0.5413668280547193,
+      7.925252651928296,
+      -0.6629758095628653
+     ],
+     "calls": 98,
+     "success": true,
+     "rms_over_scale": 0.01091511513327463
+    },
+    "1000": {
+     "theta": [
+      -0.5413668280547193,
+      7.925252651928296,
+      -0.6629758095628653
+     ],
+     "calls": 98,
+     "success": true,
+     "rms_over_scale": 0.01091511513327463
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499225294234322,
+      8.000256178385687,
+      7.498191747527725
+     ],
+     "calls": 276,
+     "success": true,
+     "rms_over_scale": 0.00018122926274909446
+    },
+    "1": {
+     "theta": [
+      4.499287742838743,
+      8.000304383430576,
+      7.498261459366449
+     ],
+     "calls": 480,
+     "success": true,
+     "rms_over_scale": 0.0001812286532412844
+    },
+    "1000": {
+     "theta": [
+      4.499289086719644,
+      8.000305495957925,
+      7.498262557356499
+     ],
+     "calls": 552,
+     "success": true,
+     "rms_over_scale": 0.00018122865309545193
+    }
+   },
+   "max_theta_spread": 7.080982877383235e-05
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -0.5113109728514422,
+      5.103189174349345,
+      -0.8701101439497269
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.04113770404267536
+    },
+    "1": {
+     "theta": [
+      -0.5199843967662473,
+      7.925074565813391,
+      -0.8700938335600108
+     ],
+     "calls": 125,
+     "success": true,
+     "rms_over_scale": 0.010915109604377164
+    },
+    "1000": {
+     "theta": [
+      4.450518680927523,
+      7.937777274570117,
+      -0.9367557626794016
+     ],
+     "calls": 148,
+     "success": false,
+     "rms_over_scale": 0.005861585423795879
+    }
+   },
+   "max_theta_spread": 4.97050307769377
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -0.5113109728514422,
+      5.103189174349345,
+      -0.8701101439497269
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.04113770404267536
+    },
+    "1": {
+     "theta": [
+      -0.5204379797698476,
+      7.925227201545548,
+      -0.8700929814371087
+     ],
+     "calls": 72,
+     "success": true,
+     "rms_over_scale": 0.010915109591543326
+    },
+    "1000": {
+     "theta": [
+      4.40357387110998,
+      7.881872864430475,
+      -0.8796213825545525
+     ],
+     "calls": 160,
+     "success": false,
+     "rms_over_scale": 0.006074345748284472
+    }
+   },
+   "max_theta_spread": 4.924011850879828
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -0.5113109728514422,
+      5.103189169448184,
+      -0.8701101439497269
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.04113770404455184
+    },
+    "1": {
+     "theta": [
+      -0.5356718779101456,
+      7.925324768602651,
+      -0.870042537955012
+     ],
+     "calls": 76,
+     "success": true,
+     "rms_over_scale": 0.01091511378537426
+    },
+    "1000": {
+     "theta": [
+      -0.5053904231225529,
+      7.925226843419644,
+      -0.8701047340225694
+     ],
+     "calls": 64,
+     "success": true,
+     "rms_over_scale": 0.010915105359451433
+    }
+   },
+   "max_theta_spread": 2.8221355991544668
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -0.5138390855042161,
+      7.922669808568109,
+      -0.8701500629729146
+     ],
+     "calls": 52,
+     "success": true,
+     "rms_over_scale": 0.010915146640526311
+    },
+    "1": {
+     "theta": [
+      -0.5138352543921395,
+      7.925288982613558,
+      -0.8701460268436882
+     ],
+     "calls": 100,
+     "success": true,
+     "rms_over_scale": 0.010915107775430852
+    },
+    "1000": {
+     "theta": [
+      -0.5134711536736382,
+      7.925228448933468,
+      -0.8701636580337677
+     ],
+     "calls": 60,
+     "success": true,
+     "rms_over_scale": 0.010915107650399417
+    }
+   },
+   "max_theta_spread": 0.0026191740454484247
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.44126277215099585,
+      7.925260735875353,
+      0.20078913501309345
+     ],
+     "calls": 1000,
+     "success": false,
+     "rms_over_scale": 0.010914128729085296
+    },
+    "1": {
+     "theta": [
+      1.090221932671828,
+      7.92603481453308,
+      0.2857950897647647
+     ],
+     "calls": 1000,
+     "success": false,
+     "rms_over_scale": 0.010910339306927672
+    },
+    "1000": {
+     "theta": [
+      4.629019686909019,
+      8.149816773573624,
+      0.7986007531255839
+     ],
+     "calls": 663,
+     "success": true,
+     "rms_over_scale": 0.005516743742995832
+    }
+   },
+   "max_theta_spread": 4.187756914758023
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -0.5113109728514422,
+      5.103189174349345,
+      -0.8701101439497269
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.04113770404267536
+    },
+    "1": {
+     "theta": [
+      -0.5113109728514422,
+      5.103189174349345,
+      -0.8701101439497269
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.04113770404267536
+    },
+    "1000": {
+     "theta": [
+      -0.5238088350234301,
+      17.99999999999968,
+      -0.8821055549675074
+     ],
+     "calls": 23,
+     "success": true,
+     "rms_over_scale": 0.021318362816903795
+    }
+   },
+   "max_theta_spread": 12.896810825650334
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499386642511026,
+      8.000544969896142,
+      7.498587809177911
+     ],
+     "calls": 1714,
+     "success": true,
+     "rms_over_scale": 0.0001812533351797703
+    },
+    "1": {
+     "theta": [
+      4.499446614634793,
+      8.00041812800932,
+      7.498519669339238
+     ],
+     "calls": 1726,
+     "success": true,
+     "rms_over_scale": 0.00018123388551727506
+    },
+    "1000": {
+     "theta": [
+      4.499280109945566,
+      8.00030049957758,
+      7.498249143167283
+     ],
+     "calls": 1790,
+     "success": true,
+     "rms_over_scale": 0.00018122866782764843
+    }
+   },
+   "max_theta_spread": 0.0003386660106281525
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.799920587679966,
+      8.278176679828096,
+      8.291034061320616
+     ],
+     "calls": 6041,
+     "success": true,
+     "rms_over_scale": 0.00327612791627737
+    },
+    "1": {
+     "theta": [
+      4.499314822085061,
+      8.000327164102682,
+      7.498289714861093
+     ],
+     "calls": 6245,
+     "success": true,
+     "rms_over_scale": 0.00018122875966108192
+    },
+    "1000": {
+     "theta": [
+      4.499277816059861,
+      8.000293790294975,
+      7.498253543096006
+     ],
+     "calls": 6257,
+     "success": true,
+     "rms_over_scale": 0.000181228677923529
+    }
+   },
+   "max_theta_spread": 0.7927805182246104
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      0.6875508720670164,
+      6.803830516330104,
+      -0.8386937219059013
+     ],
+     "calls": 560,
+     "success": true,
+     "rms_over_scale": 0.01988548691036226
+    },
+    "1": {
+     "theta": [
+      4.629012565174467,
+      8.149872395047554,
+      3.3249955715887163
+     ],
+     "calls": 3100,
+     "success": true,
+     "rms_over_scale": 0.005516097425002149
+    },
+    "1000": {
+     "theta": [
+      4.499288891479435,
+      8.000305395449509,
+      7.498262220942583
+     ],
+     "calls": 7136,
+     "success": true,
+     "rms_over_scale": 0.00018122865308682677
+    }
+   },
+   "max_theta_spread": 8.336955942848483
+  },
+  {
+   "scenario": "M4",
+   "start": "random0",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499302674472669,
+      8.000646019952335,
+      7.500077962958856
+     ],
+     "calls": 1208,
+     "success": true,
+     "rms_over_scale": 0.00018158178196408078
+    },
+    "1": {
+     "theta": [
+      4.499250120880243,
+      8.000272048114308,
+      7.498270360251289
+     ],
+     "calls": 1240,
+     "success": true,
+     "rms_over_scale": 0.00018122896469617298
+    },
+    "1000": {
+     "theta": [
+      4.499277447451976,
+      8.000297028846274,
+      7.498256619906551
+     ],
+     "calls": 1340,
+     "success": true,
+     "rms_over_scale": 0.00018122866999016105
+    }
+   },
+   "max_theta_spread": 0.001821343052305302
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "powell",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -0.9995913273753718,
+      11.131437646461453,
+      14.964437975859372
+     ],
+     "calls": 246,
+     "success": true,
+     "rms_over_scale": 0.009606961582449247
+    },
+    "1": {
+     "theta": [
+      -0.9999347776456986,
+      11.13143764650279,
+      14.96443797583298
+     ],
+     "calls": 246,
+     "success": true,
+     "rms_over_scale": 0.00960696158245651
+    },
+    "1000": {
+     "theta": [
+      -0.9999605335465152,
+      11.131437646474005,
+      14.964437975793276
+     ],
+     "calls": 247,
+     "success": true,
+     "rms_over_scale": 0.009606961582456768
+    }
+   },
+   "max_theta_spread": 0.00036920617114333254
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "nelder-mead",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -1.0,
+      -1.0,
+      18.0
+     ],
+     "calls": 46,
+     "success": true,
+     "rms_over_scale": 0.02940439898541819
+    },
+    "1": {
+     "theta": [
+      -1.0,
+      -1.0,
+      18.0
+     ],
+     "calls": 42,
+     "success": true,
+     "rms_over_scale": 0.029404398985418186
+    },
+    "1000": {
+     "theta": [
+      -1.0,
+      -1.0,
+      18.0
+     ],
+     "calls": 42,
+     "success": true,
+     "rms_over_scale": 0.029404398985418186
+    }
+   },
+   "max_theta_spread": 0.0
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "trust-constr",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      1.9377049290594237,
+      3.736463191151615,
+      9.298347919128412
+     ],
+     "calls": 2020,
+     "success": true,
+     "rms_over_scale": 0.029046863863250883
+    },
+    "1": {
+     "theta": [
+      0.6448170606806817,
+      1.9603518698406892,
+      9.294133770964041
+     ],
+     "calls": 1112,
+     "success": true,
+     "rms_over_scale": 0.02904079617126845
+    },
+    "1000": {
+     "theta": [
+      -0.9634892646474501,
+      1.4810274747482526,
+      9.293775443869636
+     ],
+     "calls": 844,
+     "success": true,
+     "rms_over_scale": 0.02904061433078917
+    }
+   },
+   "max_theta_spread": 2.901194193706874
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "cg",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      7.864661318935315,
+      0.28811142729727424,
+      14.965048782145894
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.03453261624576062
+    },
+    "1": {
+     "theta": [
+      4.994636038154519,
+      0.2881189226324566,
+      16.289187778352677
+     ],
+     "calls": 104,
+     "success": true,
+     "rms_over_scale": 0.0294055809535578
+    },
+    "1000": {
+     "theta": [
+      1.0890452763825835,
+      0.22473774526878668,
+      16.343174417699387
+     ],
+     "calls": 213,
+     "success": false,
+     "rms_over_scale": 0.029404213480699177
+    }
+   },
+   "max_theta_spread": 6.775616042552732
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "bfgs",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      7.864661318935315,
+      0.28811142729727424,
+      14.965048782145894
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.03453261624576062
+    },
+    "1": {
+     "theta": [
+      5.416941745104919,
+      0.2881400928971253,
+      16.187106398739594
+     ],
+     "calls": 52,
+     "success": true,
+     "rms_over_scale": 0.02940828326955138
+    },
+    "1000": {
+     "theta": [
+      3.0638541235697936,
+      0.2874515819845862,
+      17.379393750045615
+     ],
+     "calls": 255,
+     "success": false,
+     "rms_over_scale": 0.02940436983363661
+    }
+   },
+   "max_theta_spread": 4.800807195365522
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "l-bfgs-b",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      7.864661318935315,
+      0.28811142729727424,
+      14.965048777244734
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.03453261626957484
+    },
+    "1": {
+     "theta": [
+      5.325094591657146,
+      0.28530574431239325,
+      16.189720687278225
+     ],
+     "calls": 44,
+     "success": true,
+     "rms_over_scale": 0.029407489125145233
+    },
+    "1000": {
+     "theta": [
+      -1.0,
+      0.28826845724032035,
+      17.99996814212734
+     ],
+     "calls": 16,
+     "success": true,
+     "rms_over_scale": 0.029404398984286536
+    }
+   },
+   "max_theta_spread": 8.864661318935315
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "tnc",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      6.1809915726210924,
+      0.28823374924718514,
+      18.0
+     ],
+     "calls": 12,
+     "success": true,
+     "rms_over_scale": 0.029407361471212968
+    },
+    "1": {
+     "theta": [
+      3.0655682403584237,
+      0.28808764182426216,
+      17.999999754065705
+     ],
+     "calls": 60,
+     "success": true,
+     "rms_over_scale": 0.029404401253958264
+    },
+    "1000": {
+     "theta": [
+      -0.9999965658683746,
+      0.2868639053888522,
+      9.293792724609373
+     ],
+     "calls": 324,
+     "success": true,
+     "rms_over_scale": 0.02904059633960804
+    }
+   },
+   "max_theta_spread": 8.706207275390627
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "cobyla",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      -0.5206721955939536,
+      7.757679006952213,
+      7.595886608614519
+     ],
+     "calls": 150,
+     "success": true,
+     "rms_over_scale": 0.007094271942169215
+    },
+    "1": {
+     "theta": [
+      -0.5838827439227878,
+      7.757571756741124,
+      7.595746153325555
+     ],
+     "calls": 176,
+     "success": true,
+     "rms_over_scale": 0.007094289259602323
+    },
+    "1000": {
+     "theta": [
+      -0.49471906527408377,
+      7.925175987957621,
+      2.307244918371849
+     ],
+     "calls": 111,
+     "success": true,
+     "rms_over_scale": 0.010914832614696623
+    }
+   },
+   "max_theta_spread": 5.28864169024267
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "slsqp",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      7.864661318935315,
+      0.28811142729727424,
+      14.965048782145894
+     ],
+     "calls": 4,
+     "success": true,
+     "rms_over_scale": 0.03453261624576062
+    },
+    "1": {
+     "theta": [
+      4.9132066705805295,
+      0.288077730977724,
+      16.434116247607697
+     ],
+     "calls": 57,
+     "success": true,
+     "rms_over_scale": 0.029405204256009114
+    },
+    "1000": {
+     "theta": [
+      3.1411385431032004,
+      0.28780761819457606,
+      16.351457582293364
+     ],
+     "calls": 46,
+     "success": true,
+     "rms_over_scale": 0.029404233400000538
+    }
+   },
+   "max_theta_spread": 4.723522775832115
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "differential_evolution",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.499639340209055,
+      8.000490423984878,
+      7.497802283917995
+     ],
+     "calls": 2254,
+     "success": true,
+     "rms_over_scale": 0.00018128796805435784
+    },
+    "1": {
+     "theta": [
+      4.499266049985053,
+      8.000285727846757,
+      7.498221929400282
+     ],
+     "calls": 2270,
+     "success": true,
+     "rms_over_scale": 0.00018122878556907043
+    },
+    "1000": {
+     "theta": [
+      4.499292087347102,
+      8.00030649455815,
+      7.498265181261348
+     ],
+     "calls": 2342,
+     "success": true,
+     "rms_over_scale": 0.0001812286551587641
+    }
+   },
+   "max_theta_spread": 0.00046289734335314137
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "dual_annealing",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.799920587679966,
+      8.278176679828096,
+      8.291034061320616
+     ],
+     "calls": 6041,
+     "success": true,
+     "rms_over_scale": 0.00327612791627737
+    },
+    "1": {
+     "theta": [
+      4.499314822085061,
+      8.000327164102682,
+      7.498289714861093
+     ],
+     "calls": 6245,
+     "success": true,
+     "rms_over_scale": 0.00018122875966108192
+    },
+    "1000": {
+     "theta": [
+      4.499277816059861,
+      8.000293790294975,
+      7.498253543096006
+     ],
+     "calls": 6257,
+     "success": true,
+     "rms_over_scale": 0.000181228677923529
+    }
+   },
+   "max_theta_spread": 0.7927805182246104
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "basinhopping",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      3.8952039250910815,
+      0.4516981248161318,
+      16.429967767315485
+     ],
+     "calls": 436,
+     "success": true,
+     "rms_over_scale": 0.02940432745748438
+    },
+    "1": {
+     "theta": [
+      1.4988948261420185,
+      -0.10923877878819666,
+      15.91600543774006
+     ],
+     "calls": 632,
+     "success": true,
+     "rms_over_scale": 0.029404075524554207
+    },
+    "1000": {
+     "theta": [
+      -0.6209213920901261,
+      0.4564372515134983,
+      9.29376953336034
+     ],
+     "calls": 2224,
+     "success": true,
+     "rms_over_scale": 0.029040601571614956
+    }
+   },
+   "max_theta_spread": 7.136198233955145
+  },
+  {
+   "scenario": "M4",
+   "start": "random1",
+   "optimizer": "global_local",
+   "by_scale": {
+    "0.001": {
+     "theta": [
+      4.496712638515667,
+      7.998829199611184,
+      7.495465259974275
+     ],
+     "calls": 908,
+     "success": true,
+     "rms_over_scale": 0.00018221652139907286
+    },
+    "1": {
+     "theta": [
+      4.499291096138289,
+      8.000309287281226,
+      7.4982883351420035
+     ],
+     "calls": 940,
+     "success": true,
+     "rms_over_scale": 0.00018122870994447917
+    },
+    "1000": {
+     "theta": [
+      4.499296249371055,
+      8.000312599923973,
+      7.498278836793345
+     ],
+     "calls": 976,
+     "success": true,
+     "rms_over_scale": 0.0001812286751553593
+    }
+   },
+   "max_theta_spread": 0.002823075167728284
+  }
+ ]
+}

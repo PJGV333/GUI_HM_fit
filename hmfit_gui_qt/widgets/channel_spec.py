@@ -207,14 +207,13 @@ class ChannelItem(QWidget):
         self._update_style()
 
     def _update_style(self):
-        p = self.palette()
-        if self.combo_parent.currentIndex() > 0: # Not "Auto (1:1)"
-            # Subtle highlight (e.g., light blue/green)
-            p.setColor(self.backgroundRole(), Qt.GlobalColor.darkCyan)
-            self.setStyleSheet("background-color: rgba(0, 255, 255, 30); border-radius: 4px;")
+        # Rows with an explicit parent assignment use the selection tint of the theme.
+        from hmfit_gui_qt.style.theme import current_tokens
+
+        if self.combo_parent.currentIndex() > 0:  # Not "Auto (1:1)"
+            self.setStyleSheet(f"background-color: {current_tokens().info_bg}; border-radius: 4px;")
         else:
             self.setStyleSheet("")
-        self.setPalette(p)
 
     def set_parent_options(self, options: list[str]):
         current = self.combo_parent.currentText()

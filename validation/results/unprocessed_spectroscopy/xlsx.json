@@ -1,0 +1,141 @@
+{
+ "E0_noise_free.xlsx": {
+  "spec": {
+   "kind": "synthetic",
+   "design": "A",
+   "log_beta": 3.0,
+   "sigma": 0.0,
+   "noise_seed": null
+  },
+  "hmfit_from_start_1.0": {
+   "hm_ok": true,
+   "hm_seconds": 0.4991622300003655,
+   "log_beta": 3.0000078996869988,
+   "log_beta_repr": "3.0000078996869988",
+   "log_beta_true": 3.0,
+   "x0": 1.0,
+   "err": 7.899686998769084e-06,
+   "beta_rel_err": 1.8189866956230816e-05,
+   "rms_reported": 5.112964404803424e-09,
+   "rms_recomputed": 5.112964404803424e-09,
+   "rms_vs_input": 5.112964399049593e-09,
+   "max_abs_residual": 1.4988909891044955e-08,
+   "rms_vs_noiseless": 5.112964399049593e-09,
+   "C_rel_err": 4.4579897623845956e-06,
+   "E_rel_err": 9.22776218034972e-06,
+   "E_equiv_rel_err": 9.22776218034972e-06,
+   "E_rel_err_per_species": [
+    8.39744941696087e-09,
+    4.590081338898972e-06,
+    1.1551686257680812e-05
+   ],
+   "mass_balance_max_rel": 1.1476713676628059e-11,
+   "nfev": 40,
+   "objective_evaluations": 31,
+   "nit": 2,
+   "optimizer_success": true,
+   "optimizer_message": "Optimization terminated successfully.",
+   "at_bound": false,
+   "se": 5.374718696031216e-07,
+   "rank_C": 3,
+   "cond_C": 22.925158168969325,
+   "scientific_status": "valid",
+   "uncertainty_status": "not_assessed",
+   "inner_status": "verified"
+  }
+ },
+ "E1_noise_2e-4.xlsx": {
+  "spec": {
+   "kind": "synthetic",
+   "design": "A",
+   "log_beta": 3.0,
+   "sigma": 0.0002,
+   "noise_seed": [
+    7202612,
+    9,
+    1
+   ]
+  },
+  "hmfit_from_start_1.0": {
+   "hm_ok": true,
+   "hm_seconds": 0.07492315900162794,
+   "log_beta": 3.026911898783534,
+   "log_beta_repr": "3.026911898783534",
+   "log_beta_true": 3.0,
+   "x0": 1.0,
+   "err": 0.02691189878353395,
+   "beta_rel_err": 0.06392716748333793,
+   "rms_reported": 0.00016786979402881307,
+   "rms_recomputed": 0.00016786979402881307,
+   "rms_vs_input": 0.0001678697940288163,
+   "max_abs_residual": 0.0004648965595351884,
+   "rms_vs_noiseless": 0.00011224954435812065,
+   "C_rel_err": 0.015169097826368402,
+   "E_rel_err": 0.0302406578207809,
+   "E_equiv_rel_err": 0.0302406578207809,
+   "E_rel_err_per_species": [
+    0.0004557537876259427,
+    0.01541627182566321,
+    0.03782276672506629
+   ],
+   "mass_balance_max_rel": 1.3153107075725146e-11,
+   "nfev": 24,
+   "objective_evaluations": 21,
+   "nit": 2,
+   "optimizer_success": true,
+   "optimizer_message": "Optimization terminated successfully.",
+   "at_bound": false,
+   "se": 0.017000341036612746,
+   "rank_C": 3,
+   "cond_C": 21.545150120506584,
+   "scientific_status": "valid",
+   "uncertainty_status": "not_assessed",
+   "inner_status": "verified"
+  }
+ },
+ "E2_noise_2e-4_drift.xlsx": {
+  "spec": {
+   "kind": "golden",
+   "seed": 1001,
+   "component": "C3",
+   "unit_power": 0,
+   "tail_noise": 0.0
+  },
+  "hmfit_from_start_1.0": {
+   "hm_ok": true,
+   "hm_seconds": 0.07404788800340611,
+   "log_beta": 3.012328166233522,
+   "log_beta_repr": "3.012328166233522",
+   "log_beta_true": 3.0,
+   "x0": 1.0,
+   "err": 0.012328166233522175,
+   "beta_rel_err": 0.02879339233927314,
+   "rms_reported": 0.00016097583246955187,
+   "rms_recomputed": 0.00016097583246955187,
+   "rms_vs_input": 0.00016097583246954344,
+   "max_abs_residual": 0.0004374017356562586,
+   "rms_vs_noiseless": 0.00010432237435508259,
+   "C_rel_err": 0.0069536203083727,
+   "E_rel_err": 0.03610538190931313,
+   "E_equiv_rel_err": 0.014485256885325532,
+   "E_rel_err_per_species": [
+    0.052085777813738174,
+    0.05373369643179178,
+    0.019774352521761792
+   ],
+   "mass_balance_max_rel": 1.2225680537381045e-11,
+   "nfev": 24,
+   "objective_evaluations": 21,
+   "nit": 2,
+   "optimizer_success": true,
+   "optimizer_message": "Optimization terminated successfully.",
+   "at_bound": false,
+   "se": 0.01668901510252694,
+   "rank_C": 3,
+   "cond_C": 22.278520120291514,
+   "scientific_status": "valid",
+   "uncertainty_status": "not_assessed",
+   "inner_status": "verified"
+  }
+ }
+}

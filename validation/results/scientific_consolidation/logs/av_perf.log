@@ -1,0 +1,25 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro perf --workers 8
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+[perf] 100 tasks, 0 done, 100 to run
+[perf] 5/100 (2 s)
+[perf] 10/100 (7 s)
+[perf] 15/100 (11 s)
+[perf] 20/100 (13 s)
+[perf] 25/100 (19 s)
+[perf] 30/100 (20 s)
+[perf] 35/100 (21 s)
+[perf] 40/100 (23 s)
+[perf] 45/100 (24 s)
+[perf] 50/100 (27 s)
+[perf] 55/100 (28 s)
+[perf] 60/100 (29 s)
+[perf] 65/100 (30 s)
+[perf] 70/100 (30 s)
+[perf] 75/100 (33 s)
+[perf] 80/100 (33 s)
+[perf] 85/100 (34 s)
+[perf] 90/100 (35 s)
+[perf] 95/100 (35 s)
+[perf] 100/100 (37 s)

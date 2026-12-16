@@ -1,0 +1,596 @@
+{
+ "data": "measured (published SI tables); reference: published HypNMR constants",
+ "rows": [
+  {
+   "case": "r09a-p2-058",
+   "doi": "10.1002/chem.200802298",
+   "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+   "description": "Receptor 2 (P) + TMAC, titrations at 0.15 and 0.58 mM, 7 nuclei, 6 species",
+   "names": [
+    "PQX",
+    "PX",
+    "QX",
+    "P2",
+    "P2X",
+    "P2QX"
+   ],
+   "published_log_beta": {
+    "PQX": 7.1888,
+    "PX": 3.5777,
+    "QX": 4.0632,
+    "P2": 0.1,
+    "P2X": 6.2558,
+    "P2QX": 9.4656
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 1.476,
+    "log_beta": [
+     7.188713206552874,
+     3.577827099590414,
+     4.063253957893432,
+     0.1,
+     6.255839547533895,
+     9.465547493057185
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.648,
+    "log_beta": [
+     7.188804281848635,
+     3.5776769629376526,
+     4.063173393767014,
+     0.1,
+     6.255824093985416,
+     9.465676360717268
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.741,
+    "log_beta": [
+     7.188797620702626,
+     3.577666641183137,
+     4.063169052997744,
+     0.1,
+     6.2558056565129325,
+     9.465645839760269
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 0.00015013665276120136,
+   "max_abs_dlogb_multistart_vs_trf": 3.0520956999069426e-05
+  },
+  {
+   "case": "r09a-p2-106",
+   "doi": "10.1002/chem.200802298",
+   "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+   "description": "Receptor 2 (P) + TMAC, titrations at 0.15 and 1.06 mM",
+   "names": [
+    "PQX",
+    "PX",
+    "QX",
+    "P2",
+    "P2X",
+    "P2QX"
+   ],
+   "published_log_beta": {
+    "PQX": 7.1419,
+    "PX": 3.61,
+    "QX": 4.0724,
+    "P2": 0.1,
+    "P2X": 6.0807,
+    "P2QX": 9.5975
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 1.331,
+    "log_beta": [
+     7.141961502921743,
+     3.6092537533048787,
+     4.072170673724138,
+     0.1,
+     6.080935945360849,
+     9.597765684470215
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.672,
+    "log_beta": [
+     7.141894220570838,
+     3.610008689939738,
+     4.072431503662235,
+     0.1,
+     6.080739675975466,
+     9.59753226571574
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.895,
+    "log_beta": [
+     7.141890030734834,
+     3.6100091964465935,
+     4.07242956989962,
+     0.1,
+     6.080727516252889,
+     9.59752746275728
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 0.0007549366348591491,
+   "max_abs_dlogb_multistart_vs_trf": 1.2159722577287368e-05
+  },
+  {
+   "case": "r09a-qx-dil",
+   "doi": "10.1002/chem.200802298",
+   "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+   "description": "TMAC dilution, Q + X = QX, Me signal",
+   "names": [
+    "QX"
+   ],
+   "published_log_beta": {
+    "QX": 4.0508
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 0.211,
+    "log_beta": [
+     4.057872733962538
+    ],
+    "classification": "no reproduce",
+    "levels": {
+     "L1": false,
+     "L2": false,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.194,
+    "log_beta": [
+     4.057872889141486
+    ],
+    "classification": "no reproduce",
+    "levels": {
+     "L1": false,
+     "L2": false,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.226,
+    "log_beta": [
+     4.057872711091375
+    ],
+    "classification": "no reproduce",
+    "levels": {
+     "L1": false,
+     "L2": false,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 1.5517894880190397e-07,
+   "max_abs_dlogb_multistart_vs_trf": 1.780501115433708e-07
+  },
+  {
+   "case": "r09a-r1-11-3n",
+   "doi": "10.1002/chem.200802298",
+   "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+   "description": "Same data, 1:1 model with 3 nuclei (deliberately poor fit)",
+   "names": [
+    "RG"
+   ],
+   "published_log_beta": {
+    "RG": 2.3781
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 0.234,
+    "log_beta": [
+     2.3781408565998077
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.218,
+    "log_beta": [
+     2.3781427215485547
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.29,
+    "log_beta": [
+     2.3781415769190404
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 1.8649487469879489e-06,
+   "max_abs_dlogb_multistart_vs_trf": 1.1446295142825136e-06
+  },
+  {
+   "case": "r09a-r1-11-me",
+   "doi": "10.1002/chem.200802298",
+   "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+   "description": "Receptor 1 + TMAC, 1:1 two-reagent model (R, G), Me signal only",
+   "names": [
+    "RG"
+   ],
+   "published_log_beta": {
+    "RG": 2.57
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 0.235,
+    "log_beta": [
+     2.569976691846027
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.202,
+    "log_beta": [
+     2.5699766948336986
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.243,
+    "log_beta": [
+     2.569976700823932
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 2.9876714435772556e-09,
+   "max_abs_dlogb_multistart_vs_trf": 5.990233198360784e-09
+  },
+  {
+   "case": "r09a-r1-3sp",
+   "doi": "10.1002/chem.200802298",
+   "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+   "description": "Receptor 1 + TMAC, three reagents, species RQX, RX, QX; titrations at 0.131 and 1.06 mM",
+   "names": [
+    "RQX",
+    "RX",
+    "QX"
+   ],
+   "published_log_beta": {
+    "RQX": 6.5296,
+    "RX": 2.1429,
+    "QX": 4.256
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 0.67,
+    "log_beta": [
+     6.529626516394233,
+     2.1427604910072175,
+     4.256006073264948
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.461,
+    "log_beta": [
+     6.529629863027111,
+     2.1427758341528813,
+     4.255998895092849
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.739,
+    "log_beta": [
+     6.529630025335377,
+     2.142777019510384,
+     4.255998609869752
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 1.5343145663759827e-05,
+   "max_abs_dlogb_multistart_vs_trf": 1.1853575028197838e-06
+  },
+  {
+   "case": "r09a-r1-5sp",
+   "doi": "10.1002/chem.200802298",
+   "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+   "description": "Receptor 1 + TMAC, species RQX, RX, R2, R2X, QX (final model)",
+   "names": [
+    "RQX",
+    "RX",
+    "R2",
+    "R2X",
+    "QX"
+   ],
+   "published_log_beta": {
+    "RQX": 6.1213,
+    "RX": 2.9461,
+    "R2": 0.7825,
+    "R2X": 4.5125,
+    "QX": 4.0897
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 1.462,
+    "log_beta": [
+     6.121756524904726,
+     2.94632964524227,
+     0.7813790273336996,
+     4.511363937057636,
+     4.090016056688437
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.577,
+    "log_beta": [
+     6.121282434829376,
+     2.946063064454819,
+     0.7825165710071188,
+     4.512497937289913,
+     4.089730130840777
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.662,
+    "log_beta": [
+     6.121282434829376,
+     2.946063064454819,
+     0.7825165710071188,
+     4.512497937289913,
+     4.089730130840777
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 0.001137543673419228,
+   "max_abs_dlogb_multistart_vs_trf": 0.0
+  },
+  {
+   "case": "r09b-b-qx",
+   "doi": "10.1002/chem.200900342",
+   "citation": "S. Roelens, A. Vacca, O. Francesconi, C. Venturi, \"Ion-Pair Binding: Is Binding Both Binding Better?\", Chem. Eur. J. 2009, 15, 8296-8302",
+   "description": "Receptor B + TMAC, Me only, beta(QX) constant, 2 titrations",
+   "names": [
+    "BQX",
+    "BQ",
+    "QX"
+   ],
+   "published_log_beta": {
+    "BQX": 4.7668,
+    "BQ": 1.3733,
+    "QX": 4.0897
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 0.484,
+    "log_beta": [
+     4.766772263939939,
+     1.3733202428947022,
+     4.0897
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.281,
+    "log_beta": [
+     4.766753053874007,
+     1.3733178289782355,
+     4.0897
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.346,
+    "log_beta": [
+     4.766753362130215,
+     1.3733177213722032,
+     4.0897
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 1.9210065931751785e-05,
+   "max_abs_dlogb_multistart_vs_trf": 3.082562081146989e-07
+  },
+  {
+   "case": "r09b-d-qx",
+   "skipped": "unsupported: fixed limiting shifts (docs/LITERATURE_BENCHMARK.md)"
+  },
+  {
+   "case": "r09b-r-qx",
+   "doi": "10.1002/chem.200900342",
+   "citation": "S. Roelens, A. Vacca, O. Francesconi, C. Venturi, \"Ion-Pair Binding: Is Binding Both Binding Better?\", Chem. Eur. J. 2009, 15, 8296-8302",
+   "description": "Repeats r09a-r1-5sp from the R09b SI (extraction cross-check)",
+   "names": [
+    "RQX",
+    "RX",
+    "R2",
+    "R2X",
+    "QX"
+   ],
+   "published_log_beta": {
+    "RQX": 6.1213,
+    "RX": 2.9461,
+    "R2": 0.7825,
+    "R2X": 4.5125,
+    "QX": 4.0897
+   },
+   "powell_unit": {
+    "success": true,
+    "seconds": 1.463,
+    "log_beta": [
+     6.121756524904726,
+     2.94632964524227,
+     0.7813790273336996,
+     4.511363937057636,
+     4.090016056688437
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_unit": {
+    "success": true,
+    "seconds": 0.575,
+    "log_beta": [
+     6.121282434829376,
+     2.946063064454819,
+     0.7825165710071188,
+     4.512497937289913,
+     4.089730130840777
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "trf_multistart": {
+    "success": true,
+    "seconds": 0.667,
+    "log_beta": [
+     6.121282434829376,
+     2.946063064454819,
+     0.7825165710071188,
+     4.512497937289913,
+     4.089730130840777
+    ],
+    "classification": "reproduce",
+    "levels": {
+     "L1": true,
+     "L2": true,
+     "L3": true
+    }
+   },
+   "max_abs_dlogb_trf_vs_powell": 0.001137543673419228,
+   "max_abs_dlogb_multistart_vs_trf": 0.0
+  }
+ ]
+}

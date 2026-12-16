@@ -11,6 +11,9 @@ from scipy.optimize import least_squares
 
 from hmfit_core.acid_base import (
     AcidBaseSystem,
+    predict_nmr_acid_base,
+    predict_spectroscopy_acid_base,
+    update_system_from_parameter_vector,
     NMRAcidBaseDataset,
     SpectroscopicAcidBaseDataset,
     log_beta_to_pka,
@@ -21,11 +24,17 @@ from hmfit_core.acid_base import (
 from hmfit_core.acid_base_model_utils import acid_base_system_from_model
 from hmfit_core.potentiometry import PotentiometryExperiment, potentiometry_residuals
 from hmfit_core.utils.errors import (
+    bootstrap_accounting,
+    bootstrap_accounting_lines,
     bootstrap_full_refit,
     bootstrap_linearized_wild,
+    block_wild_multipliers,
+    bootstrap_quality_notes,
     build_identifiability_report,
+    hc1_rescale_factor,
+    linearized_covariance,
     percent_metrics_from_log10K,
-    wild_multipliers,
+    t_quantile,
 )
 
 _PKA_RE = re.compile(r"^pka(?:[_\-\s]*|\[)?(\d+)\]?$", re.IGNORECASE)
@@ -33,6 +42,14 @@ _LOGBETA_RE = re.compile(
     r"^(?:log[_\-\s]*beta|logbeta|beta)(?:[_\-\s]*|\[)?(\d+)\]?$",
     re.IGNORECASE,
 )
+
+
+def _array_or_empty(value: Any) -> np.ndarray:
+    """None -> empty float array; anything else -> float ndarray (never `value or []`,
+    whose truth test raises for NumPy arrays with more than one element)."""
+    if value is None:
+        return np.zeros(0, dtype=float)
+    return np.asarray(value, dtype=float)
 
 
 def _as_float_vector(values: Sequence[float] | np.ndarray | None, *, name: str) -> np.ndarray:
@@ -45,11 +62,16 @@ def _as_float_vector(values: Sequence[float] | np.ndarray | None, *, name: str) 
 
 
 def _normalize_fixed_mask(fixed_mask: Sequence[bool] | np.ndarray | None, size: int) -> np.ndarray:
+    """None or empty -> nothing fixed; otherwise exactly one entry per parameter."""
     if fixed_mask is None:
         return np.zeros(size, dtype=bool)
     mask = np.asarray(fixed_mask, dtype=bool).reshape(-1)
+    if mask.size == 0:
+        return np.zeros(size, dtype=bool)
     if mask.size != size:
-        raise ValueError("fixed_mask length does not match parameter vector.")
+        raise ValueError(
+            f"fixed_mask has {mask.size} entries but there are {size} parameters."
+        )
     return mask
 
 
@@ -59,7 +81,10 @@ def _normalize_bounds(bounds: Any, size: int) -> tuple[np.ndarray, np.ndarray]:
     if bounds is None:
         return lower, upper
     if isinstance(bounds, Mapping):
-        bounds = bounds.get("pairs") or bounds.get("bounds") or []
+        picked = bounds.get("pairs")
+        if picked is None:
+            picked = bounds.get("bounds")
+        bounds = [] if picked is None else picked
     if isinstance(bounds, tuple) and len(bounds) == 2:
         left, right = bounds
         left_arr = np.asarray(left, dtype=float).reshape(-1)
@@ -68,26 +93,33 @@ def _normalize_bounds(bounds: Any, size: int) -> tuple[np.ndarray, np.ndarray]:
             left_arr = np.full(size, float(left_arr[0]), dtype=float)
         if right_arr.size == 1:
             right_arr = np.full(size, float(right_arr[0]), dtype=float)
-        if left_arr.size == size:
-            lower[:] = left_arr
-        if right_arr.size == size:
-            upper[:] = right_arr
-        return lower, upper
-
-    rows = list(bounds or [])
-    for idx in range(min(size, len(rows))):
-        row = rows[idx]
-        if isinstance(row, Mapping):
-            lo = row.get("min")
-            hi = row.get("max")
-        else:
-            seq = list(row or [])
-            lo = seq[0] if len(seq) >= 1 else None
-            hi = seq[1] if len(seq) >= 2 else None
-        if lo not in (None, ""):
-            lower[idx] = float(lo)
-        if hi not in (None, ""):
-            upper[idx] = float(hi)
+        if left_arr.size != size or right_arr.size != size:
+            raise ValueError("Bounds must have one entry per parameter.")
+        lower[:] = left_arr
+        upper[:] = right_arr
+    else:
+        rows = list(bounds) if bounds is not None else []
+        for idx in range(min(size, len(rows))):
+            row = rows[idx]
+            if isinstance(row, Mapping):
+                lo = row.get("min")
+                hi = row.get("max")
+            else:
+                seq = [] if row is None else list(np.asarray(row, dtype=object).reshape(-1))
+                lo = seq[0] if len(seq) >= 1 else None
+                hi = seq[1] if len(seq) >= 2 else None
+            if lo is not None and lo != "":
+                lower[idx] = float(lo)
+            if hi is not None and hi != "":
+                upper[idx] = float(hi)
+    if np.any(np.isnan(lower)) or np.any(np.isnan(upper)):
+        raise ValueError("Bounds contain NaN.")
+    bad = np.where(lower > upper)[0]
+    if bad.size:
+        raise ValueError(
+            "Invalid bounds (lower > upper) for parameter index(es): "
+            + ", ".join(str(int(i) + 1) for i in bad)
+        )
     return lower, upper
 
 
@@ -107,7 +139,7 @@ def _cov_to_corr(cov: np.ndarray) -> np.ndarray:
     denom = np.outer(scale, scale)
     corr = np.zeros_like(cov, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
-        corr = np.divide(cov, denom, where=denom > 0.0)
+        corr = np.divide(cov, denom, out=np.zeros_like(cov, dtype=float), where=denom > 0.0)
     corr = np.nan_to_num(corr, nan=0.0)
     corr = np.clip(corr, -1.0, 1.0)
     for idx in range(corr.shape[0]):
@@ -307,7 +339,7 @@ def _all_fixed_result(parameter_names: Sequence[str], theta_hat: np.ndarray, res
         "residuals": residuals,
         "jacobian": np.zeros((residuals.size, p), dtype=float),
         "covariance_matrix": np.zeros((p, p), dtype=float),
-        "correlation_matrix": np.eye(p, dtype=float),
+        "correlation_matrix": np.full((p, p), np.nan, dtype=float),
         "se": np.zeros(p, dtype=float),
         "nobs": int(residuals.size),
         "p_free": 0,
@@ -369,15 +401,30 @@ def compute_errors_acid_base(
         jtj = J_free.T @ J_free
         nobs = int(residuals.size)
         p_free = int(free_idx.size)
-        dof = nobs - p_free
+        n_linear = int(opts.get("n_linear", 0) or 0)
         sse = float(np.sum(residuals**2))
-        s2 = sse / float(max(dof, 1))
-        cov_free = s2 * np.linalg.pinv(jtj, rcond=float(opts.get("rcond", 1e-12) or 1e-12))
+        # Linear observation coefficients (pure-species signals / limiting shifts) are
+        # eliminated by projection but are fitted parameters and consume dof. dof <= 0 or a
+        # rank-deficient Jacobian yield NaN uncertainties with an explicit note, never zeros.
+        lin = linearized_covariance(J_free, sse, nobs, n_linear)
+        dof = lin["dof"]
+        s2 = lin["s2"]
+        cov_free = lin["cov"]
         cov_full = np.zeros((theta.size, theta.size), dtype=float)
         cov_full[np.ix_(free_idx, free_idx)] = cov_free
-        se = np.sqrt(np.clip(np.diag(cov_full), 0.0, np.inf))
-        corr = _cov_to_corr(cov_full)
-        stability_diag = build_identifiability_report(jtj, cov_free, param_names=[param_names[i] for i in free_idx])
+        d_full = np.diag(cov_full)
+        se = np.where(np.isfinite(d_full), np.sqrt(np.clip(d_full, 0.0, np.inf)), np.nan)
+        corr = _cov_to_corr(np.nan_to_num(cov_full))
+        nonid_full = np.zeros(theta.size, dtype=bool)
+        nonid_full[free_idx] = lin["nonidentifiable"]
+        corr[nonid_full, :] = np.nan
+        corr[:, nonid_full] = np.nan
+        stability_diag = build_identifiability_report(
+            jtj, np.nan_to_num(cov_free), param_names=[param_names[i] for i in free_idx]
+        )
+        if lin["notes"]:
+            stability_diag = dict(stability_diag)
+            stability_diag["notes"] = list(lin["notes"])
         result = {
             "theta_hat": theta,
             "param_names": param_names,
@@ -389,12 +436,15 @@ def compute_errors_acid_base(
             "nobs": nobs,
             "p_free": p_free,
             "dof": dof,
+            "n_linear": n_linear,
             "sse": sse,
             "s2": float(s2),
             "rms": float(np.sqrt(np.mean(residuals**2))),
             "stability_diag": stability_diag,
             "samples": None,
             "bootstrap_summary": None,
+            "nonidentifiable": nonid_full,
+            "notes": list(lin["notes"]),
         }
 
     if method == "analytic":
@@ -417,6 +467,8 @@ def compute_errors_acid_base(
                 wild=str(opts.get("wild") or "rademacher"),
                 rcond=float(opts.get("rcond", 1e-12) or 1e-12),
                 ridge=0.0,
+                groups=opts.get("groups") if str(opts.get("wild_block") or "row") == "row" else None,
+                n_linear=int(opts.get("n_linear", 0) or 0),
             )
             samples = np.tile(theta, (boot["samples"].shape[0], 1))
             samples[:, free_idx] = np.asarray(boot["samples"], dtype=float)
@@ -440,11 +492,18 @@ def compute_errors_acid_base(
         int(opts.get("B", 50) or 50),
         seed=opts.get("seed"),
         wild=str(opts.get("wild") or "rademacher"),
-        max_iter=int(opts.get("max_iter", 30) or 30),
-        tol=float(opts.get("tol", 1e-8) or 1e-8),
+        # None: the main fit's settings (custom refit limits only when the user asks)
+        max_iter=None if opts.get("max_iter") is None else int(opts["max_iter"]),
+        tol=None if opts.get("tol") is None else float(opts["tol"]),
         fail_policy=str(opts.get("fail_policy") or "skip"),
         progress_cb=progress_cb,
         cancel_cb=cancel_cb,
+        strategy=str(opts.get("bootstrap_strategy") or "standard"),
+        strategy_options={"n_starts": int(opts.get("n_starts", 5) or 5),
+                          "bounds": list(zip(*_normalize_bounds(bounds, theta.size))),
+                          "fixed_mask": fixed.tolist()},
+        execution={"policy": str(opts.get("execution_policy") or "auto"), "workers": opts.get("workers")},
+        confirm_cb=opts.get("confirm_cb"),
     )
     result["samples"] = np.asarray(boot_summary.get("samples"), dtype=float)
     result["bootstrap_summary"] = boot_summary
@@ -460,6 +519,50 @@ def _stability_classification(diag: Mapping[str, Any]) -> str:
     if status == "critical":
         return "ill-conditioned"
     return status or "unknown"
+
+
+def residual_serial_correlation(context: Mapping[str, Any]) -> tuple[dict[str, Any] | None, str]:
+    """
+    Lag-1 autocorrelation of the fit residuals along the titration order (titrant volume
+    for potentiometry, pH for spectroscopy/NMR) and its warning text ("" if none).
+
+    Uses the observed and calculated values stored in the errors context, so the Errors tab,
+    the fit report and the export all describe the same residuals.
+    """
+    from hmfit_core.utils.residual_diagnostics import lag1_autocorrelation, serial_correlation_note
+
+    dataset = dict(context.get("dataset") or {})
+    kind = str(context.get("analysis_kind") or "").strip().lower()
+    try:
+        if kind == "potentiometry":
+            use_emf = str(dataset.get("observed_kind") or "ph") == "emf"
+            observed = dataset.get("E_mV_observed") if use_emf else dataset.get("pH_observed")
+            fitted = dataset.get("E_mV_calculated") if use_emf else dataset.get("pH_calculated")
+            order, label = dataset.get("volume_mL"), "the titrant volume"
+        elif kind == "spectroscopy":
+            observed, fitted = dataset.get("signal_observed"), dataset.get("signal_calculated")
+            order, label = dataset.get("pH"), "pH"
+        elif kind == "nmr":
+            observed, fitted = dataset.get("shifts_observed"), dataset.get("shifts_calculated")
+            order, label = dataset.get("pH"), "pH"
+        else:
+            return None, ""
+        if observed is None or fitted is None:
+            return None, ""
+        obs = np.asarray(observed, dtype=float)
+        fit = np.asarray(fitted, dtype=float)
+        if obs.size == 0 or obs.size != fit.size:
+            return None, ""
+        resid = obs - fit.reshape(obs.shape)
+        order_arr = None
+        if order is not None:
+            order_arr = np.asarray(order, dtype=float).reshape(-1)
+            if order_arr.size != resid.shape[0] or not np.all(np.isfinite(order_arr)):
+                order_arr = None
+        diag = lag1_autocorrelation(resid, order=order_arr)
+    except Exception:
+        return None, ""
+    return diag, serial_correlation_note(diag, label)
 
 
 def _acid_base_notes(
@@ -527,6 +630,9 @@ def _acid_base_notes(
                         notes.append(
                             f"High-pH pKa{idx + 1} is strongly correlated with pKw (|r|={corr_val:.3f})."
                         )
+    _diag, serial_note = residual_serial_correlation(context)
+    if serial_note:
+        notes.append(serial_note)
     return notes
 
 
@@ -552,6 +658,84 @@ def _summarize_constant_table(
     return pd.DataFrame(data)
 
 
+def _expand_with_fixed_constants(
+    raw: dict[str, Any], context: Mapping[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Insert acid-base constants that were held fixed *outside* the parameter vector.
+
+    Potentiometry removes fixed pKa from the optimised vector entirely (the residual
+    function only sees the fitted subset). Uncertainties are therefore computed on that
+    subset, and the fixed constants are re-inserted here so every technique reports the
+    same table: fixed entries carry SE = 0, zero covariance, undefined (NaN)
+    correlations, a degenerate interval at the value and ``Fixed = Yes``.
+    """
+    fixed_constants = list(context.get("fixed_constants") or [])
+    if not fixed_constants:
+        return raw, dict(context)
+    theta = np.asarray(raw["theta_hat"], dtype=float).reshape(-1)
+    names = [str(name) for name in raw["param_names"]]
+    n_fit = theta.size
+    fixed_mask_fit = _normalize_fixed_mask(context.get("fixed_mask"), n_fit)
+    n_const = int(context.get("n_acid_base_constants") or 0)
+    fixed_by_index = {int(item["index"]): item for item in fixed_constants}
+    fitted_pos = {name: pos for pos, name in enumerate(names)}
+    order: list[tuple[str, int | None, float]] = []  # (name, source position or None, value)
+    for idx in range(n_const):
+        if idx in fixed_by_index:
+            item = fixed_by_index[idx]
+            order.append((str(item["name"]), None, float(item["value"])))
+        else:
+            name = f"pKa{idx + 1}"
+            if name not in fitted_pos:
+                raise ValueError(f"Constant {name} is neither fitted nor listed as fixed.")
+            order.append((name, fitted_pos[name], float(theta[fitted_pos[name]])))
+    used = {pos for _, pos, _ in order if pos is not None}
+    for pos, name in enumerate(names):
+        if pos not in used:
+            order.append((name, pos, float(theta[pos])))
+    src = np.asarray([-1 if pos is None else pos for _, pos, _ in order], dtype=int)
+    keep = src >= 0
+    n_all = src.size
+
+    def _vec(values, fill):
+        values = np.asarray(values, dtype=float).reshape(-1)
+        out = np.full(n_all, fill, dtype=float)
+        out[keep] = values[src[keep]]
+        return out
+
+    def _mat(values, fill_fixed):
+        values = np.asarray(values, dtype=float)
+        out = np.full((n_all, n_all), fill_fixed, dtype=float)
+        out[np.ix_(keep, keep)] = values[np.ix_(src[keep], src[keep])]
+        return out
+
+    expanded = dict(raw)
+    expanded["theta_hat"] = np.asarray([value for _, _, value in order], dtype=float)
+    expanded["param_names"] = [name for name, _, _ in order]
+    expanded["se"] = _vec(raw["se"], 0.0)
+    expanded["covariance_matrix"] = _mat(raw["covariance_matrix"], 0.0)
+    corr = _mat(raw["correlation_matrix"], np.nan)
+    expanded["correlation_matrix"] = corr
+    if raw.get("nonidentifiable") is not None:
+        nonid = np.zeros(n_all, dtype=bool)
+        nonid[keep] = np.asarray(raw["nonidentifiable"], dtype=bool).reshape(-1)[src[keep]]
+        expanded["nonidentifiable"] = nonid
+    samples = raw.get("samples")
+    if samples is not None and np.asarray(samples).size:
+        samples = np.asarray(samples, dtype=float)
+        full = np.tile(expanded["theta_hat"], (samples.shape[0], 1))
+        full[:, keep] = samples[:, src[keep]]
+        expanded["samples"] = full
+    ctx = dict(context)
+    mask = np.ones(n_all, dtype=bool)
+    mask[keep] = fixed_mask_fit[src[keep]]
+    ctx["fixed_mask"] = mask.tolist()
+    ctx["constant_parameter_indices"] = list(range(n_const))
+    ctx["theta_hat"] = expanded["theta_hat"].tolist()
+    ctx["parameter_names"] = expanded["param_names"]
+    return expanded, ctx
+
+
 def _build_acid_base_output(
     raw: dict[str, Any],
     context: Mapping[str, Any],
@@ -566,8 +750,9 @@ def _build_acid_base_output(
     corr = np.asarray(raw["correlation_matrix"], dtype=float)
     bootstrap_samples = raw.get("samples")
     include_16_84 = bool(options.get("include_16_84", False))
-    z95 = 1.96
-    z68 = 1.0
+    # Student-t quantiles with the residual degrees of freedom.
+    z95 = t_quantile(raw.get("dof"), 0.975)
+    z68 = t_quantile(raw.get("dof"), 0.8413447460685429)
 
     if method == "analytic" or bootstrap_samples is None or np.asarray(bootstrap_samples).size == 0:
         ci_2p5 = theta_hat - z95 * se
@@ -587,15 +772,36 @@ def _build_acid_base_output(
         ci_16 = np.percentile(samples, 16.0, axis=0) if include_16_84 else None
         ci_84 = np.percentile(samples, 84.0, axis=0) if include_16_84 else None
         se = np.std(samples, axis=0, ddof=1 if samples.shape[0] > 1 else 0)
-        sample_corr = np.corrcoef(samples, rowvar=False) if samples.shape[0] >= 2 else corr
-        sample_corr = np.nan_to_num(sample_corr, nan=0.0)
-        if sample_corr.ndim == 2:
-            for idx in range(sample_corr.shape[0]):
-                sample_corr[idx, idx] = 1.0
+        from hmfit_core.utils.errors import sample_correlation
+
+        sample_corr = sample_correlation(samples) if samples.shape[0] >= 2 else corr
         sample_count = int(samples.shape[0])
         boot_summary = dict(raw.get("bootstrap_summary") or {})
         n_success = boot_summary.get("n_success")
         n_fail = boot_summary.get("n_fail")
+
+    from hmfit_core.utils.errors import enforce_uncertainty_convention
+
+    nonid_mask = np.asarray(
+        raw.get("nonidentifiable") if raw.get("nonidentifiable") is not None else np.zeros(theta_hat.size, bool),
+        dtype=bool,
+    ).reshape(-1)
+    if nonid_mask.size != theta_hat.size:
+        nonid_mask = np.zeros(theta_hat.size, dtype=bool)
+    nonid_mask &= ~fixed_mask
+    dof_raw = raw.get("dof")
+    dof_undefined = dof_raw is not None and int(dof_raw) <= 0
+    se, ci_2p5, ci_97p5, sample_corr, (ci_16, ci_84), convention_notes = enforce_uncertainty_convention(
+        theta_hat,
+        se,
+        ci_2p5,
+        ci_97p5,
+        sample_corr,
+        fixed_mask=fixed_mask,
+        nonidentifiable=nonid_mask,
+        dof=dof_raw,
+        extra_ci=(ci_16, ci_84),
+    )
 
     const_info = _acid_base_constant_info(param_names, context)
     const_idx = const_info["indices"]
@@ -621,10 +827,19 @@ def _build_acid_base_output(
         samples_constants = samples[:, const_idx]
         if primary_space == "log_beta":
             samples_log_beta = samples_constants
-            samples_pka = np.asarray([log_beta_to_pka(row.tolist()) for row in samples_log_beta], dtype=float)
+            samples_pka = np.asarray(
+                [log_beta_to_pka(row.tolist()) if np.all(np.isfinite(row)) else np.full(row.size, np.nan)
+                 for row in samples_log_beta],
+                dtype=float,
+            )
         else:
             samples_pka = samples_constants
-            samples_log_beta = np.asarray([pka_to_log_beta(row.tolist()) for row in samples_pka], dtype=float)
+            # Undefined (NaN) constants propagate as undefined derived constants.
+            samples_log_beta = np.asarray(
+                [pka_to_log_beta(row.tolist()) if np.all(np.isfinite(row)) else np.full(row.size, np.nan)
+                 for row in samples_pka],
+                dtype=float,
+            )
         pka_ci_2p5 = np.percentile(samples_pka, 2.5, axis=0)
         pka_ci_97p5 = np.percentile(samples_pka, 97.5, axis=0)
         pka_ci_16 = np.percentile(samples_pka, 16.0, axis=0) if include_16_84 else None
@@ -645,6 +860,36 @@ def _build_acid_base_output(
         log_beta_ci_16 = log_beta_estimate - z68 * se_log_beta if include_16_84 else None
         log_beta_ci_84 = log_beta_estimate + z68 * se_log_beta if include_16_84 else None
 
+    if const_idx:
+        const_fixed = fixed_mask[const_idx]
+        const_nonid = nonid_mask[const_idx]
+        # Derived constants mix every acid-base constant: undefined as soon as one of
+        # them is non-identifiable or dof <= 0; fixed only if all of them are fixed.
+        derived_undefined = bool(dof_undefined or np.any(const_nonid))
+        primary_undefined = (~const_fixed) & (const_nonid | dof_undefined)
+        derived_mask = np.full(const_fixed.size, derived_undefined) & ~np.full(const_fixed.size, bool(np.all(const_fixed)))
+        if primary_space == "log_beta":
+            lb_bad, pka_bad = primary_undefined, derived_mask
+        else:
+            pka_bad, lb_bad = primary_undefined, derived_mask
+        for arrs, bad in (
+            ((se_pka, pka_ci_2p5, pka_ci_97p5, pka_ci_16, pka_ci_84), pka_bad),
+            ((se_log_beta, log_beta_ci_2p5, log_beta_ci_97p5, log_beta_ci_16, log_beta_ci_84), lb_bad),
+        ):
+            for arr in arrs:
+                if arr is not None and np.size(arr) == bad.size:
+                    np.asarray(arr)[bad] = np.nan
+        primary = (
+            (log_beta_estimate, se_log_beta, (log_beta_ci_2p5, log_beta_ci_97p5, log_beta_ci_16, log_beta_ci_84))
+            if primary_space == "log_beta"
+            else (pka_estimate, se_pka, (pka_ci_2p5, pka_ci_97p5, pka_ci_16, pka_ci_84))
+        )
+        if np.size(primary[1]) == const_fixed.size:
+            np.asarray(primary[1])[const_fixed] = 0.0
+            for arr in primary[2]:
+                if arr is not None and np.size(arr) == const_fixed.size:
+                    np.asarray(arr)[const_fixed] = np.asarray(primary[0])[const_fixed]
+
     linear_beta = _linear_metrics_from_log_beta(log_beta_estimate, se_log_beta) if log_beta_estimate.size else {
         "linear_value": np.asarray([], dtype=float),
         "se_linear": np.asarray([], dtype=float),
@@ -656,6 +901,9 @@ def _build_acid_base_output(
         "percent_error": np.asarray([], dtype=float),
     }
 
+    from hmfit_core.utils.errors import PARAM_STATUS_NOTES, parameter_status_codes
+
+    param_status = parameter_status_codes(se, fixed_mask=fixed_mask, nonidentifiable=nonid_mask, dof=dof_raw)
     fixed_labels = ["Yes" if bool(value) else "" for value in fixed_mask]
     primary_rows: list[list[Any]] = []
     for idx, name in enumerate(param_names):
@@ -684,6 +932,10 @@ def _build_acid_base_output(
         pka_ci_16,
         pka_ci_84,
     )
+    equilibria = [str(v) for v in list(context.get("pka_equilibria") or [])]
+    if len(equilibria) == pka_df.shape[0]:
+        # HM fit convention: pKa_n belongs to H_nL <=> H_(n-1)L + H+ (pKa1 = most basic site).
+        pka_df.insert(1, "Equilibrium", equilibria)
     log_beta_df = _summarize_constant_table(
         log_beta_labels,
         log_beta_estimate,
@@ -729,6 +981,9 @@ def _build_acid_base_output(
         nobs=int(raw.get("nobs") or 0),
         p_free=int(raw.get("p_free") or 0),
     )
+    for _note in list(raw.get("notes") or []) + list(convention_notes):
+        if _note not in notes:
+            notes.append(str(_note))
 
     method_labels = {
         "analytic": "Analytical covariance",
@@ -737,15 +992,46 @@ def _build_acid_base_output(
     }
     summary_lines = [f"Method: {method_labels.get(method, method)}"]
     summary_lines.append(
-        f"nobs={int(raw.get('nobs') or 0)}, p_free={int(raw.get('p_free') or 0)}, dof={int(raw.get('dof') or 0)}"
+        f"nobs={int(raw.get('nobs') or 0)}, p_free={int(raw.get('p_free') or 0)}, "
+        f"linear params={int(raw.get('n_linear') or 0)}, dof={int(raw.get('dof') or 0)}"
     )
     summary_lines.append(
         f"SSE={float(raw.get('sse') or 0.0):.6g}, RMS={float(raw.get('rms') or 0.0):.6g}, s2={float(raw.get('s2') or 0.0):.6g}"
     )
     if sample_count is not None:
         summary_lines.append(f"bootstrap_samples={sample_count}")
+    boot_full = dict(raw.get("bootstrap_summary") or {})
     if n_success is not None or n_fail is not None:
         summary_lines.append(f"n_success={int(n_success or 0)}, n_fail={int(n_fail or 0)}")
+        if boot_full:
+            summary_lines.extend(bootstrap_accounting_lines(boot_full))
+            for _note in boot_full.get("quality_notes") or []:
+                summary_lines.append(f"WARNING: {_note}")
+        else:
+            for _note in bootstrap_quality_notes(int(n_success or 0), int(n_fail or 0), int(options.get("B", 0) or (int(n_success or 0) + int(n_fail or 0)) or 1)):
+                summary_lines.append(f"WARNING: {_note}")
+    if method == "analytic":
+        summary_lines.append(f"CI from Student-t (dof={int(raw.get('dof') or 0)})")
+    else:
+        from hmfit_core.utils.errors import resampling_notes
+
+        block = str(options.get("wild_block") or "row")
+        kind = str(context.get("analysis_kind") or "").lower()
+        _ds = dict(context.get("dataset") or {})
+        _obs = _ds.get("pH_observed") if kind == "potentiometry" else (
+            _ds.get("signal_observed") if kind == "spectroscopy" else _ds.get("shifts_observed"))
+        _obs_arr = _array_or_empty(_obs)
+        if _obs_arr.ndim <= 1 or kind == "potentiometry":
+            n_units, block_eff = int(np.count_nonzero(np.isfinite(_obs_arr))), "row"
+        else:
+            n_units = int(np.count_nonzero(np.any(np.isfinite(_obs_arr), axis=1))) if block == "row" else int(raw.get("nobs") or 0)
+            block_eff = block
+        summary_lines.append(
+            f"Resampling unit: {'pH point' if block_eff == 'row' else 'data element'} "
+            f"({n_units} units); residuals rescaled by the global HC1-type factor sqrt(n/(n-p_total))."
+        )
+        for _note in resampling_notes(n_units, block_eff, int(raw.get("p_free") or 0)):
+            summary_lines.append(f"NOTE: {_note}")
     if stability_diag:
         summary_lines.append(f"Stability class: {_stability_classification(stability_diag)}")
         diag_summary = str(stability_diag.get("diag_summary") or "").strip()
@@ -773,7 +1059,7 @@ def _build_acid_base_output(
 
     export_frames: dict[str, Any] = {
         "Parameters": pd.DataFrame(
-            primary_rows,
+            [row + [PARAM_STATUS_NOTES.get(code, "")] for row, code in zip(primary_rows, param_status)],
             columns=[
                 "Parameter",
                 "Estimate",
@@ -784,6 +1070,7 @@ def _build_acid_base_output(
                 "CI 84",
                 "%err(linear)",
                 "Fixed",
+                "Note",
             ],
         ),
         "pKa": pka_df,
@@ -807,6 +1094,9 @@ def _build_acid_base_output(
         "tol": options.get("tol"),
         "n_success": n_success,
         "n_fail": n_fail,
+        "bootstrap_strategy": (raw.get("bootstrap_summary") or {}).get("strategy"),
+        "bootstrap_starts": (raw.get("bootstrap_summary") or {}).get("n_starts"),
+        "bootstrap_accounting": bootstrap_accounting(raw.get("bootstrap_summary")),
         "dof": int(raw.get("dof") or 0),
         "rms": float(raw.get("rms") or 0.0),
         "s2": float(raw.get("s2") or 0.0),
@@ -824,6 +1114,7 @@ def _build_acid_base_output(
             "Fixed",
         ],
         "results_rows": primary_rows,
+        "param_status": param_status,
         "extra_tables": [
             {
                 "name": "pKa",
@@ -888,7 +1179,7 @@ def _potentiometry_objects(context: Mapping[str, Any], observed_override: np.nda
     fit_options = dict(context.get("fit_options") or {})
     experiment = PotentiometryExperiment(
         initial_volume=float(dataset.get("initial_volume", 10.0) or 10.0),
-        titrant_volumes=np.asarray(dataset.get("volume_mL") or [], dtype=float),
+        titrant_volumes=_array_or_empty(dataset.get("volume_mL")),
         measured_pH=(
             observed_override
             if observed_override is not None and str(dataset.get("observed_kind") or "ph") == "ph"
@@ -925,7 +1216,7 @@ def _spectroscopy_objects(context: Mapping[str, Any], observed_override: np.ndar
     if observed_override is not None:
         signal = np.asarray(observed_override, dtype=float)
     obj = SpectroscopicAcidBaseDataset(
-        pH=np.asarray(dataset.get("pH") or [], dtype=float),
+        pH=_array_or_empty(dataset.get("pH")),
         signal=signal,
         wavelengths=(
             None
@@ -943,9 +1234,9 @@ def _nmr_objects(context: Mapping[str, Any], observed_override: np.ndarray | Non
     if observed_override is not None:
         shifts = np.asarray(observed_override, dtype=float)
     obj = NMRAcidBaseDataset(
-        pH=np.asarray(dataset.get("pH") or [], dtype=float),
+        pH=_array_or_empty(dataset.get("pH")),
         shifts=shifts,
-        nuclei_labels=[str(value) for value in (dataset.get("nuclei_labels") or [])],
+        nuclei_labels=[str(value) for value in (list(dataset.get("nuclei_labels")) if dataset.get("nuclei_labels") is not None else [])],
     )
     return obj, fit_options
 
@@ -965,83 +1256,193 @@ def _residual_fn_from_context(context: Mapping[str, Any], observed_override: np.
     raise ValueError(f"Unknown acid-base analysis kind: {analysis_kind}")
 
 
-def _make_data_star_fn(context: Mapping[str, Any], fit_values: np.ndarray):
+def _linear_structure(context: Mapping[str, Any]) -> tuple[int, np.ndarray | None]:
+    """
+    Number of linear observation parameters solved by projection and the titration-point
+    index of every residual element (for block bootstrap), in residual order.
+    """
+    dataset = dict(context.get("dataset") or {})
+    analysis_kind = str(context.get("analysis_kind") or "").strip().lower()
+    theta = _array_or_empty(context.get("theta_hat")).reshape(-1)
+    if True:
+        if analysis_kind == "potentiometry":
+            n = int(np.asarray(_residual_fn_from_context(context)(theta)).size)
+            return 0, np.arange(n)
+        system_t = _system_from_context(context)
+        if analysis_kind == "spectroscopy":
+            obj, fit_options = _spectroscopy_objects(context)
+            system, _ = update_system_from_parameter_vector(theta, system_t, fit_options)
+            pred = predict_spectroscopy_acid_base(obj, system, fit_options)
+            pure_given = fit_options.get("species_signals") is not None
+        elif analysis_kind == "nmr":
+            obj, fit_options = _nmr_objects(context)
+            system, _ = update_system_from_parameter_vector(theta, system_t, fit_options)
+            pred = predict_nmr_acid_base(obj, system, fit_options)
+            pure_given = fit_options.get("species_shifts") is not None
+        else:
+            return 0, None
+        resid = np.asarray(pred["residuals"], dtype=float)
+        if resid.ndim == 1:
+            resid = resid.reshape(-1, 1)
+        finite = np.isfinite(resid)
+        groups = np.nonzero(finite)[0]  # row index, C-order == residual vector order
+        from hmfit_core.acid_base import _count_linear_coefficients
+
+        n_linear = _count_linear_coefficients(
+            pred, fit_options, "species_signals" if analysis_kind == "spectroscopy" else "species_shifts"
+        )
+        return n_linear, groups
+
+
+class _AcidBaseDataStar:
+    """Wild bootstrap data of an acid-base context (picklable)."""
+
+    def __init__(self, fitted, observed, residuals, valid, block):
+        self.fitted, self.observed, self.residuals, self.valid, self.block = fitted, observed, residuals, valid, block
+
+    def __call__(self, rng, wild: str = "rademacher"):
+        if self.residuals.ndim <= 1:
+            multipliers = block_wild_multipliers(rng, self.residuals.shape, kind=wild, block="element")
+        else:
+            # rows = pH points: one multiplier per spectrum / NMR row keeps channel correlation
+            multipliers = block_wild_multipliers(rng, self.residuals.shape, kind=wild, block=self.block)
+        star = self.fitted + self.residuals * multipliers
+        return np.where(self.valid, star, self.observed)
+
+
+def _make_data_star_fn(context: Mapping[str, Any], fit_values: np.ndarray, *, block: str = "row",
+                       n_params_total: int = 0):
     dataset = dict(context.get("dataset") or {})
     analysis_kind = str(context.get("analysis_kind") or "").strip().lower()
     if analysis_kind == "potentiometry":
         observed_kind = str(dataset.get("observed_kind") or "ph")
         observed = dataset.get("E_mV_observed") if observed_kind == "emf" else dataset.get("pH_observed")
         fitted = dataset.get("E_mV_calculated") if observed_kind == "emf" else dataset.get("pH_calculated")
-        observed_arr = np.asarray(observed, dtype=float).reshape(-1)
-        fitted_arr = np.asarray(fitted, dtype=float).reshape(-1)
-        residuals = observed_arr - fitted_arr
+    elif analysis_kind == "spectroscopy":
+        observed = dataset.get("signal_observed")
+        fitted = dataset.get("signal_calculated")
+    elif analysis_kind == "nmr":
+        observed = dataset.get("shifts_observed")
+        fitted = dataset.get("shifts_calculated")
+    else:
+        raise ValueError("Unknown acid-base analysis kind for bootstrap data generation.")
+    observed_arr = np.asarray(observed, dtype=float)
+    fitted_arr = np.asarray(fitted, dtype=float).reshape(observed_arr.shape)
+    residuals = observed_arr - fitted_arr
+    valid = np.isfinite(residuals)
+    residuals = np.where(valid, residuals, 0.0)
+    # HC1-type correction: fitted (nonlinear + linear) parameters absorb part of the noise.
+    residuals = residuals * hc1_rescale_factor(int(np.count_nonzero(valid)), n_params_total)
+    return _AcidBaseDataStar(fitted_arr, observed_arr, residuals, valid, block)
 
-        def _fn(rng, wild: str = "rademacher"):
-            multipliers = wild_multipliers(rng, residuals.size, kind=wild)
-            return fitted_arr + residuals * multipliers
 
-        return _fn
+def _imposed_ph_model(context: Mapping[str, Any], data_star: np.ndarray | None, *, row_reduction: str = "off"):
+    """Analytic-Jacobian residual model of a UV-Vis / NMR acid-base context (None for
+    potentiometry, whose pH is an unknown, or when the analytic path is switched off)."""
+    kind = str(context.get("analysis_kind") or "").strip().lower()
+    if kind not in ("spectroscopy", "nmr"):
+        return None
+    if (context.get("fit_options") or {}).get("analytic_jacobian") is False:
+        return None
+    from hmfit_core.acid_base import AcidBaseLinearModel
 
-    if analysis_kind == "spectroscopy":
-        observed = np.asarray(dataset.get("signal_observed"), dtype=float)
-        fitted = np.asarray(dataset.get("signal_calculated"), dtype=float)
-        residuals = observed - fitted
+    objects = _spectroscopy_objects if kind == "spectroscopy" else _nmr_objects
+    dataset, fit_options = objects(context, observed_override=data_star)
+    return AcidBaseLinearModel(dataset, _system_from_context(context), fit_options, kind=kind,
+                               row_reduction=row_reduction)
 
-        def _fn(rng, wild: str = "rademacher"):
-            multipliers = wild_multipliers(rng, residuals.size, kind=wild).reshape(residuals.shape)
-            return fitted + residuals * multipliers
 
-        return _fn
-
-    if analysis_kind == "nmr":
-        observed = np.asarray(dataset.get("shifts_observed"), dtype=float)
-        fitted = np.asarray(dataset.get("shifts_calculated"), dtype=float)
-        residuals = observed - fitted
-
-        def _fn(rng, wild: str = "rademacher"):
-            multipliers = wild_multipliers(rng, residuals.size, kind=wild).reshape(residuals.shape)
-            return fitted + residuals * multipliers
-
-        return _fn
-
-    raise ValueError("Unknown acid-base analysis kind for bootstrap data generation.")
-
+#: tolerances of the acid-base main fits (hmfit_core/acid_base.py), reused by bootstrap refits
+ACID_BASE_FIT_TOLERANCES = {"xtol": 1e-10, "ftol": 1e-10, "gtol": 1e-10, "max_nfev": None}
 
 def _refit_from_context(
     context: Mapping[str, Any],
     data_star: np.ndarray,
     theta0: np.ndarray,
     *,
-    max_iter: int = 30,
-    tol: float = 1e-8,
+    max_iter: int | None = None,
+    tol: float | None = None,
 ):
+    """Bounded TRF refit of one bootstrap data set. ``max_iter``/``tol`` None: the main fit's
+    settings (xtol = ftol = gtol = 1e-10, SciPy's default evaluation limit); custom values:
+    max_nfev = max_iter, xtol = ftol = gtol = tol (hmfit_core.optimization.local)."""
+    from hmfit_core.optimization.local import trf_refit_options
+
+    trf_opts, settings_source = trf_refit_options(max_iter, tol, defaults=ACID_BASE_FIT_TOLERANCES)
+    settings = dict(trf_opts, optimizer="trf", source=settings_source)
     theta0 = np.asarray(theta0, dtype=float).reshape(-1)
     fixed_mask = _normalize_fixed_mask(context.get("fixed_mask"), theta0.size)
     lower, upper = _normalize_bounds(context.get("bounds"), theta0.size)
     free_idx = np.where(~fixed_mask)[0]
     if free_idx.size == 0:
-        return theta0.copy(), True, {"message": "All parameters fixed."}
+        return theta0.copy(), True, {"message": "All parameters fixed.", "refit_settings": settings}
 
-    residual_full = _residual_fn_from_context(context, observed_override=np.asarray(data_star, dtype=float))
+    # one model per replicate: the QR reduction of Y* is computed once and reused by every start
+    model = _imposed_ph_model(context, np.asarray(data_star, dtype=float), row_reduction="auto")
+    residual_full = (model.residual if model is not None else
+                     _residual_fn_from_context(context, observed_override=np.asarray(data_star, dtype=float)))
 
-    def residual_free(free_theta: np.ndarray) -> np.ndarray:
+    def full_theta(free_theta: np.ndarray) -> np.ndarray:
         theta = theta0.copy()
         theta[free_idx] = np.asarray(free_theta, dtype=float).reshape(-1)
-        return residual_full(theta)
+        return theta
 
-    max_nfev = max(50, int(max_iter) * max(int(free_idx.size), 1) * 10)
+    def residual_free(free_theta: np.ndarray) -> np.ndarray:
+        return residual_full(full_theta(free_theta))
+
+    extra = {}
+    jac_stats: dict[str, Any] = {}
+    if model is not None:
+        extra["jac"] = lambda free_theta: model.jacobian(full_theta(free_theta))[:, free_idx]
+    elif str(context.get("analysis_kind") or "").strip().lower() == "potentiometry":
+        # implicit pH sensitivities, 2-point differences where they do not apply
+        from hmfit_core.potentiometry_sensitivities import potentiometry_jacobian_fn
+
+        experiment, fit_options = _potentiometry_objects(context, observed_override=np.asarray(data_star, dtype=float))
+        pot_jac = potentiometry_jacobian_fn(residual_full, experiment, _system_from_context(context), fit_options,
+                                            (lower, upper), jac_stats)
+        extra["jac"] = lambda free_theta: np.asarray(pot_jac(full_theta(free_theta)))[:, free_idx]
+    if trf_opts["max_nfev"] is not None:
+        extra["max_nfev"] = int(trf_opts["max_nfev"])
     opt = least_squares(
         residual_free,
         theta0[free_idx],
         bounds=(lower[free_idx], upper[free_idx]),
-        xtol=float(tol),
-        ftol=float(tol),
-        gtol=float(tol),
-        max_nfev=max_nfev,
+        xtol=float(trf_opts["xtol"]),
+        ftol=float(trf_opts["ftol"]),
+        gtol=float(trf_opts["gtol"]),
+        **extra,
     )
     theta_star = theta0.copy()
     theta_star[free_idx] = np.asarray(opt.x, dtype=float).reshape(-1)
-    return theta_star, bool(opt.success), {"message": str(opt.message), "nfev": int(opt.nfev)}
+    info = {"message": str(opt.message), "nfev": int(opt.nfev), "optimizer_success": bool(opt.success),
+            "optimizer_requested": "trf", "optimizer_used": "trf",
+            "objective": float(np.sum(np.asarray(opt.fun, dtype=float) ** 2)),
+            "jacobian_source": ("analytic" if model is not None else
+                                "implicit-analytic" if jac_stats.get("analytic") and not jac_stats.get("finite_difference")
+                                else "finite-difference"),
+            "refit_settings": settings}
+    finite = bool(np.all(np.isfinite(theta_star)) and np.isfinite(info["objective"]))
+    info["acceptance_checks"] = {"optimizer": "passed" if opt.success else "failed",
+                                 "objective_finite": "passed" if finite else "failed"}
+    if opt.success and not finite:
+        info.update(failure_reason="nonfinite_result", theta_at_failure=theta_star.tolist())
+        return theta_star, False, info
+    if not opt.success:
+        info.update(failure_reason="optimization_failed", failure_detail="optimizer_not_converged",
+                    theta_at_failure=theta_star.tolist())
+    return theta_star, bool(opt.success), info
+
+
+class _AcidBaseRefit:
+    """``refit_from_data`` of an acid-base context (picklable: the context is plain data)."""
+
+    def __init__(self, context):
+        self.context = {k: v for k, v in dict(context).items() if not callable(v)}
+
+    def __call__(self, data_star, theta0, max_iter=None, tol=None):
+        return _refit_from_context(self.context, np.asarray(data_star, dtype=float),
+                                   np.asarray(theta0, dtype=float), max_iter=max_iter, tol=tol)
 
 
 def compute_errors_acid_base_from_context(
@@ -1053,23 +1454,26 @@ def compute_errors_acid_base_from_context(
     ctx = dict(context or {})
     opts = dict(options or {})
     theta_hat = _as_float_vector(ctx.get("theta_hat"), name="theta_hat")
-    parameter_names = [str(value) for value in (ctx.get("parameter_names") or [])]
+    parameter_names = [str(value) for value in (list(ctx.get("parameter_names")) if ctx.get("parameter_names") is not None else [])]
     fixed_mask = _normalize_fixed_mask(ctx.get("fixed_mask"), theta_hat.size)
     method = str(opts.get("method") or "analytic")
 
     residual_fn = _residual_fn_from_context(ctx)
     call_options = dict(opts)
+    n_linear, groups = _linear_structure(ctx)
+    call_options.setdefault("n_linear", n_linear)
+    if groups is not None:
+        call_options.setdefault("groups", groups)
     if ctx.get("jacobian") is not None:
         call_options["jacobian"] = np.asarray(ctx.get("jacobian"), dtype=float)
     if method == "bootstrap_full_refit_audit":
-        call_options["make_data_star_fn"] = _make_data_star_fn(ctx, theta_hat)
-        call_options["refit_from_data"] = lambda data_star, theta0, max_iter=30, tol=1e-8: _refit_from_context(
+        call_options["make_data_star_fn"] = _make_data_star_fn(
             ctx,
-            np.asarray(data_star, dtype=float),
-            np.asarray(theta0, dtype=float),
-            max_iter=max_iter,
-            tol=tol,
+            theta_hat,
+            block=str(opts.get("wild_block") or "row"),
+            n_params_total=int(np.count_nonzero(~fixed_mask)) + int(n_linear),
         )
+        call_options["refit_from_data"] = _AcidBaseRefit(ctx)
     raw = compute_errors_acid_base(
         residual_fn,
         theta_hat,
@@ -1081,10 +1485,12 @@ def compute_errors_acid_base_from_context(
         progress_cb=progress_cb,
         cancel_cb=cancel_cb,
     )
+    raw, ctx = _expand_with_fixed_constants(raw, ctx)
     return _build_acid_base_output(raw, ctx, method, opts)
 
 
 __all__ = [
+    "residual_serial_correlation",
     "compute_errors_acid_base",
     "compute_errors_acid_base_from_context",
     "propagate_log_beta_to_pka",

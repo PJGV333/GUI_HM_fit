@@ -1,0 +1,134 @@
+{
+ "benchmark": "bootstrap_full_refit spectroscopy",
+ "optimizer": "trf",
+ "B": 200,
+ "k_hat": [
+  3.507358153559154,
+  5.985901216873086
+ ],
+ "runs": [
+  {
+   "strategy": "standard",
+   "workers_requested": "1",
+   "workers_used": 1,
+   "plan_reason": "sequential requested",
+   "B": 200,
+   "wall_seconds": 1.1615797859994927,
+   "seconds_per_replicate": 0.005807898929997463,
+   "pilot_replicates": 10,
+   "pilot_estimate_seconds": 1.6760468298743945,
+   "parallel_startup_seconds": null,
+   "n_valid": 200,
+   "n_discarded": 0,
+   "alternative_minima": null,
+   "conditional_start_worse": null,
+   "median": [
+    3.508348679583227,
+    5.984125366131553
+   ],
+   "se": [
+    0.01200518385734214,
+    0.04533085789939686
+   ]
+  },
+  {
+   "strategy": "standard",
+   "workers_requested": "auto",
+   "workers_used": 1,
+   "plan_reason": "estimated 1.1 s sequentially: faster without a process pool",
+   "B": 200,
+   "wall_seconds": 1.1475232939992566,
+   "seconds_per_replicate": 0.005737616469996282,
+   "pilot_replicates": 10,
+   "pilot_estimate_seconds": 1.5230976078310052,
+   "parallel_startup_seconds": null,
+   "n_valid": 200,
+   "n_discarded": 0,
+   "alternative_minima": null,
+   "conditional_start_worse": null,
+   "median": [
+    3.508348679583227,
+    5.984125366131553
+   ],
+   "se": [
+    0.01200518385734214,
+    0.04533085789939686
+   ],
+   "samples_identical_to_first_run": true
+  },
+  {
+   "strategy": "robust",
+   "workers_requested": "1",
+   "workers_used": 1,
+   "plan_reason": "sequential requested",
+   "B": 200,
+   "wall_seconds": 9.500773135005147,
+   "seconds_per_replicate": 0.047503865675025736,
+   "pilot_replicates": 10,
+   "pilot_estimate_seconds": 9.986326963233296,
+   "parallel_startup_seconds": null,
+   "n_valid": 200,
+   "n_discarded": 0,
+   "alternative_minima": 0,
+   "conditional_start_worse": 0,
+   "median": [
+    3.5083495966993925,
+    5.9841267375140825
+   ],
+   "se": [
+    0.012005604474289824,
+    0.04533225454442898
+   ]
+  },
+  {
+   "strategy": "robust",
+   "workers_requested": "auto",
+   "workers_used": 15,
+   "plan_reason": "15 workers on 16 physical cores (estimated 9 s sequentially)",
+   "B": 200,
+   "wall_seconds": 3.365765694004949,
+   "seconds_per_replicate": 0.016828828470024745,
+   "pilot_replicates": 10,
+   "pilot_estimate_seconds": 3.271308891126714,
+   "parallel_startup_seconds": 1.545705436001299,
+   "n_valid": 200,
+   "n_discarded": 0,
+   "alternative_minima": 0,
+   "conditional_start_worse": 0,
+   "median": [
+    3.5083495966993925,
+    5.9841267375140825
+   ],
+   "se": [
+    0.012005604474289824,
+    0.04533225454442898
+   ],
+   "samples_identical_to_first_run": true
+  }
+ ],
+ "hardware": {
+  "logical_cpus": 32,
+  "available_cpus": 32,
+  "physical_cores": 16,
+  "physical_cores_source": "sysfs",
+  "memory_available_mb": 55867.6953125,
+  "memory_total_mb": 63359.58984375,
+  "blas": {
+   "name": "scipy-openblas",
+   "version": "0.3.31.dev"
+  },
+  "platform": "Linux x86_64",
+  "cpu_quota": null
+ },
+ "versions": {
+  "python": "3.14.10",
+  "numpy": "2.4.2",
+  "scipy": "1.17.1"
+ },
+ "git_sha": "6e7aa7dbe8c99442b17dba40530c1d700ab36173",
+ "note": "SHA is the base commit; the measured tree may carry uncommitted changes",
+ "env": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1"
+ }
+}

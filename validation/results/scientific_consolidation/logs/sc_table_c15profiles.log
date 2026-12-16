@@ -1,0 +1,33 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis c15profiles --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation
+## C15 profiles: 200 data sets, 0 task errors
+
+### noise low (n = 100)
+- open_low: 0.15/0.43/0.12
+- open_high: 0.45/0/0
+- flat: 0.09/0/0
+- asymmetric: 0.11/0.18/0.43
+- multimodal: 0.05/0.09/0.06
+- at_box_edge: 0.03/0.03/0
+- truth_in_profile_ci: 0.92/0.92/0.96
+- truth_in_linear_ci: 0.98/0.96/0.98
+- both sides closed: 0.49/0.57/0.88; profile/linear 95 % width (closed profiles, median): {"0": 1.3169094219895314, "1": 1.3599748132997664, "2": 1.4624162030612793}
+- alternative minima within dchi2 < 1: 0.320 of data sets; < 3.84: 0.500 (median count 0.5)
+- scaled condition number at truth 27.6, at the best minimum 26.7; SE_pred(truth) 0.0874/0.177/0.107; SE at the best minimum 0.128/0.259/0.151
+- correlation at truth: [[1.0, 0.962, 0.946], [0.962, 1.0, 0.995], [0.946, 0.995, 1.0]]; weakest direction |v| 0.224/0.749/0.623; column sensitivity 47.4/74.8/103
+- best minimum within 3 SE_pred of the truth: 0.650
+
+### noise moderate (n = 100)
+- open_low: 0.84/0.46/0.61
+- open_high: 0.9/0.79/0.06
+- flat: 0.74/0.43/0.02
+- asymmetric: 0/0.14/0.31
+- multimodal: 0.13/0.33/0.25
+- at_box_edge: 0.55/0.11/0
+- truth_in_profile_ci: 0.96/0.96/0.91
+- truth_in_linear_ci: 1/1/0.98
+- both sides closed: 0/0.18/0.35; profile/linear 95 % width (closed profiles, median): {"1": 0.0023806587241395564, "2": 0.0002766765161500347}
+- alternative minima within dchi2 < 1: 0.740 of data sets; < 3.84: 0.910 (median count 5.5)
+- scaled condition number at truth 181, at the best minimum 2.17e+04; SE_pred(truth) 0.432/1.05/0.665; SE at the best minimum 7.23e+03/499/174
+- correlation at truth: [[1.0, 0.906, 0.878], [0.906, 1.0, 0.998], [0.878, 0.998, 1.0]]; weakest direction |v| 0.0893/0.747/0.659; column sensitivity 24.1/75/105
+- best minimum within 3 SE_pred of the truth: 0.250

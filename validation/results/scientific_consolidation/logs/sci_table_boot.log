@@ -1,0 +1,27 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis boot --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent
+## Bootstrap refits: 240 data sets, 0 task errors
+| scenario/noise | refit | failure % | sets with failures | side-concentrated | pct95 valid | pct95 all | SD valid/all | worse than full (dchi2>1) | s/set |
+|---|---|---|---|---|---|---|---|---|---|
+| C02/low | powell_conditional | 0.00 | 0/40 | 0/0 | 1/0.925 | 1/0.925 | - | 0 | 279 |
+| C02/low | trf_conditional | 0.00 | 0/40 | 0/0 | 1/0.925 | 1/0.925 | - | 0 | 5 |
+| C02/low | trf_full_search | 0.00 | 0/40 | 0/0 | 1/0.925 | 1/0.925 | - | 0 | 49 |
+| C02/moderate | powell_conditional | 0.00 | 0/40 | 0/0 | 0.9/0.875 | 0.9/0.875 | - | 0 | 251 |
+| C02/moderate | trf_conditional | 0.00 | 0/40 | 0/0 | 0.9/0.875 | 0.9/0.875 | - | 0 | 6 |
+| C02/moderate | trf_full_search | 0.00 | 0/40 | 0/0 | 0.9/0.875 | 0.9/0.875 | - | 0 | 56 |
+| C04/low | powell_conditional | 0.00 | 0/40 | 0/0 | 0.925/0.975/0.9 | 0.925/0.975/0.9 | - | 0 | 375 |
+| C04/low | trf_conditional | 0.00 | 0/40 | 0/0 | 0.925/0.975/0.9 | 0.925/0.975/0.9 | - | 0 | 5 |
+| C04/low | trf_full_search | 0.00 | 0/40 | 0/0 | 0.925/0.975/0.9 | 0.925/0.975/0.9 | - | 0 | 53 |
+| C04/moderate | powell_conditional | 0.00 | 0/40 | 0/0 | 0.95/0.9/0.85 | 0.95/0.9/0.85 | - | 0 | 340 |
+| C04/moderate | trf_conditional | 0.00 | 0/40 | 0/0 | 0.95/0.9/0.85 | 0.95/0.9/0.85 | - | 0 | 6 |
+| C04/moderate | trf_full_search | 0.00 | 0/40 | 0/0 | 0.95/0.9/0.85 | 0.95/0.9/0.85 | - | 0 | 58 |
+| C15/low | powell_conditional | 0.14 | 6/40 | 0/1 | 0.55/0.925/1 | 0.55/0.925/1 | 1/1/1 | 7654 | 98 |
+| C15/low | trf_conditional | 0.03 | 1/40 | 0/0 | 0.85/0.825/0.925 | 0.85/0.825/0.925 | 1/1/0.987 | 1018 | 14 |
+| C15/low | trf_full_search | 0.00 | 0/40 | 0/0 | 0.875/0.95/0.925 | 0.875/0.95/0.925 | - | 0 | 101 |
+  C15/low powell_conditional reasons: {"Maximum number of iterations has been exceeded.": 11}
+  C15/low trf_conditional reasons: {"The maximum number of function evaluations is exceeded.": 2}
+| C15/moderate | powell_conditional | 0.14 | 6/40 | 0/1 | 1/1/1 | 1/1/1 | 1/1/1 | 6842 | 119 |
+| C15/moderate | trf_conditional | 2.90 | 22/40 | 6/8 | 1/0.975/0.925 | 1/1/0.95 | 1/1/1 | 2201 | 37 |
+| C15/moderate | trf_full_search | 0.00 | 0/40 | 0/0 | 1/1/0.975 | 1/1/0.975 | - | 0 | 222 |
+  C15/moderate powell_conditional reasons: {"Maximum number of iterations has been exceeded.": 11}
+  C15/moderate trf_conditional reasons: {"The maximum number of function evaluations is exceeded.": 232}

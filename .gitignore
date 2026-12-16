@@ -29,6 +29,31 @@ ENV/
 # Local data / outputs
 *.xlsx
 !tests/**/*.xlsx
+# Versioned validation deliverables (summaries, GUI examples) of the audit campaigns
+!validation/results/unprocessed_spectroscopy/**/*.xlsx
+!validation/results/solver_optimizer_audit/**/*.xlsx
+!validation/results/analytical_varpro/**/*.xlsx
 *.png
 !docs/assets/*.png
+# Figures of the audit campaigns
+!validation/results/unprocessed_spectroscopy/figures/*.png
+!validation/results/solver_optimizer_audit/figures/*.png
+# Phase 4 interface captures (before/after evidence of the UI work)
+!docs/ui/phase4/**/*.png
 nmr_configT4.json
+
+# Investigation figures (regenerable via validation.make_bias_figures)
+!docs/figures/**/*.png
+
+# Runtime crash log written by hmfit_gui_qt/__main__.py
+hmfit_crash.log
+# Unreferenced local NMR config (hmfit_confignmrT2.json stays tracked: default input of tools/run_nmr_from_json.py)
+nmr_configT3.json
+validation/results/irls_campaign/raw/
+validation/results/irls_campaign/run.log
+validation/results/irls_campaign/budget_watch.log
+validation/results/irls_campaign_equivalence/
+# Solver/optimizer audit: raw checkpoints are versioned only as .jsonl.gz
+validation/results/solver_optimizer_audit/raw/*.jsonl
+# Analytical VarPro campaigns: raw checkpoints are versioned only as .jsonl.gz
+validation/results/analytical_varpro/raw/*.jsonl

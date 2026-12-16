@@ -1,0 +1,3082 @@
+{
+ "environment": {
+  "commit": "3d7d3241cd6e09900dd9e2e87e160dcaf2f3a879",
+  "python": "3.14.10",
+  "numpy": "2.4.2",
+  "scipy": "1.17.1",
+  "pandas": "3.0.1",
+  "platform": "Linux-7.3.6-3-cachyos-x86_64-with-glibc2.44"
+ },
+ "criteria": {
+  "L1_rms_rel": 0.03,
+  "L2_abs_factor": 0.25,
+  "L2_abs_floor": 0.005,
+  "L3_se_rel": 0.15,
+  "L4_corr_abs": 0.05
+ },
+ "start_offset": 0.2,
+ "cases": {
+  "r09a-p2-058": {
+   "source": {
+    "article": "R09a",
+    "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+    "doi": "10.1002/chem.200802298",
+    "si_pages": [
+     "S12",
+     "S13",
+     "S14"
+    ],
+    "data_table_page": "S12",
+    "results_pages": [
+     "S13",
+     "S14"
+    ],
+    "article_table": "R09a Table 2",
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.0004935638732302733,
+    "rms_ref": 0.00049356395,
+    "rel": -1.5554160048836252e-07
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 16.76493307199962,
+    "objective_evaluations": 348,
+    "names": [
+     "PQX",
+     "PX",
+     "QX",
+     "P2",
+     "P2X",
+     "P2QX"
+    ],
+    "log_beta": [
+     7.188713556155687,
+     3.5778272063042618,
+     4.06325405634625,
+     0.1,
+     6.255839918565062,
+     9.465547878945676
+    ],
+    "se": [
+     0.020505397499115417,
+     0.013652152330853672,
+     0.01440719953011239,
+     0.0,
+     0.035265472977297756,
+     0.03765249581576493
+    ],
+    "fixed": [
+     false,
+     false,
+     false,
+     true,
+     false,
+     false
+    ],
+    "rms": 0.0004935641763513842,
+    "stability_status": "excellent",
+    "errors_tab": {
+     "se": [
+      0.020505397499115417,
+      0.013652152330853672,
+      0.01440719953011239,
+      0.0,
+      0.035265472977297756,
+      0.03765249581576493
+     ],
+     "sigma": 0.0005434283128574368,
+     "dof": 212,
+     "nobs": 257,
+     "n_linear": 40,
+     "corr": [
+      [
+       1.0,
+       0.28690303010397594,
+       0.7469836339219909,
+       NaN,
+       0.7289985094927431,
+       0.34618462764305946
+      ],
+      [
+       0.28690303010397605,
+       1.0,
+       0.465335485458694,
+       NaN,
+       0.3578376440201482,
+       0.32788746639685645
+      ],
+      [
+       0.746983633921991,
+       0.465335485458694,
+       1.0,
+       NaN,
+       0.6901505250049267,
+       0.08810232343315799
+      ],
+      [
+       NaN,
+       NaN,
+       NaN,
+       NaN,
+       NaN,
+       NaN
+      ],
+      [
+       0.7289985094927431,
+       0.3578376440201482,
+       0.6901505250049266,
+       NaN,
+       1.0,
+       0.15323988815151218
+      ],
+      [
+       0.34618462764305946,
+       0.32788746639685645,
+       0.08810232343315796,
+       NaN,
+       0.15323988815151218,
+       1.0
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "NH-2": {
+      "P": 9.956635077652532,
+      "PQX": 10.21546995049327,
+      "PX": 10.874088845598887,
+      "P2": 11.346454412479527,
+      "P2X": 10.17892041747471,
+      "P2QX": 10.305944681696987
+     },
+     "CH-B": {
+      "P": 6.722547522000872,
+      "PQX": 6.6914084967556,
+      "PX": 6.654230173580731,
+      "P2": 6.586762056751811,
+      "P2X": 6.734845268159164,
+      "P2QX": 6.65598162532773
+     },
+     "CH-C": {
+      "P": 6.469765473062584,
+      "PQX": 6.68928962093901,
+      "PX": 7.115378909264138,
+      "P2": 6.466530153670084,
+      "P2X": 6.765278219882027,
+      "P2QX": 6.64068304133407
+     },
+     "NH-1": {
+      "P": 6.3091793552299995,
+      "PQX": 7.009685474248438,
+      "PX": 8.489741460985389,
+      "P2": 6.874830459949878,
+      "P2X": 7.182157544417784,
+      "P2QX": 6.835141435618081
+     },
+     "CH2-Bn": {
+      "P": 5.175777593464389,
+      "PQX": 5.1570515515564255,
+      "PX": 5.157006834659467,
+      "P2": 4.979691416620042,
+      "P2X": 5.199982844443374,
+      "P2QX": 5.133890404880924
+     },
+     "CH2N": {
+      "P": 4.503180213602054,
+      "PQX": 4.481270579818968,
+      "PX": 4.486117340699986,
+      "P2": 4.2732934532078914,
+      "P2X": 4.551589864500372,
+      "P2QX": 4.455653455848172
+     },
+     "Me": {
+      "Q": 3.0076712613352434,
+      "PQX": 3.003724582908562,
+      "QX": 3.2242380086954077,
+      "P2QX": 2.885461135550063
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": true,
+     "rms_hm": 0.0004935641763513842,
+     "rms_ref": 0.00049356395,
+     "rel": 4.5860599051650297e-07,
+     "sigma_hm": 0.0005434283128574368,
+     "sigma_ref": 0.00054342807,
+     "sigma_rel": 4.468989551753566e-07
+    },
+    "L2": {
+     "pass": true,
+     "items": [
+      {
+       "name": "PQX",
+       "hm": 7.188713556155687,
+       "ref": 7.1888,
+       "delta": -8.644384431288898e-05,
+       "tol": 0.022611944641335164,
+       "pass": true
+      },
+      {
+       "name": "PX",
+       "hm": 3.5778272063042618,
+       "ref": 3.5777,
+       "delta": 0.00012720630426166224,
+       "tol": 0.005,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 4.06325405634625,
+       "ref": 4.0632,
+       "delta": 5.4056346249886644e-05,
+       "tol": 0.005,
+       "pass": true
+      },
+      {
+       "name": "P2X",
+       "hm": 6.255839918565062,
+       "ref": 6.2558,
+       "delta": 3.9918565062357914e-05,
+       "tol": 0.03698377343886734,
+       "pass": true
+      },
+      {
+       "name": "P2QX",
+       "hm": 9.465547878945676,
+       "ref": 9.4656,
+       "delta": -5.212105432406133e-05,
+       "tol": 0.045740773984985814,
+       "pass": true
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "PQX",
+       "hm": 0.020505397499115417,
+       "ref": 0.0205,
+       "rel": 0.00026329263977631356,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "PX",
+       "hm": 0.013652152330853672,
+       "ref": 0.0137,
+       "rel": -0.0034925305946225116,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 0.01440719953011239,
+       "ref": 0.0144,
+       "rel": 0.0004999673689161099,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "P2X",
+       "hm": 0.035265472977297756,
+       "ref": 0.0353,
+       "rel": -0.000978102626125854,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "P2QX",
+       "hm": 0.03765249581576493,
+       "ref": 0.0376,
+       "rel": 0.0013961653128971019,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 40,
+     "shifts_n": 40,
+     "corr_pass": 10,
+     "corr_n": 10,
+     "shifts": [
+      {
+       "nucleus": "NH-2",
+       "species": "P",
+       "hm": 9.956635077652532,
+       "ref": 9.9566,
+       "err": 0.0009,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "PQX",
+       "hm": 10.21546995049327,
+       "ref": 10.2155,
+       "err": 0.0091,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "PX",
+       "hm": 10.874088845598887,
+       "ref": 10.8743,
+       "err": 0.0168,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "P2",
+       "hm": 11.346454412479527,
+       "ref": 11.3464,
+       "err": 0.0198,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "P2X",
+       "hm": 10.17892041747471,
+       "ref": 10.1788,
+       "err": 0.0255,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "P2QX",
+       "hm": 10.305944681696987,
+       "ref": 10.3061,
+       "err": 0.035,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "P",
+       "hm": 6.722547522000872,
+       "ref": 6.7225,
+       "err": 0.0009,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "PQX",
+       "hm": 6.6914084967556,
+       "ref": 6.6914,
+       "err": 0.0078,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "PX",
+       "hm": 6.654230173580731,
+       "ref": 6.6542,
+       "err": 0.0061,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "P2",
+       "hm": 6.586762056751811,
+       "ref": 6.5868,
+       "err": 0.0196,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "P2X",
+       "hm": 6.734845268159164,
+       "ref": 6.7348,
+       "err": 0.0212,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "P2QX",
+       "hm": 6.65598162532773,
+       "ref": 6.656,
+       "err": 0.0298,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "P",
+       "hm": 6.469765473062584,
+       "ref": 6.4698,
+       "err": 0.0009,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "PQX",
+       "hm": 6.68928962093901,
+       "ref": 6.6893,
+       "err": 0.0089,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "PX",
+       "hm": 7.115378909264138,
+       "ref": 7.1155,
+       "err": 0.0129,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "P2",
+       "hm": 6.466530153670084,
+       "ref": 6.4665,
+       "err": 0.0202,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "P2X",
+       "hm": 6.765278219882027,
+       "ref": 6.7652,
+       "err": 0.0242,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "P2QX",
+       "hm": 6.64068304133407,
+       "ref": 6.6409,
+       "err": 0.0332,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "P",
+       "hm": 6.3091793552299995,
+       "ref": 6.3092,
+       "err": 0.0013,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "PQX",
+       "hm": 7.009685474248438,
+       "ref": 7.0096,
+       "err": 0.0163,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "PX",
+       "hm": 8.489741460985389,
+       "ref": 8.4901,
+       "err": 0.0392,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "P2",
+       "hm": 6.874830459949878,
+       "ref": 6.8746,
+       "err": 0.0252,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "P2X",
+       "hm": 7.182157544417784,
+       "ref": 7.1818,
+       "err": 0.0416,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "P2QX",
+       "hm": 6.835141435618081,
+       "ref": 6.8357,
+       "err": 0.0566,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "P",
+       "hm": 5.175777593464389,
+       "ref": 5.1758,
+       "err": 0.0008,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "PQX",
+       "hm": 5.1570515515564255,
+       "ref": 5.1571,
+       "err": 0.0074,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "PX",
+       "hm": 5.157006834659467,
+       "ref": 5.157,
+       "err": 0.006,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "P2",
+       "hm": 4.979691416620042,
+       "ref": 4.9797,
+       "err": 0.0187,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "P2X",
+       "hm": 5.199982844443374,
+       "ref": 5.2,
+       "err": 0.0191,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "P2QX",
+       "hm": 5.133890404880924,
+       "ref": 5.1339,
+       "err": 0.0277,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "P",
+       "hm": 4.503180213602054,
+       "ref": 4.5032,
+       "err": 0.0008,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "PQX",
+       "hm": 4.481270579818968,
+       "ref": 4.4813,
+       "err": 0.0074,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "PX",
+       "hm": 4.486117340699986,
+       "ref": 4.4861,
+       "err": 0.006,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "P2",
+       "hm": 4.2732934532078914,
+       "ref": 4.2733,
+       "err": 0.0187,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "P2X",
+       "hm": 4.551589864500372,
+       "ref": 4.5516,
+       "err": 0.0195,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "P2QX",
+       "hm": 4.455653455848172,
+       "ref": 4.4557,
+       "err": 0.0279,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "Q",
+       "hm": 3.0076712613352434,
+       "ref": 3.0077,
+       "err": 0.0005,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "PQX",
+       "hm": 3.003724582908562,
+       "ref": 3.0037,
+       "err": 0.0032,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "QX",
+       "hm": 3.2242380086954077,
+       "ref": 3.2242,
+       "err": 0.0017,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "P2QX",
+       "hm": 2.885461135550063,
+       "ref": 2.8855,
+       "err": 0.0064,
+       "pass": true
+      }
+     ],
+     "corr": [
+      {
+       "pair": "PX/PQX",
+       "hm": 0.28690303010397605,
+       "ref": 0.286,
+       "pass": true
+      },
+      {
+       "pair": "QX/PQX",
+       "hm": 0.746983633921991,
+       "ref": 0.747,
+       "pass": true
+      },
+      {
+       "pair": "QX/PX",
+       "hm": 0.465335485458694,
+       "ref": 0.465,
+       "pass": true
+      },
+      {
+       "pair": "P2X/PQX",
+       "hm": 0.7289985094927431,
+       "ref": 0.729,
+       "pass": true
+      },
+      {
+       "pair": "P2X/PX",
+       "hm": 0.3578376440201482,
+       "ref": 0.357,
+       "pass": true
+      },
+      {
+       "pair": "P2X/QX",
+       "hm": 0.6901505250049266,
+       "ref": 0.69,
+       "pass": true
+      },
+      {
+       "pair": "P2QX/PQX",
+       "hm": 0.34618462764305946,
+       "ref": 0.346,
+       "pass": true
+      },
+      {
+       "pair": "P2QX/PX",
+       "hm": 0.32788746639685645,
+       "ref": 0.327,
+       "pass": true
+      },
+      {
+       "pair": "P2QX/QX",
+       "hm": 0.08810232343315796,
+       "ref": 0.088,
+       "pass": true
+      },
+      {
+       "pair": "P2QX/P2X",
+       "hm": 0.15323988815151218,
+       "ref": 0.153,
+       "pass": true
+      }
+     ]
+    }
+   },
+   "classification": "reproduce"
+  },
+  "r09a-p2-106": {
+   "source": {
+    "article": "R09a",
+    "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+    "doi": "10.1002/chem.200802298",
+    "si_pages": [
+     "S17",
+     "S18",
+     "S19"
+    ],
+    "data_table_page": "S17",
+    "results_pages": [
+     "S18",
+     "S19"
+    ],
+    "article_table": null,
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.0007515222751899868,
+    "rms_ref": 0.00075152226,
+    "rel": 2.0212291396148885e-08
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 21.07714223399853,
+    "objective_evaluations": 475,
+    "names": [
+     "PQX",
+     "PX",
+     "QX",
+     "P2",
+     "P2X",
+     "P2QX"
+    ],
+    "log_beta": [
+     7.141969032082512,
+     3.609242599316473,
+     4.072169514108259,
+     0.1,
+     6.080948384040521,
+     9.597770811112305
+    ],
+    "se": [
+     0.024430650732552073,
+     0.021568981238277912,
+     0.017306602147511084,
+     0.0,
+     0.0491219001830802,
+     0.0274519353605283
+    ],
+    "fixed": [
+     false,
+     false,
+     false,
+     true,
+     false,
+     false
+    ],
+    "rms": 0.0007515247628379298,
+    "stability_status": "excellent",
+    "errors_tab": {
+     "se": [
+      0.024430650732552073,
+      0.021568981238277912,
+      0.017306602147511084,
+      0.0,
+      0.0491219001830802,
+      0.0274519353605283
+     ],
+     "sigma": 0.0008267730098821131,
+     "dof": 214,
+     "nobs": 259,
+     "n_linear": 40,
+     "corr": [
+      [
+       1.0,
+       -0.039326299566578286,
+       0.694322481607871,
+       NaN,
+       0.7915209261463311,
+       0.8011570261645369
+      ],
+      [
+       -0.03932629956657829,
+       1.0,
+       0.5714419493259478,
+       NaN,
+       -0.05334284898860226,
+       -0.19336170852460835
+      ],
+      [
+       0.6943224816078709,
+       0.5714419493259478,
+       1.0,
+       NaN,
+       0.5478183413201879,
+       0.46050397719533515
+      ],
+      [
+       NaN,
+       NaN,
+       NaN,
+       NaN,
+       NaN,
+       NaN
+      ],
+      [
+       0.7915209261463311,
+       -0.05334284898860223,
+       0.5478183413201878,
+       NaN,
+       1.0,
+       0.6888496865817533
+      ],
+      [
+       0.8011570261645369,
+       -0.19336170852460838,
+       0.46050397719533503,
+       NaN,
+       0.6888496865817534,
+       1.0
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "NH-2": {
+      "P": 9.966808204990086,
+      "PQX": 10.60558434922849,
+      "PX": 10.699688209772951,
+      "P2": 11.0844468993025,
+      "P2X": 9.782159031057066,
+      "P2QX": 10.68058752779056
+     },
+     "CH-B": {
+      "P": 6.721207498638346,
+      "PQX": 6.663104535904108,
+      "PX": 6.664001509121574,
+      "P2": 6.6009006416689475,
+      "P2X": 6.81295268345789,
+      "P2QX": 6.609124594490027
+     },
+     "CH-C": {
+      "P": 6.472224441113562,
+      "PQX": 6.8632845254124355,
+      "PX": 7.043003264054425,
+      "P2": 6.411255107907074,
+      "P2X": 6.673773064817725,
+      "P2QX": 6.7828061970807365
+     },
+     "NH-1": {
+      "P": 6.321711783776233,
+      "PQX": 7.7592479355784185,
+      "PX": 8.175751686957764,
+      "P2": 6.569649408144373,
+      "P2X": 6.670326549905861,
+      "P2QX": 7.551945053200161
+     },
+     "CH2-Bn": {
+      "P": 5.174762183144974,
+      "PQX": 5.140743747533778,
+      "PX": 5.1615733201636855,
+      "P2": 4.990127904514166,
+      "P2X": 5.261860106045561,
+      "P2QX": 5.095292264918913
+     },
+     "CH2N": {
+      "P": 4.500755372816031,
+      "PQX": 4.4461725637283305,
+      "PX": 4.49882454419881,
+      "P2": 4.312961573894986,
+      "P2X": 4.671897800903498,
+      "P2QX": 4.374660808046922
+     },
+     "Me": {
+      "Q": 3.012488024448233,
+      "PQX": 2.984752401110842,
+      "QX": 3.216489157040399,
+      "P2QX": 2.9151681619015966
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": true,
+     "rms_hm": 0.0007515247628379298,
+     "rms_ref": 0.00075152226,
+     "rel": 3.330357679409701e-06,
+     "sigma_hm": 0.0008267730098821131,
+     "sigma_ref": 0.00082677025,
+     "sigma_rel": 3.338148794274076e-06
+    },
+    "L2": {
+     "pass": true,
+     "items": [
+      {
+       "name": "PQX",
+       "hm": 7.141969032082512,
+       "ref": 7.1419,
+       "delta": 6.903208251252124e-05,
+       "tol": 0.0061,
+       "pass": true
+      },
+      {
+       "name": "PX",
+       "hm": 3.609242599316473,
+       "ref": 3.61,
+       "delta": -0.0007574006835269209,
+       "tol": 0.0054,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 4.072169514108259,
+       "ref": 4.0724,
+       "delta": -0.0002304858917412389,
+       "tol": 0.005,
+       "pass": true
+      },
+      {
+       "name": "P2X",
+       "hm": 6.080948384040521,
+       "ref": 6.0807,
+       "delta": 0.0002483840405211879,
+       "tol": 0.012275,
+       "pass": true
+      },
+      {
+       "name": "P2QX",
+       "hm": 9.597770811112305,
+       "ref": 9.5975,
+       "delta": 0.00027081111230486954,
+       "tol": 0.029937924709256485,
+       "pass": true
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "PQX",
+       "hm": 0.024430650732552073,
+       "ref": 0.0244,
+       "rel": 0.0012561775636095174,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "PX",
+       "hm": 0.021568981238277912,
+       "ref": 0.0216,
+       "rel": -0.0014360537834300358,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 0.017306602147511084,
+       "ref": 0.0173,
+       "rel": 0.0003816270237622099,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "P2X",
+       "hm": 0.0491219001830802,
+       "ref": 0.0491,
+       "rel": 0.00044603224195927105,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "P2QX",
+       "hm": 0.0274519353605283,
+       "ref": 0.0274,
+       "rel": 0.0018954511141715535,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 40,
+     "shifts_n": 40,
+     "corr_pass": 10,
+     "corr_n": 10,
+     "shifts": [
+      {
+       "nucleus": "NH-2",
+       "species": "P",
+       "hm": 9.966808204990086,
+       "ref": 9.9668,
+       "err": 0.0019,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "PQX",
+       "hm": 10.60558434922849,
+       "ref": 10.606,
+       "err": 0.0145,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "PX",
+       "hm": 10.699688209772951,
+       "ref": 10.6991,
+       "err": 0.019,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "P2",
+       "hm": 11.0844468993025,
+       "ref": 11.0846,
+       "err": 0.036,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "P2X",
+       "hm": 9.782159031057066,
+       "ref": 9.7823,
+       "err": 0.0802,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "P2QX",
+       "hm": 10.68058752779056,
+       "ref": 10.6804,
+       "err": 0.0321,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "P",
+       "hm": 6.721207498638346,
+       "ref": 6.7212,
+       "err": 0.0017,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "PQX",
+       "hm": 6.663104535904108,
+       "ref": 6.6631,
+       "err": 0.0078,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "PX",
+       "hm": 6.664001509121574,
+       "ref": 6.6641,
+       "err": 0.0078,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "P2",
+       "hm": 6.6009006416689475,
+       "ref": 6.6009,
+       "err": 0.0347,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "P2X",
+       "hm": 6.81295268345789,
+       "ref": 6.8131,
+       "err": 0.0537,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-B",
+       "species": "P2QX",
+       "hm": 6.609124594490027,
+       "ref": 6.6091,
+       "err": 0.0292,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "P",
+       "hm": 6.472224441113562,
+       "ref": 6.4722,
+       "err": 0.0018,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "PQX",
+       "hm": 6.8632845254124355,
+       "ref": 6.8635,
+       "err": 0.0095,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "PX",
+       "hm": 7.043003264054425,
+       "ref": 7.0425,
+       "err": 0.0148,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "P2",
+       "hm": 6.411255107907074,
+       "ref": 6.4116,
+       "err": 0.0364,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "P2X",
+       "hm": 6.673773064817725,
+       "ref": 6.6748,
+       "err": 0.0595,
+       "pass": true
+      },
+      {
+       "nucleus": "CH-C",
+       "species": "P2QX",
+       "hm": 6.7828061970807365,
+       "ref": 6.7822,
+       "err": 0.0331,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "P",
+       "hm": 6.321711783776233,
+       "ref": 6.3217,
+       "err": 0.0025,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "PQX",
+       "hm": 7.7592479355784185,
+       "ref": 7.76,
+       "err": 0.0255,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "PX",
+       "hm": 8.175751686957764,
+       "ref": 8.1742,
+       "err": 0.0434,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "P2",
+       "hm": 6.569649408144373,
+       "ref": 6.5704,
+       "err": 0.0456,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "P2X",
+       "hm": 6.670326549905861,
+       "ref": 6.6725,
+       "err": 0.0955,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "P2QX",
+       "hm": 7.551945053200161,
+       "ref": 7.5507,
+       "err": 0.049,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "P",
+       "hm": 5.174762183144974,
+       "ref": 5.1748,
+       "err": 0.0016,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "PQX",
+       "hm": 5.140743747533778,
+       "ref": 5.1407,
+       "err": 0.0077,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "PX",
+       "hm": 5.1615733201636855,
+       "ref": 5.1616,
+       "err": 0.0076,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "P2",
+       "hm": 4.990127904514166,
+       "ref": 4.9901,
+       "err": 0.0339,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "P2X",
+       "hm": 5.261860106045561,
+       "ref": 5.262,
+       "err": 0.0511,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2-Bn",
+       "species": "P2QX",
+       "hm": 5.095292264918913,
+       "ref": 5.0952,
+       "err": 0.028,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "P",
+       "hm": 4.500755372816031,
+       "ref": 4.5007,
+       "err": 0.0017,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "PQX",
+       "hm": 4.4461725637283305,
+       "ref": 4.4461,
+       "err": 0.008,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "PX",
+       "hm": 4.49882454419881,
+       "ref": 4.4988,
+       "err": 0.0077,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "P2",
+       "hm": 4.312961573894986,
+       "ref": 4.3131,
+       "err": 0.0344,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "P2X",
+       "hm": 4.671897800903498,
+       "ref": 4.6723,
+       "err": 0.0571,
+       "pass": true
+      },
+      {
+       "nucleus": "CH2N",
+       "species": "P2QX",
+       "hm": 4.374660808046922,
+       "ref": 4.3744,
+       "err": 0.0295,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "Q",
+       "hm": 3.012488024448233,
+       "ref": 3.0125,
+       "err": 0.0006,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "PQX",
+       "hm": 2.984752401110842,
+       "ref": 2.9847,
+       "err": 0.0038,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "QX",
+       "hm": 3.216489157040399,
+       "ref": 3.2165,
+       "err": 0.0015,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "P2QX",
+       "hm": 2.9151681619015966,
+       "ref": 2.9152,
+       "err": 0.0024,
+       "pass": true
+      }
+     ],
+     "corr": [
+      {
+       "pair": "PX/PQX",
+       "hm": -0.03932629956657829,
+       "ref": -0.039,
+       "pass": true
+      },
+      {
+       "pair": "QX/PQX",
+       "hm": 0.6943224816078709,
+       "ref": 0.693,
+       "pass": true
+      },
+      {
+       "pair": "QX/PX",
+       "hm": 0.5714419493259478,
+       "ref": 0.572,
+       "pass": true
+      },
+      {
+       "pair": "P2X/PQX",
+       "hm": 0.7915209261463311,
+       "ref": 0.791,
+       "pass": true
+      },
+      {
+       "pair": "P2X/PX",
+       "hm": -0.05334284898860223,
+       "ref": -0.053,
+       "pass": true
+      },
+      {
+       "pair": "P2X/QX",
+       "hm": 0.5478183413201878,
+       "ref": 0.547,
+       "pass": true
+      },
+      {
+       "pair": "P2QX/PQX",
+       "hm": 0.8011570261645369,
+       "ref": 0.8,
+       "pass": true
+      },
+      {
+       "pair": "P2QX/PX",
+       "hm": -0.19336170852460838,
+       "ref": -0.193,
+       "pass": true
+      },
+      {
+       "pair": "P2QX/QX",
+       "hm": 0.46050397719533503,
+       "ref": 0.459,
+       "pass": true
+      },
+      {
+       "pair": "P2QX/P2X",
+       "hm": 0.6888496865817534,
+       "ref": 0.687,
+       "pass": true
+      }
+     ]
+    }
+   },
+   "classification": "reproduce"
+  },
+  "r09a-qx-dil": {
+   "source": {
+    "article": "R09a",
+    "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+    "doi": "10.1002/chem.200802298",
+    "si_pages": [
+     "S10",
+     "S11"
+    ],
+    "data_table_page": "S10",
+    "results_pages": [
+     "S11"
+    ],
+    "article_table": null,
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.0010180753657918634,
+    "rms_ref": 0.00094385367,
+    "rel": 0.07863686729306618
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 1.2455842449999182,
+    "objective_evaluations": 24,
+    "names": [
+     "QX"
+    ],
+    "log_beta": [
+     4.057872733588154
+    ],
+    "se": [
+     0.013345927885554177
+    ],
+    "fixed": [
+     false
+    ],
+    "rms": 0.0010118779140456998,
+    "stability_status": "excellent",
+    "errors_tab": {
+     "se": [
+      0.013345927885554177
+     ],
+     "sigma": 0.00107866548069482,
+     "dof": 22,
+     "nobs": 25,
+     "n_linear": 2,
+     "corr": [
+      [
+       1.0
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "Me": {
+      "Q": 3.0218400670072287,
+      "QX": 3.2313940010555484
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": false,
+     "rms_hm": 0.0010118779140456998,
+     "rms_ref": 0.00094385367,
+     "rel": 0.07207075228695126,
+     "sigma_hm": 0.00107866548069482,
+     "sigma_ref": 0.00100615139,
+     "sigma_rel": 0.07207075537093877
+    },
+    "L2": {
+     "pass": false,
+     "items": [
+      {
+       "name": "QX",
+       "hm": 4.057872733588154,
+       "ref": 4.0508,
+       "delta": 0.007072733588154634,
+       "tol": 0.005,
+       "pass": false
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "QX",
+       "hm": 0.013345927885554177,
+       "ref": 0.0123,
+       "rel": 0.08503478744342896,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 2,
+     "shifts_n": 2,
+     "corr_pass": 0,
+     "corr_n": 0,
+     "shifts": [
+      {
+       "nucleus": "Me",
+       "species": "Q",
+       "hm": 3.0218400670072287,
+       "ref": 3.0223,
+       "err": 0.0007,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "QX",
+       "hm": 3.2313940010555484,
+       "ref": 3.2318,
+       "err": 0.0012,
+       "pass": true
+      }
+     ],
+     "corr": []
+    }
+   },
+   "classification": "no reproduce"
+  },
+  "r09a-r1-11-3n": {
+   "source": {
+    "article": "R09a",
+    "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+    "doi": "10.1002/chem.200802298",
+    "si_pages": [
+     "S4",
+     "S6"
+    ],
+    "data_table_page": "S4",
+    "results_pages": [
+     "S6"
+    ],
+    "article_table": null,
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.006570201180527534,
+    "rms_ref": 0.00657020133,
+    "rel": -2.275005861474e-08
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 1.081056389000878,
+    "objective_evaluations": 35,
+    "names": [
+     "RG"
+    ],
+    "log_beta": [
+     2.3781413680848487
+    ],
+    "se": [
+     0.11788295404377948
+    ],
+    "fixed": [
+     false
+    ],
+    "rms": 0.0065702011744634935,
+    "stability_status": "excellent",
+    "errors_tab": {
+     "se": [
+      0.11788295404377948
+     ],
+     "sigma": 0.007006604057614873,
+     "dof": 51,
+     "nobs": 58,
+     "n_linear": 6,
+     "corr": [
+      [
+       1.0
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "NH-2": {
+      "R": 4.425128584132116,
+      "RG": 2.9561454139979277
+     },
+     "NH-1": {
+      "R": 4.219554578147071,
+      "RG": 4.095018849864872
+     },
+     "Me": {
+      "G": 3.09960835027314,
+      "RG": 2.9946590912246127
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": true,
+     "rms_hm": 0.0065702011744634935,
+     "rms_ref": 0.00657020133,
+     "rel": -2.367301987771242e-08,
+     "sigma_hm": 0.007006604057614873,
+     "sigma_ref": 0.00700660423,
+     "sigma_rel": -2.4603234560771625e-08
+    },
+    "L2": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RG",
+       "hm": 2.3781413680848487,
+       "ref": 2.3781,
+       "delta": 4.136808484878074e-05,
+       "tol": 0.029475,
+       "pass": true
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RG",
+       "hm": 0.11788295404377948,
+       "ref": 0.1179,
+       "rel": -0.00014457978134463367,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 6,
+     "shifts_n": 6,
+     "corr_pass": 0,
+     "corr_n": 0,
+     "shifts": [
+      {
+       "nucleus": "NH-2",
+       "species": "R",
+       "hm": 4.425128584132116,
+       "ref": 4.4251,
+       "err": 0.0043,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "RG",
+       "hm": 2.9561454139979277,
+       "ref": 2.9561,
+       "err": 0.4585,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "R",
+       "hm": 4.219554578147071,
+       "ref": 4.2196,
+       "err": 0.0036,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "RG",
+       "hm": 4.095018849864872,
+       "ref": 4.095,
+       "err": 0.243,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "G",
+       "hm": 3.09960835027314,
+       "ref": 3.0996,
+       "err": 0.0054,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "RG",
+       "hm": 2.9946590912246127,
+       "ref": 2.9947,
+       "err": 0.0073,
+       "pass": true
+      }
+     ],
+     "corr": []
+    }
+   },
+   "classification": "reproduce"
+  },
+  "r09a-r1-11-me": {
+   "source": {
+    "article": "R09a",
+    "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+    "doi": "10.1002/chem.200802298",
+    "si_pages": [
+     "S4",
+     "S5"
+    ],
+    "data_table_page": "S4",
+    "results_pages": [
+     "S5"
+    ],
+    "article_table": null,
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.00018093019183583809,
+    "rms_ref": 0.00018092984,
+    "rel": 1.94459818270154e-06
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 1.2471733080001286,
+    "objective_evaluations": 54,
+    "names": [
+     "RG"
+    ],
+    "log_beta": [
+     2.5699766908245216
+    ],
+    "se": [
+     0.0031284053014979715
+    ],
+    "fixed": [
+     false
+    ],
+    "rms": 0.00018092989324436194,
+    "stability_status": "excellent",
+    "errors_tab": {
+     "se": [
+      0.0031284053014979715
+     ],
+     "sigma": 0.00019624602287290013,
+     "dof": 17,
+     "nobs": 20,
+     "n_linear": 2,
+     "corr": [
+      [
+       1.0
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "Me": {
+      "G": 3.1067567066438904,
+      "RG": 3.0035738342538845
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": true,
+     "rms_hm": 0.00018092989324436194,
+     "rms_ref": 0.00018092984,
+     "rel": 2.942818162487981e-07,
+     "sigma_hm": 0.00019624602287290013,
+     "sigma_ref": 0.00019624596,
+     "sigma_rel": 3.2037806096951726e-07
+    },
+    "L2": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RG",
+       "hm": 2.5699766908245216,
+       "ref": 2.57,
+       "delta": -2.3309175478214428e-05,
+       "tol": 0.005,
+       "pass": true
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RG",
+       "hm": 0.0031284053014979715,
+       "ref": 0.0031,
+       "rel": 0.00916300048321661,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 2,
+     "shifts_n": 2,
+     "corr_pass": 0,
+     "corr_n": 0,
+     "shifts": [
+      {
+       "nucleus": "Me",
+       "species": "G",
+       "hm": 3.1067567066438904,
+       "ref": 3.1068,
+       "err": 0.0002,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "RG",
+       "hm": 3.0035738342538845,
+       "ref": 3.0036,
+       "err": 0.0002,
+       "pass": true
+      }
+     ],
+     "corr": []
+    }
+   },
+   "classification": "reproduce"
+  },
+  "r09a-r1-3sp": {
+   "source": {
+    "article": "R09a",
+    "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+    "doi": "10.1002/chem.200802298",
+    "si_pages": [
+     "S7",
+     "S8"
+    ],
+    "data_table_page": "S7",
+    "results_pages": [
+     "S8"
+    ],
+    "article_table": null,
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.007330637028648031,
+    "rms_ref": 0.00733063648,
+    "rel": 7.484316433270521e-08
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 9.324466161999226,
+    "objective_evaluations": 184,
+    "names": [
+     "RQX",
+     "RX",
+     "QX"
+    ],
+    "log_beta": [
+     6.529620790199878,
+     2.142760922232359,
+     4.25600038174076
+    ],
+    "se": [
+     0.18387584710180377,
+     0.11798005801178031,
+     0.18691502193026838
+    ],
+    "fixed": [
+     false,
+     false,
+     false
+    ],
+    "rms": 0.007330636671424391,
+    "stability_status": "warn",
+    "errors_tab": {
+     "se": [
+      0.18387584710180377,
+      0.11798005801178031,
+      0.18691502193026838
+     ],
+     "sigma": 0.007742015207356768,
+     "dof": 104,
+     "nobs": 116,
+     "n_linear": 9,
+     "corr": [
+      [
+       1.0,
+       -0.002060739223789046,
+       0.9696801295519657
+      ],
+      [
+       -0.0020607392237890505,
+       1.0,
+       -0.20807011466718708
+      ],
+      [
+       0.9696801295519655,
+       -0.2080701146671871,
+       1.0
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "NH-2": {
+      "R": 4.446987063865654,
+      "RQX": 7.94740400711962,
+      "RX": -9.5193164309949
+     },
+     "NH-1": {
+      "R": 4.224381114473906,
+      "RQX": 6.598955625489259,
+      "RX": -0.705447222106522
+     },
+     "Me": {
+      "Q": 2.952952451047783,
+      "RQX": 3.0095087488718875,
+      "QX": 3.223502760156892
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": true,
+     "rms_hm": 0.007330636671424391,
+     "rms_ref": 0.00733063648,
+     "rel": 2.6112928930288604e-08,
+     "sigma_hm": 0.007742015207356768,
+     "sigma_ref": 0.007742015,
+     "sigma_rel": 2.6783307349731444e-08
+    },
+    "L2": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RQX",
+       "hm": 6.529620790199878,
+       "ref": 6.5296,
+       "delta": 2.079019987810682e-05,
+       "tol": 0.045975,
+       "pass": true
+      },
+      {
+       "name": "RX",
+       "hm": 2.142760922232359,
+       "ref": 2.1429,
+       "delta": -0.0001390777676411048,
+       "tol": 0.0295,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 4.25600038174076,
+       "ref": 4.256,
+       "delta": 3.817407598916134e-07,
+       "tol": 0.046725,
+       "pass": true
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RQX",
+       "hm": 0.18387584710180377,
+       "ref": 0.1839,
+       "rel": -0.00013133712994151114,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "RX",
+       "hm": 0.11798005801178031,
+       "ref": 0.118,
+       "rel": -0.00016899990016683297,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 0.18691502193026838,
+       "ref": 0.1869,
+       "rel": 8.037415873918263e-05,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 9,
+     "shifts_n": 9,
+     "corr_pass": 3,
+     "corr_n": 3,
+     "shifts": [
+      {
+       "nucleus": "NH-2",
+       "species": "R",
+       "hm": 4.446987063865654,
+       "ref": 4.447,
+       "err": 0.0073,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "RQX",
+       "hm": 7.94740400711962,
+       "ref": 7.947,
+       "err": 0.4479,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "RX",
+       "hm": -9.5193164309949,
+       "ref": -9.5152,
+       "err": 5.5975,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "R",
+       "hm": 4.224381114473906,
+       "ref": 4.2244,
+       "err": 0.0041,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "RQX",
+       "hm": 6.598955625489259,
+       "ref": 6.5988,
+       "err": 0.229,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "RX",
+       "hm": -0.705447222106522,
+       "ref": -0.7041,
+       "err": 2.0824,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "Q",
+       "hm": 2.952952451047783,
+       "ref": 2.953,
+       "err": 0.0245,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "RQX",
+       "hm": 3.0095087488718875,
+       "ref": 3.0095,
+       "err": 0.0092,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "QX",
+       "hm": 3.223502760156892,
+       "ref": 3.2235,
+       "err": 0.0113,
+       "pass": true
+      }
+     ],
+     "corr": [
+      {
+       "pair": "RX/RQX",
+       "hm": -0.0020607392237890505,
+       "ref": -0.002,
+       "pass": true
+      },
+      {
+       "pair": "QX/RQX",
+       "hm": 0.9696801295519655,
+       "ref": 0.969,
+       "pass": true
+      },
+      {
+       "pair": "QX/RX",
+       "hm": -0.2080701146671871,
+       "ref": -0.208,
+       "pass": true
+      }
+     ]
+    }
+   },
+   "classification": "reproduce"
+  },
+  "r09a-r1-5sp": {
+   "source": {
+    "article": "R09a",
+    "citation": "S. Roelens, A. Vacca, C. Venturi, \"Binding of Ionic Species: A General Approach To Measuring Binding Constants and Assessing Affinities\", Chem. Eur. J. 2009, 15, 2635-2644",
+    "doi": "10.1002/chem.200802298",
+    "si_pages": [
+     "S7",
+     "S9"
+    ],
+    "data_table_page": "S7",
+    "results_pages": [
+     "S9"
+    ],
+    "article_table": "R09a Table 1",
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.0002489464527560349,
+    "rms_ref": 0.00024894597,
+    "rel": 1.9392000396578624e-06
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 24.447064505000526,
+    "objective_evaluations": 743,
+    "names": [
+     "RQX",
+     "RX",
+     "R2",
+     "R2X",
+     "QX"
+    ],
+    "log_beta": [
+     6.121756521129133,
+     2.9463296449512257,
+     0.7813790325722085,
+     4.511363939295143,
+     4.090016055936832
+    ],
+    "se": [
+     0.010116172389710791,
+     0.008530748602516668,
+     0.026704474746470044,
+     0.045775778677652736,
+     0.00506351177752149
+    ],
+    "fixed": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "rms": 0.0002489534041053479,
+    "stability_status": "excellent",
+    "errors_tab": {
+     "se": [
+      0.010116172389710791,
+      0.008530748602516668,
+      0.026704474746470044,
+      0.045775778677652736,
+      0.00506351177752149
+     ],
+     "sigma": 0.00027085323422839687,
+     "dof": 98,
+     "nobs": 116,
+     "n_linear": 13,
+     "corr": [
+      [
+       1.0,
+       -0.42326093350319444,
+       0.11752477219964946,
+       0.09862296361867959,
+       0.146277133839107
+      ],
+      [
+       -0.42326093350319444,
+       1.0,
+       -0.5481605269868176,
+       -0.29152503273696073,
+       0.6421664927833015
+      ],
+      [
+       0.11752477219964942,
+       -0.5481605269868174,
+       1.0,
+       0.6232204853821864,
+       -0.434304304310954
+      ],
+      [
+       0.0986229636186796,
+       -0.2915250327369607,
+       0.6232204853821864,
+       1.0,
+       -0.3883681310216873
+      ],
+      [
+       0.14627713383910707,
+       0.6421664927833015,
+       -0.434304304310954,
+       -0.38836813102168743,
+       1.0
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "NH-2": {
+      "R": 4.342207527301339,
+      "RQX": 4.969808007829813,
+      "RX": 5.48876877848475,
+      "R2": 4.816547234871887,
+      "R2X": 6.349643411030817
+     },
+     "NH-1": {
+      "R": 4.16425220714301,
+      "RQX": 5.2008417911392275,
+      "RX": 5.472790061354003,
+      "R2": 4.511636066266146,
+      "R2X": 5.413336844217349
+     },
+     "Me": {
+      "Q": 3.007281282046673,
+      "RQX": 2.986471616795247,
+      "QX": 3.222190695899388
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": true,
+     "rms_hm": 0.0002489534041053479,
+     "rms_ref": 0.00024894597,
+     "rel": 2.9862324535390172e-05,
+     "sigma_hm": 0.00027085323422839687,
+     "sigma_ref": 0.00027084514,
+     "sigma_rel": 2.9885078967506473e-05
+    },
+    "L2": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RQX",
+       "hm": 6.121756521129133,
+       "ref": 6.1213,
+       "delta": 0.0004565211291334137,
+       "tol": 0.005,
+       "pass": true
+      },
+      {
+       "name": "RX",
+       "hm": 2.9463296449512257,
+       "ref": 2.9461,
+       "delta": 0.00022964495122579365,
+       "tol": 0.005,
+       "pass": true
+      },
+      {
+       "name": "R2",
+       "hm": 0.7813790325722085,
+       "ref": 0.7825,
+       "delta": -0.0011209674277914417,
+       "tol": 0.006675,
+       "pass": true
+      },
+      {
+       "name": "R2X",
+       "hm": 4.511363939295143,
+       "ref": 4.5125,
+       "delta": -0.0011360607048569449,
+       "tol": 0.03616952146463881,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 4.090016055936832,
+       "ref": 4.0897,
+       "delta": 0.0003160559368327043,
+       "tol": 0.005,
+       "pass": true
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RQX",
+       "hm": 0.010116172389710791,
+       "ref": 0.0101,
+       "rel": 0.0016012267040388384,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "RX",
+       "hm": 0.008530748602516668,
+       "ref": 0.0085,
+       "rel": 0.003617482649019621,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "R2",
+       "hm": 0.026704474746470044,
+       "ref": 0.0267,
+       "rel": 0.00016759350075057355,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "R2X",
+       "hm": 0.045775778677652736,
+       "ref": 0.0457,
+       "rel": 0.00165817675388924,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 0.00506351177752149,
+       "ref": 0.0051,
+       "rel": -0.007154553427158983,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 13,
+     "shifts_n": 13,
+     "corr_pass": 10,
+     "corr_n": 10,
+     "shifts": [
+      {
+       "nucleus": "NH-2",
+       "species": "R",
+       "hm": 4.342207527301339,
+       "ref": 4.3422,
+       "err": 0.0014,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "RQX",
+       "hm": 4.969808007829813,
+       "ref": 4.9673,
+       "err": 0.0775,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "RX",
+       "hm": 5.48876877848475,
+       "ref": 5.4904,
+       "err": 0.0458,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "R2",
+       "hm": 4.816547234871887,
+       "ref": 4.8159,
+       "err": 0.016,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "R2X",
+       "hm": 6.349643411030817,
+       "ref": 6.3471,
+       "err": 0.1001,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "R",
+       "hm": 4.16425220714301,
+       "ref": 4.1642,
+       "err": 0.001,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "RQX",
+       "hm": 5.2008417911392275,
+       "ref": 5.1992,
+       "err": 0.0635,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "RX",
+       "hm": 5.472790061354003,
+       "ref": 5.4741,
+       "err": 0.0381,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "R2",
+       "hm": 4.511636066266146,
+       "ref": 4.5111,
+       "err": 0.0121,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "R2X",
+       "hm": 5.413336844217349,
+       "ref": 5.4123,
+       "err": 0.0438,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "Q",
+       "hm": 3.007281282046673,
+       "ref": 3.0073,
+       "err": 0.0003,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "RQX",
+       "hm": 2.986471616795247,
+       "ref": 2.9864,
+       "err": 0.002,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "QX",
+       "hm": 3.222190695899388,
+       "ref": 3.2222,
+       "err": 0.0005,
+       "pass": true
+      }
+     ],
+     "corr": [
+      {
+       "pair": "RX/RQX",
+       "hm": -0.42326093350319444,
+       "ref": -0.423,
+       "pass": true
+      },
+      {
+       "pair": "R2/RQX",
+       "hm": 0.11752477219964942,
+       "ref": 0.117,
+       "pass": true
+      },
+      {
+       "pair": "R2/RX",
+       "hm": -0.5481605269868174,
+       "ref": -0.548,
+       "pass": true
+      },
+      {
+       "pair": "R2X/RQX",
+       "hm": 0.0986229636186796,
+       "ref": 0.098,
+       "pass": true
+      },
+      {
+       "pair": "R2X/RX",
+       "hm": -0.2915250327369607,
+       "ref": -0.292,
+       "pass": true
+      },
+      {
+       "pair": "R2X/R2",
+       "hm": 0.6232204853821864,
+       "ref": 0.624,
+       "pass": true
+      },
+      {
+       "pair": "QX/RQX",
+       "hm": 0.14627713383910707,
+       "ref": 0.146,
+       "pass": true
+      },
+      {
+       "pair": "QX/RX",
+       "hm": 0.6421664927833015,
+       "ref": 0.642,
+       "pass": true
+      },
+      {
+       "pair": "QX/R2",
+       "hm": -0.434304304310954,
+       "ref": -0.434,
+       "pass": true
+      },
+      {
+       "pair": "QX/R2X",
+       "hm": -0.38836813102168743,
+       "ref": -0.388,
+       "pass": true
+      }
+     ]
+    }
+   },
+   "classification": "reproduce"
+  },
+  "r09b-b-qx": {
+   "source": {
+    "article": "R09b",
+    "citation": "S. Roelens, A. Vacca, O. Francesconi, C. Venturi, \"Ion-Pair Binding: Is Binding Both Binding Better?\", Chem. Eur. J. 2009, 15, 8296-8302",
+    "doi": "10.1002/chem.200900342",
+    "si_pages": [
+     "S13",
+     "S14"
+    ],
+    "data_table_page": "S13",
+    "results_pages": [
+     "S14"
+    ],
+    "article_table": "R09b Table 2",
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.0005135348690685492,
+    "rms_ref": 0.00051353491,
+    "rel": -7.970529369849544e-08
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 8.324139270998785,
+    "objective_evaluations": 186,
+    "names": [
+     "BQX",
+     "BQ",
+     "QX"
+    ],
+    "log_beta": [
+     4.766764561449862,
+     1.3733184290149214,
+     4.0897
+    ],
+    "se": [
+     0.02084682013372869,
+     0.00709356492212806,
+     0.0
+    ],
+    "fixed": [
+     false,
+     false,
+     true
+    ],
+    "rms": 0.000513534841753935,
+    "stability_status": "excellent",
+    "errors_tab": {
+     "se": [
+      0.02084682013372869,
+      0.00709356492212806,
+      0.0
+     ],
+     "sigma": 0.0005516249077762189,
+     "dof": 39,
+     "nobs": 45,
+     "n_linear": 4,
+     "corr": [
+      [
+       1.0,
+       -0.8941939971939863,
+       NaN
+      ],
+      [
+       -0.8941939971939862,
+       1.0,
+       NaN
+      ],
+      [
+       NaN,
+       NaN,
+       NaN
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "Me": {
+      "Q": 3.0186676154951773,
+      "BQX": 2.110777120772563,
+      "BQ": 1.7114553799489414,
+      "QX": 3.2233540258207363
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": true,
+     "rms_hm": 0.000513534841753935,
+     "rms_ref": 0.00051353491,
+     "rel": -1.3289469458221959e-07,
+     "sigma_hm": 0.0005516249077762189,
+     "sigma_ref": 0.00055162499,
+     "sigma_rel": -1.4905738965342863e-07
+    },
+    "L2": {
+     "pass": true,
+     "items": [
+      {
+       "name": "BQX",
+       "hm": 4.766764561449862,
+       "ref": 4.7668,
+       "delta": -3.5438550137989466e-05,
+       "tol": 0.017441371539626323,
+       "pass": true
+      },
+      {
+       "name": "BQ",
+       "hm": 1.3733184290149214,
+       "ref": 1.3733,
+       "delta": 1.8429014921439446e-05,
+       "tol": 0.005,
+       "pass": true
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "BQX",
+       "hm": 0.02084682013372869,
+       "ref": 0.0208,
+       "rel": 0.0022509679677256145,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "BQ",
+       "hm": 0.00709356492212806,
+       "ref": 0.0071,
+       "rel": -0.0009063489960480231,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 4,
+     "shifts_n": 4,
+     "corr_pass": 1,
+     "corr_n": 1,
+     "shifts": [
+      {
+       "nucleus": "Me",
+       "species": "Q",
+       "hm": 3.0186676154951773,
+       "ref": 3.0187,
+       "err": 0.001,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "BQX",
+       "hm": 2.110777120772563,
+       "ref": 2.1108,
+       "err": 0.0387,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "BQ",
+       "hm": 1.7114553799489414,
+       "ref": 1.7115,
+       "err": 0.0159,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "QX",
+       "hm": 3.2233540258207363,
+       "ref": 3.2234,
+       "err": 0.0005,
+       "pass": true
+      }
+     ],
+     "corr": [
+      {
+       "pair": "BQ/BQX",
+       "hm": -0.8941939971939862,
+       "ref": -0.894,
+       "pass": true
+      }
+     ]
+    }
+   },
+   "classification": "reproduce"
+  },
+  "r09b-d-qx": {
+   "source": {
+    "article": "R09b",
+    "citation": "S. Roelens, A. Vacca, O. Francesconi, C. Venturi, \"Ion-Pair Binding: Is Binding Both Binding Better?\", Chem. Eur. J. 2009, 15, 8296-8302",
+    "doi": "10.1002/chem.200900342",
+    "si_pages": [
+     "S15",
+     "S16",
+     "S17"
+    ],
+    "data_table_page": "S15",
+    "results_pages": [
+     "S16",
+     "S17"
+    ],
+    "article_table": "R09b Table 3",
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": false,
+   "reason": "fixed limiting shifts are not supported by HM fit (NH-1 in DQ); docs/LITERATURE_BENCHMARK.md \u00a76",
+   "classification": "no soportado"
+  },
+  "r09b-r-qx": {
+   "source": {
+    "article": "R09b",
+    "citation": "S. Roelens, A. Vacca, O. Francesconi, C. Venturi, \"Ion-Pair Binding: Is Binding Both Binding Better?\", Chem. Eur. J. 2009, 15, 8296-8302",
+    "doi": "10.1002/chem.200900342",
+    "si_pages": [
+     "S9",
+     "S10"
+    ],
+    "data_table_page": "S9",
+    "results_pages": [
+     "S10"
+    ],
+    "article_table": "R09b Table 1",
+    "notice": "Data belong to their authors (see SOURCES.md); used only for the internal validation of HM fit."
+   },
+   "supported": true,
+   "forward": {
+    "success": true,
+    "rms_hm": 0.0002489464527560349,
+    "rms_ref": 0.00024894597,
+    "rel": 1.9392000396578624e-06
+   },
+   "fit": {
+    "success": true,
+    "elapsed_s": 24.56788357500045,
+    "objective_evaluations": 743,
+    "names": [
+     "RQX",
+     "RX",
+     "R2",
+     "R2X",
+     "QX"
+    ],
+    "log_beta": [
+     6.121756521129133,
+     2.9463296449512257,
+     0.7813790325722085,
+     4.511363939295143,
+     4.090016055936832
+    ],
+    "se": [
+     0.010116172389710791,
+     0.008530748602516668,
+     0.026704474746470044,
+     0.045775778677652736,
+     0.00506351177752149
+    ],
+    "fixed": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "rms": 0.0002489534041053479,
+    "stability_status": "excellent",
+    "errors_tab": {
+     "se": [
+      0.010116172389710791,
+      0.008530748602516668,
+      0.026704474746470044,
+      0.045775778677652736,
+      0.00506351177752149
+     ],
+     "sigma": 0.00027085323422839687,
+     "dof": 98,
+     "nobs": 116,
+     "n_linear": 13,
+     "corr": [
+      [
+       1.0,
+       -0.42326093350319444,
+       0.11752477219964946,
+       0.09862296361867959,
+       0.146277133839107
+      ],
+      [
+       -0.42326093350319444,
+       1.0,
+       -0.5481605269868176,
+       -0.29152503273696073,
+       0.6421664927833015
+      ],
+      [
+       0.11752477219964942,
+       -0.5481605269868174,
+       1.0,
+       0.6232204853821864,
+       -0.434304304310954
+      ],
+      [
+       0.0986229636186796,
+       -0.2915250327369607,
+       0.6232204853821864,
+       1.0,
+       -0.3883681310216873
+      ],
+      [
+       0.14627713383910707,
+       0.6421664927833015,
+       -0.434304304310954,
+       -0.38836813102168743,
+       1.0
+      ]
+     ]
+    },
+    "limiting_shifts": {
+     "NH-2": {
+      "R": 4.342207527301339,
+      "RQX": 4.969808007829813,
+      "RX": 5.48876877848475,
+      "R2": 4.816547234871887,
+      "R2X": 6.349643411030817
+     },
+     "NH-1": {
+      "R": 4.16425220714301,
+      "RQX": 5.2008417911392275,
+      "RX": 5.472790061354003,
+      "R2": 4.511636066266146,
+      "R2X": 5.413336844217349
+     },
+     "Me": {
+      "Q": 3.007281282046673,
+      "RQX": 2.986471616795247,
+      "QX": 3.222190695899388
+     }
+    }
+   },
+   "levels": {
+    "L1": {
+     "pass": true,
+     "rms_hm": 0.0002489534041053479,
+     "rms_ref": 0.00024894597,
+     "rel": 2.9862324535390172e-05,
+     "sigma_hm": 0.00027085323422839687,
+     "sigma_ref": 0.00027084514,
+     "sigma_rel": 2.9885078967506473e-05
+    },
+    "L2": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RQX",
+       "hm": 6.121756521129133,
+       "ref": 6.1213,
+       "delta": 0.0004565211291334137,
+       "tol": 0.005,
+       "pass": true
+      },
+      {
+       "name": "RX",
+       "hm": 2.9463296449512257,
+       "ref": 2.9461,
+       "delta": 0.00022964495122579365,
+       "tol": 0.005,
+       "pass": true
+      },
+      {
+       "name": "R2",
+       "hm": 0.7813790325722085,
+       "ref": 0.7825,
+       "delta": -0.0011209674277914417,
+       "tol": 0.006675,
+       "pass": true
+      },
+      {
+       "name": "R2X",
+       "hm": 4.511363939295143,
+       "ref": 4.5125,
+       "delta": -0.0011360607048569449,
+       "tol": 0.03465493758955851,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 4.090016055936832,
+       "ref": 4.0897,
+       "delta": 0.0003160559368327043,
+       "tol": 0.005,
+       "pass": true
+      }
+     ]
+    },
+    "L3": {
+     "pass": true,
+     "items": [
+      {
+       "name": "RQX",
+       "hm": 0.010116172389710791,
+       "ref": 0.0101,
+       "rel": 0.0016012267040388384,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "RX",
+       "hm": 0.008530748602516668,
+       "ref": 0.0085,
+       "rel": 0.003617482649019621,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "R2",
+       "hm": 0.026704474746470044,
+       "ref": 0.0267,
+       "rel": 0.00016759350075057355,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "R2X",
+       "hm": 0.045775778677652736,
+       "ref": 0.0457,
+       "rel": 0.00165817675388924,
+       "tol": 0.15,
+       "pass": true
+      },
+      {
+       "name": "QX",
+       "hm": 0.00506351177752149,
+       "ref": 0.0051,
+       "rel": -0.007154553427158983,
+       "tol": 0.15,
+       "pass": true
+      }
+     ]
+    },
+    "L4": {
+     "shifts_pass": 13,
+     "shifts_n": 13,
+     "corr_pass": 10,
+     "corr_n": 10,
+     "shifts": [
+      {
+       "nucleus": "NH-2",
+       "species": "R",
+       "hm": 4.342207527301339,
+       "ref": 4.3422,
+       "err": 0.0014,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "RQX",
+       "hm": 4.969808007829813,
+       "ref": 4.9673,
+       "err": 0.0775,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "RX",
+       "hm": 5.48876877848475,
+       "ref": 5.4904,
+       "err": 0.0458,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "R2",
+       "hm": 4.816547234871887,
+       "ref": 4.8159,
+       "err": 0.016,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-2",
+       "species": "R2X",
+       "hm": 6.349643411030817,
+       "ref": 6.3471,
+       "err": 0.1001,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "R",
+       "hm": 4.16425220714301,
+       "ref": 4.1642,
+       "err": 0.001,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "RQX",
+       "hm": 5.2008417911392275,
+       "ref": 5.1992,
+       "err": 0.0635,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "RX",
+       "hm": 5.472790061354003,
+       "ref": 5.4741,
+       "err": 0.0381,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "R2",
+       "hm": 4.511636066266146,
+       "ref": 4.5111,
+       "err": 0.0121,
+       "pass": true
+      },
+      {
+       "nucleus": "NH-1",
+       "species": "R2X",
+       "hm": 5.413336844217349,
+       "ref": 5.4123,
+       "err": 0.0438,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "Q",
+       "hm": 3.007281282046673,
+       "ref": 3.0073,
+       "err": 0.0003,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "RQX",
+       "hm": 2.986471616795247,
+       "ref": 2.9864,
+       "err": 0.002,
+       "pass": true
+      },
+      {
+       "nucleus": "Me",
+       "species": "QX",
+       "hm": 3.222190695899388,
+       "ref": 3.2222,
+       "err": 0.0005,
+       "pass": true
+      }
+     ],
+     "corr": [
+      {
+       "pair": "RX/RQX",
+       "hm": -0.42326093350319444,
+       "ref": -0.423,
+       "pass": true
+      },
+      {
+       "pair": "R2/RQX",
+       "hm": 0.11752477219964942,
+       "ref": 0.117,
+       "pass": true
+      },
+      {
+       "pair": "R2/RX",
+       "hm": -0.5481605269868174,
+       "ref": -0.548,
+       "pass": true
+      },
+      {
+       "pair": "R2X/RQX",
+       "hm": 0.0986229636186796,
+       "ref": 0.098,
+       "pass": true
+      },
+      {
+       "pair": "R2X/RX",
+       "hm": -0.2915250327369607,
+       "ref": -0.292,
+       "pass": true
+      },
+      {
+       "pair": "R2X/R2",
+       "hm": 0.6232204853821864,
+       "ref": 0.624,
+       "pass": true
+      },
+      {
+       "pair": "QX/RQX",
+       "hm": 0.14627713383910707,
+       "ref": 0.146,
+       "pass": true
+      },
+      {
+       "pair": "QX/RX",
+       "hm": 0.6421664927833015,
+       "ref": 0.642,
+       "pass": true
+      },
+      {
+       "pair": "QX/R2",
+       "hm": -0.434304304310954,
+       "ref": -0.434,
+       "pass": true
+      },
+      {
+       "pair": "QX/R2X",
+       "hm": -0.38836813102168743,
+       "ref": -0.388,
+       "pass": true
+      }
+     ]
+    }
+   },
+   "classification": "reproduce"
+  }
+ },
+ "weights_mode": "unit"
+}

@@ -105,6 +105,23 @@ def write_results_xlsx(
             pd.DataFrame({"text": lines}).to_excel(writer, sheet_name="Report", index=False)
             format_sheet(writer, "Report", TITLES_MAP["Report"])
 
+        status = export_data.get("scientific_status")
+        if isinstance(status, dict) and "scientific_status" in status:
+            from .utils.scientific_status import status_rows
+            pd.DataFrame(status_rows(status), columns=["metric", "value"]).to_excel(
+                writer, sheet_name="Scientific_status", index=False)
+            format_sheet(writer, "Scientific_status",
+                         "Scientific status (independent mass-balance check; not an uncertainty validation)")
+
+        opt_val = export_data.get("optimization_validation")
+        if isinstance(opt_val, dict) and "validation_status" in opt_val:
+            from .optimization.validation import validation_rows
+            rows = [(k, v if not isinstance(v, (list, dict)) else str(v)) for k, v in validation_rows(opt_val)]
+            pd.DataFrame(rows, columns=["metric", "value"]).to_excel(
+                writer, sheet_name="Optimization_validation", index=False)
+            format_sheet(writer, "Optimization_validation",
+                         "Optimization validation (first-order local check; not a global-optimality proof)")
+
         # --- Export payload sheets ---
         if is_acid_base_export:
             def acid_frame(*keys: str) -> pd.DataFrame:
@@ -123,6 +140,7 @@ def write_results_xlsx(
                 return pd.DataFrame(data)
 
             acid_sheets = {
+                "Fit_summary": acid_frame("fit_summary"),
                 "Parameters": acid_frame("error_parameters", "parameter_table"),
                 "pKa": acid_frame("error_pka_table", "pka_table"),
                 "log_beta": acid_frame("error_log_beta_table", "log_beta_table"),
@@ -135,6 +153,7 @@ def write_results_xlsx(
                 "Error_diagnostics": acid_frame("error_diagnostics"),
                 "Bootstrap_samples": acid_frame("bootstrap_samples"),
                 "Residuals": pd.DataFrame({"residual": np.asarray(export_data.get("residuals") or [], dtype=float).ravel()}),
+                "pKa_convention": pd.DataFrame({"note": list(export_data.get("pka_convention") or [])}),
             }
             for name, df in acid_sheets.items():
                 if df is None or df.empty:
@@ -245,8 +264,29 @@ def write_results_xlsx(
                     nonzero_rows = np.linalg.norm(Xbase, axis=1) > 0.0
                     goodX = finite_rows & nonzero_rows
                     mask = np.isfinite(dq_arr) & np.isfinite(D_cols) & (np.abs(D_cols) > 0)
+                    # Same fractions as the fit (project_coeffs_block_onp_frac): with a
+                    # per-signal stoichiometry map the signal is normalised by the total of
+                    # its own reagent, D = C @ S_j, and each species weighted by S_j.
+                    S_map = None
+                    S_raw = export_data.get("stoichiometry_map")
+                    if S_raw is not None and len(S_raw):
+                        S_try = np.asarray(S_raw, dtype=float)
+                        if S_try.shape == (Xbase.shape[1], dq_arr.shape[1]):
+                            S_map = S_try
 
                     for j in range(dq_arr.shape[1]):
+                        if S_map is not None:
+                            S_j = S_map[:, j]
+                            D = Xbase @ S_j
+                            mj = np.isfinite(dq_arr[:, j]) & goodX & np.isfinite(D) & (np.abs(D) > 1e-12)
+                            if int(mj.sum()) < 2:
+                                continue
+                            Xj = (Xbase[mj, :] * S_j[None, :]) / D[mj][:, None]
+                            y = dq_arr[mj, j]
+                            coef_vec, *_ = np.linalg.lstsq(Xj, y, rcond=1e-10)
+                            coef_vec = np.where(S_j > 0, coef_vec, np.nan)
+                            coef_mat[:, j] = coef_vec
+                            continue
                         D = D_cols[:, j]
                         mj = mask[:, j] & goodX & np.isfinite(D) & (np.abs(D) > 0)
                         if int(mj.sum()) < 2:
@@ -287,6 +327,13 @@ def write_results_xlsx(
                 format_sheet(writer, name, TITLES_MAP.get(name, name))
         else:
             if export_data:
+                inner_optimality = export_data.get("inner_optimality")
+                if isinstance(inner_optimality, dict):
+                    rows = list(inner_optimality.items())
+                    rows.append(("uncertainty_status", export_data.get("uncertainty_status")))
+                    pd.DataFrame(rows, columns=["metric", "value"]).to_excel(
+                        writer, sheet_name="Inner_Optimality", index=False)
+                    format_sheet(writer, "Inner_Optimality", "Spectral inner optimality (not uncertainty validation)")
                 modelo = as_dataframe("Model", export_data.get("modelo"))
                 if modelo is not None:
                     modelo.to_excel(writer, sheet_name="Model", index=False)
@@ -329,7 +376,7 @@ def write_results_xlsx(
                     C_T.to_excel(writer, sheet_name="Tot_con_comp", index=True)
                     format_sheet(writer, "Tot_con_comp", TITLES_MAP["Tot_con_comp"])
 
-                A = export_data.get("A")
+                A = export_data.get("A_solver", export_data.get("A"))
                 nm = export_data.get("A_index") or export_data.get("nm")
                 abs_group_labels = [str(lbl) for lbl in (export_data.get("abs_group_labels") or []) if str(lbl).strip()]
                 abs_species_labels = [str(lbl) for lbl in (export_data.get("abs_species_labels") or []) if str(lbl).strip()]
@@ -346,7 +393,7 @@ def write_results_xlsx(
                         dfA.to_excel(writer, sheet_name="Molar_Absortivities", index=True)
                         format_sheet(writer, "Molar_Absortivities", TITLES_MAP["Molar_Absortivities"])
 
-                A_species = export_data.get("A_species")
+                A_species = export_data.get("A_species_solver", export_data.get("A_species"))
                 if A_species is not None:
                     dfA_species = as_dataframe("Molar_Absortivities_Species", A_species, allow_none=True)
                     if dfA_species is not None and not dfA_species.empty:
@@ -426,6 +473,16 @@ def write_results_xlsx(
                             dfPhi.columns = [f"ycal_{i+1}" for i in range(dfPhi.shape[1])]
                         dfPhi.to_excel(writer, sheet_name="Y_calculated", index=True)
                         format_sheet(writer, "Y_calculated", TITLES_MAP["Y_calculated"])
+
+                residuals = export_data.get("residuals")
+                if residuals is not None:
+                    df_residuals = as_dataframe("Residuals", residuals, allow_none=True)
+                    if df_residuals is not None and not df_residuals.empty:
+                        if nm is not None:
+                            df_residuals.index = nm
+                        df_residuals.index.name = "nm"
+                        df_residuals.to_excel(writer, sheet_name="Residuals", index=True)
+                        format_sheet(writer, "Residuals", "Residuals: calculated minus observed (unweighted)")
 
                 baseline_vals = export_data.get("baseline_vals")
                 if baseline_vals is not None:

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import os
+
 import json
 import numpy as np
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QThread, QTimer, Qt, Slot
+from PySide6.QtCore import QThread, QTimer, Qt, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -26,16 +28,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from hmfit_core.api import run_spectroscopy_fit
+from hmfit_core.api import run_spectroscopy_fit, suggest_spectroscopy_initial_values
 from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.plots.spectroscopy_registry import build_spectroscopy_registry
 from hmfit_gui_qt.plots.spectroscopy_sources import build_spectroscopy_plot_sources
-from hmfit_gui_qt.widgets.log_console import LogConsole
+from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
+from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.widgets.channel_spec import DEFAULT_CHANNEL_TOL, parse_channel_spec, parse_channels_spec
 from hmfit_gui_qt.workers.fit_worker import FitWorker
+from hmfit_gui_qt.tabs.suggest_mixin import SuggestInitialValuesMixin
 
 
 def _list_excel_sheets(file_path: str) -> list[str]:
@@ -85,12 +89,14 @@ def _axis_range_text(axis_values: list[float]) -> str:
     return f"{_format_axis_val(min(axis_values))}–{_format_axis_val(max(axis_values))}"
 
 
-class SpectroscopyTab(QWidget):
+class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
     _MIN_CHANNELS_FOR_EFA = 10
+    pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._worker: FitWorker | None = None
+        self._suggest_worker: FitWorker | None = None
         self._thread: QThread | None = None
         self._last_result: dict[str, Any] | None = None
         self._last_config: dict[str, Any] | None = None
@@ -132,7 +138,7 @@ class SpectroscopyTab(QWidget):
         )
         self._wire_plot_controls()
         self._reset_plot_state()
-        self.log.append_text("Listo. Carga un archivo para comenzar.")
+        self.log.info("Ready. Choose a data file to begin.")
         self._set_running(False)
 
     # ---- UI ----
@@ -163,6 +169,11 @@ class SpectroscopyTab(QWidget):
         self.lbl_file_status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         file_row.addWidget(self.lbl_file_status, 1)
         data_layout.addLayout(file_row)
+        self.btn_determine_pka = QPushButton("Determine pKa with these data", self._data_group)
+        self.btn_determine_pka.setToolTip(
+            "Open these spectra in Acid–base · pKa & speciation (UV-Vis at known pH): same file, sheets and selected wavelengths. The pH of each sample is read from the concentration sheet when it has a pH column.")
+        self.btn_determine_pka.clicked.connect(self._on_determine_pka_clicked)
+        data_layout.addWidget(self.btn_determine_pka)
 
         # Sheet dropdowns
         sheets_row = QHBoxLayout()
@@ -300,9 +311,16 @@ class SpectroscopyTab(QWidget):
         eps_row = QHBoxLayout()
         eps_row.addWidget(QLabel("ε solver", self._data_group))
         self.combo_eps_solver_mode = QComboBox(self._data_group)
-        self.combo_eps_solver_mode.addItem("soft_penalty", "soft_penalty")
-        self.combo_eps_solver_mode.addItem("soft_bound", "soft_bound")
-        self.combo_eps_solver_mode.addItem("nnls_hard", "nnls_hard")
+        self.combo_eps_solver_mode.addItem("Unconstrained (OLS/WLS)", "unconstrained")
+        self.combo_eps_solver_mode.addItem("Soft penalty", "soft_penalty")
+        self.combo_eps_solver_mode.addItem("Soft bound", "soft_bound")
+        self.combo_eps_solver_mode.addItem("NNLS (hard)", "nnls_hard")
+        self.combo_eps_solver_mode.setToolTip(
+            "Absorptivity estimator. Unconstrained (default): ordinary or weighted least squares; "
+            "absorptivities may be negative, which can reveal a missing species, a wrong "
+            "stoichiometry, a baseline problem, poor identifiability or noise. Soft penalty, "
+            "soft bound and NNLS impose non-negativity and are an explicit choice (soft bound lets ε "
+            "go slightly negative, down to -δ).")
         eps_row.addWidget(self.combo_eps_solver_mode)
         eps_row.addWidget(QLabel("mu", self._data_group))
         self.edit_eps_mu = QLineEdit(self._data_group)
@@ -325,16 +343,15 @@ class SpectroscopyTab(QWidget):
         self.combo_baseline_mode.currentIndexChanged.connect(self._update_preprocess_controls)
         self.combo_weighting_mode.currentIndexChanged.connect(self._update_preprocess_controls)
         self.combo_eps_solver_mode.currentIndexChanged.connect(self._update_preprocess_controls)
-        self.combo_baseline_mode.setToolTip("Resta una línea base por espectro (off/range/auto).")
-        self.edit_baseline_start.setToolTip("Baseline range: inicio en nm.")
-        self.edit_baseline_end.setToolTip("Baseline range: fin en nm.")
-        self.spin_baseline_auto_q.setToolTip("Baseline auto: cuantíl de λ con menor variación.")
-        self.combo_weighting_mode.setToolTip("Reduce la influencia de longitudes con señal ~0.")
-        self.edit_weighting_power.setToolTip("Exponente aplicado a pesos espectrales.")
-        self.combo_eps_solver_mode.setToolTip("Soft bound permite ε ligeramente negativa hasta -δ.")
-        self.edit_eps_mu.setToolTip("Penalización suave para ε negativas.")
-        self.edit_delta_rel.setToolTip("δ relativo para límite inferior suave de ε.")
-        self.edit_alpha_smooth.setToolTip("Suaviza ε(λ) penalizando curvatura (2ª derivada).")
+        self.combo_baseline_mode.setToolTip("Subtracts a baseline from each spectrum (off / range / auto).")
+        self.edit_baseline_start.setToolTip("Baseline range: start (nm).")
+        self.edit_baseline_end.setToolTip("Baseline range: end (nm).")
+        self.spin_baseline_auto_q.setToolTip("Baseline auto: quantile of the wavelengths with the least variation.")
+        self.combo_weighting_mode.setToolTip("Reduces the influence of wavelengths with signal ~0.")
+        self.edit_weighting_power.setToolTip("Exponent applied to the spectral weights.")
+        self.edit_eps_mu.setToolTip("Soft penalty for negative ε.")
+        self.edit_delta_rel.setToolTip("Relative δ of the soft lower bound of ε.")
+        self.edit_alpha_smooth.setToolTip("Smooths ε(λ) by penalising curvature (2nd derivative).")
         self._update_preprocess_controls()
 
         left_layout.addWidget(self._data_group)
@@ -342,50 +359,29 @@ class SpectroscopyTab(QWidget):
         # Sub-tabs: Model / Optimization / Plots
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
         self.model_opt_plots.model_defined.connect(self._on_model_defined)
+        self.model_opt_plots.set_suggest_available(True)
+        self.model_opt_plots.suggest_requested.connect(self._on_suggest_initial_values)
+        self._apply_new_project_defaults()
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
         left_layout.addWidget(self.model_opt_plots, 1)
 
-        # Actions row (historical reference to previous UI buttons)
-        actions_group = QGroupBox("", left_container)
-        actions_layout = QHBoxLayout(actions_group)
-        actions_layout.setContentsMargins(6, 6, 6, 6)
-
-        self.btn_import = QPushButton("Import Config", actions_group)
+        # Main actions (shared component: same order and states in every module)
+        self.actions_bar = ActionsBar(left_container, extra=[("btn_render_graphs", "Render graphs")])
+        for attr in ("btn_import", "btn_export", "btn_reset", "btn_process", "btn_cancel", "btn_save",
+                     "btn_render_graphs"):
+            setattr(self, attr, getattr(self.actions_bar, attr))
         self.btn_import.clicked.connect(self._on_import_clicked)
-        actions_layout.addWidget(self.btn_import)
-
-        self.btn_export = QPushButton("Export Config", actions_group)
         self.btn_export.clicked.connect(self._on_export_clicked)
-        actions_layout.addWidget(self.btn_export)
-
-        actions_layout.addStretch(1)
-
-        self.btn_reset = QPushButton("Reset Calculation", actions_group)
-        self.btn_reset.clicked.connect(self.reset_tab)
-        actions_layout.addWidget(self.btn_reset)
-
-        self.btn_process = QPushButton("Process Data", actions_group)
+        self.actions_bar.connect_reset(self.reset_tab, self._has_work)
         self.btn_process.clicked.connect(self._on_process_clicked)
-        actions_layout.addWidget(self.btn_process)
-
-        self.btn_cancel = QPushButton("Cancel", actions_group)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
-        self.btn_cancel.setEnabled(False)
-        actions_layout.addWidget(self.btn_cancel)
-
-        self.btn_save = QPushButton("Save results", actions_group)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
-        self.btn_save.setEnabled(False)
-        actions_layout.addWidget(self.btn_save)
-
-        self.btn_render_graphs = QPushButton("Render graphs", actions_group)
         self.btn_render_graphs.clicked.connect(self._on_render_graphs_clicked)
+        self.btn_render_graphs.setToolTip("Draw the graphs of the last fit without optimizing again.")
         self.btn_render_graphs.setEnabled(False)
-        actions_layout.addWidget(self.btn_render_graphs)
-
-        left_layout.addWidget(actions_group)
+        # pinned below the scroll area by setup_left_panel
 
         # ----- Right panel: main plot + diagnostics -----
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)
@@ -410,40 +406,17 @@ class SpectroscopyTab(QWidget):
         main_plot_layout.addWidget(self.canvas_main, 1)
         main_plot_layout.addWidget(NavigationToolbar(self.canvas_main, main_plot_panel))
 
-        diag_panel = QWidget(right_split)
-        diag_layout = QVBoxLayout(diag_panel)
-        diag_layout.setContentsMargins(0, 0, 0, 0)
-        diag_layout.addWidget(QLabel("Diagnostics / Log", diag_panel))
-
-        log_controls = QHBoxLayout()
-        self.chk_autoscroll = QCheckBox("Autoscroll", diag_panel)
-        self.chk_autoscroll.setChecked(True)
-        log_controls.addWidget(self.chk_autoscroll)
-        
-        self.chk_show_diag = QCheckBox("Show stability diagnostics", diag_panel)
-        self.chk_show_diag.setChecked(False)
-        log_controls.addWidget(self.chk_show_diag)
-
-        self.lbl_stability_light = QLabel("Stability: -", diag_panel)
-        self.lbl_stability_light.setStyleSheet("font-weight: bold; margin-left: 10px;")
-        log_controls.addWidget(self.lbl_stability_light)
-
-        log_controls.addStretch(1)
-        self.btn_clear_log = QPushButton("Clear log", diag_panel)
-        log_controls.addWidget(self.btn_clear_log)
-        diag_layout.addLayout(log_controls)
-
-        self.log = LogConsole(diag_panel)
-        self.log.setMinimumHeight(160)
-        self.chk_autoscroll.toggled.connect(self.log.set_autoscroll)
-        self.btn_clear_log.clicked.connect(self.log.clear)
-        diag_layout.addWidget(self.log, 1)
+        self.diagnostics = DiagnosticsPanel(right_split)
+        right_split.addWidget(self.diagnostics)
+        for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
+            setattr(self, attr, getattr(self.diagnostics, attr))
 
         right_split.setStretchFactor(0, 3)
         right_split.setStretchFactor(1, 2)
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
+        setup_left_panel(self, self._main_split, left_scroll, self.actions_bar)
 
         self._update_plot_nav()
         self._apply_channels_mode_ui()
@@ -485,6 +458,24 @@ class SpectroscopyTab(QWidget):
             self._plot_controller.navigate(delta)
 
     # ---- Excel / Data selection ----
+    def _on_determine_pka_clicked(self) -> None:
+        """Hand the open data to Acid–base (UV-Vis or NMR at known pH)."""
+        if not self._file_path:
+            QMessageBox.information(self, "Determine pKa", "Open the data file first.")
+            return
+        from hmfit_gui_qt.acid_base import handover
+
+        try:
+            payload = handover.from_spectroscopy(
+                self._file_path, self.combo_spectra_sheet.currentText().strip(),
+                self.combo_conc_sheet.currentText().strip(),
+                self._effective_selected_channels() if str(self.combo_channels_mode.currentData() or "all") == "custom"
+                else None)
+        except Exception as exc:
+            QMessageBox.warning(self, "Determine pKa", str(exc))
+            return
+        self.pka_requested.emit(payload)
+
     def _on_choose_file_clicked(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Select Excel file", "", "Excel (*.xlsx)")
         if not path:
@@ -503,6 +494,7 @@ class SpectroscopyTab(QWidget):
         self._file_path = str(path)
         self.lbl_file_status.setText(self._file_path)
         self._load_sheets()
+        self._refresh_action_states()
 
     def _load_sheets(self) -> None:
         if not self._file_path:
@@ -783,7 +775,7 @@ class SpectroscopyTab(QWidget):
         self.edit_weighting_power.setEnabled(weighting_active)
         self.chk_weighting_normalize.setEnabled(weighting_active)
 
-        solver_mode = str(self.combo_eps_solver_mode.currentData() or "soft_penalty")
+        solver_mode = str(self.combo_eps_solver_mode.currentData() or self.NEW_PROJECT_EPS_SOLVER_MODE)
         self.edit_eps_mu.setEnabled(solver_mode in {"soft_penalty", "soft_bound"})
         self.edit_delta_rel.setEnabled(solver_mode == "soft_bound")
 
@@ -797,8 +789,8 @@ class SpectroscopyTab(QWidget):
         self._last_config = None
         self._last_fit_context = None
         self.model_opt_plots.set_errors_context(None)
-        self.btn_save.setEnabled(False)
-        self.btn_render_graphs.setEnabled(False)
+        self.diagnostics.clear_result_status()
+        self._refresh_action_states()
 
     @Slot(object)
     def _on_equation_model_parsed(self, solver_inputs_obj: object) -> None:
@@ -921,7 +913,6 @@ class SpectroscopyTab(QWidget):
     # ---- Run / Cancel / Results ----
     def _set_running(self, running: bool) -> None:
         self._is_running = bool(running)
-        self.btn_process.setEnabled(not running)
         self.btn_choose_file.setEnabled(not running)
         self.combo_spectra_sheet.setEnabled(not running)
         self.combo_conc_sheet.setEnabled(not running)
@@ -945,23 +936,24 @@ class SpectroscopyTab(QWidget):
         if self.equation_editor is not None:
             self.equation_editor.setEnabled(not running)
         self.model_opt_plots.setEnabled(not running)
-        self.btn_import.setEnabled(not running)
-        self.btn_export.setEnabled(not running)
-        self.btn_reset.setEnabled(not running)
-        self.btn_cancel.setEnabled(running)
-        self.btn_save.setEnabled(bool(self._last_result) and bool(self._last_result.get("success", True)) and not running)
-        self.btn_render_graphs.setEnabled(
-            (not running)
-            and bool(self._last_result)
-            and (not self._result_has_rendered_graphs(self._last_result))
-        )
-
-        self.btn_process.setText("Processing..." if running else "Process Data")
+        self._refresh_action_states()
         if not running:
             # Restore EFA enable/disable according to Channels mode.
             self._apply_channels_mode_ui()
             self._update_preprocess_controls()
         self._update_plot_nav()
+
+    def _refresh_action_states(self) -> None:
+        result = self._last_result if isinstance(self._last_result, dict) else None
+        self.actions_bar.update_states(
+            running=self._is_running,
+            can_process=bool(self._file_path),
+            has_result=result is not None,
+            result_ok=bool(result and result.get("success", True)),
+        )
+        self.btn_render_graphs.setEnabled(
+            (not self._is_running) and result is not None and not self._result_has_rendered_graphs(result)
+        )
 
     def _collect_config(self) -> dict[str, Any]:
         if not self._file_path:
@@ -1011,7 +1003,7 @@ class SpectroscopyTab(QWidget):
         weighting_mode = str(self.combo_weighting_mode.currentData() or "none")
         weighting_power = self._parse_float(self.edit_weighting_power.text(), 1.0)
         weighting_normalize = bool(self.chk_weighting_normalize.isChecked())
-        eps_solver_mode = str(self.combo_eps_solver_mode.currentData() or "soft_penalty")
+        eps_solver_mode = str(self.combo_eps_solver_mode.currentData() or self.NEW_PROJECT_EPS_SOLVER_MODE)
         eps_mu = self._parse_float(self.edit_eps_mu.text(), 1e-2)
         delta_rel = self._parse_float(self.edit_delta_rel.text(), 0.01)
         alpha_smooth = self._parse_float(self.edit_alpha_smooth.text(), 0.0)
@@ -1055,6 +1047,8 @@ class SpectroscopyTab(QWidget):
             "algorithm": state.algorithm,
             "model_settings": state.model_settings,
             "optimizer": state.optimizer,
+            "optimization_strategy": state.optimization_strategy,
+            "strategy_options": dict(state.strategy_options or {}),
             "initial_k": state.initial_k,
             "bounds": state.bounds,
             "fixed_mask": state.fixed_mask,
@@ -1078,7 +1072,9 @@ class SpectroscopyTab(QWidget):
             "delta_mode": delta_mode,
             "delta_rel": delta_rel,
             "alpha_smooth": alpha_smooth,
-            "render_graphs": bool(self._render_graphs_enabled),
+            # The tab draws every page natively from the numeric results when it is opened
+            # (docs/LAZY_PLOTTING.md); the worker's PNG copies are not needed here.
+            "render_graphs": False,
             "render_quality": str(self._render_quality),
             "skip_optimization": False,
             "preset_k": None,
@@ -1139,14 +1135,14 @@ class SpectroscopyTab(QWidget):
         chunk = "\n".join(self._log_buffer)
         self._log_buffer.clear()
         self._log_flush_count += 1
-        self.log.append_text(chunk)
+        self.log.progress(chunk)
 
     def _append_log_message(self, msg: str, *, immediate: bool = False) -> None:
         text = str(msg)
         if immediate or self._is_critical_log_message(text):
             self._log_flush_timer.stop()
             self._flush_log_buffer()
-            self.log.append_text(text)
+            self.log.stream(text)
             return
         for line in text.splitlines():
             line_text = line.rstrip()
@@ -1164,6 +1160,10 @@ class SpectroscopyTab(QWidget):
     def _result_has_rendered_graphs(result: dict[str, Any] | None) -> bool:
         if not isinstance(result, dict):
             return False
+        # pages drawn natively from the numeric results (current results)
+        pages = {str(p.get("id")) for p in (result.get("availablePlots") or []) if isinstance(p, dict)}
+        if "spec_fit_overlay" in pages:
+            return True
         graphs = result.get("legacy_graphs") or result.get("graphs") or {}
         if not isinstance(graphs, dict):
             return False
@@ -1177,6 +1177,7 @@ class SpectroscopyTab(QWidget):
             QMessageBox.warning(self, "Busy", "A fit is already running. Cancel it first.")
             return
         try:
+            self.model_opt_plots.validate_parameter_table()
             config = self._collect_config()
         except Exception as exc:
             self.log.append_text(f"ERROR: {exc}")
@@ -1187,12 +1188,13 @@ class SpectroscopyTab(QWidget):
         self._log_buffer.clear()
         self._log_buffered_count = 0
         self._log_flush_count = 0
-        self._append_log_message("Iniciando optimización…", immediate=True)
         self._last_config = config
         self._last_result = None
         self._reset_plot_state()
-        self.btn_save.setEnabled(False)
         self.canvas_main.clear()
+        # Results of the previous configuration must not stay on screen.
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_running_status("Spectroscopy", self._run_summary(config))
 
         self._worker = FitWorker(run_spectroscopy_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -1226,7 +1228,7 @@ class SpectroscopyTab(QWidget):
         cfg["_progress_throttle_ms"] = 80
         cfg["_progress_batch_size"] = 20
 
-        self._append_log_message("Generando graficos diferidos...", immediate=True)
+        self.log.info("Rendering the deferred graphs (no new fit)...")
         self._worker = FitWorker(run_spectroscopy_fit, config=cfg, parent=self)
         self._thread = self._worker.thread()
         self._thread.finished.connect(self._on_fit_thread_finished, Qt.ConnectionType.QueuedConnection)
@@ -1237,11 +1239,44 @@ class SpectroscopyTab(QWidget):
         self._set_running(True)
         self._worker.start()
 
+    def _suggest_function(self):
+        return suggest_spectroscopy_initial_values      # module global (patched in tests)
+
+    # ---- new projects, saved projects -------------------------------------------------
+    NEW_PROJECT_OPTIMIZER = "trf"
+    #: unconstrained OLS / WLS absorptivities; penalties are an explicit choice
+    NEW_PROJECT_EPS_SOLVER_MODE = "unconstrained"
+    #: estimator of saved projects without the key (before the unconstrained default)
+    LEGACY_EPS_SOLVER_MODE = "soft_penalty"
+
+    def _apply_new_project_defaults(self) -> None:
+        """Defaults of a new Spectroscopy project (TRF with the analytic Jacobian, local
+        refinement, Newton-Raphson, unconstrained absorptivities, alpha_smooth = 0). Saved
+        projects keep their explicit settings."""
+        self.model_opt_plots.set_optimization(optimizer=self.NEW_PROJECT_OPTIMIZER)
+        ix = self.combo_eps_solver_mode.findData(self.NEW_PROJECT_EPS_SOLVER_MODE)
+        if ix >= 0:
+            self.combo_eps_solver_mode.setCurrentIndex(ix)
+        self._update_preprocess_controls()
+
+    @staticmethod
+    def _legacy_strategy_options(config: dict[str, Any]) -> dict[str, Any]:
+        """A saved multi-start without an explicit start kind used Sobol starts (2p + 2 by
+        default); keep that meaning instead of silently switching to the guided starts."""
+        opts = dict(config.get("strategy_options") or {})
+        if str(config.get("optimization_strategy") or "local").lower() == "multistart" and "start_kind" not in opts:
+            opts["start_kind"] = "sobol"
+            if not opts.get("n_starts"):
+                fixed = list(config.get("fixed_mask") or [])
+                n_free = sum(1 for i, _ in enumerate(config.get("initial_k") or []) if not (i < len(fixed) and fixed[i]))
+                opts["n_starts"] = max(2, 2 * n_free + 2)
+        return opts
+
     def _on_cancel_clicked(self) -> None:
         if self._worker is None:
             return
         self._worker.request_cancel()
-        self._append_log_message("Cancel requested…", immediate=True)
+        self.log.info("Cancel requested…")
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
@@ -1254,72 +1289,29 @@ class SpectroscopyTab(QWidget):
         self._log_flush_timer.stop()
         self._flush_log_buffer()
         self._last_result = result
-        self.btn_save.setEnabled(bool(result.get("success", True)))
+        self._refresh_action_states()
 
         self._build_plot_state_from_result(result)
         self._render_current_plot()
 
-        # Update Stability Light
-        indicator = result.get("stability_indicator")
-        if indicator:
-            label = indicator.get("label", "Unknown")
-            icon = indicator.get("icon", "")
-            cond = indicator.get("cond")
-            maxcorr = indicator.get("max_abs_corr")
-            reasons = indicator.get("reasons", [])
-
-            info_parts = []
-            if cond is not None:
-                try:
-                    info_parts.append(f"cond={float(cond):.2e}")
-                except Exception:
-                    info_parts.append("cond=n/a")
-            else:
-                info_parts.append("cond=n/a")
-            if maxcorr is not None:
-                try:
-                    info_parts.append(f"max|r|={float(maxcorr):.3f}")
-                except Exception:
-                    info_parts.append("max|r|=n/a")
-            info = f"({', '.join(info_parts)})"
-
-            reason_str = ""
-            if "singular" in reasons:
-                reason_str = " (singular)"
-            elif "high correlation" in reasons:
-                reason_str = " (high correlation)"
-
-            self.lbl_stability_light.setText(f"Stability: {icon} {label}{reason_str} {info}")
-        else:
-            self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.show_result_status(result)
 
         results_text = result.get("results_text") or ""
+        self._flush_log_buffer()
         if results_text:
-            self._append_log_message("\n" + str(results_text).rstrip() + "\n", immediate=True)
-
-        stats = result.get("statistics") or {}
-        rms = stats.get("RMS")
-        if rms is not None:
-            try:
-                self._append_log_message(f"Finalizado. RMS={float(rms):.6g}", immediate=True)
-            except Exception:
-                self._append_log_message("Finalizado.", immediate=True)
-        else:
-            self._append_log_message("Finalizado.", immediate=True)
-
+            self.log.result(str(results_text).rstrip())
         if self._log_buffered_count > 0:
-            self._append_log_message(
-                f"[UI] Log buffering: buffered={self._log_buffered_count}, flushes={self._log_flush_count}",
-                immediate=True,
+            self._flush_log_buffer()
+            self.log.diagnostic(
+                f"[UI] Log buffering: buffered={self._log_buffered_count}, flushes={self._log_flush_count}"
             )
+        self.diagnostics.finish_run(result)
 
         graphs_ready = self._result_has_rendered_graphs(result)
         self.btn_render_graphs.setEnabled((not self._is_running) and (not graphs_ready))
         if not graphs_ready:
-            self._append_log_message(
-                "Graficos diferidos disponibles: usa 'Render graphs' para generarlos sin reoptimizar.",
-                immediate=True,
-            )
+            self.log.info("Graphs were not rendered during the fit: use 'Render graphs' to draw them "
+                          "without fitting again.")
 
         self._update_errors_context_from_result(result)
 
@@ -1327,7 +1319,10 @@ class SpectroscopyTab(QWidget):
     def _on_fit_error(self, message: str) -> None:
         self._log_flush_timer.stop()
         self._flush_log_buffer()
-        self._append_log_message(f"ERROR: {message}", immediate=True)
+        self.log.error(f"ERROR: {message}")
+        self._last_result = None
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_failed_status(str(message))
         QMessageBox.critical(self, "Fit error", str(message))
 
     def _on_fit_finished(self) -> None:
@@ -1372,9 +1367,23 @@ class SpectroscopyTab(QWidget):
         except Exception as exc:
             QMessageBox.critical(self, "Config error", str(exc))
 
+    def _clear_results(self) -> None:
+        """Remove every result of the previous calculation from the screen."""
+        self.canvas_main.clear()
+        self._reset_plot_state()
+        self.diagnostics.clear_result_status()
+        self._last_result = None
+        self._last_config = None
+        self._last_fit_context = None
+        self.model_opt_plots.set_errors_context(None)
+        self._refresh_action_states()
+
     def load_config(self, config: dict[str, Any]) -> None:
         if self._worker is not None:
             raise RuntimeError("Cancel the running fit before importing config.")
+        self._clear_results()
+        if str(config.get("optimizer") or "").strip().lower() == "explicit_lm":
+            raise ValueError("explicit_lm is retired; choose a supported optimizer such as powell explicitly.")
 
         file_path = str(config.get("file_path") or "")
         if not file_path:
@@ -1484,10 +1493,12 @@ class SpectroscopyTab(QWidget):
         self.edit_weighting_power.setText(str(self._parse_float(config.get("weighting_power", 1.0), 1.0)))
         self.chk_weighting_normalize.setChecked(bool(config.get("weighting_normalize", True)))
 
-        eps_solver_mode = str(config.get("eps_solver_mode") or "soft_penalty").strip().lower()
+        # A project saved before the unconstrained default has no key: it used the soft penalty.
+        eps_solver_mode = str(config.get("eps_solver_mode") or self.LEGACY_EPS_SOLVER_MODE).strip().lower()
         ix_solver = self.combo_eps_solver_mode.findData(eps_solver_mode)
-        if ix_solver >= 0:
-            self.combo_eps_solver_mode.setCurrentIndex(ix_solver)
+        if ix_solver < 0:
+            raise ValueError(f"Unknown absorptivity solver in the project: {eps_solver_mode!r}")
+        self.combo_eps_solver_mode.setCurrentIndex(ix_solver)
         self.edit_eps_mu.setText(str(self._parse_float(config.get("mu", 1e-2), 1e-2)))
         self.edit_delta_rel.setText(str(self._parse_float(config.get("delta_rel", 0.01), 0.01)))
         self.edit_alpha_smooth.setText(str(self._parse_float(config.get("alpha_smooth", 0.0), 0.0)))
@@ -1511,6 +1522,8 @@ class SpectroscopyTab(QWidget):
             fixed_mask=list(config.get("fixed_mask") or []),
             receptor_label=str(config.get("receptor_label") or ""),
             guest_label=str(config.get("guest_label") or ""),
+            optimization_strategy=str(config.get("optimization_strategy") or "local"),
+            strategy_options=self._legacy_strategy_options(config),
         )
         self.model_opt_plots.apply_state(state)
         self.model_opt_plots.set_multi_start(
@@ -1544,6 +1557,21 @@ class SpectroscopyTab(QWidget):
             self.log.append_text("WARNING:\n" + msg)
             QMessageBox.warning(self, "Config partially applied", msg)
 
+    def _run_summary(self, config: dict) -> list[tuple[str, str]]:
+        from hmfit_gui_qt.widgets.module_panels import summary_items
+
+        return summary_items(config, [
+            ("data", lambda c: os.path.basename(str(c.get("file_path") or ""))),
+            ("model", lambda c: str(c.get("equation_text") or "").strip().replace("\n", "; ")[:90]),
+            ("optimizer", lambda c: " · ".join(str(x) for x in (c.get("optimizer"), c.get("algorithm")) if x)),
+            ("weighting", "weighting_mode"),
+            ("multi-start", lambda c: c.get("multi_start_runs") or None),
+        ])
+
+    def _has_work(self) -> bool:
+        """Data, model or results that Reset Calculation would discard."""
+        return bool(bool(self._file_path) or self._last_result is not None)
+
     def reset_tab(self) -> None:
         if self._worker is not None:
             QMessageBox.warning(self, "Busy", "Cancel the running fit before resetting.")
@@ -1566,7 +1594,8 @@ class SpectroscopyTab(QWidget):
         self.combo_weighting_mode.setCurrentIndex(self.combo_weighting_mode.findData("none"))
         self.edit_weighting_power.setText("1.0")
         self.chk_weighting_normalize.setChecked(True)
-        self.combo_eps_solver_mode.setCurrentIndex(self.combo_eps_solver_mode.findData("soft_penalty"))
+        self.combo_eps_solver_mode.setCurrentIndex(
+            self.combo_eps_solver_mode.findData(self.NEW_PROJECT_EPS_SOLVER_MODE))
         self.edit_eps_mu.setText("0.01")
         self.edit_delta_rel.setText("0.01")
         self.edit_alpha_smooth.setText("0.0")
@@ -1575,12 +1604,13 @@ class SpectroscopyTab(QWidget):
 
         self._clear_conc_columns()
         self.model_opt_plots.reset()
+        self._apply_new_project_defaults()
 
         self.canvas_main.clear()
         self._reset_plot_state()
         self.log.clear()
         self.chk_show_diag.setChecked(False)
-        self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.clear_result_status()
         self._last_result = None
         self._last_config = None
         self._last_fit_context = None
@@ -1589,8 +1619,8 @@ class SpectroscopyTab(QWidget):
         self._render_quality = "preview"
         self._multi_start_parallel = False
         self._multi_start_max_workers = None
-        self.btn_save.setEnabled(False)
-        self.btn_render_graphs.setEnabled(False)
+        self.model_opt_plots.set_errors_context(None)
+        self._refresh_action_states()
 
     def _update_errors_context_from_result(self, result: dict[str, Any]) -> None:
         if not result.get("success", True):
@@ -1624,13 +1654,21 @@ class SpectroscopyTab(QWidget):
             "optimizer": (self._last_config or {}).get("optimizer", "powell"),
             "bounds": (self._last_config or {}).get("bounds", []),
             "fixed_mask": (self._last_config or {}).get("fixed_mask", []),
+            "active_bound_mask": export_data.get("active_bound_mask") or [],
             "eps_solver_mode": (self._last_config or {}).get("eps_solver_mode", "soft_penalty"),
+            "weight_regularization_mode": export_data.get("weight_regularization_mode", "legacy"),
+            # the estimator actually used (effective mu, alpha and operator); the
+            # user-entered values alone do not reproduce dimensionless_v1
+            "regularization": export_data.get("regularization"),
             "mu": (self._last_config or {}).get("mu", 1e-2),
             "delta_mode": (self._last_config or {}).get("delta_mode", "off"),
             "delta_rel": (self._last_config or {}).get("delta_rel", 0.01),
             "alpha_smooth": (self._last_config or {}).get("alpha_smooth", 0.0),
             "param_names": export_data.get("param_names") or [f"K{i+1}" for i in range(len(k_hat))],
             "refit_from_data": self._refit_from_data,
+            # the same refit as a picklable object (worker processes); Robust starts supported
+            "refit_core": "spectroscopy",
+            "robust_bootstrap": True,
         }
         self._last_fit_context = dict(context)
         self.model_opt_plots.set_errors_context(context, auto_compute=True)
@@ -1642,251 +1680,13 @@ class SpectroscopyTab(QWidget):
         max_iter: int = 30,
         tol: float = 1e-8,
     ):
-        try:
-            ctx = self._last_fit_context or {}
-            if not ctx:
-                return np.asarray(theta0, dtype=float), False, {"error": "Missing fit context."}
+        """Refit of one bootstrap data set (hmfit_core.processors.spectroscopy_refit)."""
+        from hmfit_core.processors.spectroscopy_refit import SpectroscopyRefit
 
-            from scipy import optimize
-            from scipy.optimize import differential_evolution, dual_annealing, basinhopping
-
-            from hmfit_core.processors.spectroscopy_processor import (
-                _build_bounds_list,
-                _build_smoothness_laplacian,
-                _solve_spectral_model,
-            )
-            from hmfit_core.solvers import NewtonRaphson, LevenbergMarquardt
-            from hmfit_core.utils.solver_param_transform import (
-                SolverParamTransformWrapper,
-                coerce_param_transform,
-            )
-
-            Y_star = np.asarray(data_star, dtype=float)
-            c_t_raw = ctx.get("C_T")
-            C_T = np.asarray(c_t_raw if c_t_raw is not None else [], dtype=float)
-            modelo_raw = ctx.get("modelo_solver")
-            modelo = np.asarray(modelo_raw if modelo_raw is not None else [], dtype=float)
-            nas_raw = ctx.get("non_abs_species")
-            nas = list(nas_raw) if nas_raw is not None else []
-            group_map_raw = ctx.get("abs_group_map")
-            group_map = None
-            if group_map_raw is not None:
-                group_map_arr = np.asarray(group_map_raw, dtype=float)
-                if group_map_arr.size > 0:
-                    group_map = group_map_arr
-            algorithm = str(ctx.get("algorithm") or "Newton-Raphson")
-            model_settings = str(ctx.get("model_settings") or "Free")
-            solver_model_settings = str(ctx.get("solver_model_settings") or model_settings)
-            solver_param_transform = coerce_param_transform(
-                ctx.get("solver_param_transform"),
-                expected_rows=max(abs(int(modelo.shape[1] - modelo.shape[0])), 0) if modelo.ndim == 2 else None,
-            )
-            optimizer = str(ctx.get("optimizer") or "powell")
-            eps_solver_mode = str(ctx.get("eps_solver_mode") or "soft_penalty").strip().lower()
-            eps_mu = self._parse_float(ctx.get("mu", 1e-2), 1e-2)
-            delta_mode = str(ctx.get("delta_mode") or "off").strip().lower()
-            delta_rel = self._parse_float(ctx.get("delta_rel", 0.01), 0.01)
-            alpha_smooth = self._parse_float(ctx.get("alpha_smooth", 0.0), 0.0)
-            bounds_raw = ctx.get("bounds")
-            bounds_raw = list(bounds_raw) if bounds_raw is not None else []
-            weights_raw = ctx.get("weights")
-            if weights_raw is None:
-                weights = np.ones(Y_star.shape[0], dtype=float)
-            else:
-                weights = np.asarray(weights_raw, dtype=float).ravel()
-                if weights.size != Y_star.shape[0]:
-                    weights = np.ones(Y_star.shape[0], dtype=float)
-            weights = np.nan_to_num(np.abs(weights), nan=1.0, posinf=1.0, neginf=1.0)
-            weights_row = weights.reshape(1, -1)
-            smooth_matrix = None
-            if alpha_smooth > 0.0 and Y_star.shape[0] >= 3:
-                smooth_matrix = _build_smoothness_laplacian(int(Y_star.shape[0]))
-
-            if algorithm == "Newton-Raphson":
-                base_solver = NewtonRaphson(C_T, modelo, nas, solver_model_settings)
-            elif algorithm == "Levenberg-Marquardt":
-                base_solver = LevenbergMarquardt(C_T, modelo, nas, solver_model_settings)
-            else:
-                return np.asarray(theta0, dtype=float), False, {"error": f"Unknown algorithm: {algorithm}"}
-            res = (
-                SolverParamTransformWrapper(base_solver, solver_param_transform)
-                if solver_param_transform is not None
-                else base_solver
-            )
-
-            theta0 = np.asarray(theta0, dtype=float).ravel()
-            p0_full = theta0.copy()
-            fixed_mask_raw = ctx.get("fixed_mask")
-            fixed_mask = (
-                np.asarray(fixed_mask_raw, dtype=bool)
-                if fixed_mask_raw is not None
-                else np.zeros(p0_full.size, dtype=bool)
-            )
-            bnds = _build_bounds_list(bounds_raw)
-            if len(bnds) < p0_full.size:
-                bnds.extend([(-np.inf, np.inf)] * (p0_full.size - len(bnds)))
-            if len(bnds) > p0_full.size:
-                bnds = bnds[: p0_full.size]
-            for i, (lb, ub) in enumerate(bnds):
-                if np.isfinite(lb) and np.isfinite(ub) and lb == ub:
-                    fixed_mask[i] = True
-            free_idx = np.where(~fixed_mask)[0]
-
-            def pack(theta_free: np.ndarray) -> np.ndarray:
-                k_full = p0_full.copy()
-                if free_idx.size:
-                    k_full[free_idx] = np.asarray(theta_free, dtype=float).ravel()
-                return k_full
-
-            def f_m(theta_free: np.ndarray) -> float:
-                try:
-                    k_curr_full = pack(theta_free)
-                    C = res.concentraciones(k_curr_full)[0]
-                    fit = _solve_spectral_model(
-                        C,
-                        Y_star.T,
-                        group_map=group_map,
-                        eps_solver_mode=eps_solver_mode,
-                        mu=float(eps_mu),
-                        delta_mode=delta_mode,
-                        delta_rel=float(delta_rel),
-                        alpha_smooth=float(alpha_smooth),
-                        smooth_matrix=smooth_matrix,
-                        max_iters=300,
-                    )
-                    r = fit["yfit"] - np.asarray(Y_star.T, dtype=float)
-                    r_w = r * weights_row
-                    rms = float(np.sqrt(np.mean(np.square(r_w))))
-                    if np.isnan(rms) or np.isinf(rms):
-                        return 1e50
-                    return rms
-                except Exception:
-                    return 1e50
-
-            n_iter = 0
-            success = True
-            if free_idx.size == 0:
-                theta_star = p0_full.copy()
-            else:
-                k_free0 = p0_full[free_idx]
-                bounds_free = [bnds[i] for i in free_idx]
-                def _bounds_finite(bounds_list: list[tuple[float | None, float | None]]) -> bool:
-                    for lb, ub in bounds_list:
-                        if lb is None or ub is None:
-                            return False
-                        if not np.isfinite(lb) or not np.isfinite(ub):
-                            return False
-                    return True
-
-                def _run_optimizer(method_name: str):
-                    options = {"maxiter": int(max_iter)}
-                    if tol is not None:
-                        options.update(
-                            {
-                                "xtol": float(tol),
-                                "ftol": float(tol),
-                                "gtol": float(tol),
-                                "xatol": float(tol),
-                                "fatol": float(tol),
-                            }
-                        )
-                    if method_name == "differential_evolution":
-                        return differential_evolution(
-                            f_m,
-                            bounds_free,
-                            x0=k_free0,
-                            strategy="best1bin",
-                            maxiter=int(max_iter),
-                            popsize=15,
-                            tol=float(tol),
-                            mutation=(0.5, 1),
-                            recombination=0.7,
-                            init="latinhypercube",
-                        )
-                    if method_name == "dual_annealing":
-                        if not _bounds_finite(bounds_free):
-                            raise ValueError("Dual annealing requires all bounds to be finite.")
-                        return dual_annealing(f_m, bounds_free, maxiter=int(max_iter))
-                    if method_name == "basinhopping":
-                        minimizer_kwargs = {"method": "L-BFGS-B", "bounds": bounds_free, "options": options}
-                        return basinhopping(
-                            f_m, k_free0, niter=int(max_iter), minimizer_kwargs=minimizer_kwargs
-                        )
-                    if method_name == "global_local":
-                        if not _bounds_finite(bounds_free):
-                            raise ValueError("Global-local optimization requires all bounds to be finite.")
-                        global_res = differential_evolution(
-                            f_m,
-                            bounds_free,
-                            x0=k_free0,
-                            strategy="best1bin",
-                            maxiter=int(max_iter),
-                            popsize=15,
-                            tol=float(tol),
-                            mutation=(0.5, 1),
-                            recombination=0.7,
-                            init="latinhypercube",
-                        )
-                        return optimize.minimize(
-                            f_m, global_res.x, method="L-BFGS-B", bounds=bounds_free, options=options
-                        )
-                    return optimize.minimize(
-                        f_m, k_free0, method=method_name, bounds=bounds_free, options=options
-                    )
-
-                def _valid_opt_res(res) -> bool:
-                    if res is None:
-                        return False
-                    x = getattr(res, "x", None)
-                    if x is None:
-                        return False
-                    x = np.asarray(x, dtype=float).ravel()
-                    if x.size != free_idx.size:
-                        return False
-                    return bool(np.all(np.isfinite(x)))
-
-                opt_res = None
-                opt_err = None
-                opt_method = optimizer
-                try:
-                    opt_res = _run_optimizer(optimizer)
-                except Exception as exc:
-                    opt_err = str(exc)
-
-                if not _valid_opt_res(opt_res):
-                    fallback_method = "nelder-mead" if optimizer != "nelder-mead" else None
-                    if fallback_method is not None:
-                        try:
-                            opt_res = _run_optimizer(fallback_method)
-                            opt_method = fallback_method
-                            opt_err = None
-                        except Exception as exc:
-                            opt_err = str(exc)
-
-                if not _valid_opt_res(opt_res):
-                    return np.asarray(theta0, dtype=float), False, {
-                        "error": opt_err or "Optimization failed.",
-                        "optimizer": optimizer,
-                    }
-
-                theta_star = pack(opt_res.x)
-                success = bool(getattr(opt_res, "success", True))
-                n_iter = int(getattr(opt_res, "nit", 0) or 0)
-
-            final_rms = f_m(theta_star[free_idx] if free_idx.size else np.array([]))
-            theta_star = np.asarray(theta_star, dtype=float).ravel()
-            ok = bool(np.isfinite(final_rms) and np.all(np.isfinite(theta_star)))
-            info = {
-                "n_iter": n_iter,
-                "final_rms": final_rms,
-                "success": success,
-                "optimizer_requested": optimizer,
-                "optimizer_used": opt_method if free_idx.size else None,
-                "fallback_used": bool(free_idx.size and opt_method != optimizer),
-            }
-            return theta_star, ok, info
-        except Exception as exc:
-            return np.asarray(theta0, dtype=float), False, {"error": str(exc)}
+        ctx = self._last_fit_context or {}
+        if not ctx:
+            return np.asarray(theta0, dtype=float), False, {"error": "Missing fit context."}
+        return SpectroscopyRefit(ctx)(data_star, theta0, max_iter=max_iter, tol=tol)
 
     def _on_save_results_clicked(self) -> None:
         if not self._last_result or not bool(self._last_result.get("success", True)):

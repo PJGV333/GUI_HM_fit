@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import json
 import math
 import re
@@ -42,7 +44,8 @@ from PySide6.QtWidgets import (
 )
 
 from hmfit_core.api import run_acid_base_fit
-from hmfit_core.acid_base import log_beta_to_pka, pka_to_log_beta
+from hmfit_core.run_acid_base import graph_png
+from hmfit_core.acid_base import inverted_pka_warning, log_beta_to_pka, pka_to_log_beta
 from hmfit_core.acid_base_errors import compute_errors_acid_base_from_context
 from hmfit_core.acid_base_model_utils import (
     acid_base_constant_blocks,
@@ -56,7 +59,9 @@ from hmfit_core.acid_base_model_utils import (
 )
 from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget
-from hmfit_gui_qt.widgets.log_console import LogConsole
+from hmfit_gui_qt.style.theme import set_text_kind
+from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
+from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel, format_stability
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
 
@@ -79,6 +84,15 @@ def _parse_float_list(raw: Any, *, default: list[float] | None = None) -> list[f
     if not text:
         return list(default or [])
     return [float(part.strip()) for part in text.split(",") if part.strip()]
+
+
+def _block_pka_equilibria(block: dict[str, Any]) -> list[str]:
+    """"HL ⇌ L + H⁺"-style label of each pKa of a constant block (see hmfit_core.acid_base.pka_equilibria)."""
+    rows = list(block.get("species") or [])
+    names = [str(sp.get("name") or "") for sp in rows]
+    if len(names) < 2 or not all(names):
+        return []
+    return [f"{cur} ⇌ {prev} + H⁺" for prev, cur in zip(names[:-1], names[1:])]
 
 
 def _table_text(table: QTableWidget, row: int, col: int, default: str = "") -> str:
@@ -170,6 +184,28 @@ def _signal_column_score(name: str) -> tuple[int, str | None]:
     return 0, None
 
 
+def _guess_data_type(columns: list[str]) -> str | None:
+    """
+    "potentiometry", "spectroscopy" or "nmr" from the column names; None when undecided.
+
+    * a titrant-volume column                      -> potentiometry
+    * a pH column, no volume, nuclei-like columns   -> nmr (H1, H2a, C3, "delta ...", "... ppm")
+    * a pH column, no volume, any other columns     -> spectroscopy (signal or wavelengths)
+    """
+    keys = [_normalise_column_name(col) for col in columns]
+    if any(_volume_column_score(col) > 0 for col in columns):
+        return "potentiometry"
+    if "ph" not in keys:
+        return None
+    others = [key for key in keys if key != "ph"]
+    if not others:
+        return None
+    nucleus = re.compile(r"^(?:\d{0,3}[hcnfp]\d+[a-z]?|.*(?:ppm|delta|shift).*)$")
+    if all(nucleus.match(key) for key in others):
+        return "nmr"
+    return "spectroscopy"
+
+
 class AcidBaseTab(QWidget):
     COMPONENT_COLUMNS = [
         "Role",
@@ -233,7 +269,7 @@ class AcidBaseTab(QWidget):
         self._sync_advanced_ui(False)
         self._set_running(False)
         self.canvas_main.show_message("Import a CSV or Excel file to begin")
-        self.log.append_text("Ready. Import potentiometry, spectroscopy, or NMR CSV/TXT/XLSX data.")
+        self.log.info("Ready. Import potentiometry, spectroscopy, or NMR CSV/TXT/XLSX data.")
 
     def _build_ui(self) -> None:
         outer = QVBoxLayout(self)
@@ -248,14 +284,14 @@ class AcidBaseTab(QWidget):
         left_layout = QVBoxLayout(left_container)
 
         mode_row = QHBoxLayout()
-        mode_row.addWidget(QLabel("Advanced mode", left_container))
-        self.chk_advanced_mode = QCheckBox("OFF / ON", left_container)
+        self.chk_advanced_mode = QCheckBox("Advanced mode", left_container)
         self.chk_advanced_mode.setChecked(False)
+        self.chk_advanced_mode.setToolTip(
+            "Show the advanced model tables (components, species, stoichiometric matrix), the "
+            "titration model, residual weights and electrode options in Model and Optimization."
+        )
         self.chk_advanced_mode.toggled.connect(self._sync_advanced_ui)
         mode_row.addWidget(self.chk_advanced_mode)
-        self.btn_suggest_setup = QPushButton("Suggest setup from data", left_container)
-        self.btn_suggest_setup.clicked.connect(self._suggest_setup_from_data)
-        mode_row.addWidget(self.btn_suggest_setup)
         mode_row.addStretch(1)
         left_layout.addLayout(mode_row)
 
@@ -273,9 +309,10 @@ class AcidBaseTab(QWidget):
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
+        setup_left_panel(self, self._main_split, left_scroll, self.actions_bar)
 
     def _build_data_input_group(self, parent: QWidget, layout: QVBoxLayout) -> None:
-        self._data_group = QGroupBox("Experimental data", parent)
+        self._data_group = QGroupBox("DATA / INPUT", parent)
         data_layout = QVBoxLayout(self._data_group)
         form = QFormLayout()
 
@@ -285,9 +322,14 @@ class AcidBaseTab(QWidget):
         self.combo_data_type.addItem("Spectroscopy signal vs pH", "spectroscopy")
         self.combo_data_type.addItem("1H NMR shifts vs pH", "nmr")
         self.combo_data_type.currentIndexChanged.connect(self._on_data_type_changed)
+        self.combo_data_type.setToolTip(
+            "Kind of experiment in the file. It is guessed from the column names when a file "
+            "is chosen (volume + pH/EMF: potentiometry; pH + signals: spectroscopy; pH + "
+            "nuclei such as H1, H2: NMR) and can be changed here."
+        )
         form.addRow(self.lbl_data_type, self.combo_data_type)
-        self.lbl_data_type.setVisible(False)
-        self.combo_data_type.setVisible(False)
+        # Always visible: it used to be hidden, which left the spectroscopy-vs-pH and
+        # NMR-vs-pH analyses unreachable from the interface (only a saved config selected them).
 
         self.lbl_sheet = QLabel("Data sheet", self._data_group)
         self.combo_sheet = QComboBox(self._data_group)
@@ -299,12 +341,16 @@ class AcidBaseTab(QWidget):
         data_layout.addLayout(form)
 
         file_row = QHBoxLayout()
-        self.btn_choose_file = QPushButton("Choose file...", self._data_group)
+        self.btn_choose_file = QPushButton("Choose File…", self._data_group)
         self.btn_choose_file.clicked.connect(self._on_choose_file_clicked)
         file_row.addWidget(self.btn_choose_file)
         self.lbl_file_status = QLabel("No file selected", self._data_group)
         self.lbl_file_status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         file_row.addWidget(self.lbl_file_status, 1)
+        self.btn_suggest_setup = QPushButton("Suggest setup from data", self._data_group)
+        self.btn_suggest_setup.setToolTip("Propose the data type, columns and initial values from the loaded file.")
+        self.btn_suggest_setup.clicked.connect(self._suggest_setup_from_data)
+        file_row.addWidget(self.btn_suggest_setup)
         data_layout.addLayout(file_row)
 
         self._data_import_stack = QStackedWidget(self._data_group)
@@ -532,6 +578,11 @@ class AcidBaseTab(QWidget):
         self.table_basic_pka.setMinimumHeight(90)
         self.table_basic_pka.itemChanged.connect(self._on_basic_pka_table_changed)
         pka_layout.addWidget(self.table_basic_pka)
+        self.lbl_pka_order_warning = QLabel("", self.basic_pka_group)
+        self.lbl_pka_order_warning.setWordWrap(True)
+        set_text_kind(self.lbl_pka_order_warning, "warning")
+        self.lbl_pka_order_warning.setVisible(False)
+        pka_layout.addWidget(self.lbl_pka_order_warning)
         layout.addWidget(chemical_group)
 
         self.model_advanced_group = QGroupBox("Advanced options", tab)
@@ -545,8 +596,8 @@ class AcidBaseTab(QWidget):
 
         mode_row = QHBoxLayout()
         mode_row.addWidget(QLabel("Model definition", tab))
-        self.radio_model_matrix = QRadioButton("Matriz estequiometrica", tab)
-        self.radio_model_equations = QRadioButton("Editor de ecuaciones", tab)
+        self.radio_model_matrix = QRadioButton("Stoichiometric matrix", tab)
+        self.radio_model_equations = QRadioButton("Equation editor", tab)
         self.radio_model_matrix.setChecked(True)
         self.radio_model_matrix.toggled.connect(self._sync_model_mode_ui)
         self.radio_model_equations.toggled.connect(self._sync_model_mode_ui)
@@ -656,19 +707,19 @@ class AcidBaseTab(QWidget):
                 "Examples:\n"
                 "# Monoprotic\n"
                 "L + H <=> HL ; pKa=5.20\n\n"
-                "# Diprotic, stepwise\n"
-                "L + H <=> HL ; pKa=4.50\n"
-                "HL + H <=> H2L ; pKa=8.90\n\n"
+                "# Diprotic, stepwise (pKa1 = most basic site, pKa1 > pKa2)\n"
+                "L + H <=> HL ; pKa=8.90\n"
+                "HL + H <=> H2L ; pKa=4.50\n\n"
                 "# Diprotic, cumulative\n"
-                "L + H <=> HL ; logB=4.50\n"
+                "L + H <=> HL ; logB=8.90\n"
                 "L + 2H <=> H2L ; logB=13.40",
                 equations_page,
             )
         )
         self.equation_editor = QPlainTextEdit(equations_page)
         self.equation_editor.setPlaceholderText(
-            "L + H <=> HL ; pKa=5.20\n"
-            "HL + H <=> H2L ; pKa=8.90"
+            "L + H <=> HL ; pKa=8.90\n"
+            "HL + H <=> H2L ; pKa=4.50"
         )
         equations_layout.addWidget(self.equation_editor, 1)
         eq_buttons = QHBoxLayout()
@@ -756,7 +807,6 @@ class AcidBaseTab(QWidget):
             "potentiometric electroneutrality calculations in v1. Spectroscopy "
             "and NMR fits use the measured pH directly."
         )
-        layout.addWidget(self.parameters_table, 1)
 
         fit_options_group = QGroupBox("Fit options", tab)
         fit_options_layout = QVBoxLayout(fit_options_group)
@@ -822,13 +872,6 @@ class AcidBaseTab(QWidget):
         pkw_layout.addRow("", self.lbl_pkw_help)
         layout.addWidget(self.pkw_group)
 
-        opt_buttons = QHBoxLayout()
-        self.btn_refresh_params = QPushButton("Refresh parameter table", tab)
-        self.btn_refresh_params.clicked.connect(self._refresh_parameter_table)
-        opt_buttons.addWidget(self.btn_refresh_params)
-        opt_buttons.addStretch(1)
-        layout.addLayout(opt_buttons)
-
         self.electrode_group = QGroupBox("Electrode / spectroscopy options", tab)
         electrode_layout = QFormLayout(self.electrode_group)
         self.edit_e0 = QLineEdit("0.0", self.electrode_group)
@@ -861,10 +904,15 @@ class AcidBaseTab(QWidget):
         weight_layout.addRow("sigma EMF", self.spin_sigma_emf)
         layout.addWidget(self.weight_group)
 
-        self.results_text = QPlainTextEdit(tab)
-        self.results_text.setReadOnly(True)
-        self.results_text.setMinimumHeight(140)
-        layout.addWidget(self.results_text)
+        params_header = QHBoxLayout()
+        params_header.addWidget(QLabel("Parameters (Initial Estimates)", tab))
+        params_header.addStretch(1)
+        self.btn_refresh_params = QPushButton("Refresh parameter table", tab)
+        self.btn_refresh_params.clicked.connect(self._refresh_parameter_table)
+        params_header.addWidget(self.btn_refresh_params)
+        layout.addLayout(params_header)
+        layout.addWidget(self.parameters_table, 1)
+        # The fit report is written to Diagnostics / Log, as in the other modules.
 
         self.model_opt_tabs.addTab(tab, "Optimization")
 
@@ -888,7 +936,21 @@ class AcidBaseTab(QWidget):
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked)
             self.plot_options.addItem(item)
+        layout.addWidget(QLabel("Plots shown (Prev / Next)", tab))
         layout.addWidget(self.plot_options, 1)
+        plot_buttons = QHBoxLayout()
+        self.btn_render_graphs = QPushButton("Apply selection", tab)
+        self.btn_render_graphs.setToolTip("Show the selected plots of the last fit (no new fit).")
+        self.btn_render_graphs.clicked.connect(self._on_render_graphs_clicked)
+        plot_buttons.addWidget(self.btn_render_graphs)
+        plot_buttons.addStretch(1)
+        self.btn_export_png = QPushButton("Export PNG", tab)
+        self.btn_export_png.clicked.connect(self._on_export_plot_png)
+        plot_buttons.addWidget(self.btn_export_png)
+        self.btn_export_csv = QPushButton("Export CSV", tab)
+        self.btn_export_csv.clicked.connect(self._on_export_plot_csv)
+        plot_buttons.addWidget(self.btn_export_csv)
+        layout.addLayout(plot_buttons)
         self.model_opt_tabs.addTab(tab, "Plots")
 
     def _build_errors_tab(self) -> None:
@@ -908,40 +970,17 @@ class AcidBaseTab(QWidget):
         self.model_opt_tabs.addTab(tab, "Errors")
 
     def _build_actions_row(self, parent: QWidget, layout: QVBoxLayout) -> None:
-        actions_group = QGroupBox("", parent)
-        actions_layout = QHBoxLayout(actions_group)
-        actions_layout.setContentsMargins(6, 6, 6, 6)
-
-        self.btn_import = QPushButton("Import Config", actions_group)
+        # Main actions (shared component: same order and states in every module)
+        self.actions_bar = ActionsBar(parent)
+        for attr in ("btn_import", "btn_export", "btn_reset", "btn_process", "btn_cancel", "btn_save"):
+            setattr(self, attr, getattr(self.actions_bar, attr))
         self.btn_import.clicked.connect(self._on_import_config_clicked)
-        actions_layout.addWidget(self.btn_import)
-
-        self.btn_export = QPushButton("Export Config", actions_group)
         self.btn_export.clicked.connect(self._on_export_config_clicked)
-        actions_layout.addWidget(self.btn_export)
-
-        self.btn_reset = QPushButton("Reset Calculation", actions_group)
-        self.btn_reset.clicked.connect(self.reset_tab)
-        actions_layout.addWidget(self.btn_reset)
-        actions_layout.addStretch(1)
-
-        self.btn_process = QPushButton("Process Data", actions_group)
+        self.actions_bar.connect_reset(self.reset_tab, self._has_work)
         self.btn_process.clicked.connect(self._on_process_clicked)
-        actions_layout.addWidget(self.btn_process)
-
-        self.btn_cancel = QPushButton("Cancel", actions_group)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
-        actions_layout.addWidget(self.btn_cancel)
-
-        self.btn_save = QPushButton("Save results", actions_group)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
-        actions_layout.addWidget(self.btn_save)
-
-        self.btn_render_graphs = QPushButton("Render graphs", actions_group)
-        self.btn_render_graphs.clicked.connect(self._on_render_graphs_clicked)
-        actions_layout.addWidget(self.btn_render_graphs)
-
-        layout.addWidget(actions_group)
+        # pinned below the scroll area by setup_left_panel
 
     def _build_right_panel(self) -> None:
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)
@@ -964,13 +1003,11 @@ class AcidBaseTab(QWidget):
         plot_layout.addWidget(self.canvas_main, 1)
         plot_layout.addWidget(NavigationToolbar(self.canvas_main, plot_panel))
 
-        log_panel = QWidget(right_split)
-        log_layout = QVBoxLayout(log_panel)
-        log_layout.setContentsMargins(0, 0, 0, 0)
-        log_layout.addWidget(QLabel("Diagnostics / Log", log_panel))
-        self.log = LogConsole(log_panel)
-        self.log.setMinimumHeight(160)
-        log_layout.addWidget(self.log, 1)
+        # No "Show stability diagnostics" toggle: the acid-base report always includes them.
+        self.diagnostics = DiagnosticsPanel(right_split, stability_toggle=False)
+        right_split.addWidget(self.diagnostics)
+        for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
+            setattr(self, attr, getattr(self.diagnostics, attr))
 
         right_split.setStretchFactor(0, 3)
         right_split.setStretchFactor(1, 2)
@@ -1315,8 +1352,11 @@ class AcidBaseTab(QWidget):
         species_rows: list[dict[str, Any]] = []
         included_h = sorted({int(row["h_count"]) for row in rows if bool(row.get("include", True)) and int(row["h_count"]) > 0})
         pka_defaults = self._basic_pka_values()
-        while len(pka_defaults) < len(included_h):
-            pka_defaults.append(5.0 + 2.0 * len(pka_defaults))
+        if len(pka_defaults) < len(included_h):
+            # Descending ladder (HM fit convention: pKa1 is the most basic site, pKa1 > pKa2 > ...).
+            missing = len(included_h) - len(pka_defaults)
+            start = pka_defaults[-1] - 2.0 if pka_defaults else 5.0 + 2.0 * (missing - 1)
+            pka_defaults.extend(start - 2.0 * i for i in range(missing))
         log_beta_by_h: dict[int, float] = {}
         cumulative = pka_to_log_beta(pka_defaults[: len(included_h)]) if included_h else []
         for h_count, log_beta in zip(included_h, cumulative):
@@ -1454,13 +1494,31 @@ class AcidBaseTab(QWidget):
                 values.append(float(raw))
         return values
 
+    def _validate_pka_table(self) -> None:
+        """Readable messages for the pKa table (instead of float() conversion errors)."""
+        from hmfit_gui_qt.widgets.param_validation import parameter_issues, raise_if_issues
+
+        if not hasattr(self, "table_basic_pka"):
+            return
+        issues: list[str] = []
+        for row in range(self.table_basic_pka.rowCount()):
+            name = self._basic_pka_key(row)
+            texts = [
+                self.table_basic_pka.item(row, col).text() if self.table_basic_pka.item(row, col) is not None else ""
+                for col in (1, 2, 3)
+            ]
+            fit_widget = self.table_basic_pka.cellWidget(row, 4)
+            fixed = isinstance(fit_widget, QCheckBox) and not fit_widget.isChecked()
+            issues += parameter_issues(name, texts[0], texts[1], texts[2], fixed=fixed)
+        raise_if_issues(issues)
+
     def _basic_pka_rows(self) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         for row in range(self.table_basic_pka.rowCount()):
             fit_widget = self.table_basic_pka.cellWidget(row, 4)
             rows.append(
                 {
-                    "parameter": _table_text(self.table_basic_pka, row, 0, f"pKa{row + 1}"),
+                    "parameter": self._basic_pka_key(row),
                     "initial": float(_table_text(self.table_basic_pka, row, 1, "5.0")),
                     "min": float(_table_text(self.table_basic_pka, row, 2, "-5.0")),
                     "max": float(_table_text(self.table_basic_pka, row, 3, "25.0")),
@@ -1474,12 +1532,13 @@ class AcidBaseTab(QWidget):
             return
         blocks = acid_base_constant_blocks(model)
         pka_values = list(blocks[0].get("pka") or []) if blocks else []
+        equilibria = _block_pka_equilibria(blocks[0]) if blocks else []
         was_updating = self._updating_basic_fields
         self._updating_basic_fields = True
         self.table_basic_pka.blockSignals(True)
         try:
             previous = {
-                _table_text(self.table_basic_pka, row, 0, f"pKa{row + 1}"): {
+                self._basic_pka_key(row): {
                     "min": _table_text(self.table_basic_pka, row, 2, "-5.0"),
                     "max": _table_text(self.table_basic_pka, row, 3, "25.0"),
                     "fit": (
@@ -1493,7 +1552,14 @@ class AcidBaseTab(QWidget):
             self.table_basic_pka.setRowCount(len(pka_values))
             for idx, value in enumerate(pka_values, start=1):
                 key = f"pKa{idx}"
-                label = QTableWidgetItem(f"pKa{idx}")
+                eq = equilibria[idx - 1] if idx - 1 < len(equilibria) else ""
+                label = QTableWidgetItem(f"{key} ({eq})" if eq else key)
+                label.setData(Qt.ItemDataRole.UserRole, key)
+                label.setToolTip(
+                    self.tr("{key} belongs to {eq}. HM fit convention: pKa1 is the most basic site "
+                            "(pKa1 = log β1), so pKa1 > pKa2 > ... for a non-cooperative ligand.").format(
+                        key=key, eq=eq or key)
+                )
                 label.setFlags(label.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self.table_basic_pka.setItem(idx - 1, 0, label)
                 _set_table_text(self.table_basic_pka, idx - 1, 1, f"{float(value):.6g}")
@@ -1505,6 +1571,38 @@ class AcidBaseTab(QWidget):
         finally:
             self.table_basic_pka.blockSignals(False)
             self._updating_basic_fields = was_updating
+        self._update_pka_order_warning()
+
+    def _basic_pka_key(self, row: int) -> str:
+        """Parameter key of a pKa row ("pKa1"), independent of the displayed equilibrium."""
+        item = self.table_basic_pka.item(row, 0)
+        if item is not None:
+            key = item.data(Qt.ItemDataRole.UserRole)
+            if key:
+                return str(key)
+            text = item.text().strip()
+            if text:
+                return text.split(" (", 1)[0]
+        return f"pKa{row + 1}"
+
+    def _update_pka_order_warning(self) -> str:
+        """Show (never fix) an inverted pKa order; returns the warning text ("" if none)."""
+        if not hasattr(self, "lbl_pka_order_warning"):
+            return ""
+        values: list[float] = []
+        equilibria: list[str] = []
+        for row in range(self.table_basic_pka.rowCount()):
+            try:
+                values.append(float(_table_text(self.table_basic_pka, row, 1, "nan")))
+            except ValueError:
+                values.append(float("nan"))
+            item = self.table_basic_pka.item(row, 0)
+            text = item.text() if item is not None else ""
+            equilibria.append(text.split(" (", 1)[1].rstrip(")") if " (" in text else "")
+        message = inverted_pka_warning(values, equilibria if all(equilibria) else None)
+        self.lbl_pka_order_warning.setText(message)
+        self.lbl_pka_order_warning.setVisible(bool(message))
+        return message
 
     def _on_basic_pka_table_changed(self, item: QTableWidgetItem) -> None:
         if self._updating_basic_fields or self._updating_tables or item.column() not in {1, 2, 3}:
@@ -1519,6 +1617,7 @@ class AcidBaseTab(QWidget):
         else:
             item.setToolTip("")
         self._sync_parameter_row_from_basic_pka(item.row())
+        self._update_pka_order_warning()
 
     def _on_basic_pka_fit_changed(self) -> None:
         if self._updating_basic_fields or self._updating_tables:
@@ -3021,6 +3120,8 @@ class AcidBaseTab(QWidget):
         if titrant_type == "custom":
             cfg["titrant_concentrations"] = titrant_concentrations
             cfg["titrant_strong_charge"] = custom_strong_charge
+        # figures are drawn when a page is first shown or exported (docs/LAZY_PLOTTING.md)
+        cfg["defer_graphs"] = True
         return cfg
 
     def _selected_plot_ids(self) -> set[str]:
@@ -3078,6 +3179,7 @@ class AcidBaseTab(QWidget):
             return
         self._file_path = str(path)
         self.lbl_file_status.setText(self._file_path)
+        self._refresh_action_states()
         self.combo_sheet.blockSignals(True)
         self.combo_sheet.clear()
         suffix = path.suffix.lower()
@@ -3104,6 +3206,22 @@ class AcidBaseTab(QWidget):
             self.lbl_sheet.setVisible(False)
         self.combo_sheet.blockSignals(False)
         self._preview_selected_sheet()
+        self._auto_select_data_type()
+
+    def _auto_select_data_type(self) -> None:
+        """Select the data type suggested by the column names of the file just chosen."""
+        if self._current_data_frame is None:
+            return
+        guess = _guess_data_type([str(col) for col in self._current_data_frame.columns])
+        if not guess or guess == str(self.combo_data_type.currentData() or ""):
+            return
+        idx = self.combo_data_type.findData(guess)
+        if idx >= 0:
+            self.combo_data_type.setCurrentIndex(idx)
+            self.log.append_text(
+                f"Data type set to '{self.combo_data_type.currentText()}' from the column names "
+                "(change it in 'Data type' if this is not right)."
+            )
 
     def _on_sheet_changed(self) -> None:
         self._preview_selected_sheet()
@@ -3175,8 +3293,7 @@ class AcidBaseTab(QWidget):
         if warnings:
             lines.extend([f"Warning: {msg}" for msg in warnings])
         self.lbl_pot_validation.setText("\n".join(lines) if lines else "Pre-fit checks: no issues detected yet.")
-        color = "#a40000" if errors else ("#8f5c00" if warnings else "#444444")
-        self.lbl_pot_validation.setStyleSheet(f"color: {color};")
+        set_text_kind(self.lbl_pot_validation, "error" if errors else ("warning" if warnings else "muted"))
 
     def _refresh_potentiometry_preview(self) -> None:
         existing_mask = self._current_preview_mask() if hasattr(self, "table_pot_preview") else []
@@ -3315,7 +3432,7 @@ class AcidBaseTab(QWidget):
         if finite_volume.size >= 2 and np.any(np.diff(finite_volume) < 0.0):
             errors.append("Volume should be non-decreasing.")
         if finite_volume.size and abs(float(finite_volume[0])) <= 1.0e-15:
-            warnings.append("Initial volume is zero.")
+            warnings.append("The first titrant volume is zero (normal at the start of a titration).")
         if finite_volume.size:
             vmax = float(np.nanmax(np.abs(finite_volume)))
             if vmax > 10000.0:
@@ -3438,32 +3555,31 @@ class AcidBaseTab(QWidget):
 
     def _set_running(self, running: bool) -> None:
         self._is_running = bool(running)
-        controls = [
-            self.btn_process,
-            self.btn_choose_file,
-            self.btn_import,
-            self.btn_export,
-            self.btn_reset,
-            self.btn_render_graphs,
-        ]
-        for control in controls:
-            control.setEnabled(not running)
+        self.btn_choose_file.setEnabled(not running)
         self.combo_sheet.setEnabled(
             (not running)
             and bool(self._file_path)
             and Path(str(self._file_path)).suffix.lower() == ".xlsx"
             and self.combo_sheet.count() > 0
         )
-        self.btn_cancel.setEnabled(running)
-        self.btn_save.setEnabled((not running) and bool(self._last_result))
-        self.btn_process.setText("Processing..." if running else "Process Data")
+        self._refresh_action_states()
         self._update_plot_nav()
+
+    def _refresh_action_states(self) -> None:
+        result = self._last_result if isinstance(self._last_result, dict) else None
+        self.actions_bar.update_states(
+            running=self._is_running,
+            can_process=bool(self._file_path),
+            has_result=result is not None,
+            result_ok=bool(result and result.get("success", True)),
+        )
 
     def _on_process_clicked(self) -> None:
         if self._worker is not None:
             QMessageBox.warning(self, "Busy", "A fit is already running. Cancel it first.")
             return
         try:
+            self._validate_pka_table()
             config = self._collect_config()
         except Exception as exc:
             self.log.append_text(f"ERROR: {exc}")
@@ -3473,11 +3589,11 @@ class AcidBaseTab(QWidget):
         self._last_result = None
         self._plot_pages = []
         self._plot_index = 0
-        self.results_text.clear()
         if self.errors_panel is not None:
             self.errors_panel.set_errors_context(None)
         self.canvas_main.clear()
-        self.log.append_text("Starting acid-base fit...")
+        self._update_plot_nav()
+        self.diagnostics.set_running_status("Acid-base / Potentiometry", self._run_summary(config))
 
         self._worker = FitWorker(run_acid_base_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -3492,11 +3608,11 @@ class AcidBaseTab(QWidget):
     def _on_cancel_clicked(self) -> None:
         if self._worker is not None:
             self._worker.request_cancel()
-            self.log.append_text("Cancel requested.")
+            self.log.info("Cancel requested…")
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
-        self.log.append_text(str(msg))
+        self.log.stream(str(msg))
 
     @Slot(object)
     def _on_fit_result(self, result: object) -> None:
@@ -3504,18 +3620,24 @@ class AcidBaseTab(QWidget):
             return
         self._last_result = result
         text = str(result.get("results_text") or "")
-        self.results_text.setPlainText(text)
         if text:
-            self.log.append_text(text)
+            self.log.result(text.rstrip())
+        export_data = result.get("export_data") if isinstance(result.get("export_data"), dict) else {}
+        self.diagnostics.show_result_status(result, indicator=export_data.get("stability_indicator"))
+        self.diagnostics.finish_run(result)
         self._build_plot_pages(result)
         self._update_errors_context_from_result(result)
         self._plot_index = 0
         self._render_current_plot()
-        self.btn_save.setEnabled(True)
+        self._refresh_action_states()
 
     @Slot(str)
     def _on_fit_error(self, message: str) -> None:
-        self.log.append_text(f"ERROR: {message}")
+        self.log.error(f"ERROR: {message}")
+        self._last_result = None
+        if self.errors_panel is not None:
+            self.errors_panel.set_errors_context(None)
+        self.diagnostics.set_failed_status(str(message))
         QMessageBox.critical(self, "Fit error", str(message))
 
     def _on_fit_finished(self) -> None:
@@ -3529,9 +3651,10 @@ class AcidBaseTab(QWidget):
         selected = self._selected_plot_ids()
         self._plot_pages = []
         graphs = result.get("legacy_graphs") or result.get("graphs") or {}
+        specs = result.get("graph_specs") or {}
         titles = {item.get("id"): item.get("title") for item in (result.get("availablePlots") or [])}
         for key, png in graphs.items():
-            if png and (not selected or str(key) in selected):
+            if (png or specs.get(key)) and (not selected or str(key) in selected):
                 self._plot_pages.append((str(key), str(titles.get(key) or key)))
 
     def _compute_errors_payload(
@@ -3567,7 +3690,7 @@ class AcidBaseTab(QWidget):
             return
         summary = str(output.get("summary") or "").strip()
         if summary:
-            self.log.append_text(summary)
+            self.log.result("Error analysis\n" + summary)
         if not isinstance(self._last_result, dict):
             return
         export_data = self._last_result.setdefault("export_data", {})
@@ -3597,6 +3720,8 @@ class AcidBaseTab(QWidget):
         export_data["stability_status"] = stability_diag.get("status")
         export_data["condition_number"] = stability_diag.get("cond_jjt")
         export_data["stability_indicator"] = stability_diag.get("stability_indicator")
+        if stability_diag.get("stability_indicator"):
+            self.diagnostics.lbl_stability_light.setText(format_stability(stability_diag.get("stability_indicator")))
 
     def _render_current_plot(self) -> None:
         if not self._plot_pages or not self._last_result:
@@ -3604,13 +3729,71 @@ class AcidBaseTab(QWidget):
             self._update_plot_nav()
             return
         key, title = self._plot_pages[self._plot_index]
-        graphs = self._last_result.get("legacy_graphs") or self._last_result.get("graphs") or {}
-        png = graphs.get(key)
+        try:
+            png = graph_png(self._last_result, key)
+        except Exception as exc:
+            self.log.error(f"Plot render failed: {exc}")
+            png = ""
         if png:
             self.canvas_main.show_image_base64(str(png), title=title)
         else:
             self.canvas_main.show_message("No data for this plot")
         self._update_plot_nav()
+
+    # Data behind each plot page, for Export CSV (pages without a table export PNG only).
+    _PLOT_TABLES = {
+        "fit": "experimental_vs_calculated",
+        "residuals": "residuals",
+        "species_pH": "species_vs_pH",
+        "species_volume": "species_vs_volume",
+    }
+
+    def _current_plot_table(self) -> pd.DataFrame | None:
+        if not self._plot_pages or not isinstance(self._last_result, dict):
+            return None
+        key = self._plot_pages[self._plot_index][0]
+        table = (self._last_result.get("export_data") or {}).get(self._PLOT_TABLES.get(key, ""))
+        if table is None:
+            return None
+        try:
+            frame = pd.DataFrame({"residual": list(table)}) if key == "residuals" else pd.DataFrame(table)
+        except Exception:
+            return None
+        return None if frame.empty else frame
+
+    def _on_export_plot_png(self) -> None:
+        if not self._plot_pages or not isinstance(self._last_result, dict):
+            return
+        import base64
+
+        key = self._plot_pages[self._plot_index][0]
+        data = graph_png(self._last_result, key)
+        if not data:
+            return
+        path, _ = QFileDialog.getSaveFileName(self, "Export plot PNG", f"{key}.png", "PNG (*.png)")
+        if not path:
+            return
+        try:
+            Path(path).write_bytes(base64.b64decode(data.split(",", 1)[-1]))
+            self.log.info(f"Exported: {path}")
+        except Exception as exc:
+            self.log.error(f"Export failed: {exc}")
+            QMessageBox.warning(self, "Export failed", str(exc))
+
+    def _on_export_plot_csv(self) -> None:
+        frame = self._current_plot_table()
+        if frame is None:
+            return
+        key = self._plot_pages[self._plot_index][0]
+        path, _ = QFileDialog.getSaveFileName(self, "Export plot CSV", f"{key}.csv", "CSV (*.csv)")
+        if not path:
+            return
+        try:
+            frame.to_csv(path, index=False)
+            self.log.info(f"Exported: {path}")
+        except Exception as exc:
+            self.log.error(f"Export failed: {exc}")
+            QMessageBox.warning(self, "Export failed", str(exc))
 
     def _navigate_plot(self, delta: int) -> None:
         if not self._plot_pages:
@@ -3622,6 +3805,10 @@ class AcidBaseTab(QWidget):
         can_nav = (not self._is_running) and len(self._plot_pages) > 1
         self.btn_plot_prev.setEnabled(can_nav)
         self.btn_plot_next.setEnabled(can_nav)
+        idle = not self._is_running
+        self.btn_render_graphs.setEnabled(idle and bool(self._last_result))
+        self.btn_export_png.setEnabled(idle and bool(self._plot_pages) and bool(self._last_result))
+        self.btn_export_csv.setEnabled(idle and self._current_plot_table() is not None)
         if self._plot_pages:
             _key, title = self._plot_pages[self._plot_index]
             self.lbl_plot_title.setText(str(title))
@@ -3689,10 +3876,23 @@ class AcidBaseTab(QWidget):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 config = json.load(f)
+            self._clear_results()
             self.load_config(config)
-            self.log.append_text(f"Config imported from {path}")
+            self.log.info(f"Config imported from {path}")
         except Exception as exc:
             QMessageBox.critical(self, "Import error", str(exc))
+
+    def _clear_results(self) -> None:
+        """Remove every result of the previous calculation from the screen."""
+        self._last_result = None
+        self._plot_pages = []
+        self._plot_index = 0
+        if self.errors_panel is not None:
+            self.errors_panel.set_errors_context(None)
+        self.canvas_main.show_message("No plot available")
+        self.diagnostics.clear_result_status()
+        self._refresh_action_states()
+        self._update_plot_nav()
 
     def load_config(self, config: dict[str, Any]) -> None:
         if self._worker is not None:
@@ -3873,6 +4073,22 @@ class AcidBaseTab(QWidget):
         finally:
             self.table_basic_pka.blockSignals(False)
 
+    def _run_summary(self, config: dict) -> list[tuple[str, str]]:
+        from hmfit_gui_qt.widgets.module_panels import summary_items
+
+        return summary_items(config, [
+            ("data", lambda c: os.path.basename(str(c.get("file_path") or ""))),
+            ("data type", "data_type"),
+            ("component", "component_name"),
+            ("pKa fitted", lambda c: sum(1 for x in (c.get("pka_fit_mask") or []) if x) or None),
+            ("titrant", lambda c: " · ".join(str(x) for x in (c.get("titrant_type"), c.get("titrant_concentration"))
+                                              if x not in (None, ""))),
+        ])
+
+    def _has_work(self) -> bool:
+        """Data, model or results that Reset Calculation would discard."""
+        return bool(bool(self._file_path) or self._last_result is not None)
+
     def reset_tab(self) -> None:
         if self._worker is not None:
             QMessageBox.warning(self, "Busy", "Cancel the running fit before resetting.")
@@ -3923,9 +4139,10 @@ class AcidBaseTab(QWidget):
         self._last_result = None
         self._plot_pages = []
         self._plot_index = 0
-        self.results_text.clear()
         if self.errors_panel is not None:
             self.errors_panel.set_errors_context(None)
         self.canvas_main.show_message("Import a CSV or Excel file to begin")
+        self.log.clear()
+        self.diagnostics.clear_result_status()
         self._set_running(False)
         self.log.append_text("Acid-base tab reset to the default monoprotic template.")

@@ -1,0 +1,2 @@
+p11-hetero B=10: realization before 6.88s after 2.49s x2.76; per-replica s {'before': {'fr_el': 0.268, 'fr_row': 0.298}, 'after': {'fr_el': 0.086, 'fr_row': 0.098}}; diffs=[]
+p12-hetero B=4: realization before 14.99s after 6.40s x2.34; per-replica s {'before': {'fr_row': 1.229}, 'after': {'fr_row': 0.53}}; diffs=[]

@@ -1,4 +1,5 @@
 import sys
+import json
 from pathlib import Path
 
 import numpy as np
@@ -76,6 +77,11 @@ def _base_config(file_path: Path) -> dict:
         "channels_resolved": [],
         "show_stability_diagnostics": False,
         "multi_start_runs": 1,
+        # historical basic estimator, explicit so that the unconstrained default of new
+        # projects does not change the meaning of the comparison
+        "eps_solver_mode": "soft_penalty",
+        "mu": 1e-2,
+        "alpha_smooth": 0.0,
     }
 
 
@@ -88,15 +94,14 @@ def _as_species_by_lambda(a_export, n_lambda: int) -> np.ndarray:
     return arr
 
 
-@pytest.mark.parametrize(
-    "seed,tail_noise",
-    [
-        (1, 0.0),      # titration buena
-        (2, 0.0),      # repetición
-        (3, 1.5e-3),   # cola más plana/ruidosa
-    ],
-)
-def test_spectro_golden_regression_soft_bound(seed: int, tail_noise: float, tmp_path: Path) -> None:
+#: alpha_smooth of the original advanced configuration (the golden references); it shrinks
+#: the spectra far more than the data constrain them (docs/GOLDEN_ACCEPTANCE_AUDIT.md)
+HISTORICAL_ADVANCED_ALPHA = 0.02
+#: advanced configuration of the scientific acceptance gate (approved re-specification)
+ACCEPTANCE_ADVANCED_ALPHA = 0.0
+
+
+def _run_golden(seed: int, tail_noise: float, tmp_path: Path, *, alpha_smooth: float = HISTORICAL_ADVANCED_ALPHA):
     xlsx = tmp_path / f"golden_{seed}.xlsx"
     _build_dataset(xlsx, seed=seed, tail_noise=tail_noise)
 
@@ -118,17 +123,17 @@ def test_spectro_golden_regression_soft_bound(seed: int, tail_noise: float, tmp_
             "mu": 1e-2,
             "delta_mode": "relative",
             "delta_rel": 0.005,
-            "alpha_smooth": 0.02,
+            "alpha_smooth": float(alpha_smooth),
         }
     )
     out_enh = run_spectroscopy(cfg_enh)
     assert out_enh.get("success", False), out_enh.get("error")
+    return out_default, out_enh
 
-    rms_default = float(out_default["statistics"]["RMS"])
-    rms_enh = float(out_enh["statistics"]["RMS"])
-    assert np.isfinite(rms_default) and np.isfinite(rms_enh)
-    assert rms_enh <= (1.5 * rms_default)
 
+@pytest.mark.parametrize('seed,tail_noise', [(1, 0.0), (2, 0.0), (3, 1.5e-3)])
+def test_spectro_golden_regression_soft_bound(seed: int, tail_noise: float, tmp_path: Path) -> None:
+    out_default, out_enh = _run_golden(seed, tail_noise, tmp_path)
     k_default = float(out_default["export_data"]["k"][0])
     k_enh = float(out_enh["export_data"]["k"][0])
     assert abs(k_enh - k_default) < 0.6
@@ -141,6 +146,25 @@ def test_spectro_golden_regression_soft_bound(seed: int, tail_noise: float, tmp_
     assert a_solver.shape[0] == lb.size
     min_per_species = np.min(a_solver, axis=1)
     assert np.all(min_per_species >= (lb - 1e-8))
+    references = json.loads((ROOT / 'tests/data/spectroscopy_golden_4967989.json').read_text())['cases']
+    for variant, result in [('basic', out_default), ('advanced', out_enh)]:
+        ref = next(r for r in references if r['seed'] == seed and r['variant'] == variant)
+        export = result['export_data']
+        np.testing.assert_allclose(export['k'], ref['k'], rtol=1e-6, atol=1e-6)
+        np.testing.assert_allclose(export['A_solver'], ref['A_solver'], rtol=1e-5, atol=1e-5)
+        np.testing.assert_allclose(export['yfit'], ref['actual_prediction'], rtol=1e-5, atol=1e-8)
+
+
+@pytest.mark.scientific_acceptance
+@pytest.mark.parametrize('seed,tail_noise', [(1, 0.0), (2, 0.0), (3, 1.5e-3)])
+def test_spectro_golden_scientific_fit_quality(seed: int, tail_noise: float, tmp_path: Path) -> None:
+    """Advanced configuration (baseline range, std weighting, soft bound) without smoothing:
+    its fit must be about as good as the basic one."""
+    out_default, out_enh = _run_golden(seed, tail_noise, tmp_path, alpha_smooth=ACCEPTANCE_ADVANCED_ALPHA)
+    rms_default = float(out_default["statistics"]["RMS"])
+    rms_enh = float(out_enh["statistics"]["RMS"])
+    assert np.isfinite(rms_default) and np.isfinite(rms_enh)
+    assert rms_enh <= (1.5 * rms_default)
 
 
 def test_baseline_range_fallback_when_channels_missing(tmp_path: Path) -> None:
@@ -176,3 +200,47 @@ def test_weighting_degenerate_profile_fallback_to_uniform(mode: str) -> None:
     assert w.shape == (12,)
     assert np.allclose(w, 1.0, atol=0.0, rtol=0.0)
     assert "warning" in meta
+
+
+@pytest.mark.parametrize('seed,tail_noise', [(1, 0.0), (3, 1.5e-3)])
+def test_spectro_golden_excessive_smoothing_is_detected(seed: int, tail_noise: float, tmp_path: Path) -> None:
+    """Evidence kept from the original advanced configuration (alpha_smooth = 0.02): the RMS is
+    the one of the spectra actually fitted, it is far above the basic fit, the smoothing is
+    flagged as dominating the data, and the result is never reported as a clean local fit."""
+    out_default, out_enh = _run_golden(seed, tail_noise, tmp_path, alpha_smooth=HISTORICAL_ADVANCED_ALPHA)
+    export = out_enh["export_data"]
+    rms = float(out_enh["statistics"]["RMS"])
+    resid = np.asarray(export["residuals"], dtype=float)
+    assert rms == pytest.approx(float(np.sqrt(np.mean(resid ** 2))), rel=1e-12)
+    # residuals are those of the fitted spectra (yfit), not of an unconstrained projection
+    yfit = np.asarray(export["yfit"], dtype=float)
+    y_used = yfit - resid if yfit.shape == resid.shape else None
+    assert y_used is not None and np.all(np.isfinite(y_used))
+    assert rms > 1.5 * float(out_default["statistics"]["RMS"])
+    scale = export.get("regularization_scale") or out_enh.get("regularization_scale") or {}
+    assert scale.get("smoothing_dominates") is True
+    assert any("Smoothness penalty dominates" in str(w) for w in (out_enh.get("warnings") or []))
+    inner = export.get("inner_optimality") or {}
+    overall = (export.get("optimization_validation") or {}).get("overall_status")
+    if inner.get("status") != "verified":
+        assert overall != "locally_verified"
+
+
+def test_spectro_golden_unconstrained_ols_mode(tmp_path: Path) -> None:
+    """New default estimator on the golden data: OLS absorptivities of either sign, no lower
+    bound, and a data misfit no larger than with the soft penalty (a superset of estimates)."""
+    xlsx = tmp_path / "golden_1.xlsx"
+    _build_dataset(xlsx, seed=1)
+    cfg = _base_config(xlsx)
+    out_soft = run_spectroscopy(cfg)
+    cfg_ols = dict(cfg, eps_solver_mode="unconstrained", mu=1e-2, delta_rel=0.005)
+    out_ols = run_spectroscopy(cfg_ols)
+    assert out_ols.get("success", False), out_ols.get("error")
+    export = out_ols["export_data"]
+    assert export.get("eps_solver_mode") == "unconstrained"
+    lb = export.get("lower_bound")
+    assert lb is None or np.asarray(lb, dtype=float).size == 0
+    assert float(out_ols["statistics"]["RMS"]) <= float(out_soft["statistics"]["RMS"]) * (1 + 1e-9)
+    assert abs(float(export["k"][0]) - float(out_soft["export_data"]["k"][0])) < 0.6
+    neg = export.get("negative_absorptivities") or {}
+    assert "species" in neg

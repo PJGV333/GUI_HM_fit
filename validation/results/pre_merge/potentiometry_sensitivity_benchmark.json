@@ -1,0 +1,109 @@
+[
+ {
+  "case": "2 pKa",
+  "points": 40,
+  "implicit": {
+   "seconds": 0.02249830799701158,
+   "theta": [
+    9.499146219532985,
+    4.19988930635105
+   ],
+   "chi_square": 0.00030803484089571254,
+   "jacobian_source": "implicit-analytic",
+   "jacobian_stats": {
+    "analytic": 5
+   }
+  },
+  "finite_difference": {
+   "seconds": 0.038665082000079565,
+   "theta": [
+    9.499146185267877,
+    4.199889283348871
+   ],
+   "chi_square": 0.0003080348409014881,
+   "jacobian_source": "finite-difference",
+   "jacobian_stats": {
+    "finite_difference": 5,
+    "reasons": {
+     "analytic Jacobian disabled": 5
+    }
+   }
+  },
+  "max_abs_theta_diff": 3.426510808424155e-08,
+  "speedup": 1.7185773261356097
+ },
+ {
+  "case": "2 pKa + pKw + C0",
+  "points": 40,
+  "implicit": {
+   "seconds": 0.023191101994598284,
+   "theta": [
+    9.498387671226133,
+    4.199258341389751,
+    13.999746574741929,
+    0.009997995890674809
+   ],
+   "chi_square": 0.0003035078801978384,
+   "jacobian_source": "implicit-analytic",
+   "jacobian_stats": {
+    "analytic": 6
+   }
+  },
+  "finite_difference": {
+   "seconds": 0.06100445700576529,
+   "theta": [
+    9.49838766813589,
+    4.199258341986303,
+    13.999746573320158,
+    0.009997995889650339
+   ],
+   "chi_square": 0.0003035078801968524,
+   "jacobian_source": "finite-difference",
+   "jacobian_stats": {
+    "finite_difference": 6,
+    "reasons": {
+     "analytic Jacobian disabled": 6
+    }
+   }
+  },
+  "max_abs_theta_diff": 3.0902427283763245e-09,
+  "speedup": 2.6305113495673713
+ },
+ {
+  "case": "2 pKa + E0 + slope (EMF)",
+  "points": 40,
+  "implicit": {
+   "seconds": 0.01625202500144951,
+   "theta": [
+    9.501095445258015,
+    4.200774512917264,
+    400.0548586756662,
+    -59.00500011022517
+   ],
+   "chi_square": 1.3493634171262605,
+   "jacobian_source": "implicit-analytic",
+   "jacobian_stats": {
+    "analytic": 4
+   }
+  },
+  "finite_difference": {
+   "seconds": 0.046052562989643775,
+   "theta": [
+    9.501095415639702,
+    4.200774503133875,
+    400.0548584008733,
+    -59.00500011346022
+   ],
+   "chi_square": 1.3493634171043167,
+   "jacobian_source": "finite-difference",
+   "jacobian_stats": {
+    "finite_difference": 4,
+    "reasons": {
+     "analytic Jacobian disabled": 4
+    }
+   }
+  },
+  "max_abs_theta_diff": 2.74792910204269e-07,
+  "speedup": 2.83365075955374
+ }
+]

@@ -1,26 +1,178 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # NR_conc_algoritm.py
 # ---------------------------------------------
-# Newton–Raphson para balance de masa con:
-#  - Paso positivo (c >= 0)
-#  - Búsqueda de línea (Armijo) y paso máximo
-#  - Cálculo interno en NumPy real (onp), salida en backend (np)
+# Mass-balance speciation (Newton in log-concentrations, shared core in
+# speciation_core.py). Computation in real NumPy (onp), output in the backend (np).
+
 
 import numpy as onp
 from typing import Optional
+from numpy.linalg import LinAlgError
+try:  # private NumPy entry points used by numpy.linalg.solve itself (same LAPACK kernel)
+    from numpy.linalg import _umath_linalg as _np_umath_linalg
+except ImportError:  # pragma: no cover - layout without the private module
+    _np_umath_linalg = None
+try:
+    from numpy.linalg._linalg import _raise_linalgerror_singular as _np_raise_singular
+except ImportError:  # pragma: no cover
+    _np_raise_singular = None
+
+
+def _probe_fast_linalg(umath, raise_singular):
+    """Return the private ``solve1`` gufunc if it behaves exactly as numpy.linalg.solve uses it.
+
+    Checks that it exists, accepts ``signature='dd->d'``, gives the same bytes as
+    ``numpy.linalg.solve`` on non-trivial 2x2 and 3x3 systems, and raises ``LinAlgError``
+    for a singular matrix under the same ``errstate`` handler.  Any failure -> ``None``
+    (the solver then always uses the reference implementation).
+    """
+    try:
+        solve1 = getattr(umath, "solve1", None)
+        if umath is None or raise_singular is None or not callable(solve1) or not callable(raise_singular):
+            return None
+        for a, b in ((onp.array([[3.0, 1.1], [0.7, 2.9]]), onp.array([1.0, -2.0])),
+                     (onp.array([[4.0, 1.0, 0.3], [1.0, 3.0, 0.5], [0.3, 0.5, 2.0]]), onp.array([1.0, 0.1, -0.7]))):
+            with onp.errstate(call=raise_singular, invalid='call', over='ignore', divide='ignore', under='ignore'):
+                got = solve1(a, b, signature='dd->d')
+            want = onp.linalg.solve(a, b)
+            if not (isinstance(got, onp.ndarray) and got.dtype == want.dtype and got.shape == want.shape
+                    and got.tobytes() == want.tobytes()):
+                return None
+        try:
+            with onp.errstate(call=raise_singular, invalid='call', over='ignore', divide='ignore', under='ignore'):
+                solve1(onp.zeros((2, 2)), onp.ones(2), signature='dd->d')
+        except LinAlgError:
+            return solve1
+        return None
+    except Exception:  # incompatible signature or behaviour
+        return None
+
+
+_FAST_SOLVE1 = _probe_fast_linalg(_np_umath_linalg, _np_raise_singular)
+
+
+def _fast_solve(A, b):
+    """NumPy's solve1 kernel without the per-call error-state switch.
+
+    A singular system gives a non-finite step, which the shared core rejects
+    with SpeciationError; ``_solve_single_nr`` then re-solves the point from the
+    start on the reference path (numpy.linalg.solve with pinv fallback).
+    """
+    return _FAST_SOLVE1(A, b, signature='dd->d')
+
+
+from .speciation_core import SPECIATION_ALGORITHM, SpeciationError, _robust_solve, solve_point, warm_start_hints  # noqa: E402
 from ..utils.np_backend import xp as np  # backend conmutable (JAX/NumPy)
 from ..utils.noncoop_utils import infer_noncoop_series
 from ..graph.hmgraph import HMGraph
 
 # ------------------------------------------------------------------
-def pinv_cs(A, rcond=1e-12):
-    A = onp.asarray(A)
+# Exact-key cache of equilibrium solutions, active only inside
+# ``equilibrium_solution_cache()`` and only in the thread that opened it (used by
+# full-refit bootstraps, whose replicas share totals and model and revisit identical
+# constants).  The key is every input that determines the numerical problem, byte for
+# byte, plus the numerical path; no rounding.  Exceptions are not cached.
+import contextlib as _contextlib
+import threading as _threading
+from collections import OrderedDict as _OrderedDict
+
+_THREAD_STATE = _threading.local()  # .cache: the cache active in this thread, if any
+
+
+def _active_cache():
+    return getattr(_THREAD_STATE, "cache", None)
+
+
+def _array_key(a):
+    a = onp.asarray(a)
+    return (a.dtype.str, a.shape, a.tobytes())
+
+
+_ENTRY_OVERHEAD = 400  # estimated bytes of Python objects per entry (tuples, bytes header, LRU node)
+
+
+class EquilibriumSolutionCache:
+    """LRU of (absorbing, all-species) concentration matrices for one thread.
+
+    ``max_bytes`` bounds an *estimate* of the cache's own data: stored arrays, keys and
+    per-problem keys plus a fixed per-entry overhead.  It is not a strict limit on the
+    memory of the process.
+    """
+
+    def __init__(self, max_bytes=64 * 2**20):
+        self.max_bytes = int(max_bytes)
+        self.bytes = 0
+        self.hits = 0
+        self.misses = 0
+        self._entries = _OrderedDict()
+        self._problems = {}  # problem key -> [canonical key, number of entries, estimated bytes]
+
+    @staticmethod
+    def problem_key(solver):
+        return (_array_key(solver.ctot), _array_key(solver.modelo), _array_key(solver.nas),
+                float(solver.tol), int(solver.max_iter), float(solver.max_step), int(solver.max_backtrack),
+                bool(solver.fast_path and _FAST_SOLVE1 is not None), type(solver).__name__,
+                str(getattr(solver, "batched", "off")),
+                float(getattr(solver, "_damping", 0.0)), SPECIATION_ALGORITHM)
+
+    def get(self, solver, K_num):
+        key = (self.problem_key(solver), _array_key(K_num))
+        hit = self._entries.get(key)
+        if hit is None:
+            self.misses += 1
+            return key, None
+        self._entries.move_to_end(key)
+        self.hits += 1
+        return key, hit
+
+    def put(self, key, C, full):
+        if key in self._entries:
+            return
+        problem, k_key = key
+        C = onp.array(C, dtype=float, copy=True)
+        full = onp.array(full, dtype=float, copy=True)
+        record = self._problems.get(problem)
+        new_problem = record is None
+        if new_problem:
+            p_bytes = sum(len(part[2]) for part in problem[:3]) + _ENTRY_OVERHEAD
+            record = [problem, 0, p_bytes]
+        size = C.nbytes + full.nbytes + len(k_key[2]) + _ENTRY_OVERHEAD
+        if size + (record[2] if new_problem else 0) > self.max_bytes:
+            return
+        if new_problem:
+            self._problems[problem] = record
+            self.bytes += record[2]
+        record[1] += 1
+        self._entries[(record[0], k_key)] = (C, full, size)
+        self.bytes += size
+        while self.bytes > self.max_bytes and self._entries:
+            (old_problem, _), (_, _, old_size) = self._entries.popitem(last=False)
+            self.bytes -= old_size
+            rec = self._problems[old_problem]
+            rec[1] -= 1
+            if rec[1] == 0:
+                del self._problems[old_problem]
+                self.bytes -= rec[2]
+
+    def __len__(self):
+        return len(self._entries)
+
+
+@_contextlib.contextmanager
+def equilibrium_solution_cache(max_bytes=64 * 2**20):
+    """Activate an exact-key solution cache for solves made *in this thread*.
+
+    A nested context in the same thread reuses the outer cache; other threads are not
+    affected and get their own cache if they open a context.  The previous state is
+    restored on exit, also after an exception.
+    """
+    previous = _active_cache()
+    cache = previous if previous is not None else EquilibriumSolutionCache(max_bytes)
+    _THREAD_STATE.cache = cache
     try:
-        return onp.linalg.pinv(A, rcond=rcond)
-    except onp.linalg.LinAlgError:
-        ATA = A.T @ A + (rcond if onp.isscalar(rcond) else 1e-12) * onp.eye(A.shape[1], dtype=A.dtype)
-        return onp.linalg.solve(ATA, A.T)
-# ------------------------------------------------------------------
+        yield cache
+    finally:
+        _THREAD_STATE.cache = previous
 
 
 class NewtonRaphson:
@@ -165,166 +317,90 @@ class NewtonRaphson:
         return onp.asarray(K_num, dtype=dtype)
 
     # ------------------ Núcleo NR por corrida ------------------
+    #
+    # Since the final scientific consolidation the point solver is the shared
+    # log-concentration Newton of ``speciation_core``: per-component relative
+    # convergence (``tol`` is the relative balance tolerance), exact zeros for
+    # provably absent components, and step control in ln units (``max_step``).
+    # See docs/SPECIATION_NUMERICAL_METHODS.md.
 
-    def _solve_single_nr(self, ctot_row, K_num):
+    #: Use NumPy's private ``solve1`` kernel for the linear solves (same bytes as
+    #: numpy.linalg.solve); any linear-algebra failure re-solves the point on the
+    #: reference path from the start.
+    fast_path = _FAST_SOLVE1 is not None
+    #: When a list, each solve appends {"path", "iterations", "residual", ...}.
+    solve_log = None
+    #: Levenberg-Marquardt damping of the shared core (0 = Newton).
+    _damping = 0.0
+
+    def _solve_single_nr(self, ctot_row, K_num, free_hint=None, log_k=None):
+        """Solve one titration point; returns (free, max relative residual, species).
+
+        ``free_hint`` (the previous point of the same call) is only a candidate
+        start; the result does not depend on solve history outside the call.
         """
-        Resuelve c (componentes) por NR amortiguado para una corrida.
-        Retorna (c_final, ||res||, c_spec_final).
-        """
-        def _raise_non_convergent(exc: Exception | None = None) -> None:
-            if exc is None:
-                raise ValueError("Non-convergent model")
-            raise ValueError("Non-convergent model") from exc
-
-        n_comp = self.n_componentes
-        M  = self.modelo
-        MT = self.mt
-
-        if not onp.all(onp.isfinite(K_num)):
-            _raise_non_convergent()
-
-        # inicial positivo
-        c = onp.maximum(ctot_row[:n_comp].astype(float).copy(), 1e-14)
-        ctot_comp = onp.asarray(ctot_row[:n_comp], dtype=float)
-
-        # Buffers preasignados para minimizar allocaciones por iteración.
-        c_clip = onp.empty(n_comp, dtype=float)
-        log_c = onp.empty(n_comp, dtype=float)
-        exp_arg = onp.empty(self.nspec, dtype=float)
-        c_spec = onp.empty(self.nspec, dtype=float)
-        residuals = onp.empty(n_comp, dtype=float)
-        jacobian = onp.empty((n_comp, n_comp), dtype=float)
-        term = onp.empty((n_comp, self.nspec), dtype=float)
-        tmp_comp = onp.empty(n_comp, dtype=float)
-        jtj = onp.empty((n_comp, n_comp), dtype=float)
-        g = onp.empty(n_comp, dtype=float)
-        cand = onp.empty(n_comp, dtype=float)
-        d_trial = onp.empty(n_comp, dtype=float)
-        c_spec_trial = onp.empty(self.nspec, dtype=float)
-        eye_n = onp.eye(n_comp, dtype=float)
-
-        def eval_state(
-            c_vec: onp.ndarray,
-            c_spec_out: onp.ndarray,
-            residual_out: onp.ndarray,
-        ) -> None:
-            # c_spec = K * exp(M^T log(c))
-            onp.clip(c_vec, 1e-300, onp.inf, out=c_clip)
-            onp.log(c_clip, out=log_c)
-            exp_arg[:] = MT @ log_c
-            onp.exp(exp_arg, out=exp_arg)
-            onp.multiply(exp_arg, K_num, out=c_spec_out)
-
-            tmp_comp[:] = M @ c_spec_out
-            residual_out[:] = ctot_comp
-            residual_out -= tmp_comp
-
-        def fill_jacobian(c_vec: onp.ndarray, c_spec_vec: onp.ndarray) -> None:
-            onp.clip(c_vec, 1e-300, onp.inf, out=c_clip)
-            onp.multiply(M, c_spec_vec, out=term)
-            jacobian[:] = term @ M.T
-            jacobian[:] = jacobian / c_clip[None, :]
-
-        # estado inicial
-        eval_state(c, c_spec, residuals)
-        prev = float(onp.linalg.norm(residuals, ord=2))
-        if not onp.isfinite(prev):
-            _raise_non_convergent()
-        it = 0
-        ridge = 1e-12
-
-        while prev > self.tol and it < self.max_iter:
-            fill_jacobian(c, c_spec)
-            if not onp.all(onp.isfinite(jacobian)):
-                _raise_non_convergent()
-
+        if self.fast_path and _FAST_SOLVE1 is not None:
             try:
-                delta = onp.linalg.solve(jacobian, residuals)
-            except onp.linalg.LinAlgError:
-                try:
-                    delta = pinv_cs(jacobian) @ residuals
-                except onp.linalg.LinAlgError as exc:
-                    _raise_non_convergent(exc)
-            if not onp.all(onp.isfinite(delta)):
-                _raise_non_convergent()
+                return self._solve_point(ctot_row, K_num, _fast_solve, "fast", free_hint, log_k)
+            except (SpeciationError, LinAlgError, FloatingPointError):
+                pass  # any failure is re-solved from the start on the reference path
+        return self._solve_point(ctot_row, K_num, _robust_solve, "reference", free_hint, log_k)
 
-            ndelta = float(onp.linalg.norm(delta, ord=2))
-            if ndelta > self.max_step:
-                delta *= (self.max_step / max(ndelta, 1e-18))
+    def _solve_point(self, ctot_row, K_num, solve, path, free_hint=None, log_k=None):
+        free, species, info = solve_point(
+            self.modelo, K_num, ctot_row, rtol=self.tol, max_iter=self.max_iter,
+            max_step=self.max_step, max_backtrack=self.max_backtrack, solve=solve,
+            damping=self._damping, free_hint=free_hint, log_k=log_k)
+        if self.solve_log is not None:
+            self.solve_log.append({"path": path, "iterations": info["iterations"],
+                                   "residual": info["max_rel_residual"], "max_eta": info["max_eta"],
+                                   "reduced_species": info["reduced_species"]})
+        return free, info["max_rel_residual"], species
 
-            alpha = 1.0
-            accepted = False
-            for _ in range(self.max_backtrack):
-                cand[:] = c
-                cand += alpha * delta
-                onp.maximum(cand, 1e-14, out=cand)
-                eval_state(cand, c_spec_trial, d_trial)
-                cur = float(onp.linalg.norm(d_trial, ord=2))
-                if cur < prev:
-                    accepted = True
-                    break
-                alpha *= 0.5
+    # ------------------ Batched path (docs/BATCHED_NEWTON_RAPHSON.md) ------------------
+    #: "auto": batched Newton when the call has at least MIN_BATCH_POINTS points; "off": the
+    #: per-point reference solver only; "on": batched whenever possible (tests, benchmarks)
+    batched = "auto"
+    #: cumulative counters of the batched path (points solved, points handed to the reference)
+    batch_stats = None
 
-            if accepted:
-                c[:] = cand
-                residuals[:] = d_trial
-                c_spec[:] = c_spec_trial
-                prev = cur
-                it += 1
-                continue
+    def _use_batch(self):
+        mode = self.batched
+        if mode == "off" or self.solve_log is not None or self._damping != 0.0:
+            return False
+        from .batched_newton import MIN_BATCH_POINTS
+        return mode == "on" or self.n_reacciones >= MIN_BATCH_POINTS
 
-            # Gauss–Newton regularizado
-            jtj[:] = jacobian.T @ jacobian
-            jtj += ridge * eye_n
-            g[:] = jacobian.T @ residuals
-            if not (onp.all(onp.isfinite(jtj)) and onp.all(onp.isfinite(g))):
-                _raise_non_convergent()
-            try:
-                delta_gn = onp.linalg.solve(jtj, g)
-            except onp.linalg.LinAlgError:
-                try:
-                    delta_gn = pinv_cs(jtj) @ g
-                except onp.linalg.LinAlgError as exc:
-                    _raise_non_convergent(exc)
-            if not onp.all(onp.isfinite(delta_gn)):
-                _raise_non_convergent()
+    def _solve_batched(self, log_k, c_calculada):
+        """Batched Newton on the points with all totals > 0; returns (done mask, free)."""
+        from .batched_newton import solve_batch
 
-            ndelta = float(onp.linalg.norm(delta_gn, ord=2))
-            if ndelta > self.max_step:
-                delta_gn *= (self.max_step / max(ndelta, 1e-18))
-
-            alpha = 1.0
-            accepted = False
-            for _ in range(self.max_backtrack):
-                cand[:] = c
-                cand += alpha * delta_gn
-                onp.maximum(cand, 1e-14, out=cand)
-                eval_state(cand, c_spec_trial, d_trial)
-                cur = float(onp.linalg.norm(d_trial, ord=2))
-                if cur < prev:
-                    accepted = True
-                    break
-                alpha *= 0.5
-
-            if accepted:
-                c[:] = cand
-                residuals[:] = d_trial
-                c_spec[:] = c_spec_trial
-                prev = cur
-                it += 1
-            else:
-                c += 0.1 * delta_gn
-                onp.maximum(c, 1e-14, out=c)
-                eval_state(c, c_spec, residuals)
-                prev = float(onp.linalg.norm(residuals, ord=2))
-                if not onp.isfinite(prev):
-                    _raise_non_convergent()
-                it += 1
-
-        if prev > self.tol or not onp.all(onp.isfinite(c_spec)):
-            _raise_non_convergent()
-
-        return c, prev, c_spec
+        n = self.n_componentes
+        T = onp.asarray(self.ctot, dtype=float)[:, :n]
+        pos = onp.flatnonzero(onp.all(T > 0.0, axis=1))
+        done = onp.zeros(self.n_reacciones, dtype=bool)
+        free = onp.zeros((self.n_reacciones, n))
+        if pos.size:
+            f, sp, ok, _it, reasons = solve_batch(self.modelo, log_k, T[pos], rtol=self.tol, max_iter=self.max_iter,
+                                                  max_step=self.max_step, max_backtrack=self.max_backtrack)
+            idx = pos[ok]
+            c_calculada[idx] = sp[ok]
+            free[idx] = f[ok]
+            done[idx] = True
+        else:
+            reasons = {}
+        stats = self.batch_stats if self.batch_stats is not None else {}
+        stats["calls"] = stats.get("calls", 0) + 1
+        stats["batched_points"] = stats.get("batched_points", 0) + int(done.sum())
+        stats["reference_points"] = stats.get("reference_points", 0) + int(self.n_reacciones - done.sum())
+        rs = stats.setdefault("reference_reasons", {})
+        for why in reasons.values():
+            rs[why] = rs.get(why, 0) + 1
+        nonpos = int(self.n_reacciones - pos.size)
+        if nonpos:
+            rs["non-positive total"] = rs.get("non-positive total", 0) + nonpos
+        self.batch_stats = stats
+        return done, free
 
     # ------------------ API llamado por la GUI ------------------
 
@@ -341,11 +417,42 @@ class NewtonRaphson:
         if K_num.size != self.nspec:
             raise ValueError(f"K_num tiene tamaño {K_num.size}, pero nspec={self.nspec}.")
 
+        # The cache is bypassed when per-solve diagnostics are requested (they need solves).
+        cache = _active_cache() if self.solve_log is None else None
+        cache_key = None
+        if cache is not None:
+            cache_key, hit = cache.get(self, K_num)
+            if hit is not None:
+                C_hit, full_hit, _ = hit
+                c_calculada = full_hit.copy()
+                if self.graph is not None:
+                    self.graph.set_last_solution(c_calculada)
+                # same aliasing as a solve: without non-absorbing species C *is* c_calculada
+                C_out = C_hit.copy() if self.nas.size > 0 else c_calculada
+                return np.asarray(C_out, dtype=float), np.asarray(c_calculada, dtype=float)
+
         nspec = self.nspec
         c_calculada = onp.zeros((self.n_reacciones, nspec), dtype=float)
 
+        K_flat = onp.asarray(K_num, dtype=float).ravel()
+        if not (onp.isfinite(K_flat).all() and (K_flat > 0.0).all()):
+            raise SpeciationError("non-finite or non-positive formation constant")
+        log_k = onp.log(K_flat)
+        solved = None
+        if self._use_batch():
+            solved = self._solve_batched(log_k, c_calculada)
+        free_prev = free_prev2 = None
         for i in range(self.n_reacciones):
-            _, _, c_spec_i = self._solve_single_nr(self.ctot[i, :], K_num)
+            if solved is not None and solved[0][i]:
+                free_prev2, free_prev = free_prev, solved[1][i]
+                continue
+            try:
+                hint = warm_start_hints(free_prev, free_prev2)
+                free_i, _, c_spec_i = self._solve_single_nr(self.ctot[i, :], K_num, hint, log_k)
+                free_prev2, free_prev = free_prev, free_i
+            except SpeciationError as exc:
+                exc.info.setdefault("point", i)
+                raise
             c_calculada[i, :] = c_spec_i
 
         if self.graph is not None:
@@ -356,6 +463,9 @@ class NewtonRaphson:
             C_np = onp.delete(c_calculada, self.nas, axis=1)
         else:
             C_np = c_calculada
+
+        if cache_key is not None:
+            cache.put(cache_key, C_np, c_calculada)
 
         # salida en backend
         return np.asarray(C_np, dtype=float), np.asarray(c_calculada, dtype=float)

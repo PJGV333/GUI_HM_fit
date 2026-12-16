@@ -55,6 +55,7 @@ def _build_series_plot(
                 label=label,
                 mode=mode,
                 style=dict(style),
+                show_legend=bool(payload.get("show_legend", True)),
             )
         )
 
@@ -66,8 +67,27 @@ def _build_series_plot(
     )
 
 
+def _descriptor(plot_id: str, display_name: str, selection_key: str) -> PlotDescriptor:
+    return PlotDescriptor(
+        id=plot_id,
+        display_name=display_name,
+        supports_axes=False,
+        supports_series=True,
+        supports_vary=False,
+        series_selection_key=selection_key,
+        get_available_axes=lambda _data: [],
+        get_available_series=_series_options,
+        get_available_vary=lambda _data: [],
+        build=lambda title, data, controls: _build_series_plot(
+            title, data, controls, selection_key=selection_key
+        ),
+        export_csv=export_series_csv,
+    )
+
+
 def build_kinetics_registry() -> dict[str, PlotDescriptor]:
     return {
+        "kinetics_data": _descriptor("kinetics_data", "Data", "kinetics_x_selected"),
         "kinetics_concentrations": PlotDescriptor(
             id="kinetics_concentrations",
             display_name="C(t)",

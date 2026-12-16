@@ -1,0 +1,25 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro strategies --workers 30
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+[strategies] 1096 tasks, 0 done, 1096 to run
+[strategies] 54/1096 (91 s)
+[strategies] 108/1096 (198 s)
+[strategies] 162/1096 (237 s)
+[strategies] 216/1096 (254 s)
+[strategies] 270/1096 (274 s)
+[strategies] 324/1096 (293 s)
+[strategies] 378/1096 (307 s)
+[strategies] 432/1096 (325 s)
+[strategies] 486/1096 (337 s)
+[strategies] 540/1096 (343 s)
+[strategies] 594/1096 (348 s)
+[strategies] 648/1096 (354 s)
+[strategies] 702/1096 (360 s)
+[strategies] 756/1096 (365 s)
+[strategies] 810/1096 (370 s)
+[strategies] 864/1096 (374 s)
+[strategies] 918/1096 (378 s)
+[strategies] 972/1096 (382 s)
+[strategies] 1026/1096 (387 s)
+[strategies] 1080/1096 (391 s)

@@ -1,0 +1,23 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.scientific_consolidation boot --workers 30
+[boot] run d16f70265aa187c8fc76: 240 tasks, 0 done, 240 to run
+[boot] 12/240 (341 s, 0 task errors)
+[boot] 24/240 (366 s, 0 task errors)
+[boot] 36/240 (627 s, 0 task errors)
+[boot] 48/240 (686 s, 0 task errors)
+[boot] 60/240 (733 s, 0 task errors)
+[boot] 72/240 (985 s, 0 task errors)
+[boot] 84/240 (1168 s, 0 task errors)
+[boot] 96/240 (1286 s, 0 task errors)
+[boot] 108/240 (1436 s, 0 task errors)
+[boot] 120/240 (1639 s, 0 task errors)
+[boot] 132/240 (1825 s, 0 task errors)
+[boot] 144/240 (1899 s, 0 task errors)
+[boot] 156/240 (2058 s, 0 task errors)
+[boot] 168/240 (2109 s, 0 task errors)
+[boot] 180/240 (2211 s, 0 task errors)
+[boot] 192/240 (2308 s, 0 task errors)
+[boot] 204/240 (2548 s, 0 task errors)
+[boot] 216/240 (2697 s, 0 task errors)
+[boot] 228/240 (2785 s, 0 task errors)
+[boot] 240/240 (2926 s, 0 task errors)

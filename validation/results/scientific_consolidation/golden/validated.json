@@ -1,0 +1,271 @@
+{
+ "tree": "/mnt/HDD_4TB/hmfit_validated_4d1e726",
+ "sha": "4d1e726d3b44295e698276b7c3b956c26a537509",
+ "tracked_changes": false,
+ "cases": [
+  {
+   "test": "tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[1-0.0]",
+   "seed": 1,
+   "tail_noise": 0.0,
+   "seconds": 0.5822873650031397,
+   "criterion": "RMS(advanced) <= 1.5 * RMS(basic)",
+   "basic": {
+    "k": [
+     3.233751413989237
+    ],
+    "RMS": 0.004917759377860622,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {
+     "overall_status": "locally_verified_with_limitations",
+     "validation_status": "locally_verified_with_limitations",
+     "optimizer_success": true,
+     "limitations": [
+      "uncertainty: not_validated"
+     ]
+    },
+    "regularization_scale": {
+     "data_curvature_max": 9.170066380181791e-06,
+     "data_curvature_min": 4.652249424671894e-08,
+     "effective_rank": 3,
+     "n_species": 3,
+     "rho_mu": 1090.5046469033036,
+     "rho_alpha": 0.0,
+     "rho_alpha_weak": null,
+     "lambda_max_L": null,
+     "smoothing_dominates": false,
+     "smoothing_active": false,
+     "mu_penalty_active": true,
+     "negative_coefficients": 33,
+     "penalized_coefficient_change": 0.03375937778777149,
+     "penalized_fit_change": 0.009245386309077218,
+     "spectral_attenuation_best": null,
+     "spectral_attenuation_species": null
+    },
+    "A_min": -0.004383195558246654,
+    "lower_bound_min": null,
+    "warnings": []
+   },
+   "advanced": {
+    "k": [
+     2.688706694657623
+    ],
+    "RMS": 0.15226633373231888,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {
+     "overall_status": "failed",
+     "validation_status": "failed",
+     "optimizer_success": true,
+     "limitations": []
+    },
+    "regularization_scale": {
+     "data_curvature_max": 1.295179280942178e-05,
+     "data_curvature_min": 4.761070635332877e-09,
+     "effective_rank": 3,
+     "n_species": 3,
+     "rho_mu": 772.0938828426517,
+     "rho_alpha": 24574.43866849296,
+     "rho_alpha_weak": 66851148.07583829,
+     "lambda_max_L": 15.914151902108184,
+     "smoothing_dominates": true,
+     "smoothing_active": true,
+     "mu_penalty_active": true,
+     "negative_coefficients": 17,
+     "penalized_coefficient_change": 0.4999966468238853,
+     "penalized_fit_change": 0.2873692792638309,
+     "spectral_attenuation_best": 0.5454614846574255,
+     "spectral_attenuation_species": 0.6315757792543075
+    },
+    "A_min": -12.395663122364192,
+    "lower_bound_min": -12.395663122364192,
+    "warnings": [
+     "Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.",
+     "Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.46e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 63 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels."
+    ]
+   },
+   "expected": "RMS(advanced) <= 0.00737664",
+   "obtained": 0.15226633373231888,
+   "ratio": 30.962542498075507,
+   "abs_difference": 0.14488969466552795,
+   "rel_difference": 19.641694998717007,
+   "passed": false
+  },
+  {
+   "test": "tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[2-0.0]",
+   "seed": 2,
+   "tail_noise": 0.0,
+   "seconds": 0.4617245310000726,
+   "criterion": "RMS(advanced) <= 1.5 * RMS(basic)",
+   "basic": {
+    "k": [
+     3.2319313383172523
+    ],
+    "RMS": 0.0049264111391452295,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {
+     "overall_status": "locally_verified_with_limitations",
+     "validation_status": "locally_verified_with_limitations",
+     "optimizer_success": true,
+     "limitations": [
+      "uncertainty: not_validated"
+     ]
+    },
+    "regularization_scale": {
+     "data_curvature_max": 9.178649180224548e-06,
+     "data_curvature_min": 4.625129846555043e-08,
+     "effective_rank": 3,
+     "n_species": 3,
+     "rho_mu": 1089.4849344002664,
+     "rho_alpha": 0.0,
+     "rho_alpha_weak": null,
+     "lambda_max_L": null,
+     "smoothing_dominates": false,
+     "smoothing_active": false,
+     "mu_penalty_active": true,
+     "negative_coefficients": 33,
+     "penalized_coefficient_change": 0.03377887182477942,
+     "penalized_fit_change": 0.009261177916314225,
+     "spectral_attenuation_best": null,
+     "spectral_attenuation_species": null
+    },
+    "A_min": -0.004357818689006144,
+    "lower_bound_min": null,
+    "warnings": []
+   },
+   "advanced": {
+    "k": [
+     2.671666939709136
+    ],
+    "RMS": 0.15607688093136474,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {
+     "overall_status": "failed",
+     "validation_status": "failed",
+     "optimizer_success": true,
+     "limitations": []
+    },
+    "regularization_scale": {
+     "data_curvature_max": 1.3100109929880548e-05,
+     "data_curvature_min": 4.3547210892932905e-09,
+     "effective_rank": 3,
+     "n_species": 3,
+     "rho_mu": 763.3523728828117,
+     "rho_alpha": 24296.211233783586,
+     "rho_alpha_weak": 73089190.21810798,
+     "lambda_max_L": 15.914151902108184,
+     "smoothing_dominates": true,
+     "smoothing_active": true,
+     "mu_penalty_active": true,
+     "negative_coefficients": 21,
+     "penalized_coefficient_change": 0.5124154168214385,
+     "penalized_fit_change": 0.29456102570125886,
+     "spectral_attenuation_best": 0.5533410349744736,
+     "spectral_attenuation_species": 0.6454957149936155
+    },
+    "A_min": -12.805009344373183,
+    "lower_bound_min": -12.805009344373183,
+    "warnings": [
+     "Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.",
+     "Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.43e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 65 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels."
+    ]
+   },
+   "expected": "RMS(advanced) <= 0.00738962",
+   "obtained": 0.15607688093136474,
+   "ratio": 31.681659634775283,
+   "abs_difference": 0.1486872642226469,
+   "rel_difference": 20.12110642318352,
+   "passed": false
+  },
+  {
+   "test": "tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[3-0.0015]",
+   "seed": 3,
+   "tail_noise": 0.0015,
+   "seconds": 0.443679478004924,
+   "criterion": "RMS(advanced) <= 1.5 * RMS(basic)",
+   "basic": {
+    "k": [
+     3.2310862956932813
+    ],
+    "RMS": 0.00490097660274114,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {
+     "overall_status": "locally_verified_with_limitations",
+     "validation_status": "locally_verified_with_limitations",
+     "optimizer_success": true,
+     "limitations": [
+      "uncertainty: not_validated"
+     ]
+    },
+    "regularization_scale": {
+     "data_curvature_max": 9.18264401466557e-06,
+     "data_curvature_min": 4.612575080964708e-08,
+     "effective_rank": 3,
+     "n_species": 3,
+     "rho_mu": 1089.0109628587402,
+     "rho_alpha": 0.0,
+     "rho_alpha_weak": null,
+     "lambda_max_L": null,
+     "smoothing_dominates": false,
+     "smoothing_active": false,
+     "mu_penalty_active": true,
+     "negative_coefficients": 34,
+     "penalized_coefficient_change": 0.03426991827278632,
+     "penalized_fit_change": 0.009074270619623473,
+     "spectral_attenuation_best": null,
+     "spectral_attenuation_species": null
+    },
+    "A_min": -0.004527823217325896,
+    "lower_bound_min": null,
+    "warnings": []
+   },
+   "advanced": {
+    "k": [
+     2.689683793252433
+    ],
+    "RMS": 0.1521286391861586,
+    "optimizer": null,
+    "objective": null,
+    "convergence": {
+     "overall_status": "failed",
+     "validation_status": "failed",
+     "optimizer_success": true,
+     "limitations": []
+    },
+    "regularization_scale": {
+     "data_curvature_max": 1.2943317211889874e-05,
+     "data_curvature_min": 4.78532744748268e-09,
+     "effective_rank": 3,
+     "n_species": 3,
+     "rho_mu": 772.5994686133389,
+     "rho_alpha": 24590.530606001477,
+     "rho_alpha_weak": 66512279.78340257,
+     "lambda_max_L": 15.914151902108184,
+     "smoothing_dominates": true,
+     "smoothing_active": true,
+     "mu_penalty_active": true,
+     "negative_coefficients": 16,
+     "penalized_coefficient_change": 0.5001391194744432,
+     "penalized_fit_change": 0.2871603095492235,
+     "spectral_attenuation_best": 0.5470341994325032,
+     "spectral_attenuation_species": 0.632522816832338
+    },
+    "A_min": -12.356196859936109,
+    "lower_bound_min": -12.356196859936109,
+    "warnings": [
+     "Spectral inner absorptivity solution is not_converged; outer optimizer completion does not establish inner optimality. first-order conditions or feasibility not satisfied.",
+     "Smoothness penalty dominates the data: alpha_smooth*lambda_max(L) is 2.46e+04 times the largest data curvature of the absorptivity problem, so the highest-frequency spectral modes are shrunk more than the data constrain them (penalties and bounds change the fitted spectra by 0.29 of the data norm relative to unpenalized least squares; up to 63 % of the estimated spectral structure is attenuated). This can bias the constants when the spectra have sharp features; it is not a measured bias. alpha_smooth is an absolute number: its effect depends on the concentration unit (as 1/unit^2) and on the number of channels."
+    ]
+   },
+   "expected": "RMS(advanced) <= 0.00735146",
+   "obtained": 0.1521286391861586,
+   "ratio": 31.0404744844267,
+   "abs_difference": 0.1447771742820469,
+   "rel_difference": 19.693649656284467,
+   "passed": false
+  }
+ ]
+}

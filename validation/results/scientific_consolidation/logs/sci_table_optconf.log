@@ -1,0 +1,144 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.consolidation_analysis optconf --out /mnt/HDD_4TB/hmfit_definitive_4d1e726/scientific_consolidation_independent
+## optconf (original labels): 20669 points
+labels: {"not_converged": 8179, "grey": 1244, "converged": 10758, "unresolved": 320, "error": 168}
+| regime | converged | grey | not converged | unresolved | error |
+|---|---|---|---|---|---|
+| R01 OLS | 905 | 91 | 705 | 0 | 0 |
+| R02 fixed constant | 935 | 105 | 640 | 0 | 0 |
+| R03 active bounds | 857 | 100 | 755 | 28 | 0 |
+| R04 weakly identifiable | 424 | 199 | 1065 | 292 | 0 |
+| R05 wavelength weights | 961 | 116 | 603 | 0 | 0 |
+| R06 heteroscedastic OLS | 1014 | 58 | 608 | 0 | 0 |
+| R07 heteroscedastic WLS | 1013 | 69 | 598 | 0 | 0 |
+| R08 soft penalty | 762 | 129 | 621 | 0 | 168 |
+| R09 NNLS | 823 | 139 | 718 | 0 | 0 |
+| R10 noise-free | 1097 | 114 | 504 | 0 | 0 |
+| R11 low dof | 939 | 64 | 717 | 0 | 0 |
+| R12 NMR IRLS weights | 1028 | 60 | 645 | 0 | 0 |
+| pooled | 10758 | 1244 | 8179 | 320 | 168 |
+
+### variant heuristic: selected tau = None, round-off c = 1000000000.0
+| tau | FP pooled | FN pooled | suboptimal pass | regimes FP<=2% | satisfies |
+|---|---|---|---|---|---|
+| 0.1 | 2178/7972 = 27.32% [26.35, 28.31] | 73/10578 = 0.69% | 136/180 | False | False |
+| 0.01 | 193/7972 = 2.42% [2.11, 2.78] | 87/10578 = 0.82% | 119/180 | False | False |
+| 0.001 | 50/7972 = 0.63% [0.48, 0.83] | 105/10578 = 0.99% | 113/180 | False | False |
+| 0.0001 | 49/7972 = 0.61% [0.47, 0.81] | 2097/10578 = 19.82% | 113/180 | False | False |
+| 1e-05 | 49/7972 = 0.61% [0.47, 0.81] | 3325/10578 = 31.43% | 112/180 | False | False |
+| 1e-06 | 48/7972 = 0.60% [0.45, 0.80] | 4221/10578 = 39.90% | 112/180 | False | False |
+round-off factor: {"1000": {"fp": 0.0, "fn": 0.8693652253909844, "n_nc": 481, "n_cv": 1087}, "1e+06": {"fp": 0.0, "fn": 0.12603495860165592, "n_nc": 481, "n_cv": 1087}, "1e+09": {"fp": 0.0, "fn": 0.0, "n_nc": 481, "n_cv": 1087}}
+per regime at tau = 1e-3: FP / not converged, FN / converged, suboptimal pass
+  R01 OLS: FP 1/695, FN 0/894, sub 9/11, n/a 0
+  R02 fixed constant: FP 0/640, FN 0/935, sub 0/0, n/a 0
+  R03 active bounds: FP 46/733, FN 27/824, sub 31/33, n/a 0
+  R04 weakly identifiable: FP 3/947, FN 52/357, sub 12/67, n/a 0
+  R05 wavelength weights: FP 0/603, FN 0/961, sub 0/0, n/a 0
+  R06 heteroscedastic OLS: FP 0/608, FN 0/1014, sub 0/0, n/a 0
+  R07 heteroscedastic WLS: FP 0/598, FN 0/1013, sub 0/0, n/a 0
+  R08 soft penalty: FP 0/621, FN 0/762, sub 0/0, n/a 0
+  R09 NNLS: FP 0/718, FN 0/823, sub 0/0, n/a 0
+  R10 noise-free: FP 0/481, FN 0/1087, sub 10/10, n/a 0
+  R11 low dof: FP 0/683, FN 21/933, sub 0/6, n/a 0
+  R12 NMR IRLS weights: FP 0/645, FN 5/975, sub 51/53, n/a 0
+  pooled: FP 50/7972, FN 105/10578, sub 113/180, n/a 0
+
+### variant bounded: selected tau = None, round-off c = 1000000000.0
+| tau | FP pooled | FN pooled | suboptimal pass | regimes FP<=2% | satisfies |
+|---|---|---|---|---|---|
+| 0.1 | 2460/7972 = 30.86% [29.85, 31.88] | 0/10578 = 0.00% | 179/180 | False | False |
+| 0.01 | 312/7972 = 3.91% [3.51, 4.36] | 0/10578 = 0.00% | 177/180 | False | False |
+| 0.001 | 108/7972 = 1.35% [1.12, 1.63] | 8/10578 = 0.08% | 175/180 | False | False |
+| 0.0001 | 78/7972 = 0.98% [0.78, 1.22] | 2025/10578 = 19.14% | 149/180 | False | False |
+| 1e-05 | 61/7972 = 0.77% [0.60, 0.98] | 3266/10578 = 30.88% | 126/180 | False | False |
+| 1e-06 | 59/7972 = 0.74% [0.57, 0.95] | 4171/10578 = 39.43% | 117/180 | False | False |
+round-off factor: {"1000": {"fp": 0.006237006237006237, "fn": 0.8693652253909844, "n_nc": 481, "n_cv": 1087}, "1e+06": {"fp": 0.006237006237006237, "fn": 0.12603495860165592, "n_nc": 481, "n_cv": 1087}, "1e+09": {"fp": 0.006237006237006237, "fn": 0.0, "n_nc": 481, "n_cv": 1087}}
+per regime at tau = 1e-3: FP / not converged, FN / converged, suboptimal pass
+  R01 OLS: FP 2/695, FN 0/894, sub 11/11, n/a 0
+  R02 fixed constant: FP 0/640, FN 0/935, sub 0/0, n/a 0
+  R03 active bounds: FP 61/733, FN 5/824, sub 33/33, n/a 0
+  R04 weakly identifiable: FP 35/947, FN 2/357, sub 62/67, n/a 0
+  R05 wavelength weights: FP 0/603, FN 0/961, sub 0/0, n/a 0
+  R06 heteroscedastic OLS: FP 0/608, FN 0/1014, sub 0/0, n/a 0
+  R07 heteroscedastic WLS: FP 0/598, FN 0/1013, sub 0/0, n/a 0
+  R08 soft penalty: FP 0/621, FN 0/762, sub 0/0, n/a 0
+  R09 NNLS: FP 0/718, FN 0/823, sub 0/0, n/a 0
+  R10 noise-free: FP 3/481, FN 0/1087, sub 10/10, n/a 0
+  R11 low dof: FP 7/683, FN 1/933, sub 6/6, n/a 0
+  R12 NMR IRLS weights: FP 0/645, FN 0/975, sub 53/53, n/a 0
+  pooled: FP 108/7972, FN 8/10578, sub 175/180, n/a 0
+
+production pass rates (tau 1e-3, c 1e6, heuristic): {"TRF nfev=prod": {"passed": 1267, "n": 1393}, "Powell": {"passed": 555, "n": 709}, "Nelder-Mead": {"passed": 575, "n": 715}}
+dchi2_loc / dchi2_GN percentiles 5/25/50/75/95: 0.729, 1, 1.25, 5.56, 3.25e+03
+
+## optconf (amended labels, section 1.7): 20669 points
+relabelled by the ball reference: {"not_converged -> grey": 307, "converged -> grey": 47, "grey -> converged": 16, "not_converged -> unresolved": 214, "not_converged -> converged": 162, "unresolved -> not_converged": 85, "unresolved -> grey": 30, "grey -> unresolved": 3, "unresolved -> converged": 8, "converged -> unresolved": 4}
+labels: {"not_converged": 7581, "grey": 1609, "converged": 10893, "unresolved": 418, "error": 168}
+| regime | converged | grey | not converged | unresolved | error |
+|---|---|---|---|---|---|
+| R01 OLS | 909 | 98 | 680 | 14 | 0 |
+| R02 fixed constant | 935 | 106 | 639 | 0 | 0 |
+| R03 active bounds | 939 | 101 | 677 | 23 | 0 |
+| R04 weakly identifiable | 462 | 437 | 761 | 320 | 0 |
+| R05 wavelength weights | 961 | 116 | 603 | 0 | 0 |
+| R06 heteroscedastic OLS | 1014 | 58 | 608 | 0 | 0 |
+| R07 heteroscedastic WLS | 1013 | 69 | 598 | 0 | 0 |
+| R08 soft penalty | 762 | 129 | 621 | 0 | 168 |
+| R09 NNLS | 823 | 139 | 718 | 0 | 0 |
+| R10 noise-free | 1104 | 117 | 461 | 33 | 0 |
+| R11 low dof | 943 | 176 | 573 | 28 | 0 |
+| R12 NMR IRLS weights | 1028 | 63 | 642 | 0 | 0 |
+| pooled | 10893 | 1609 | 7581 | 418 | 168 |
+
+### variant heuristic: selected tau = None, round-off c = 1000000000.0
+| tau | FP pooled | FN pooled | suboptimal pass | regimes FP<=2% | satisfies |
+|---|---|---|---|---|---|
+| 0.1 | 2082/7566 = 27.52% [26.52, 28.54] | 102/10655 = 0.96% | 167/238 | False | False |
+| 0.01 | 140/7566 = 1.85% [1.57, 2.18] | 122/10655 = 1.15% | 150/238 | False | False |
+| 0.001 | 0/7566 = 0.00% [0.00, 0.05] | 135/10655 = 1.27% | 147/238 | True | False |
+| 0.0001 | 0/7566 = 0.00% [0.00, 0.05] | 2129/10655 = 19.98% | 144/238 | True | False |
+| 1e-05 | 0/7566 = 0.00% [0.00, 0.05] | 3353/10655 = 31.47% | 143/238 | True | False |
+| 1e-06 | 0/7566 = 0.00% [0.00, 0.05] | 4250/10655 = 39.89% | 143/238 | True | False |
+round-off factor: {"1000": {"fp": 0.0, "fn": 0.8693652253909844, "n_nc": 455, "n_cv": 1087}, "1e+06": {"fp": 0.0, "fn": 0.12603495860165592, "n_nc": 455, "n_cv": 1087}, "1e+09": {"fp": 0.0, "fn": 0.0, "n_nc": 455, "n_cv": 1087}}
+per regime at tau = 1e-3: FP / not converged, FN / converged, suboptimal pass
+  R01 OLS: FP 0/678, FN 1/896, sub 11/13, n/a 0
+  R02 fixed constant: FP 0/639, FN 0/935, sub 0/0, n/a 0
+  R03 active bounds: FP 0/677, FN 42/885, sub 53/54, n/a 0
+  R04 weakly identifiable: FP 0/754, FN 63/368, sub 15/94, n/a 0
+  R05 wavelength weights: FP 0/603, FN 0/961, sub 0/0, n/a 0
+  R06 heteroscedastic OLS: FP 0/608, FN 0/1014, sub 0/0, n/a 0
+  R07 heteroscedastic WLS: FP 0/598, FN 0/1013, sub 0/0, n/a 0
+  R08 soft penalty: FP 0/621, FN 0/762, sub 0/0, n/a 0
+  R09 NNLS: FP 0/718, FN 0/823, sub 0/0, n/a 0
+  R10 noise-free: FP 0/455, FN 0/1087, sub 17/17, n/a 0
+  R11 low dof: FP 0/573, FN 24/936, sub 0/7, n/a 0
+  R12 NMR IRLS weights: FP 0/642, FN 5/975, sub 51/53, n/a 0
+  pooled: FP 0/7566, FN 135/10655, sub 147/238, n/a 0
+
+### variant bounded: selected tau = None, round-off c = 1000000000.0
+| tau | FP pooled | FN pooled | suboptimal pass | regimes FP<=2% | satisfies |
+|---|---|---|---|---|---|
+| 0.1 | 2177/7566 = 28.77% [27.76, 29.80] | 2/10655 = 0.02% | 237/238 | False | False |
+| 0.01 | 159/7566 = 2.10% [1.80, 2.45] | 16/10655 = 0.15% | 223/238 | False | False |
+| 0.001 | 2/7566 = 0.03% [0.01, 0.10] | 27/10655 = 0.25% | 201/238 | True | False |
+| 0.0001 | 1/7566 = 0.01% [0.00, 0.07] | 2045/10655 = 19.19% | 169/238 | True | False |
+| 1e-05 | 0/7566 = 0.00% [0.00, 0.05] | 3285/10655 = 30.83% | 156/238 | True | False |
+| 1e-06 | 0/7566 = 0.00% [0.00, 0.05] | 4191/10655 = 39.33% | 150/238 | True | False |
+round-off factor: {"1000": {"fp": 0.004395604395604396, "fn": 0.8693652253909844, "n_nc": 455, "n_cv": 1087}, "1e+06": {"fp": 0.004395604395604396, "fn": 0.12603495860165592, "n_nc": 455, "n_cv": 1087}, "1e+09": {"fp": 0.004395604395604396, "fn": 0.0, "n_nc": 455, "n_cv": 1087}}
+per regime at tau = 1e-3: FP / not converged, FN / converged, suboptimal pass
+  R01 OLS: FP 0/678, FN 0/896, sub 13/13, n/a 0
+  R02 fixed constant: FP 0/639, FN 0/935, sub 0/0, n/a 0
+  R03 active bounds: FP 0/677, FN 5/885, sub 54/54, n/a 0
+  R04 weakly identifiable: FP 0/754, FN 20/368, sub 61/94, n/a 0
+  R05 wavelength weights: FP 0/603, FN 0/961, sub 0/0, n/a 0
+  R06 heteroscedastic OLS: FP 0/608, FN 0/1014, sub 0/0, n/a 0
+  R07 heteroscedastic WLS: FP 0/598, FN 0/1013, sub 0/0, n/a 0
+  R08 soft penalty: FP 0/621, FN 0/762, sub 0/0, n/a 0
+  R09 NNLS: FP 0/718, FN 0/823, sub 0/0, n/a 0
+  R10 noise-free: FP 2/455, FN 0/1087, sub 17/17, n/a 0
+  R11 low dof: FP 0/573, FN 2/936, sub 3/7, n/a 0
+  R12 NMR IRLS weights: FP 0/642, FN 0/975, sub 53/53, n/a 0
+  pooled: FP 2/7566, FN 27/10655, sub 201/238, n/a 0
+
+production pass rates (tau 1e-3, c 1e6, heuristic): {"TRF nfev=prod": {"passed": 1267, "n": 1382}, "Powell": {"passed": 555, "n": 712}, "Nelder-Mead": {"passed": 575, "n": 696}}
+dchi2_loc / dchi2_GN percentiles 5/25/50/75/95: 0.000722, 0.421, 1, 1.04, 2.68

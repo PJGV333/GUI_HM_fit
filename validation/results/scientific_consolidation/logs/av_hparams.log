@@ -1,0 +1,25 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro hparams --workers 30
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+[hparams] 160 tasks, 0 done, 160 to run
+[hparams] 8/160 (6 s)
+[hparams] 16/160 (7 s)
+[hparams] 24/160 (8 s)
+[hparams] 32/160 (9 s)
+[hparams] 40/160 (10 s)
+[hparams] 48/160 (11 s)
+[hparams] 56/160 (12 s)
+[hparams] 64/160 (12 s)
+[hparams] 72/160 (13 s)
+[hparams] 80/160 (15 s)
+[hparams] 88/160 (16 s)
+[hparams] 96/160 (17 s)
+[hparams] 104/160 (18 s)
+[hparams] 112/160 (18 s)
+[hparams] 120/160 (19 s)
+[hparams] 128/160 (19 s)
+[hparams] 136/160 (20 s)
+[hparams] 144/160 (21 s)
+[hparams] 152/160 (21 s)
+[hparams] 160/160 (22 s)

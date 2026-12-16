@@ -160,7 +160,7 @@ class ReleaseCheckWorker(_ThreadedWorker):
 
             if not is_newer_version(tag_name, self._current_version):
                 self.up_to_date.emit(
-                    f"HM Fit ya está actualizado en el canal {self._channel} ({self._current_version})."
+                    f"HM Fit is up to date on the {self._channel} channel ({self._current_version})."
                 )
                 return
 

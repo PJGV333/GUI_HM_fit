@@ -1,0 +1,228 @@
+{
+ "label": "final",
+ "environment": {
+  "sha": "37d7d13e15077ddd474b0d77634d11ed304a6426",
+  "dirty": false,
+  "python": "3.14.10",
+  "numpy": "2.4.2",
+  "scipy": "1.17.1",
+  "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "machine": "x86_64",
+  "logical_cpus": 32,
+  "blas": {
+   "name": "scipy-openblas",
+   "version": "0.3.31.dev",
+   "openblas configuration": "OpenBLAS 0.3.31.dev  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64"
+  },
+  "thread_env": {
+   "OPENBLAS_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  }
+ },
+ "sections": {
+  "acid_base": {
+   "n_points": 41,
+   "n_channels": 301,
+   "n_params": 6,
+   "residual_seconds": 0.0002586069967946969,
+   "fd_jacobian_seconds": 0.001981959998374805,
+   "n_residuals": 12341,
+   "analytic_jacobian_seconds": 0.0015985110003384762,
+   "analytic_vs_fd3_max_rel": 1.7722716779506714e-09,
+   "fits": {
+    "finite_difference": {
+     "fit_seconds": 0.016837848001159728,
+     "fit_pka": [
+      11.000071875721032,
+      9.398721351515766,
+      7.800296603693745,
+      6.200125994798558,
+      4.600001073027066,
+      3.000378672312344
+     ],
+     "fit_success": true,
+     "fit_message": "`ftol` termination condition is satisfied.",
+     "fit_chi_square": 0.010324931425752287,
+     "fit_max_abs_pka_error": 0.0012786484842344237,
+     "fit_se": [
+      0.0006724278739491959,
+      0.000630715994674682,
+      0.000570421418875181,
+      0.0005011626695965027,
+      0.00042702314472279013,
+      0.0003286818949415941
+     ],
+     "jacobian_source": "finite-difference",
+     "stats": {
+      "nfev": 5
+     },
+     "max_abs_pka_diff_vs_reference": 0.0
+    },
+    "analytic": {
+     "fit_seconds": 0.016076097992481664,
+     "fit_pka": [
+      11.000071875711388,
+      9.39872135147359,
+      7.80029660373555,
+      6.200125994810648,
+      4.60000107304338,
+      3.0003786723125785
+     ],
+     "fit_success": true,
+     "fit_message": "`ftol` termination condition is satisfied.",
+     "fit_chi_square": 0.01032493142575229,
+     "fit_max_abs_pka_error": 0.0012786485264104641,
+     "fit_se": [
+      0.0006724278701667685,
+      0.0006307160027486467,
+      0.0005704214150686521,
+      0.0005011626890000051,
+      0.0004270231677902921,
+      0.00032868188201131223
+     ],
+     "jacobian_source": "analytic",
+     "stats": {
+      "speciations": 5,
+      "speciations_reused": 14,
+      "row_reduction": {
+       "active": false,
+       "reason": "off"
+      },
+      "nfev": 5,
+      "njev": 5
+     },
+     "max_abs_pka_diff_vs_reference": 4.217604043788015e-11
+    },
+    "analytic_qr": {
+     "fit_seconds": 0.006347484013531357,
+     "fit_pka": [
+      11.000071875711388,
+      9.398721351473586,
+      7.8002966037355534,
+      6.200125994810655,
+      4.60000107304338,
+      3.0003786723125785
+     ],
+     "fit_success": true,
+     "fit_message": "`ftol` termination condition is satisfied.",
+     "fit_chi_square": 0.01032493142575229,
+     "fit_max_abs_pka_error": 0.0012786485264140168,
+     "fit_se": [
+      0.0006724278701667673,
+      0.0006307160027486476,
+      0.0005704214150686545,
+      0.0005011626890000047,
+      0.0004270231677902908,
+      0.00032868188201131153
+     ],
+     "jacobian_source": "analytic",
+     "stats": {
+      "speciations": 5,
+      "speciations_reused": 9,
+      "row_reduction": {
+       "active": true,
+       "rows_original": 12341,
+       "rows_reduced": 1681,
+       "factor": 7.341463414634147
+      },
+      "nfev": 5,
+      "njev": 5
+     },
+     "max_abs_pka_diff_vs_reference": 4.217959315155895e-11
+    }
+   },
+   "run_acid_base_seconds": 0.4313673580036266,
+   "run_acid_base_pka": [
+    11.000071875711388,
+    9.398721351473588,
+    7.8002966037355534,
+    6.200125994810653,
+    4.600001073043377,
+    3.0003786723125794
+   ],
+   "bootstrap_B": 10,
+   "bootstrap_seconds": 0.029553785003372468,
+   "bootstrap_seconds_per_replicate": 0.0029553785003372467,
+   "bootstrap_n_success": 10,
+   "bootstrap_strategy": "standard",
+   "bootstrap_starts": 1,
+   "section_seconds": 1.0307496890018228
+  },
+  "spectroscopy": {
+   "n_points": 28,
+   "n_channels": 301,
+   "modes": {
+    "soft_penalty_mu0": {
+     "residual_seconds": 0.004288962503778748,
+     "jacobian_seconds": 0.0025341000000480562,
+     "jacobian_path": "ols",
+     "jacobian_source": "analytic",
+     "fit_seconds": 0.04326927399961278,
+     "nfev": 6,
+     "njev": 6,
+     "rms": 0.0018416171561255832,
+     "theta": [
+      4.499305914567033,
+      7.998369251975348,
+      7.499188937524207
+     ]
+    },
+    "soft_penalty": {
+     "residual_seconds": 0.005169853990082629,
+     "jacobian_seconds": 0.041098183995927684,
+     "jacobian_path": null,
+     "jacobian_source": "finite-difference",
+     "fit_seconds": 0.28831096799694933,
+     "nfev": 8,
+     "njev": 8,
+     "rms": 0.0018737694294628023,
+     "theta": [
+      4.497492171418505,
+      7.998956042879116,
+      7.50057891721976
+     ]
+    },
+    "unconstrained": {
+     "residual_seconds": 0.0021283685055095702,
+     "jacobian_seconds": 0.0003778889949899167,
+     "jacobian_path": "ols",
+     "jacobian_source": "analytic",
+     "fit_seconds": 0.019362671009730548,
+     "nfev": 6,
+     "njev": 6,
+     "rms": 0.0018416171561316725,
+     "theta": [
+      4.499305914586633,
+      7.998369251988255,
+      7.499188937535111
+     ]
+    },
+    "unconstrained_qr": {
+     "residual_seconds": 0.002057638492260594,
+     "jacobian_seconds": 0.00019890799012500793,
+     "jacobian_path": "ols-qr-reduced",
+     "jacobian_source": "analytic",
+     "fit_seconds": 0.016858798000612296,
+     "nfev": 6,
+     "njev": 6,
+     "rms": 0.0018416171561355863,
+     "theta": [
+      4.4993059145866265,
+      7.998369251988251,
+      7.499188937535103
+     ],
+     "row_reduction": {
+      "active": true,
+      "rows_original": 8428,
+      "rows_reduced": 784,
+      "factor": 10.75
+     }
+    }
+   },
+   "section_seconds": 2.33831401799398
+  }
+ },
+ "total_seconds": 3.3690665229951264,
+ "max_rss_mb": 205.76171875
+}

@@ -19,6 +19,8 @@ from hmfit_core.acid_base import (
     NMRAcidBaseDataset,
     SpectroscopicAcidBaseDataset,
     clone_system_with_pka,
+    inverted_pka_warning,
+    pka_equilibria,
     component_log_beta,
     fit_nmr_acid_base,
     fit_spectroscopy_acid_base,
@@ -183,6 +185,38 @@ def _initial_pka_from_config(cfg: Mapping[str, Any], system: AcidBaseSystem) -> 
         return [5.0]
 
 
+def _pka_fit_controls(cfg: Mapping[str, Any], n: int) -> tuple[list[bool], tuple[np.ndarray, np.ndarray]]:
+    """
+    Fixed mask (from ``pka_fit_mask``: True = fit) and bounds (``pka_bounds``) for the
+    pKa vector, shared by the spectroscopy and NMR acid-base paths (potentiometry builds
+    its own parameter list with the same semantics).
+    """
+    fit_raw = cfg.get("pka_fit_mask")
+    fit = [True] * n
+    if fit_raw is not None:
+        vals = [bool(v) for v in list(fit_raw)]
+        for i in range(min(n, len(vals))):
+            fit[i] = vals[i]
+    lo = np.full(n, -5.0)
+    hi = np.full(n, 25.0)
+    _pb = cfg.get("pka_bounds")
+    rows = list(_pb) if _pb is not None else []
+    for idx in range(min(n, len(rows))):
+        raw = rows[idx]
+        if isinstance(raw, Mapping):
+            if raw.get("min") not in (None, ""):
+                lo[idx] = float(raw.get("min"))
+            if raw.get("max") not in (None, ""):
+                hi[idx] = float(raw.get("max"))
+        elif raw is not None:
+            seq = list(np.asarray(raw, dtype=object).reshape(-1))
+            if len(seq) >= 2:
+                lo[idx], hi[idx] = float(seq[0]), float(seq[1])
+        if fit[idx] and lo[idx] >= hi[idx]:
+            raise ValueError(f"pKa{idx + 1} min must be lower than max.")
+    return [not f for f in fit], (lo, hi)
+
+
 def _figure_to_base64(fig: Figure) -> str:
     buf = io.BytesIO()
     fig.savefig(buf, format="png", bbox_inches="tight")
@@ -256,6 +290,61 @@ def _plot_overlay(
     return _figure_to_base64(fig)
 
 
+_GRAPH_RENDERERS = {"overlay": _plot_overlay, "series": _plot_series}
+
+
+def _graph(cfg: Mapping[str, Any], specs: dict[str, Any], key: str, kind: str, *args: Any, **kwargs: Any) -> str:
+    """Render a figure now, or with ``defer_graphs`` record what to draw and return "".
+
+    Deferred figures (docs/LAZY_PLOTTING.md) are drawn by :func:`render_graph_spec` when a
+    page is first shown or exported; the drawing is the same function with the same data.
+    """
+    if not cfg.get("defer_graphs"):
+        return _GRAPH_RENDERERS[kind](*args, **kwargs)
+    specs[key] = {"kind": kind, "args": [np.asarray(a, dtype=float).tolist() for a in args],
+                  "kwargs": {k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in kwargs.items()}}
+    return ""
+
+
+def render_graph_spec(spec: Mapping[str, Any]) -> str:
+    """PNG (base64) of a deferred acid-base figure."""
+    return _GRAPH_RENDERERS[str(spec["kind"])](*spec["args"], **dict(spec.get("kwargs") or {}))
+
+
+def graph_png(result: dict[str, Any], key: str) -> str:
+    """The PNG of page ``key`` of an acid-base result, rendering and caching a deferred one."""
+    graphs = result.get("legacy_graphs") or result.get("graphs") or {}
+    png = graphs.get(key) if isinstance(graphs, dict) else None
+    if png:
+        return str(png)
+    spec = (result.get("graph_specs") or {}).get(key)
+    if not spec:
+        return ""
+    png = render_graph_spec(spec)
+    for name in ("graphs", "legacy_graphs"):
+        target = result.get(name)
+        if isinstance(target, dict):
+            target[key] = png
+    return png
+
+
+PKA_CONVENTION_NOTE = (
+    "pKa convention: pKa_n = log beta_n - log beta_(n-1) with cumulative protonation constants "
+    "(L + n H+ <=> HnL), so pKa_n belongs to HnL <=> H(n-1)L + H+ and pKa1 is the most basic site "
+    "(pKa1 > pKa2 > ... for a non-cooperative ligand)."
+)
+
+
+def _warn_inverted_initial_pka(initial_pka, system, log) -> None:
+    """Warn (never reorder) when the entered pKa imply inverted protonation constants."""
+    try:
+        message = inverted_pka_warning(list(initial_pka), pka_equilibria(system))
+    except Exception:
+        message = ""
+    if message:
+        log("Warning (initial values): " + message)
+
+
 def _fit_result_tables(result: AcidBaseFitResult) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     pka_table = [
         {"parameter": f"pKa{i+1}", "value": float(value)}
@@ -268,6 +357,9 @@ def _fit_result_tables(result: AcidBaseFitResult) -> tuple[list[dict[str, Any]],
     return pka_table, log_beta_table
 
 
+_PLAIN_SCALARS = frozenset({float, int, str, bool, type(None)})
+
+
 def _to_serializable(value: Any) -> Any:
     if isinstance(value, np.ndarray):
         return value.tolist()
@@ -276,6 +368,11 @@ def _to_serializable(value: Any) -> Any:
     if isinstance(value, dict):
         return {str(key): _to_serializable(val) for key, val in value.items()}
     if isinstance(value, (list, tuple)):
+        # fast path (same output): a list of plain Python scalars is copied without one
+        # recursive call per element (signal matrices, Jacobians: ~10^5 elements)
+        plain = _PLAIN_SCALARS
+        if all(type(item) in plain for item in value):
+            return list(value)
         return [_to_serializable(item) for item in value]
     return value
 
@@ -336,12 +433,38 @@ def _build_errors_context(
     fit_options: Mapping[str, Any],
 ) -> dict[str, Any]:
     theta_hat = np.asarray(result.theta_hat, dtype=float).reshape(-1)
+    parameter_names = list(result.parameter_names or [row["parameter"] for row in _fit_result_tables(result)[0]])
+    fitted_pka = np.asarray(result.fitted_pka, dtype=float).reshape(-1)
+    try:
+        equilibria = pka_equilibria(system)
+    except Exception:
+        equilibria = []
+    if len(equilibria) != fitted_pka.size:
+        equilibria = []
+    # Constants held fixed outside the optimised vector (potentiometry drops fixed pKa
+    # from parameter_names): report them as fixed instead of omitting them.
+    fixed_constants = []
+    if str(result.parameter_space or "pka") == "pka":
+        present = {str(name) for name in parameter_names}
+        fixed_constants = [
+            {"index": idx, "name": f"pKa{idx + 1}", "value": float(fitted_pka[idx])}
+            for idx in range(fitted_pka.size)
+            if f"pKa{idx + 1}" not in present
+        ]
     return {
         "analysis_type": "acid_base",
+        "fixed_constants": fixed_constants,
+        "pka_equilibria": equilibria,
         "analysis_kind": str(analysis_kind),
+        # every acid-base full refit is a bounded TRF least-squares refit: several starts are supported
+        "robust_bootstrap": True,
         "theta_hat": theta_hat.tolist(),
-        "parameter_names": list(result.parameter_names or [row["parameter"] for row in _fit_result_tables(result)[0]]),
-        "fixed_mask": list(result.fixed_mask or [False for _ in range(theta_hat.size)]),
+        "parameter_names": parameter_names,
+        "fixed_mask": (
+            [bool(v) for v in result.fixed_mask]
+            if result.fixed_mask is not None and len(result.fixed_mask) > 0
+            else [False] * theta_hat.size
+        ),
         "bounds": _serializable_bounds(result.bounds, theta_hat.size),
         "jacobian": (
             None
@@ -350,7 +473,9 @@ def _build_errors_context(
         ),
         "residuals": np.asarray(result.residuals, dtype=float).tolist(),
         "primary_constant_space": str(result.parameter_space or "pka"),
-        "constant_parameter_indices": list(range(len(result.fitted_pka))),
+        "constant_parameter_indices": (
+            None if fixed_constants else list(range(len(result.fitted_pka)))
+        ),
         "n_acid_base_constants": len(result.fitted_pka),
         "dataset": _to_serializable(dataset),
         "model": {
@@ -400,10 +525,15 @@ def _base_result_payload(
     analysis_kind: str,
     graphs: dict[str, str],
     export_data: dict[str, Any],
+    graph_specs: dict[str, Any] | None = None,
     errors_context: dict[str, Any] | None = None,
     error_output: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     pka_table, log_beta_table = _fit_result_tables(result)
+    equilibria = list((errors_context or {}).get("pka_equilibria") or [])
+    if len(equilibria) == len(pka_table):
+        for row, eq in zip(pka_table, equilibria):
+            row["equilibrium"] = str(eq)
     constants = pka_table + log_beta_table
     stats = {
         "chi_square": float(result.chi_square),
@@ -412,6 +542,13 @@ def _base_result_payload(
         "bic": result.bic,
         "analysis_kind": analysis_kind,
     }
+    serial_diag, serial_note = (None, "")
+    if errors_context is not None:
+        from hmfit_core.acid_base_errors import residual_serial_correlation
+
+        serial_diag, serial_note = residual_serial_correlation(errors_context)
+        if serial_diag is not None and np.isfinite(serial_diag.get("r1", np.nan)):
+            stats["residual_lag1_autocorrelation"] = float(serial_diag["r1"])
     if error_output is not None:
         core_metrics = dict(error_output.get("core_metrics") or {})
         stability_diag = dict(core_metrics.get("stability_diag") or {})
@@ -420,17 +557,28 @@ def _base_result_payload(
         stats["max_abs_correlation"] = stability_diag.get("max_abs_corr")
     lines = ["Acid-base fit results", ""]
     for row in pka_table:
-        lines.append(f"{row['parameter']}: {row['value']:.8g}")
+        eq = f" ({row['equilibrium']})" if row.get("equilibrium") else ""
+        lines.append(f"{row['parameter']}{eq}: {row['value']:.8g}")
     for row in log_beta_table:
         lines.append(f"{row['parameter']}: {row['value']:.8g}")
+    lines.append("")
+    lines.append(PKA_CONVENTION_NOTE)
+    inverted = inverted_pka_warning([row["value"] for row in pka_table], equilibria)
+    if inverted:
+        lines.append("Warning: " + inverted)
     lines.append("")
     lines.append(f"chi_square: {result.chi_square:.8g}")
     if result.reduced_chi_square is not None:
         lines.append(f"reduced_chi_square: {result.reduced_chi_square:.8g}")
+    if serial_diag is not None and np.isfinite(serial_diag.get("r1", np.nan)):
+        lines.append(f"residual lag-1 autocorrelation: {float(serial_diag['r1']):+.3f}")
+    if serial_note:
+        lines.append("Warning: " + serial_note)
     export_data = dict(export_data)
     export_data["analysis_type"] = "acid_base"
     export_data["analysis_kind"] = analysis_kind
     export_data["pka_table"] = pka_table
+    export_data["pka_convention"] = [PKA_CONVENTION_NOTE] + (["Warning: " + inverted] if inverted else [])
     export_data["log_beta_table"] = log_beta_table
     export_data["parameter_table"] = result.parameter_table.to_dict(orient="records")
     export_data["covariance_matrix"] = (
@@ -450,8 +598,11 @@ def _base_result_payload(
         "constants": constants,
         "statistics": stats,
         "results_text": "\n".join(lines),
+        "warnings": [serial_note] if serial_note else [],
         "graphs": graphs,
         "legacy_graphs": graphs,
+        # figures not rendered by the worker (defer_graphs): rendered on first display
+        "graph_specs": dict(graph_specs or {}),
         "availablePlots": [
             {"id": key, "title": title, "kind": "image"}
             for key, title in {
@@ -460,7 +611,7 @@ def _base_result_payload(
                 "species_pH": "Species vs pH",
                 "species_volume": "Species vs volume",
             }.items()
-            if graphs.get(key)
+            if graphs.get(key) or (graph_specs or {}).get(key)
         ],
         "export_data": export_data,
         "errors_context": _to_serializable(errors_context) if errors_context is not None else None,
@@ -519,6 +670,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
 
     system = _build_system(cfg)
     initial_pka = _initial_pka_from_config(cfg, system)
+    _warn_inverted_initial_pka(initial_pka, system, log)
     experiment = PotentiometryExperiment(
         initial_volume=float(cfg.get("initial_volume", 10.0) or 10.0),
         titrant_volumes=volumes,
@@ -562,7 +714,8 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         pka_fit_mask = [bool(v) for v in list(pka_fit_mask_raw)[: len(initial_pka)]]
         while len(pka_fit_mask) < len(initial_pka):
             pka_fit_mask.append(True)
-    pka_bounds_raw = list(cfg.get("pka_bounds") or [])
+    _pb = cfg.get("pka_bounds")
+    pka_bounds_raw = list(_pb) if _pb is not None else []
     parameter_names = []
     initial_params = []
     lower_bounds = []
@@ -577,7 +730,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
                 lo = float(raw_bounds.get("min", lo))
                 hi = float(raw_bounds.get("max", hi))
             else:
-                seq = list(raw_bounds or [])
+                seq = [] if raw_bounds is None else list(np.asarray(raw_bounds, dtype=object).reshape(-1))
                 if len(seq) >= 2:
                     lo, hi = float(seq[0]), float(seq[1])
         if lo >= hi:
@@ -661,11 +814,12 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
     )
     dist_ph = simulate_species_vs_pH(fitted_system)
     dist_vol = simulate_species_vs_volume(experiment, fitted_system, fit_options)
+    specs: dict[str, Any] = {}
     graphs = {
-        "fit": _plot_overlay(volumes, obs_for_plot, calc_pH, title="pH vs titrant volume", xlabel="volume_mL", ylabel="pH"),
-        "residuals": _plot_series(volumes, residuals, title="Residuals", xlabel="volume_mL", ylabel="observed - calculated", marker="o"),
-        "species_pH": _plot_series(dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
-        "species_volume": _plot_series(dist_vol.x, dist_vol.fractions, title="Species distribution vs volume", xlabel="volume_mL", ylabel="fraction", labels=dist_vol.species_names),
+        "fit": _graph(cfg, specs, "fit", "overlay", volumes, obs_for_plot, calc_pH, title="pH vs titrant volume", xlabel="volume_mL", ylabel="pH"),
+        "residuals": _graph(cfg, specs, "residuals", "series", volumes, residuals, title="Residuals", xlabel="volume_mL", ylabel="observed - calculated", marker="o"),
+        "species_pH": _graph(cfg, specs, "species_pH", "series", dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
+        "species_volume": _graph(cfg, specs, "species_volume", "series", dist_vol.x, dist_vol.fractions, title="Species distribution vs volume", xlabel="volume_mL", ylabel="fraction", labels=dist_vol.species_names),
     }
     export_data = {
         "experimental_vs_calculated": pd.DataFrame(
@@ -738,6 +892,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         result,
         analysis_kind="potentiometry",
         graphs=graphs,
+        graph_specs=specs,
         export_data=export_data,
         errors_context=errors_context,
         error_output=error_output,
@@ -753,96 +908,135 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         ),
     }
     payload["constants"].append({"parameter": pkw_row["parameter"], "value": pkw_row["value"]})
-    payload["results_text"] = (
-        str(payload.get("results_text") or "")
-        + f"\n{pkw_row['parameter']}: {pkw_row['value']:.8g} "
-        + ("(fitted apparent medium parameter)" if fit_pkw else "(fixed)")
-    )
     payload["export_data"]["medium_parameters"] = [pkw_row]
     if fit_pkw:
         payload["export_data"]["potentiometry_note"] = "pKw was fitted as an apparent medium parameter."
-    species_names = []
-    try:
-        species_names = [str(sp.name) for comp in fitted_system.components for sp in comp.species]
-    except Exception:
-        species_names = []
-    summary_lines = [
-        "Acid-base fit summary",
-        "",
-        "Model:",
-        f"- Species: {', '.join(species_names) if species_names else 'n/a'}",
-        f"- Titrant: {str(experiment.titrant_type)}",
-        f"- Initial volume: {float(experiment.initial_volume):.8g}",
-        f"- Analyte concentration: {float(experiment.analyte_concentration or 0.0):.8g}",
-        f"- Titrant concentration: {float(experiment.titrant_concentration or 0.0):.8g}",
-        f"- Points included: {int(volumes.size)}",
-        "",
-        "Fitted parameters:",
-    ]
+    # The optimiser stores residuals divided by sigma; RMS must be in the measured
+    # pH/mV units, not the weighted objective.  Fixed pKa may be absent from theta_hat.
+    fit_signal = str(fit_options.get("fit_signal", "auto")).lower()
+    use_emf = fit_signal in {"emf", "e", "potential"} or (fit_signal == "auto" and measured_pH is None)
+    unit = "mV" if use_emf else "pH"
+    sigma = float(fit_options["sigma_E" if use_emf else "sigma_pH"])
+    raw_residuals = np.asarray(result.residuals, dtype=float) * sigma
+    n = int(raw_residuals.size)
+    rms = float(np.sqrt(np.mean(raw_residuals ** 2))) if n else float("nan")
+    dof = int(error_output["dof"]) if error_output is not None else n - len(result.parameter_names or [])
+    param_errors = {str(row[0]): row[2] for row in (error_output or {}).get("results_rows", [])}
+    fixed = {entry["name"] for entry in errors_context.get("fixed_constants", [])}
+    fixed.update(str(row[0]) for row in (error_output or {}).get("results_rows", []) if row[-1] == "Yes")
+    summary_lines = ["Acid-base fit summary", ""]
     for row in payload.get("constants") or []:
         name = str(row.get("parameter") or "")
-        if name.startswith("pKa") or name == "pKw_app":
-            summary_lines.append(f"- {name} = {float(row.get('value')):.8g}")
-    summary_lines.extend(
-        [
-            "",
-            "Statistics:",
-            f"- chi_square = {float(result.chi_square):.8g}",
-        ]
-    )
-    if result.reduced_chi_square is not None:
-        summary_lines.append(f"- reduced_chi_square = {float(result.reduced_chi_square):.8g}")
-    if result.aic is not None:
-        summary_lines.append(f"- AIC = {float(result.aic):.8g}")
-    if result.bic is not None:
-        summary_lines.append(f"- BIC = {float(result.bic):.8g}")
-    warnings_out: list[str] = []
-    if fit_pkw:
-        warnings_out.append("pKw_app fitted as an apparent medium parameter.")
+        if not name.startswith("pKa"):
+            continue
+        eq = f" ({row['equilibrium']})" if row.get("equilibrium") else ""
+        if name in fixed:
+            suffix = "fixed"
+        else:
+            se = param_errors.get(name, float("nan"))
+            suffix = f"± {float(se):.6g}" if np.isfinite(se) else "± unavailable (analytic SE)"
+        summary_lines.append(f"{name}{eq} = {float(row['value']):.8g} {suffix}")
+    summary_lines.append(f"RMS = {rms:.6g} {unit}; N = {n}; g.l. = {dof}")
+    payload["statistics"].update({"RMS": rms, "RMS_unit": unit, "N": n, "dof": dof})
+    r1 = payload["statistics"].get("residual_lag1_autocorrelation")
+    if r1 is not None:
+        summary_lines.append(f"Residual lag-1 autocorrelation: {float(r1):+.3f}")
+    warnings_out = list(dict.fromkeys(
+        [str(w) for w in (cfg.get("potentiometry_warnings") or [])]
+        + [str(w) for w in (payload.get("warnings") or [])]
+        + (["pKw_app fitted as an apparent medium parameter."] if fit_pkw else [])
+    ))
+    inverted = inverted_pka_warning(result.fitted_pka, errors_context.get("pka_equilibria") or [])
+    if inverted:
+        warnings_out.append(inverted)
     if warnings_out:
-        summary_lines.append("")
         summary_lines.append("Warnings:")
         summary_lines.extend(f"- {warning}" for warning in warnings_out)
-    payload["results_text"] = "\n".join(summary_lines) + "\n\n" + str(payload.get("results_text") or "")
+    summary_lines += ["", "Estadísticos adicionales:",
+                      f"chi_square = {float(result.chi_square):.8g} (with σ = 1, SSE in {unit}²)"]
+    for label, value in (("reduced_chi_square", result.reduced_chi_square), ("AIC", result.aic), ("BIC", result.bic)):
+        if value is not None:
+            summary_lines.append(f"{label} = {float(value):.8g}")
+    summary_lines += ["", f"{pkw_row['parameter']} = {pkw_row['value']:.8g} "
+                      + ("(fitted apparent medium parameter)" if fit_pkw else "(fixed)"), PKA_CONVENTION_NOTE]
+    payload["results_text"] = "\n".join(summary_lines)
     payload["export_data"]["fit_summary"] = {"line": summary_lines}
     return payload
 
 
-def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
+def _known_ph_data(cfg: Mapping[str, Any], *, what: str) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """pH (a known input of each sample), the signal matrix (samples x channels) and labels.
+
+    Either given directly (``known_pH``, ``signal_matrix``, ``channel_labels``: the assignment
+    made in the interface, with only the channels included in the fit), or read from
+    ``file_path``: the ``pH`` column and every other column as a channel (``signal_columns``
+    restricts them).
+    """
+    if cfg.get("known_pH") is not None:
+        pH = np.asarray(cfg["known_pH"], dtype=float).reshape(-1)
+        signal = np.asarray(cfg.get("signal_matrix"), dtype=float)
+        if signal.ndim == 1:
+            signal = signal.reshape(-1, 1)
+        if signal.shape[0] != pH.size:
+            raise ValueError(f"{what}: {signal.shape[0]} rows of signals for {pH.size} pH values.")
+        if signal.shape[1] == 0:
+            raise ValueError(f"{what} data needs at least one signal.")
+        labels = [str(v) for v in (cfg.get("channel_labels") or [])]
+        if len(labels) != signal.shape[1]:
+            labels = [f"signal {j + 1}" for j in range(signal.shape[1])]
+        return pH, signal, labels
     df = _read_table(cfg["file_path"], _configured_sheet(cfg))
-    ph_col = _csv_column(df, ["pH", "ph"])
+    ph_col = _csv_column(df, [cfg.get("ph_column") or "pH", "pH", "ph"])
     if ph_col is None:
-        raise ValueError("Spectroscopy data needs a pH column.")
+        raise ValueError(f"{what} data needs a pH column.")
     pH = pd.to_numeric(df[ph_col], errors="coerce").to_numpy(dtype=float)
-    value_cols = [col for col in df.columns if str(col) != ph_col]
+    wanted = [str(c) for c in (cfg.get("signal_columns") or [])]
+    value_cols = [col for col in df.columns if str(col) != ph_col and (not wanted or str(col) in wanted)]
     if not value_cols:
-        raise ValueError("Spectroscopy data needs signal columns.")
+        raise ValueError(f"{what} data needs signal columns.")
     signal = df[value_cols].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+    return pH, signal, [str(c) for c in value_cols]
+
+
+def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
+    pH, signal, value_cols = _known_ph_data(cfg, what="Spectroscopy")
     if signal.shape[1] == 1:
         signal = signal[:, 0]
     wavelengths = None
     try:
-        wavelengths = np.asarray([float(c) for c in value_cols], dtype=float)
+        raw_wl = cfg.get("channel_values")
+        wavelengths = np.asarray([float(c) for c in (raw_wl if raw_wl else value_cols)], dtype=float)
     except Exception:
         wavelengths = None
     dataset = SpectroscopicAcidBaseDataset(pH=pH, signal=signal, wavelengths=wavelengths)
     system = _build_system(cfg)
     initial_pka = _initial_pka_from_config(cfg, system)
+    _warn_inverted_initial_pka(initial_pka, system, log)
     log("Fitting spectroscopic acid-base data...")
+    fixed_pka, pka_bounds = _pka_fit_controls(cfg, len(initial_pka))
+    # fixed pKa keep their value: bounds of fixed entries are irrelevant to the optimiser
+    pka_bounds = (
+        np.where(fixed_pka, -np.inf, pka_bounds[0]), np.where(fixed_pka, np.inf, pka_bounds[1])
+    )
     result = fit_spectroscopy_acid_base(
         dataset,
         system,
         initial_pka=initial_pka,
-        fit_options={"baseline": bool(cfg.get("baseline", False))},
+        fit_options={
+            "baseline": bool(cfg.get("baseline", False)),
+            "fixed_mask": fixed_pka,
+            "bounds": pka_bounds,
+        },
     )
     fitted_system = clone_system_with_pka(system, result.fitted_pka)
     pred = predict_spectroscopy_acid_base(dataset, fitted_system, {"baseline": bool(cfg.get("baseline", False))})
     residuals = np.asarray(dataset.signal, dtype=float) - np.asarray(pred["calculated"], dtype=float)
     dist_ph = simulate_species_vs_pH(fitted_system)
+    specs: dict[str, Any] = {}
     graphs = {
-        "fit": _plot_overlay(pH, dataset.signal, pred["calculated"], title="Spectroscopic signal vs pH", xlabel="pH", ylabel="signal"),
-        "residuals": _plot_series(pH, residuals, title="Spectroscopy residuals", xlabel="pH", ylabel="observed - calculated", marker="o"),
-        "species_pH": _plot_series(dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
+        "fit": _graph(cfg, specs, "fit", "overlay", pH, dataset.signal, pred["calculated"], title="Spectroscopic signal vs pH", xlabel="pH", ylabel="signal"),
+        "residuals": _graph(cfg, specs, "residuals", "series", pH, residuals, title="Spectroscopy residuals", xlabel="pH", ylabel="observed - calculated", marker="o"),
+        "species_pH": _graph(cfg, specs, "species_pH", "series", dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
         "species_volume": "",
     }
     export_data = {
@@ -884,6 +1078,7 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
         result,
         analysis_kind="spectroscopy",
         graphs=graphs,
+        graph_specs=specs,
         export_data=export_data,
         errors_context=errors_context,
         error_output=error_output,
@@ -891,28 +1086,29 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
 
 
 def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
-    df = _read_table(cfg["file_path"], _configured_sheet(cfg))
-    ph_col = _csv_column(df, ["pH", "ph"])
-    if ph_col is None:
-        raise ValueError("NMR data needs a pH column.")
-    pH = pd.to_numeric(df[ph_col], errors="coerce").to_numpy(dtype=float)
-    shift_cols = [col for col in df.columns if str(col) != ph_col]
-    if not shift_cols:
-        raise ValueError("NMR data needs one or more shift columns.")
-    shifts = df[shift_cols].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+    pH, shifts, shift_cols = _known_ph_data(cfg, what="NMR")
     dataset = NMRAcidBaseDataset(pH=pH, shifts=shifts, nuclei_labels=[str(c) for c in shift_cols])
     system = _build_system(cfg)
     initial_pka = _initial_pka_from_config(cfg, system)
+    _warn_inverted_initial_pka(initial_pka, system, log)
     log("Fitting fast-exchange 1H NMR acid-base data...")
-    result = fit_nmr_acid_base(dataset, system, initial_pka=initial_pka)
+    fixed_pka, pka_bounds = _pka_fit_controls(cfg, len(initial_pka))
+    pka_bounds = (
+        np.where(fixed_pka, -np.inf, pka_bounds[0]), np.where(fixed_pka, np.inf, pka_bounds[1])
+    )
+    result = fit_nmr_acid_base(
+        dataset, system, initial_pka=initial_pka,
+        fit_options={"fixed_mask": fixed_pka, "bounds": pka_bounds},
+    )
     fitted_system = clone_system_with_pka(system, result.fitted_pka)
     pred = predict_nmr_acid_base(dataset, fitted_system)
     residuals = np.asarray(dataset.shifts, dtype=float) - np.asarray(pred["calculated"], dtype=float)
     dist_ph = simulate_species_vs_pH(fitted_system)
+    specs: dict[str, Any] = {}
     graphs = {
-        "fit": _plot_overlay(pH, dataset.shifts, pred["calculated"], title="NMR shifts vs pH", xlabel="pH", ylabel="shift"),
-        "residuals": _plot_series(pH, residuals, title="NMR residuals", xlabel="pH", ylabel="observed - calculated", marker="o"),
-        "species_pH": _plot_series(dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
+        "fit": _graph(cfg, specs, "fit", "overlay", pH, dataset.shifts, pred["calculated"], title="NMR shifts vs pH", xlabel="pH", ylabel="shift"),
+        "residuals": _graph(cfg, specs, "residuals", "series", pH, residuals, title="NMR residuals", xlabel="pH", ylabel="observed - calculated", marker="o"),
+        "species_pH": _graph(cfg, specs, "species_pH", "series", dist_ph.x, dist_ph.fractions, title="Species distribution vs pH", xlabel="pH", ylabel="fraction", labels=dist_ph.species_names),
         "species_volume": "",
     }
     export_data = {
@@ -954,6 +1150,7 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
         result,
         analysis_kind="nmr",
         graphs=graphs,
+        graph_specs=specs,
         export_data=export_data,
         errors_context=errors_context,
         error_output=error_output,

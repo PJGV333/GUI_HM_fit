@@ -1,0 +1,86 @@
+{
+ "rows": [
+  {
+   "seconds_reference": 0.6516681949979102,
+   "seconds_fast": 0.25376934700034326,
+   "speedup": 2.5679547301551304,
+   "repeats": 5,
+   "differences": [],
+   "name": "solver 1:1 (300 calls)",
+   "headline": {}
+  },
+  {
+   "seconds_reference": 0.8800059730019711,
+   "seconds_fast": 0.3491752850022749,
+   "speedup": 2.520241296563237,
+   "repeats": 5,
+   "differences": [],
+   "name": "solver 1:2 (300 calls)",
+   "headline": {}
+  },
+  {
+   "seconds_reference": 0.6739582560003328,
+   "seconds_fast": 0.29401359199982835,
+   "speedup": 2.292269045849847,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR fit p11-hetero irls",
+   "headline": {
+    "k": [
+     3.506498
+    ],
+    "se": [
+     0.005352
+    ],
+    "status": {
+     "stop_reason": "weights_stable",
+     "cycles": 4,
+     "optimizer_success": true
+    },
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 12.785054878997471,
+   "seconds_fast": 5.37057308400108,
+   "speedup": 2.380575532448131,
+   "repeats": 3,
+   "differences": [],
+   "name": "NMR fit p12-hetero irls",
+   "headline": {
+    "k": [
+     3.445301,
+     6.443797
+    ],
+    "se": [
+     0.094757,
+     0.087522
+    ],
+    "status": {
+     "stop_reason": "max_cycles",
+     "cycles": 5,
+     "optimizer_success": false
+    },
+    "success": true
+   }
+  },
+  {
+   "seconds_reference": 2.563243880002119,
+   "seconds_fast": 1.1618244589990354,
+   "speedup": 2.2062230314986397,
+   "repeats": 3,
+   "differences": [],
+   "name": "IRLS refit replicas p11-hetero (10)",
+   "headline": {}
+  },
+  {
+   "seconds_reference": 5.734130937998998,
+   "seconds_fast": 2.4270535860014206,
+   "speedup": 2.3625893433387266,
+   "repeats": 3,
+   "differences": [],
+   "name": "IRLS refit replicas p12-hetero (4)",
+   "headline": {}
+  }
+ ]
+}

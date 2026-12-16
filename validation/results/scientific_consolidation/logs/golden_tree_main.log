@@ -1,0 +1,4 @@
+
+$ git worktree add --force --detach /mnt/HDD_4TB/hmfit_definitive_4d1e726/golden/trees/main origin/main
+Preparando árbol de trabajo (HEAD desacoplado 5077e2e)
+HEAD está ahora en 5077e2e Create IDEA.md

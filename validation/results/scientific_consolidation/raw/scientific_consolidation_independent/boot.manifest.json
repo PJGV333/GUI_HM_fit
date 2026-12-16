@@ -1,0 +1,89 @@
+{
+ "phase": "boot",
+ "run_id": "d16f70265aa187c8fc76",
+ "config": {
+  "scenarios": [
+   "C02 1:2",
+   "C04 HG+HG2+H2G",
+   "C15 weakly identifiable M4"
+  ],
+  "reps": 40,
+  "B": 200,
+  "wild": "Rademacher per point",
+  "refits": [
+   "powell conditional (production: maxiter 30, tol 1e-8)",
+   "trf conditional (production)",
+   "trf full search (theta_hat + guided + 4 perturbations)"
+  ]
+ },
+ "provenance": {
+  "git_sha": "4d1e726d3b44295e698276b7c3b956c26a537509",
+  "git_branch": "HEAD",
+  "git_dirty": [],
+  "source_sha256": {
+   "hmfit_core/optimization/validation.py": "78408d1e7f3a900e021dd7faca9d8b9ddd5fd7c580fbfeac61f4f30d01db047c",
+   "hmfit_core/optimization/local.py": "95c7babe09f870a345001698600a3f1c95e53320b68d483e6837f9f128960ca5",
+   "hmfit_core/optimization/search.py": "cf2ea98a8a3ce56db947be2d39327b996ca6f7d620f8f03a66209d1bdc4ca4ce",
+   "hmfit_core/optimization/spectroscopy.py": "166fa3854b9e0689e30e9a342f4e1a7cac8e59ca47ff9ba1e539261f2177968b",
+   "hmfit_core/optimization/nmr.py": "fe118c91d2ed00161de6f041278f0f8b863c7b21b850821dc988ab19918d9e10",
+   "hmfit_core/optimization/varpro.py": "9f6f34ba575b033f172da2d884fb8e7e10818c452e1aeb08d1fc1b9af21d1eb4",
+   "hmfit_core/optimization/sensitivities.py": "de9beab79d664bce62f4bf1a327b8a89760bc9c908e11c1d56eb1ed6945ec3e4",
+   "hmfit_core/processors/spectroscopy_processor.py": "0e1c11d85eaa9b2e5bc5c59b8c9e7f1a2e070301e9fae124be71520c618df92a",
+   "hmfit_core/processors/nmr_processor.py": "efbcc27ce5527f18b371c5a7e0a392f40a670fb23b68aa385674a7a9ff88353d",
+   "hmfit_core/utils/errors.py": "090df5aed9a75bffcd8d88bd571e46321d5c7332a5a85b070f5df8cb40f27420",
+   "hmfit_core/solvers/nr_conc.py": "5495aeb0fc58da7e21eb31c6cf6f3f1136ed17985638a138b9e092caa94bcd7e",
+   "validation/scientific_consolidation.py": "d12aaf7c7e218e277bd9d30fabd98f5f53c1bc312af3deee6ee78f2d20573d3f",
+   "validation/analytical_varpro.py": "0605a3bf6589d5bf99d2e5bafa2a84a94924652740192f4d8bfbc9253fd64643",
+   "validation/solver_optimizer_audit.py": "03443309daffbdfd5559becbf76966ec95bb00bf6dea8d62b36a9d66112d12f5"
+  },
+  "python": "3.14.10",
+  "numpy": "2.4.2",
+  "scipy": "1.17.1",
+  "blas_lapack": {
+   "blas": "scipy-openblas",
+   "lapack": "scipy-openblas"
+  },
+  "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "processor": "",
+  "cpu_count": 32,
+  "threads": {
+   "OPENBLAS_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1"
+  },
+  "seed_base": 7252618,
+  "seed_policy": "SeedSequence([SEED_BASE, phase word, set word, regime index, data set index, ...])",
+  "utc": "2026-12-16T06:13:27Z"
+ },
+ "n_tasks": 240,
+ "commands": [
+  "python -m validation.scientific_consolidation boot --workers 30"
+ ],
+ "sessions": [
+  {
+   "command": "python -m validation.scientific_consolidation boot --workers 30",
+   "start_utc": "2026-12-16T06:13:27Z",
+   "workers": 30,
+   "end_utc": "2026-12-16T07:02:14Z",
+   "seconds": 2926.377023458481,
+   "tasks_run": 240,
+   "task_errors": 0
+  }
+ ],
+ "source_sha256_at_end": {
+  "hmfit_core/optimization/validation.py": "78408d1e7f3a900e021dd7faca9d8b9ddd5fd7c580fbfeac61f4f30d01db047c",
+  "hmfit_core/optimization/local.py": "95c7babe09f870a345001698600a3f1c95e53320b68d483e6837f9f128960ca5",
+  "hmfit_core/optimization/search.py": "cf2ea98a8a3ce56db947be2d39327b996ca6f7d620f8f03a66209d1bdc4ca4ce",
+  "hmfit_core/optimization/spectroscopy.py": "166fa3854b9e0689e30e9a342f4e1a7cac8e59ca47ff9ba1e539261f2177968b",
+  "hmfit_core/optimization/nmr.py": "fe118c91d2ed00161de6f041278f0f8b863c7b21b850821dc988ab19918d9e10",
+  "hmfit_core/optimization/varpro.py": "9f6f34ba575b033f172da2d884fb8e7e10818c452e1aeb08d1fc1b9af21d1eb4",
+  "hmfit_core/optimization/sensitivities.py": "de9beab79d664bce62f4bf1a327b8a89760bc9c908e11c1d56eb1ed6945ec3e4",
+  "hmfit_core/processors/spectroscopy_processor.py": "0e1c11d85eaa9b2e5bc5c59b8c9e7f1a2e070301e9fae124be71520c618df92a",
+  "hmfit_core/processors/nmr_processor.py": "efbcc27ce5527f18b371c5a7e0a392f40a670fb23b68aa385674a7a9ff88353d",
+  "hmfit_core/utils/errors.py": "090df5aed9a75bffcd8d88bd571e46321d5c7332a5a85b070f5df8cb40f27420",
+  "hmfit_core/solvers/nr_conc.py": "5495aeb0fc58da7e21eb31c6cf6f3f1136ed17985638a138b9e092caa94bcd7e",
+  "validation/scientific_consolidation.py": "d12aaf7c7e218e277bd9d30fabd98f5f53c1bc312af3deee6ee78f2d20573d3f",
+  "validation/analytical_varpro.py": "0605a3bf6589d5bf99d2e5bafa2a84a94924652740192f4d8bfbc9253fd64643",
+  "validation/solver_optimizer_audit.py": "03443309daffbdfd5559becbf76966ec95bb00bf6dea8d62b36a9d66112d12f5"
+ }
+}

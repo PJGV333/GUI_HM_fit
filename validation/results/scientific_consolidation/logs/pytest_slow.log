@@ -1,0 +1,86 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m slow --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_slow.xml
+EEEEE                                                                    [100%]
+==================================== ERRORS ====================================
+_________________ ERROR at setup of test_full_campaign_tier[1] _________________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_________________ ERROR at setup of test_full_campaign_tier[2] _________________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_________________ ERROR at setup of test_full_campaign_tier[3] _________________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_________________ ERROR at setup of test_full_campaign_tier[4] _________________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+_________________ ERROR at setup of test_full_campaign_tier[9] _________________
+
+self = PosixPath('/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow'
+
+/usr/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+=========================== short test summary info ============================
+ERROR tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[1] - Fil...
+ERROR tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[2] - Fil...
+ERROR tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[3] - Fil...
+ERROR tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[4] - Fil...
+ERROR tests/test_coverage_campaign_smoke.py::test_full_campaign_tier[9] - Fil...
+1145 deselected, 5 errors in 1.69s
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m slow --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_slow.xml
+FF
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEsx -m slow --basetemp=/mnt/HDD_4TB/hmfit_definitive_4d1e726/pytest_tmp/slow --junitxml=/mnt/HDD_4TB/hmfit_definitive_4d1e726/tests/pytest_slow.xml
+FF

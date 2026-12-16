@@ -1,0 +1,19 @@
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro_report
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/HDD_4TB/hmfit_validated_4d1e726/validation/analytical_varpro_report.py", line 374, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/HDD_4TB/hmfit_validated_4d1e726/validation/analytical_varpro_report.py", line 322, in main
+    + [dict(r, engine="M7a diagnosis") for r in S["m7a"]]),
+       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: dictionary update sequence element #0 has length 1; 2 is required
+
+$ /mnt/HDD_4TB/GUI_HM_fit/.venv/bin/python -m validation.analytical_varpro_report
+/mnt/HDD_4TB/GUI_HM_fit/.venv/lib/python3.14/site-packages/numpy/__config__.py:155: UserWarning: Install `pyyaml` for better output
+  warnings.warn("Install `pyyaml` for better output", stacklevel=1)
+wrote /mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro/summary.json and /mnt/HDD_4TB/hmfit_definitive_4d1e726/analytical_varpro/analytical_varpro_summary.xlsx

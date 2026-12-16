@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import json
 import re
 from pathlib import Path
@@ -7,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from PySide6.QtCore import QThread, Qt, Slot
+from PySide6.QtCore import QThread, Qt, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -26,15 +28,18 @@ from PySide6.QtWidgets import (
 )
 
 from hmfit_core.api import run_nmr_fit
+from hmfit_core.nmr_weighting import WEIGHTS_SCHEMA_VERSION, resolve_nmr_weights_mode
 from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.plots.nmr_registry import build_nmr_registry
 from hmfit_gui_qt.plots.nmr_sources import build_nmr_plot_sources
 from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.widgets.channel_spec import ChannelSpecWidget
-from hmfit_gui_qt.widgets.log_console import LogConsole
+from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
+from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
+from hmfit_gui_qt.tabs.suggest_mixin import SuggestInitialValuesMixin
 
 
 def _list_excel_sheets(file_path: str) -> list[str]:
@@ -51,7 +56,8 @@ def _list_excel_columns(file_path: str, sheet_name: str) -> list[str]:
     return [str(c) for c in df.columns]
 
 
-class NMRTab(QWidget):
+class NMRTab(SuggestInitialValuesMixin, QWidget):
+    pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._worker: FitWorker | None = None
@@ -86,7 +92,7 @@ class NMRTab(QWidget):
         )
         self._wire_plot_controls()
         self._reset_plot_state()
-        self.log.append_text("Listo. Carga un archivo para comenzar.")
+        self.log.info("Ready. Choose a data file to begin.")
         self._set_running(False)
 
     # ---- UI ----
@@ -117,6 +123,11 @@ class NMRTab(QWidget):
         self.lbl_file_status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         file_row.addWidget(self.lbl_file_status, 1)
         data_layout.addLayout(file_row)
+        self.btn_determine_pka = QPushButton("Determine pKa with these data", self._data_group)
+        self.btn_determine_pka.setToolTip(
+            "Open these shifts in Acid–base · pKa & speciation (NMR at known pH or pD): same file, sheets and selected signals. The pH (or pD) of each sample is read from the concentration sheet.")
+        self.btn_determine_pka.clicked.connect(self._on_determine_pka_clicked)
+        data_layout.addWidget(self.btn_determine_pka)
 
         # Sheet dropdowns
         sheets_row = QHBoxLayout()
@@ -161,49 +172,41 @@ class NMRTab(QWidget):
         sig_btns.addStretch(1)
         data_layout.addLayout(sig_btns)
 
+        weights_row = QHBoxLayout()
+        weights_row.addWidget(QLabel("Weights", self._data_group))
+        self.combo_weights = QComboBox(self._data_group)
+        self.combo_weights.addItem("Per signal (IRLS)", "irls")
+        self.combo_weights.addItem("Unit", "unit")
+        self.combo_weights.setCurrentIndex(self.combo_weights.findData("unit"))
+        weights_row.addWidget(self.combo_weights)
+        data_layout.addLayout(weights_row)
         left_layout.addWidget(self._data_group)
 
         # Model-definition area inside Model tab: matrix or equations.
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
+        # optimization strategies and the guided suggestion, as in Spectroscopy
+        # (docs/NMR_OPTIMIZATION_STRATEGIES.md)
+        self.model_opt_plots.set_strategy_available(True)
+        self.model_opt_plots.set_suggest_available(True)
+        self.model_opt_plots.suggest_requested.connect(self._on_suggest_initial_values)
+        self._suggest_worker: FitWorker | None = None
+        self._apply_new_project_defaults()
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
         left_layout.addWidget(self.model_opt_plots, 1)
 
-        # Actions row (historical reference to previous UI buttons)
-        actions_group = QGroupBox("", left_container)
-        actions_layout = QHBoxLayout(actions_group)
-        actions_layout.setContentsMargins(6, 6, 6, 6)
-
-        self.btn_import = QPushButton("Import Config", actions_group)
+        # Main actions (shared component: same order and states in every module)
+        self.actions_bar = ActionsBar(left_container)
+        for attr in ("btn_import", "btn_export", "btn_reset", "btn_process", "btn_cancel", "btn_save"):
+            setattr(self, attr, getattr(self.actions_bar, attr))
         self.btn_import.clicked.connect(self._on_import_clicked)
-        actions_layout.addWidget(self.btn_import)
-
-        self.btn_export = QPushButton("Export Config", actions_group)
         self.btn_export.clicked.connect(self._on_export_clicked)
-        actions_layout.addWidget(self.btn_export)
-
-        actions_layout.addStretch(1)
-
-        self.btn_reset = QPushButton("Reset Calculation", actions_group)
-        self.btn_reset.clicked.connect(self.reset_tab)
-        actions_layout.addWidget(self.btn_reset)
-
-        self.btn_process = QPushButton("Process Data", actions_group)
+        self.actions_bar.connect_reset(self.reset_tab, self._has_work)
         self.btn_process.clicked.connect(self._on_process_clicked)
-        actions_layout.addWidget(self.btn_process)
-
-        self.btn_cancel = QPushButton("Cancel", actions_group)
         self.btn_cancel.clicked.connect(self._on_cancel_clicked)
-        self.btn_cancel.setEnabled(False)
-        actions_layout.addWidget(self.btn_cancel)
-
-        self.btn_save = QPushButton("Save results", actions_group)
         self.btn_save.clicked.connect(self._on_save_results_clicked)
-        self.btn_save.setEnabled(False)
-        actions_layout.addWidget(self.btn_save)
-
-        left_layout.addWidget(actions_group)
+        # pinned below the scroll area by setup_left_panel
 
         # ----- Right panel: main plot + diagnostics -----
         right_split = QSplitter(Qt.Orientation.Vertical, self._main_split)
@@ -227,40 +230,17 @@ class NMRTab(QWidget):
         main_plot_layout.addWidget(self.canvas_main, 1)
         main_plot_layout.addWidget(NavigationToolbar(self.canvas_main, main_plot_panel))
 
-        diag_panel = QWidget(right_split)
-        diag_layout = QVBoxLayout(diag_panel)
-        diag_layout.setContentsMargins(0, 0, 0, 0)
-        diag_layout.addWidget(QLabel("Diagnostics / Log", diag_panel))
-
-        log_controls = QHBoxLayout()
-        self.chk_autoscroll = QCheckBox("Autoscroll", diag_panel)
-        self.chk_autoscroll.setChecked(True)
-        log_controls.addWidget(self.chk_autoscroll)
-        
-        self.chk_show_diag = QCheckBox("Show stability diagnostics", diag_panel)
-        self.chk_show_diag.setChecked(False)
-        log_controls.addWidget(self.chk_show_diag)
-
-        self.lbl_stability_light = QLabel("Stability: -", diag_panel)
-        self.lbl_stability_light.setStyleSheet("font-weight: bold; margin-left: 10px;")
-        log_controls.addWidget(self.lbl_stability_light)
-
-        log_controls.addStretch(1)
-        self.btn_clear_log = QPushButton("Clear log", diag_panel)
-        log_controls.addWidget(self.btn_clear_log)
-        diag_layout.addLayout(log_controls)
-
-        self.log = LogConsole(diag_panel)
-        self.log.setMinimumHeight(160)
-        self.chk_autoscroll.toggled.connect(self.log.set_autoscroll)
-        self.btn_clear_log.clicked.connect(self.log.clear)
-        diag_layout.addWidget(self.log, 1)
+        self.diagnostics = DiagnosticsPanel(right_split)
+        right_split.addWidget(self.diagnostics)
+        for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
+            setattr(self, attr, getattr(self.diagnostics, attr))
 
         right_split.setStretchFactor(0, 3)
         right_split.setStretchFactor(1, 2)
 
         self._main_split.setStretchFactor(0, 0)
         self._main_split.setStretchFactor(1, 1)
+        setup_left_panel(self, self._main_split, left_scroll, self.actions_bar)
 
         self._update_plot_nav()
 
@@ -298,6 +278,23 @@ class NMRTab(QWidget):
             self._plot_controller.navigate(delta)
 
     # ---- Excel / Data selection ----
+    def _on_determine_pka_clicked(self) -> None:
+        """Hand the open data to Acid–base (UV-Vis or NMR at known pH)."""
+        if not self._file_path:
+            QMessageBox.information(self, "Determine pKa", "Open the data file first.")
+            return
+        from hmfit_gui_qt.acid_base import handover
+
+        try:
+            payload = handover.from_nmr(
+                self._file_path, self.combo_shift_sheet.currentText().strip(),
+                self.combo_conc_sheet.currentText().strip(),
+                [s["col_name"] for s in self._selected_signals()] or None)
+        except Exception as exc:
+            QMessageBox.warning(self, "Determine pKa", str(exc))
+            return
+        self.pka_requested.emit(payload)
+
     def _on_choose_file_clicked(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Select Excel file", "", "Excel (*.xlsx)")
         if not path:
@@ -316,6 +313,7 @@ class NMRTab(QWidget):
         self._file_path = str(path)
         self.lbl_file_status.setText(self._file_path)
         self._load_sheets()
+        self._refresh_action_states()
 
     def _load_sheets(self) -> None:
         if not self._file_path:
@@ -698,9 +696,17 @@ class NMRTab(QWidget):
             self._trigger_forward_preview_from_graph()
 
     # ---- Run / Cancel / Results ----
+    def _refresh_action_states(self) -> None:
+        result = self._last_result if isinstance(self._last_result, dict) else None
+        self.actions_bar.update_states(
+            running=self._is_running,
+            can_process=bool(self._file_path),
+            has_result=result is not None,
+            result_ok=bool(result and result.get("success", True)),
+        )
+
     def _set_running(self, running: bool) -> None:
         self._is_running = bool(running)
-        self.btn_process.setEnabled(not running)
         self.btn_choose_file.setEnabled(not running)
         self.combo_conc_sheet.setEnabled(not running)
         self.combo_shift_sheet.setEnabled(not running)
@@ -710,13 +716,7 @@ class NMRTab(QWidget):
         if self.equation_editor is not None:
             self.equation_editor.setEnabled(not running)
         self.model_opt_plots.setEnabled(not running)
-        self.btn_import.setEnabled(not running)
-        self.btn_export.setEnabled(not running)
-        self.btn_reset.setEnabled(not running)
-        self.btn_cancel.setEnabled(running)
-        self.btn_save.setEnabled(bool(self._last_result) and bool(self._last_result.get("success", True)) and not running)
-
-        self.btn_process.setText("Processing..." if running else "Process Data")
+        self._refresh_action_states()
         self._update_plot_nav()
 
     def _collect_config(self) -> dict[str, Any]:
@@ -764,6 +764,8 @@ class NMRTab(QWidget):
         runs, seeds = self.model_opt_plots.get_multi_start()
         config = {
             "file_path": self._file_path,
+            # pages are drawn natively when opened; no PNG copies (docs/LAZY_PLOTTING.md)
+            "render_graphs": False,
             "nmr_sheet": nmr_sheet,
             "conc_sheet": conc_sheet,
             "column_names": column_names,
@@ -776,6 +778,10 @@ class NMRTab(QWidget):
             "algorithm": state.algorithm,
             "model_settings": state.model_settings,
             "optimizer": state.optimizer,
+            "optimization_strategy": state.optimization_strategy,
+            "strategy_options": dict(state.strategy_options or {}),
+            "weights_mode": str(self.combo_weights.currentData()),
+            "weights_schema_version": WEIGHTS_SCHEMA_VERSION,
             "initial_k": state.initial_k,
             "bounds": state.bounds,
             "fixed_mask": state.fixed_mask,
@@ -889,6 +895,7 @@ class NMRTab(QWidget):
             QMessageBox.warning(self, "Busy", "A fit is already running. Cancel it first.")
             return
         try:
+            self.model_opt_plots.validate_parameter_table()
             config = self._collect_config()
             self._preflight_nmr_shapes(config)
             self._inject_stoichiometry_map(config, debug=True)
@@ -898,12 +905,13 @@ class NMRTab(QWidget):
             QMessageBox.warning(self, "Config error", str(exc))
             return
 
-        self.log.append_text("Iniciando optimización…")
         self._last_config = config
         self._last_result = None
         self._reset_plot_state()
-        self.btn_save.setEnabled(False)
         self.canvas_main.clear()
+        # Results of the previous configuration must not stay on screen.
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_running_status("NMR", self._run_summary(config))
         if self._preview_worker is not None:
             self._preview_worker.request_cancel()
 
@@ -921,54 +929,22 @@ class NMRTab(QWidget):
         if self._worker is None:
             return
         self._worker.request_cancel()
-        self.log.append_text("Cancel requested…")
+        self.log.info("Cancel requested…")
 
     @Slot(str)
     def _on_worker_progress(self, msg: str) -> None:
-        self.log.append_text(str(msg))
+        self.log.progress(str(msg))
 
     def _on_fit_result(self, result: object) -> None:
         if not isinstance(result, dict):
             return
         self._last_result = result
-        self.btn_save.setEnabled(bool(result.get("success", True)))
+        self._refresh_action_states()
 
         self._build_plot_state_from_result(result)
         self._render_current_plot()
 
-        # Update Stability Light
-        indicator = result.get("stability_indicator")
-        if indicator:
-            label = indicator.get("label", "Unknown")
-            icon = indicator.get("icon", "")
-            cond = indicator.get("cond")
-            maxcorr = indicator.get("max_abs_corr")
-            reasons = indicator.get("reasons", [])
-
-            info_parts = []
-            if cond is not None:
-                try:
-                    info_parts.append(f"cond={float(cond):.2e}")
-                except Exception:
-                    info_parts.append("cond=n/a")
-            else:
-                info_parts.append("cond=n/a")
-            if maxcorr is not None:
-                try:
-                    info_parts.append(f"max|r|={float(maxcorr):.3f}")
-                except Exception:
-                    info_parts.append("max|r|=n/a")
-            info = f"({', '.join(info_parts)})"
-
-            reason_str = ""
-            if "singular" in reasons:
-                reason_str = " (singular)"
-            elif "high correlation" in reasons:
-                reason_str = " (high correlation)"
-
-            self.lbl_stability_light.setText(f"Stability: {icon} {label}{reason_str} {info}")
-        else:
-            self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.show_result_status(result)
 
         plot_sources = build_nmr_plot_sources(result)
         shifts = plot_sources.get("nmr_shifts_fit") or {}
@@ -982,23 +958,17 @@ class NMRTab(QWidget):
 
         results_text = result.get("results_text") or ""
         if results_text:
-            self.log.append_text("\n" + str(results_text).rstrip() + "\n")
-
-        stats = result.get("statistics") or {}
-        rms = stats.get("RMS")
-        if rms is not None:
-            try:
-                self.log.append_text(f"Finalizado. RMS={float(rms):.6g}")
-            except Exception:
-                self.log.append_text("Finalizado.")
-        else:
-            self.log.append_text("Finalizado.")
+            self.log.result(str(results_text).rstrip())
+        self.diagnostics.finish_run(result)
 
         self._update_errors_context_from_result(result)
 
     @Slot(str)
     def _on_fit_error(self, message: str) -> None:
-        self.log.append_text(f"ERROR: {message}")
+        self.log.error(f"ERROR: {message}")
+        self._last_result = None
+        self.model_opt_plots.set_errors_context(None)
+        self.diagnostics.set_failed_status(str(message))
         QMessageBox.critical(self, "Fit error", str(message))
 
     def _on_fit_finished(self) -> None:
@@ -1041,9 +1011,26 @@ class NMRTab(QWidget):
         except Exception as exc:
             QMessageBox.critical(self, "Config error", str(exc))
 
+    def _clear_results(self) -> None:
+        """Remove every result of the previous calculation from the screen."""
+        self.canvas_main.clear()
+        self._reset_plot_state()
+        self.diagnostics.clear_result_status()
+        self._last_result = None
+        self._last_config = None
+        self._last_fit_context = None
+        self.model_opt_plots.set_errors_context(None)
+        self._refresh_action_states()
+
     def load_config(self, config: dict[str, Any]) -> None:
         if self._worker is not None:
             raise RuntimeError("Cancel the running fit before importing config.")
+        self._clear_results()
+        if str(config.get("optimizer") or "").strip().lower() == "explicit_lm":
+            raise ValueError("explicit_lm is retired; choose a supported optimizer such as powell explicitly.")
+        if str(config.get("optimization_strategy") or "local").strip().lower() != "local":
+            raise ValueError("NMR fits support the 'local' optimization strategy only.")
+        weights_mode = resolve_nmr_weights_mode(config)
 
         file_path = str(config.get("file_path") or "")
         if not file_path:
@@ -1110,8 +1097,12 @@ class NMRTab(QWidget):
             fixed_mask=fixed_mask,
             receptor_label=str(config.get("receptor_label") or ""),
             guest_label=str(config.get("guest_label") or ""),
+            # saved projects without the key used local refinement (no strategy layer then)
+            optimization_strategy=str(config.get("optimization_strategy") or "local"),
+            strategy_options=dict(config.get("strategy_options") or {}),
         )
         self.model_opt_plots.apply_state(state)
+        self.combo_weights.setCurrentIndex(self.combo_weights.findData(weights_mode))
         self.model_opt_plots.set_multi_start(
             config.get("multi_start_runs", 1),
             config.get("multi_start_seeds"),
@@ -1131,6 +1122,30 @@ class NMRTab(QWidget):
             self.log.append_text("WARNING:\n" + msg)
             QMessageBox.warning(self, "Config partially applied", msg)
 
+    def _run_summary(self, config: dict) -> list[tuple[str, str]]:
+        from hmfit_gui_qt.widgets.module_panels import summary_items
+
+        return summary_items(config, [
+            ("data", lambda c: os.path.basename(str(c.get("file_path") or ""))),
+            ("model", lambda c: str(c.get("equation_text") or "").strip().replace("\n", "; ")[:90]),
+            ("signals", lambda c: len(c.get("signal_names") or []) or None),
+            ("optimizer", lambda c: " · ".join(str(x) for x in (c.get("optimizer"), c.get("algorithm")) if x)),
+            ("weights", "weights_mode"),
+            ("multi-start", lambda c: c.get("multi_start_runs") or None),
+        ])
+
+    def _has_work(self) -> bool:
+        """Data, model or results that Reset Calculation would discard."""
+        return bool(bool(self._file_path) or self._last_result is not None)
+
+    #: new NMR projects: TRF with the analytic Jacobian and local refinement; saved projects
+    #: keep their optimizer (Powell when the key is absent)
+    NEW_PROJECT_OPTIMIZER = "trf"
+
+    def _apply_new_project_defaults(self) -> None:
+        self.model_opt_plots.set_optimization(optimizer=self.NEW_PROJECT_OPTIMIZER)
+        self.model_opt_plots.set_strategy("local", {"n_starts": 5})
+
     def reset_tab(self) -> None:
         if self._worker is not None:
             QMessageBox.warning(self, "Busy", "Cancel the running fit before resetting.")
@@ -1147,18 +1162,21 @@ class NMRTab(QWidget):
         if self.equation_editor is not None:
             self.equation_editor.set_text("")
         self.model_opt_plots.reset()
+        self._apply_new_project_defaults()
+        self.combo_weights.setCurrentIndex(self.combo_weights.findData("unit"))
 
         self.canvas_main.clear()
         self._reset_plot_state()
         self.log.clear()
         self.chk_show_diag.setChecked(False)
-        self.lbl_stability_light.setText("Stability: -")
+        self.diagnostics.clear_result_status()
         self._last_result = None
         self._last_config = None
         self._last_fit_context = None
         self._graph_solver_inputs = None
         self._pending_graph_preview = False
-        self.btn_save.setEnabled(False)
+        self.model_opt_plots.set_errors_context(None)
+        self._refresh_action_states()
 
     def _update_errors_context_from_result(self, result: dict[str, Any]) -> None:
         if not result.get("success", True):
@@ -1177,6 +1195,8 @@ class NMRTab(QWidget):
 
         context = {
             "technique": "nmr",
+            "weights_mode": export_data.get("weights_mode"),
+            "weights_used_for_fit": export_data.get("weights_used_for_fit"),
             "k_hat": k_hat,
             "C_T": export_data.get("C_T") or [],
             "dq": export_data.get("Chemical_Shifts") or [],
@@ -1186,6 +1206,7 @@ class NMRTab(QWidget):
             "signal_names": export_data.get("signal_names") or [],
             "non_abs_species": export_data.get("non_absorbent_species") or [],
             "fixed_mask": export_data.get("fixed_mask") or [],
+            "active_bound_mask": export_data.get("active_bound_mask") or [],
             "stoichiometry_map": export_data.get("stoichiometry_map") or [],
             "modelo_solver": modelo_solver,
             "algorithm": (self._last_config or {}).get("algorithm", "Newton-Raphson"),
@@ -1194,6 +1215,9 @@ class NMRTab(QWidget):
             "bounds": (self._last_config or {}).get("bounds", []),
             "param_names": [f"K{i+1}" for i in range(len(k_hat))],
             "refit_from_data": self._refit_from_data,
+            # the same refit as a picklable object (worker processes)
+            "refit_core": "nmr",
+            "robust_bootstrap": True,
         }
         self._last_fit_context = dict(context)
         self.model_opt_plots.set_errors_context(context, auto_compute=True)
@@ -1202,236 +1226,16 @@ class NMRTab(QWidget):
         self,
         data_star,
         theta0,
-        max_iter: int = 30,
-        tol: float = 1e-8,
+        max_iter=None,
+        tol=None,
     ):
-        try:
-            ctx = self._last_fit_context or {}
-            if not ctx:
-                return np.asarray(theta0, dtype=float), False, {"error": "Missing fit context."}
+        """Refit of one bootstrap data set (hmfit_core.processors.nmr_refit)."""
+        from hmfit_core.processors.nmr_refit import NMRRefit
 
-            from scipy import optimize
-            from scipy.optimize import differential_evolution, dual_annealing, basinhopping
-
-            from hmfit_core.processors.nmr_processor import (
-                build_D_cols,
-                project_coeffs_block_onp_frac,
-            )
-            from hmfit_core.processors.spectroscopy_processor import _build_bounds_list
-            from hmfit_core.solvers import NewtonRaphson, LevenbergMarquardt
-
-            dq_star = np.asarray(data_star, dtype=float)
-            dq_obs_raw = ctx.get("dq")
-            dq_obs = np.asarray(dq_obs_raw if dq_obs_raw is not None else [], dtype=float)
-            c_t_raw = ctx.get("C_T")
-            C_T = np.asarray(c_t_raw if c_t_raw is not None else [], dtype=float)
-            modelo_raw = ctx.get("modelo_solver")
-            modelo = np.asarray(modelo_raw if modelo_raw is not None else [], dtype=float)
-            nas_raw = ctx.get("non_abs_species")
-            nas = list(nas_raw) if nas_raw is not None else []
-            algorithm = str(ctx.get("algorithm") or "Newton-Raphson")
-            model_settings = str(ctx.get("model_settings") or "Free")
-            optimizer = str(ctx.get("optimizer") or "powell")
-            bounds_raw = ctx.get("bounds")
-            bounds_raw = list(bounds_raw) if bounds_raw is not None else []
-            column_names_raw = ctx.get("column_names")
-            column_names = list(column_names_raw) if column_names_raw is not None else []
-            signal_names_raw = ctx.get("signal_names")
-            signal_names = list(signal_names_raw) if signal_names_raw is not None else []
-            stoich_raw = ctx.get("stoichiometry_map")
-            stoichiometry = None
-            if stoich_raw is not None:
-                try:
-                    stoichiometry = np.asarray(stoich_raw, dtype=float)
-                    if stoichiometry.size == 0:
-                        stoichiometry = None
-                except Exception:
-                    stoichiometry = None
-
-            if algorithm == "Newton-Raphson":
-                res = NewtonRaphson(C_T, modelo, nas, model_settings)
-            elif algorithm == "Levenberg-Marquardt":
-                res = LevenbergMarquardt(C_T, modelo, nas, model_settings)
-            else:
-                return np.asarray(theta0, dtype=float), False, {"error": f"Unknown algorithm: {algorithm}"}
-
-            D_cols = ctx.get("D_cols")
-            if D_cols is None or len(np.asarray(D_cols).shape) == 0:
-                if not column_names or not signal_names:
-                    return np.asarray(theta0, dtype=float), False, {"error": "Missing D_cols and signal metadata."}
-                D_cols, _ = build_D_cols(C_T, column_names, signal_names, default_idx=0)
-            D_cols = np.asarray(D_cols, dtype=float)
-
-            mask = ctx.get("mask")
-            if mask is None:
-                base = dq_obs if dq_obs.size else dq_star
-                mask = np.isfinite(base) & np.isfinite(D_cols) & (np.abs(D_cols) > 0)
-            mask = np.asarray(mask, dtype=bool)
-
-            theta0 = np.asarray(theta0, dtype=float).ravel()
-            p0_full = theta0.copy()
-            fixed_mask_raw = ctx.get("fixed_mask")
-            fixed_mask = (
-                np.asarray(fixed_mask_raw, dtype=bool)
-                if fixed_mask_raw is not None
-                else np.zeros(p0_full.size, dtype=bool)
-            )
-            bnds = _build_bounds_list(bounds_raw)
-            if len(bnds) < p0_full.size:
-                bnds.extend([(-np.inf, np.inf)] * (p0_full.size - len(bnds)))
-            if len(bnds) > p0_full.size:
-                bnds = bnds[: p0_full.size]
-            for i, (lb, ub) in enumerate(bnds):
-                if np.isfinite(lb) and np.isfinite(ub) and lb == ub:
-                    fixed_mask[i] = True
-            free_idx = np.where(~fixed_mask)[0]
-
-            def pack(theta_free: np.ndarray) -> np.ndarray:
-                k_full = p0_full.copy()
-                if free_idx.size:
-                    k_full[free_idx] = np.asarray(theta_free, dtype=float).ravel()
-                return k_full
-
-            def f_m(theta_free: np.ndarray) -> float:
-                try:
-                    k_curr_full = pack(theta_free)
-                    C = res.concentraciones(k_curr_full)[0]
-                    dq_cal = project_coeffs_block_onp_frac(
-                        dq_star, C, D_cols, mask, stoichiometry=stoichiometry, rcond=1e-10, ridge=1e-8
-                    )
-                    diff = dq_star - dq_cal
-                    valid_residuals = mask & np.isfinite(dq_cal)
-                    r = diff[valid_residuals].ravel()
-                    if (r.size <= np.asarray(theta_free).ravel().size) or (not np.isfinite(r).all()):
-                        return 1e9
-                    return float(np.sqrt(np.mean(r * r)))
-                except Exception:
-                    return 1e9
-
-            n_iter = 0
-            success = True
-            if free_idx.size == 0:
-                theta_star = p0_full.copy()
-            else:
-                k_free0 = p0_full[free_idx]
-                bounds_free = [bnds[i] for i in free_idx]
-                def _bounds_finite(bounds_list: list[tuple[float | None, float | None]]) -> bool:
-                    for lb, ub in bounds_list:
-                        if lb is None or ub is None:
-                            return False
-                        if not np.isfinite(lb) or not np.isfinite(ub):
-                            return False
-                    return True
-
-                def _run_optimizer(method_name: str):
-                    options = {"maxiter": int(max_iter)}
-                    if tol is not None:
-                        options.update(
-                            {
-                                "xtol": float(tol),
-                                "ftol": float(tol),
-                                "gtol": float(tol),
-                                "xatol": float(tol),
-                                "fatol": float(tol),
-                            }
-                        )
-                    if method_name == "differential_evolution":
-                        return differential_evolution(
-                            f_m,
-                            bounds_free,
-                            x0=k_free0,
-                            strategy="best1bin",
-                            maxiter=int(max_iter),
-                            popsize=15,
-                            tol=float(tol),
-                            mutation=(0.5, 1),
-                            recombination=0.7,
-                            init="latinhypercube",
-                        )
-                    if method_name == "dual_annealing":
-                        if not _bounds_finite(bounds_free):
-                            raise ValueError("Dual annealing requires all bounds to be finite.")
-                        return dual_annealing(f_m, bounds_free, maxiter=int(max_iter))
-                    if method_name == "basinhopping":
-                        minimizer_kwargs = {"method": "L-BFGS-B", "bounds": bounds_free, "options": options}
-                        return basinhopping(
-                            f_m, k_free0, niter=int(max_iter), minimizer_kwargs=minimizer_kwargs
-                        )
-                    if method_name == "global_local":
-                        if not _bounds_finite(bounds_free):
-                            raise ValueError("Global-local optimization requires all bounds to be finite.")
-                        global_res = differential_evolution(
-                            f_m,
-                            bounds_free,
-                            x0=k_free0,
-                            strategy="best1bin",
-                            maxiter=int(max_iter),
-                            popsize=15,
-                            tol=float(tol),
-                            mutation=(0.5, 1),
-                            recombination=0.7,
-                            init="latinhypercube",
-                        )
-                        return optimize.minimize(
-                            f_m, global_res.x, method="L-BFGS-B", bounds=bounds_free, options=options
-                        )
-                    return optimize.minimize(
-                        f_m, k_free0, method=method_name, bounds=bounds_free, options=options
-                    )
-
-                def _valid_opt_res(res) -> bool:
-                    if res is None:
-                        return False
-                    x = getattr(res, "x", None)
-                    if x is None:
-                        return False
-                    x = np.asarray(x, dtype=float).ravel()
-                    if x.size != free_idx.size:
-                        return False
-                    return bool(np.all(np.isfinite(x)))
-
-                opt_res = None
-                opt_err = None
-                opt_method = optimizer
-                try:
-                    opt_res = _run_optimizer(optimizer)
-                except Exception as exc:
-                    opt_err = str(exc)
-
-                if not _valid_opt_res(opt_res):
-                    fallback_method = "nelder-mead" if optimizer != "nelder-mead" else None
-                    if fallback_method is not None:
-                        try:
-                            opt_res = _run_optimizer(fallback_method)
-                            opt_method = fallback_method
-                            opt_err = None
-                        except Exception as exc:
-                            opt_err = str(exc)
-
-                if not _valid_opt_res(opt_res):
-                    return np.asarray(theta0, dtype=float), False, {
-                        "error": opt_err or "Optimization failed.",
-                        "optimizer": optimizer,
-                    }
-
-                theta_star = pack(opt_res.x)
-                success = bool(getattr(opt_res, "success", True))
-                n_iter = int(getattr(opt_res, "nit", 0) or 0)
-
-            final_rms = f_m(theta_star[free_idx] if free_idx.size else np.array([]))
-            theta_star = np.asarray(theta_star, dtype=float).ravel()
-            ok = bool(np.isfinite(final_rms) and np.all(np.isfinite(theta_star)))
-            info = {
-                "n_iter": n_iter,
-                "final_rms": final_rms,
-                "success": success,
-                "optimizer_requested": optimizer,
-                "optimizer_used": opt_method if free_idx.size else None,
-                "fallback_used": bool(free_idx.size and opt_method != optimizer),
-            }
-            return theta_star, ok, info
-        except Exception as exc:
-            return np.asarray(theta0, dtype=float), False, {"error": str(exc)}
+        ctx = self._last_fit_context or {}
+        if not ctx:
+            return np.asarray(theta0, dtype=float), False, {"error": "Missing fit context."}
+        return NMRRefit(ctx)(data_star, theta0, max_iter=max_iter, tol=tol)
 
     def _on_save_results_clicked(self) -> None:
         if not self._last_result or not bool(self._last_result.get("success", True)):
