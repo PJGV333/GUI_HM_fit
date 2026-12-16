@@ -1,0 +1,135 @@
+# Calibration of the local first-order optimality criterion
+
+`hmfit_core/optimization/validation.py` declares a returned point first-order
+stationary when
+
+    Δχ²_GN = dof · ‖P_J r‖² / ‖r‖²  ≤ τ          (τ = GN_DCHI2_TOL, currently 10⁻³)
+
+where `r` is the production residual (weights and penalty rows included), `J`
+its Jacobian restricted to the free constants not held by a KKT-consistent
+active bound (columns scaled to unit norm), `P_J` the orthogonal projector on
+range(J) and `dof` the estimator's residual degrees of freedom. τ = 10⁻³ was
+chosen without a calibration campaign. This document registers the campaign
+(§1, committed before it ran), then reports it (§2 onwards).
+
+## 0. Mathematical review
+
+* **Meaning.** For the linearized model r(θ + δ) ≈ r + Jδ, the Gauss–Newton
+  step δ = −J⁺r lowers RSS by exactly ‖P_J r‖². Dividing by s² = RSS/dof
+  expresses the promised decrease in units of the statistical resolution: in
+  one dimension Δχ² = (Δθ/SE)², so Δχ²_GN ≤ τ means that the remaining step is
+  at most √τ standard errors (τ = 10⁻³ → 0.03 SE). The criterion is invariant to
+  the scale of the data, of the residual and of each parameter.
+* **Fixed constants** have no column. **Active bounds**: a constant at a bound
+  whose gradient points outward is removed (KKT-consistent); one whose gradient
+  points inward stays and fails the test if the decrease is real.
+* **Rank-deficient / ill-conditioned J**: P_J is computed from the SVD of the
+  column-scaled J with a rank tolerance, so a null direction neither helps nor
+  harms; an ill-conditioned direction is kept (its GN step can be large while
+  promising a small decrease; the criterion measures the decrease, not the
+  step).
+* **Weighted, heteroscedastic, IRLS**: r is the weighted residual of the
+  estimator; with IRLS the weights of the final subproblem are held fixed, as in
+  the optimizer. With OLS on heteroscedastic data s² is a pooled scale; the
+  criterion stays scale-free.
+* **Soft regularization, NNLS**: penalty rows enter r and J (the production
+  objective); dof counts data only. NNLS has kinks where the active set
+  changes; J is the one-sided derivative of the current active set.
+* **Noise-free data**: at the exact solution r is round-off and P_J r/‖r‖ is a
+  random projection, so Δχ²_GN ≈ p: the ratio test cannot pass. A round-off
+  floor (‖r‖ ≤ c·ε·‖data‖, c = 10³) declares such points stationary; its
+  factor is calibrated as well.
+* **dof ≤ 0**: s² is undefined; the test is `not_assessed`.
+* **Large-residual (curved) problems**: the GN model ignores Σ rᵢ∇²rᵢ; the
+  campaign measures how far the true decrease departs from the GN prediction.
+
+## 1. Registered protocol (committed before the campaign)
+
+### 1.1 Data and regimes
+
+New seed base `7_232_616` (never used before), word 1 = calibration set,
+word 2 = confirmation set; the two sets share no data set. Regimes (production
+residual models; spectroscopy unless stated):
+
+| id | regime | construction |
+|---|---|---|
+| R01 | OLS, identifiable | confirmatory scenarios C01–C11, C13, C14, C16–C18 (rotating), low/moderate noise |
+| R02 | fixed constant | C12 (H2G fixed) |
+| R03 | active bounds | C19 (physical bounds) and a box whose upper bound is 0.5 below one true constant |
+| R04 | weakly identifiable / ill-conditioned | C15 |
+| R05 | wavelength weights | C02 with random weights in [0.5, 2] |
+| R06 | heteroscedastic, OLS | C20 |
+| R07 | heteroscedastic, WLS 1/σ² | C20 with per-observation weights 1/σ_ij |
+| R08 | soft penalty (absolute, μ = 10⁻²) | C02 with a negative-absorptivity component |
+| R09 | NNLS (hard) | idem |
+| R10 | noise-free | C02, C04, C07, C09 without noise |
+| R11 | low dof (1–4) | C02 model, 4–5 channels, n_abs + 1 points |
+| R12 | NMR, IRLS weights fixed | 1:2 host signals, unequal per-signal weights (as a final IRLS cycle) |
+
+60 data sets per regime and set.
+
+### 1.2 Points
+
+For each data set: a reference search (TRF analytic from the guided start, the
+user-like uniform start and 8 scrambled Sobol starts; distinct minima within
+0.01 in θ merged). Points to classify:
+
+1. **optimizer outputs**: TRF truncated at max_nfev ∈ {2, 3, 5, 8, 13, 21} and
+   untruncated (production options), from the guided and the uniform start;
+   Powell and Nelder–Mead (production options) from the guided start;
+2. **controlled perturbations** of the best minimum θ*: θ* + δ·SE·u for
+   δ ∈ {10⁻³, 10⁻², 3×10⁻², 0.1, 0.3, 1}, two random unit directions u in
+   SE-scaled coordinates (SE from the linearized covariance at θ*), clipped to
+   the box;
+3. **genuine suboptimal minima**: every other distinct minimum of the
+   reference search.
+
+### 1.3 Independent reference label
+
+For each point x: refine with bounded TRF from x with the analytic Jacobian
+(ftol = xtol = gtol = 10⁻¹⁵, max_nfev = 2000), then again from that result with
+a 3-point finite-difference Jacobian; x_loc is the better of the two. x_loc is
+accepted as a reference local minimum only if (a) the first-order test with the
+**finite-difference** Jacobian gives Δχ²_GN ≤ 10⁻⁶ (or round-off), and (b)
+controlled perturbations x_loc ± h·v_k along the principal directions of the
+scaled J (h giving a predicted Δχ² = 0.01) never lower RSS by more than 10⁻⁴ s²
+(second-order check). Otherwise the point is `reference_unresolved` (counted,
+excluded).
+
+Label (noisy regimes), with Δχ²_loc = (RSS(x) − RSS(x_loc)) / (RSS(x_loc)/dof):
+
+* **converged**: Δχ²_loc ≤ 10⁻³ (remaining error ≤ 0.03 SE);
+* **grey zone**: 10⁻³ < Δχ²_loc ≤ 10⁻² (not counted as an error either way);
+* **not converged**: Δχ²_loc > 10⁻² (> 0.1 SE).
+
+A genuine minimum that is not the best minimum is **converged** for this
+criterion (its suboptimality is the alternative-minima assessment's business).
+Noise-free regime (R10): converged if max|θ − θ_loc| ≤ 10⁻⁶, not converged if
+> 10⁻⁴, grey in between.
+
+### 1.4 Quantities
+
+For τ ∈ {10⁻¹, 10⁻², 10⁻³, 10⁻⁴, 10⁻⁵, 10⁻⁶} and the round-off factor
+c ∈ {10³, 10⁶, 10⁹}:
+
+* **false positive** (FP): test passes, label not converged; rate over
+  not-converged points;
+* **false negative** (FN): test fails, label converged; rate over converged
+  points; reported separately for genuine suboptimal minima;
+* the pass rate of production fits (untruncated TRF, Powell, Nelder–Mead);
+* the ratio Δχ²_loc / Δχ²_GN (accuracy of the GN prediction);
+
+all per regime and pooled, with Wilson 95 % intervals.
+
+### 1.5 Decision rule
+
+On the **calibration** set choose the largest τ such that
+
+1. FP rate ≤ 1 % pooled and ≤ 2 % in every regime with ≥ 50 not-converged
+   points;
+2. genuine suboptimal minima pass at ≥ 99 %.
+
+The round-off factor: the smallest c with noise-free FN ≤ 5 % and FP ≤ 1 %.
+On the **confirmation** set the chosen (τ, c) must satisfy the same rules; if
+not, the next smaller τ that satisfies them on both sets is taken. The current
+τ = 10⁻³ is kept unless the rule selects another value.
