@@ -242,6 +242,18 @@ def test_exact_fit_at_round_off_is_first_order_satisfied(rng):
     assert pc["gauss_newton_dchi2"] > GN_DCHI2_TOL
 
 
+def test_exact_fit_threshold_is_the_calibrated_one(rng):
+    """Calibrated round-off factor (docs/LOCAL_OPTIMALITY_CALIBRATION.md section 2): a noise-free
+    fit at the speciation solver's precision (~1e-11 relative) is an exact fit; a residual at
+    the level of measured noise (1e-4 relative) is never taken for one."""
+    J = rng.normal(size=(60, 2))
+    r = rng.normal(size=60)
+    for rel, exact in ((1e-11, True), (1e-8, True), (1e-4, False)):
+        rr = r / np.linalg.norm(r) * rel
+        pc = assess_point(FakeModel(rr, J, data_norm=1.0), np.array([2.0, 3.0]), [(0, 9)] * 2, [False] * 2, dof=40)
+        assert ("round-off" in (pc.get("local_optimality_reason") or "")) is exact
+
+
 def test_schema_v1_dictionaries_are_upgraded():
     v1 = {"schema": "optimization_validation_v1", "validation_status": "verified",
           "identifiability_status": "not_identifiable", "local_optimality_verified": True,

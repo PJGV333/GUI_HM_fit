@@ -217,3 +217,96 @@ both sets; because the amendment was designed on the calibration set, the
 **confirmation set is the deciding evidence** and the calibration-set results
 under the amended labels are reported as exploratory. The results under the
 original labels are reported as well.
+
+## 2. Results and decision
+
+Development run:
+
+* points generated at 97cd1c7;
+* ball reference of amendment 2 at 0bae946;
+* 12 regimes × 60 data sets per set;
+* about 20 650 points per set.
+
+The definitive campaign (§3) reproduces these numbers from the validated SHA and adds an
+independent confirmation set with a new seed base. Tables:
+`validation/consolidation_analysis.py optcal|optconf`.
+
+### 2.1 Original labels (§1.3)
+
+No τ satisfies the rule for either variant.
+
+* **False positives.** The pooled FP rate never goes below 0.5 % (heuristic) or 0.7 %
+  (bounded). R03 (active bounds) exceeds 2 % at every τ.
+* **Suboptimal minima** pass at 62 % (heuristic) and 94 % (bounded) at τ = 10⁻³.
+
+Inspection (§1.7) showed that the persistent false positives were genuine constrained
+minima that the reference had left through a non-local move.
+
+### 2.2 Amended labels (§1.7): pooled rates, round-off factor c = 10⁹
+
+| set | variant | τ | FP / not converged | FN / converged | suboptimal minima passing |
+|---|---|---|---|---|---|
+| calibration | heuristic (production) | 10⁻² | 143/7646 = 1.87 % | 0.88 % | 161/228 |
+| calibration | heuristic | **10⁻³** | **6/7646 = 0.08 %** [0.04, 0.17] | **1.02 %** | 153/228 = 67 % |
+| calibration | heuristic | 10⁻⁴ | 0/7646 | 19.7 % | 150/228 |
+| calibration | bounded | 10⁻³ | 7/7646 = 0.09 % | 0.30 % | 191/228 = 84 % |
+| confirmation | heuristic | 10⁻² | 133/7559 = 1.76 % | 1.06 % | 152/238 |
+| confirmation | heuristic | **10⁻³** | **0/7559 = 0.00 %** [0.00, 0.05] | **1.25 %** | 147/238 = 62 % |
+| confirmation | heuristic | 10⁻⁴ | 0/7559 | 19.7 % | 145/238 |
+| confirmation | bounded | 10⁻³ | 1/7559 = 0.01 % | 0.41 % | 198/238 = 83 % |
+
+* Every regime has FP ≤ 2 % at τ ≤ 10⁻³ in both sets.
+* The rule fails only on criterion 2, suboptimal minima passing ≥ 99 %, at every τ that
+  satisfies criterion 1.
+
+**Where the failing genuine minima are.**
+
+* Almost all are in R04, the weakly identifiable C15 model: 84 of 91 failures (heuristic,
+  confirmation set).
+* They are true minima: median Δχ²_loc is 3×10⁻⁵.
+* The Gauss–Newton prediction there is 0.4 (median). In a flat, curved valley the GN step
+  is several log units long, and over that distance the linear model is not valid, so the
+  decrease it predicts does not exist.
+* Bounding the GN step by the box (bounded variant) halves these failures, but does not
+  remove them.
+
+The test can therefore report "not satisfied" at a genuine minimum of a weakly identified
+problem. Such points are flagged by the identifiability assessment as well, so the overall
+status is not favourable either way, but the local-optimality reason is then a false alarm.
+This is recorded as a limitation.
+
+### 2.3 Decision (registered rule, §1.5–§1.7)
+
+* **τ.** The rule selects no τ, because criterion 2 fails at every τ. By §1.5 "the current
+  τ = 10⁻³ is kept unless the rule selects another value": **`GN_DCHI2_TOL` stays 10⁻³**.
+
+  It is also the value at which criterion 1 holds with the lowest FN:
+  * FP: 0.08 % on the calibration set, 0 % on the confirmation set;
+  * FN: 1.0 % and 1.25 % (outside R04: 0.5 %).
+
+  τ = 10⁻² doubles the FPs (1.8 %, over the limit) and τ = 10⁻⁴ multiplies the FNs by 20.
+* **Variant.** The bounded variant has a lower FN at τ = 10⁻³ on both sets, and its FP is
+  not lower:
+  * calibration: 0.09 % against 0.08 %;
+  * confirmation: 1 point against 0.
+
+  The rule of §1.6 requires a selected τ and an FP not higher on both sets, so **the
+  heuristic variant stays in production**.
+
+  The bounded variant is recommended for the owner's decision. It cuts FNs by a factor of
+  3 and failures at genuine minima by 2, at the cost of 1 FP in 7559. A step-length-limited
+  (trust-region) GN prediction would address the R04 false alarms; it is not implemented.
+* **Round-off factor.** The smallest c with noise-free FN ≤ 5 % and FP ≤ 1 % is **c = 10⁹**
+  on both sets (FN 0 %, FP 0 %). The previous c = 10³ rejected 85 % of the converged
+  noise-free fits.
+
+  **`ROUNDOFF_RMS` = 10⁹ ε ≈ 2.2×10⁻⁷ relative to the data norm.** Changed in
+  `hmfit_core/optimization/validation.py`, with a regression test. Measured data never
+  approach an exact fit this closely; the change affects only synthetic noise-free data.
+* **Production fits.** The test passes on the confirmation set at τ = 10⁻³ for:
+  * 91.6 % of untruncated TRF fits (1273/1390);
+  * 76.6 % of Powell fits (547/714);
+  * 81.3 % of Nelder–Mead fits (566/696).
+
+  These are the original-label pass counts. The failures are mostly genuinely
+  unconverged derivative-free fits and R04 minima.

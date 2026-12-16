@@ -53,9 +53,13 @@ IDENTIFIABILITY_COND = 1e8
 #: weakly determined: its approximate 95 % interval spans more than +-2 orders of magnitude.
 WEAK_SE_LOG10 = 1.0
 ALTERNATIVE_DCHI2 = 1.0
-#: residual norms below this fraction of the data norm are at round-off level
-#: (noise-free data): the ratio test then measures round-off, not stationarity.
-ROUNDOFF_RMS = 1e3 * np.finfo(float).eps
+#: residual norms below this fraction of the data norm are an exact fit (noise-free data):
+#: the ratio test then measures the precision of the speciation solve (~1e-11 relative),
+#: not stationarity. 1e9 eps (~2.2e-7) is the factor selected by the registered rule on both
+#: the calibration and the confirmation set (docs/LOCAL_OPTIMALITY_CALIBRATION.md section 2):
+#: noise-free false negatives 0 %, false positives 0 %; 1e3 eps rejected ~85 % of converged
+#: noise-free fits. Measured data never come within 2e-7 of an exact fit.
+ROUNDOFF_RMS = 1e9 * np.finfo(float).eps
 
 NOT_ASSESSED = "not_assessed"
 
