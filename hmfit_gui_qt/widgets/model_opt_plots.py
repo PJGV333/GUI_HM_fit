@@ -1272,6 +1272,15 @@ class ModelOptPlotsWidget(QWidget):
             if _rep["note"]:
                 extra_lines.append(f"WARNING: {_rep['note']}")
         if boot_summary is not None:
+            if "n_requested" in boot_summary:
+                reasons = ", ".join(f"{k} {v}" for k, v in sorted((boot_summary.get("discard_reasons") or {}).items()))
+                extra_lines.append(
+                    f"Replicates: requested {boot_summary['n_requested']}, executed {boot_summary['n_executed']}, "
+                    f"optimizer converged {boot_summary['n_converged']}, valid {boot_summary['n_valid']}, "
+                    f"discarded {boot_summary['n_discarded']} ({100 * boot_summary['failure_fraction']:.1f}%"
+                    + (f": {reasons}" if reasons else "") + "); "
+                    f"optimizer used {boot_summary.get('optimizers_used') or {}}; seed {boot_summary.get('seed')}")
+                extra_lines.append(f"Refit: {boot_summary.get('refit_strategy')}")
             for note in boot_summary.get("quality_notes") or []:
                 extra_lines.append(f"WARNING: {note}")
         if extra_lines:
@@ -1345,6 +1354,11 @@ class ModelOptPlotsWidget(QWidget):
             "tol": tol,
             "n_success": n_success,
             "n_fail": n_fail,
+            "bootstrap_accounting": None if boot_summary is None or "n_requested" not in boot_summary else {
+                k: boot_summary.get(k) for k in (
+                    "n_requested", "n_executed", "n_converged", "n_valid", "n_discarded", "discard_reasons",
+                    "failure_fraction", "n_valid_unconverged", "optimizers_requested", "optimizers_used",
+                    "seed", "seed_policy", "wild", "refit_strategy", "failure_side_test", "replicates")},
             "rms": rms_val,
             "s2": s2_val,
             "dof": dof_val,
@@ -1592,7 +1606,16 @@ class ModelOptPlotsWidget(QWidget):
                 ("n_success", n_success_val),
                 ("n_fail", n_fail_val),
             ]
+            acc = output.get("bootstrap_accounting") or {}
+            for key in ("n_requested", "n_executed", "n_converged", "n_valid", "n_discarded", "failure_fraction",
+                        "n_valid_unconverged", "discard_reasons", "optimizers_requested", "optimizers_used",
+                        "refit_strategy", "seed_policy"):
+                if key in acc:
+                    val = acc[key]
+                    meta_rows.append((key, val if isinstance(val, (int, float, str)) or val is None else str(val)))
             df_meta = pd.DataFrame(meta_rows, columns=["Key", "Value"])
+            df_reps = pd.DataFrame([{k: (str(v) if isinstance(v, list) else v) for k, v in rec.items()}
+                                    for rec in (acc.get("replicates") or [])])
 
             corr = output.get("corr")
             if corr is None:
@@ -1604,6 +1627,8 @@ class ModelOptPlotsWidget(QWidget):
                 df.to_excel(writer, sheet_name="Results", index=False)
                 df_corr.to_excel(writer, sheet_name="Correlation")
                 df_meta.to_excel(writer, sheet_name="Meta", index=False)
+                if not df_reps.empty:
+                    df_reps.to_excel(writer, sheet_name="Replicates", index=False)
         except Exception as exc:
             QMessageBox.critical(self, "Export error", str(exc))
             return

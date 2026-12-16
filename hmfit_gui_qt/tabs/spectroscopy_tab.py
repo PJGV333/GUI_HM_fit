@@ -1992,11 +1992,21 @@ class SpectroscopyTab(QWidget):
                 # No substitute optimizer: a replicate the requested method cannot refit is a
                 # failed replicate (counted and reported), never a silent Nelder-Mead refit.
                 if not _valid_opt_res(opt_res):
+                    _x_last = None
+                    try:
+                        _xl = np.asarray(getattr(opt_res, "x", None), dtype=float).ravel()
+                        if _xl.size == free_idx.size and np.all(np.isfinite(_xl)):
+                            _x_last = pack(_xl)
+                    except Exception:
+                        _x_last = None
                     return np.asarray(theta0, dtype=float), False, {
                         "error": opt_err or "Optimization failed or did not converge.",
                         "failure_reason": "optimization_failed",
+                        "failure_detail": ("optimizer_exception" if opt_err else "optimizer_not_converged"),
                         "optimizer": optimizer,
                         "optimizer_requested": optimizer, "optimizer_used": optimizer,
+                        "optimizer_success": False,
+                        "theta_at_failure": None if _x_last is None else np.asarray(_x_last, float).tolist(),
                         "fallback_used": False,
                     }
 
@@ -2016,6 +2026,7 @@ class SpectroscopyTab(QWidget):
                 "n_iter": n_iter,
                 "final_rms": final_rms,
                 "success": success,
+                "optimizer_success": success,
                 "optimizer_requested": optimizer,
                 "optimizer_used": opt_method if free_idx.size else None,
                 "fallback_used": bool(free_idx.size and opt_method != optimizer),

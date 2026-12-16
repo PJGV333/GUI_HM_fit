@@ -1428,8 +1428,10 @@ class NMRTab(QWidget):
                     return np.asarray(theta0, dtype=float), False, {
                         "error": opt_err or "Optimization failed.",
                         "failure_reason": "optimization_failed",
+                        "failure_detail": "optimizer_exception" if opt_err else "optimizer_invalid_result",
                         "optimizer": optimizer,
                         "optimizer_requested": optimizer, "optimizer_used": optimizer,
+                        "optimizer_success": False,
                         "fallback_used": False,
                     }
 
@@ -1444,13 +1446,18 @@ class NMRTab(QWidget):
                 "n_iter": n_iter,
                 "final_rms": final_rms,
                 "success": success,
+                # NMR accepts a finite refit even when the optimizer reports no convergence
+                # (historical rule, kept); the count of such replicates is reported.
+                "optimizer_success": success,
                 "optimizer_requested": optimizer,
                 "optimizer_used": opt_method if free_idx.size else None,
                 "fallback_used": bool(free_idx.size and opt_method != optimizer),
             }
+            if not ok:
+                info["failure_reason"] = "nonfinite_result"
             return theta_star, ok, info
         except Exception as exc:
-            return np.asarray(theta0, dtype=float), False, {"error": str(exc)}
+            return np.asarray(theta0, dtype=float), False, {"error": str(exc), "failure_reason": "refit_error"}
 
     def _on_save_results_clicked(self) -> None:
         if not self._last_result or not bool(self._last_result.get("success", True)):

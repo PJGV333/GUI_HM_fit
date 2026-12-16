@@ -1436,6 +1436,12 @@ def block_wild_multipliers(rng, shape, kind="rademacher", block="row"):
     return _onp.broadcast_to(v, shape).astype(float)
 
 
+def _side_notes(side):
+    return [f"failed replicates concentrate on one side of parameter {r['parameter'] + 1} "
+            f"({100 * r['fraction_above']:.0f}% above the valid median, sign test p = {r['p_value']:.2g}): "
+            "excluding them biases the interval" for r in side if r.get("concentrated")]
+
+
 def bootstrap_quality_notes(n_success, n_fail, B, max_fail_fraction=0.05, min_success=30):
     """Human readable warnings about the reliability of a bootstrap run."""
     notes = []
@@ -1498,10 +1504,18 @@ def bootstrap_full_refit(
     cancel_cb=None,
     gc_collect=False,
     gc_every=1,
+    refit_strategy=None,
 ):
     """
     Full-refit bootstrap: regenerate dataset via wild residuals and refit each replicate.
-    Returns dict with samples (n_success x p), percentiles, and corr (or None if n_success < 2).
+    Returns dict with samples (n_success x p), percentiles, and corr (or None if n_success < 2),
+    plus the replicate accounting: requested, executed, converged, valid, discarded (with
+    reasons), failure fraction, seed, optimizers requested/used, refit strategy, one record
+    per replicate and a check of whether the failed replicates sit on one side of the valid
+    distribution (a sign of exclusion bias).
+
+    refit_strategy: description of the refit procedure (default: local refit of every replicate
+    from the selected minimum, i.e. a bootstrap conditional on the selected minimum).
     """
     theta_hat = _onp.asarray(theta_hat, dtype=float).ravel()
     B = int(B)
@@ -1518,9 +1532,42 @@ def bootstrap_full_refit(
     from hmfit_core.solvers.nr_conc import equilibrium_solution_cache
 
     with equilibrium_solution_cache():
-        return _bootstrap_full_refit_loop(
+        out = _bootstrap_full_refit_loop(
             theta_hat, make_data_star_fn, refit_fn, B, seed, wild, max_iter, tol, fail_policy,
             progress_cb, cancel_cb, gc_collect, gc_every)
+    out["seed"] = seed
+    out["seed_policy"] = ("numpy.random.default_rng(seed); replicate b uses the b-th block of draws of "
+                          "that single stream (reproducible for a given seed and B)")
+    out["wild"] = wild
+    out["refit_strategy"] = refit_strategy or (
+        "local refit of every replicate from the selected minimum (bootstrap conditional on the "
+        "selected minimum; the search for other minima is not repeated)")
+    return out
+
+
+def failure_side_test(samples, failed_thetas, min_failures=5, alpha=0.05):
+    """Do the failed replicates (their last iterate) fall on one side of the valid replicates?
+    Two-sided sign test against the valid median, per parameter. Returns a list of
+    {parameter, n_failed, fraction_above, p_value, concentrated}."""
+    from math import comb
+    samples = _onp.asarray(samples, dtype=float)
+    failed = _onp.asarray(failed_thetas, dtype=float)
+    out = []
+    if samples.ndim != 2 or failed.ndim != 2 or failed.shape[0] < min_failures or samples.shape[0] < 2:
+        return out
+    med = _onp.median(samples, axis=0)
+    for j in range(samples.shape[1]):
+        col = failed[:, j]
+        col = col[_onp.isfinite(col) & (col != med[j])]
+        n = col.size
+        if n < min_failures:
+            continue
+        k = int(_onp.sum(col > med[j]))
+        tail = sum(comb(n, i) for i in range(0, min(k, n - k) + 1)) / 2.0 ** n
+        p = min(1.0, 2.0 * tail)
+        out.append({"parameter": j, "n_failed": int(n), "fraction_above": k / n, "p_value": float(p),
+                    "concentrated": bool(p < alpha)})
+    return out
 
 
 def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, wild, max_iter, tol,
@@ -1532,6 +1579,11 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
     failure_reasons = {}
     n_fallback = 0
     fallback_methods = set()
+    replicates = []
+    failed_thetas = []
+    n_converged = 0
+    optimizers_requested = {}
+    optimizers_used = {}
 
     for b in range(B):
         if cancel_cb is not None and cancel_cb():
@@ -1543,6 +1595,25 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
         if ok and (theta_star.size != theta_hat.size or not _onp.all(_onp.isfinite(theta_star))):
             ok = False
             info = {"failure_reason": "nonfinite_result", "error": "Invalid refit parameters"}
+        info_d = info if isinstance(info, dict) else {}
+        converged = info_d.get("optimizer_success", info_d.get("success", ok))
+        n_converged += bool(converged)
+        for key, counter in (("optimizer_requested", optimizers_requested), ("optimizer_used", optimizers_used)):
+            name = info_d.get(key)
+            if name:
+                counter[str(name)] = counter.get(str(name), 0) + 1
+        at_failure = info_d.get("theta_at_failure")
+        rec = {"replicate": b, "status": "valid" if ok else "discarded",
+               "reason": None if ok else str(info_d.get("failure_reason") or "unspecified"),
+               "detail": info_d.get("failure_detail"),
+               "optimizer_converged": None if converged is None else bool(converged),
+               "optimizer_requested": info_d.get("optimizer_requested"),
+               "optimizer_used": info_d.get("optimizer_used"),
+               "theta": (theta_star.tolist() if ok else
+                         (None if at_failure is None else _onp.asarray(at_failure, float).ravel().tolist()))}
+        replicates.append(rec)
+        if not ok and at_failure is not None:
+            failed_thetas.append(_onp.asarray(at_failure, float).ravel())
         if ok:
             samples_list.append(theta_star)
             if isinstance(info, dict):
@@ -1597,6 +1668,8 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
     corr = None
     if n_success >= 2:
         corr = sample_correlation(samples)
+    side = failure_side_test(samples, failed_thetas) if failed_thetas else []
+    n_valid_unconverged = sum(1 for r in replicates if r["status"] == "valid" and r["optimizer_converged"] is False)
 
     return {
         "samples": samples,
@@ -1611,9 +1684,23 @@ def _bootstrap_full_refit_loop(theta_hat, make_data_star_fn, refit_fn, B, seed, 
         "p84": p84,
         "corr": corr,
         "fail_info": fail_info,
-        "quality_notes": bootstrap_quality_notes(n_success, n_fail, B),
+        "quality_notes": bootstrap_quality_notes(n_success, n_fail, B) + _side_notes(side) + (
+            [f"{n_valid_unconverged} valid replicates come from refits whose optimizer did not report "
+             "convergence."] if n_valid_unconverged else []),
+        "n_valid_unconverged": int(n_valid_unconverged),
         "n_fallback": int(n_fallback),
         "fallback_methods": sorted(fallback_methods),
+        "n_requested": int(B),
+        "n_executed": int(len(replicates)),
+        "n_converged": int(n_converged),
+        "n_valid": int(n_success),
+        "n_discarded": int(n_fail),
+        "discard_reasons": dict(failure_reasons),
+        "failure_fraction": float(n_fail) / max(len(replicates), 1),
+        "optimizers_requested": optimizers_requested,
+        "optimizers_used": optimizers_used,
+        "replicates": replicates,
+        "failure_side_test": side,
     }
 
 
