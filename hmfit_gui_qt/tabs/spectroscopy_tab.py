@@ -310,9 +310,16 @@ class SpectroscopyTab(QWidget):
         eps_row = QHBoxLayout()
         eps_row.addWidget(QLabel("ε solver", self._data_group))
         self.combo_eps_solver_mode = QComboBox(self._data_group)
-        self.combo_eps_solver_mode.addItem("soft_penalty", "soft_penalty")
-        self.combo_eps_solver_mode.addItem("soft_bound", "soft_bound")
-        self.combo_eps_solver_mode.addItem("nnls_hard", "nnls_hard")
+        self.combo_eps_solver_mode.addItem("Unconstrained (OLS/WLS)", "unconstrained")
+        self.combo_eps_solver_mode.addItem("Soft penalty", "soft_penalty")
+        self.combo_eps_solver_mode.addItem("Soft bound", "soft_bound")
+        self.combo_eps_solver_mode.addItem("NNLS (hard)", "nnls_hard")
+        self.combo_eps_solver_mode.setToolTip(
+            "Absorptivity estimator. Unconstrained (default): ordinary or weighted least squares; "
+            "absorptivities may be negative, which can reveal a missing species, a wrong "
+            "stoichiometry, a baseline problem, poor identifiability or noise. Soft penalty, "
+            "soft bound and NNLS impose non-negativity and are an explicit choice (soft bound lets ε "
+            "go slightly negative, down to -δ).")
         eps_row.addWidget(self.combo_eps_solver_mode)
         eps_row.addWidget(QLabel("mu", self._data_group))
         self.edit_eps_mu = QLineEdit(self._data_group)
@@ -341,7 +348,6 @@ class SpectroscopyTab(QWidget):
         self.spin_baseline_auto_q.setToolTip("Baseline auto: quantile of the wavelengths with the least variation.")
         self.combo_weighting_mode.setToolTip("Reduces the influence of wavelengths with signal ~0.")
         self.edit_weighting_power.setToolTip("Exponent applied to the spectral weights.")
-        self.combo_eps_solver_mode.setToolTip("Soft bound lets ε go slightly negative, down to -δ.")
         self.edit_eps_mu.setToolTip("Soft penalty for negative ε.")
         self.edit_delta_rel.setToolTip("Relative δ of the soft lower bound of ε.")
         self.edit_alpha_smooth.setToolTip("Smooths ε(λ) by penalising curvature (2nd derivative).")
@@ -768,7 +774,7 @@ class SpectroscopyTab(QWidget):
         self.edit_weighting_power.setEnabled(weighting_active)
         self.chk_weighting_normalize.setEnabled(weighting_active)
 
-        solver_mode = str(self.combo_eps_solver_mode.currentData() or "soft_penalty")
+        solver_mode = str(self.combo_eps_solver_mode.currentData() or self.NEW_PROJECT_EPS_SOLVER_MODE)
         self.edit_eps_mu.setEnabled(solver_mode in {"soft_penalty", "soft_bound"})
         self.edit_delta_rel.setEnabled(solver_mode == "soft_bound")
 
@@ -996,7 +1002,7 @@ class SpectroscopyTab(QWidget):
         weighting_mode = str(self.combo_weighting_mode.currentData() or "none")
         weighting_power = self._parse_float(self.edit_weighting_power.text(), 1.0)
         weighting_normalize = bool(self.chk_weighting_normalize.isChecked())
-        eps_solver_mode = str(self.combo_eps_solver_mode.currentData() or "soft_penalty")
+        eps_solver_mode = str(self.combo_eps_solver_mode.currentData() or self.NEW_PROJECT_EPS_SOLVER_MODE)
         eps_mu = self._parse_float(self.edit_eps_mu.text(), 1e-2)
         delta_rel = self._parse_float(self.edit_delta_rel.text(), 0.01)
         alpha_smooth = self._parse_float(self.edit_alpha_smooth.text(), 0.0)
@@ -1228,11 +1234,20 @@ class SpectroscopyTab(QWidget):
 
     # ---- new projects, saved projects -------------------------------------------------
     NEW_PROJECT_OPTIMIZER = "trf"
+    #: unconstrained OLS / WLS absorptivities; penalties are an explicit choice
+    NEW_PROJECT_EPS_SOLVER_MODE = "unconstrained"
+    #: estimator of saved projects without the key (before the unconstrained default)
+    LEGACY_EPS_SOLVER_MODE = "soft_penalty"
 
     def _apply_new_project_defaults(self) -> None:
         """Defaults of a new Spectroscopy project (TRF with the analytic Jacobian, local
-        refinement, Newton-Raphson). Saved projects keep their explicit settings."""
+        refinement, Newton-Raphson, unconstrained absorptivities, alpha_smooth = 0). Saved
+        projects keep their explicit settings."""
         self.model_opt_plots.set_optimization(optimizer=self.NEW_PROJECT_OPTIMIZER)
+        ix = self.combo_eps_solver_mode.findData(self.NEW_PROJECT_EPS_SOLVER_MODE)
+        if ix >= 0:
+            self.combo_eps_solver_mode.setCurrentIndex(ix)
+        self._update_preprocess_controls()
 
     @staticmethod
     def _legacy_strategy_options(config: dict[str, Any]) -> dict[str, Any]:
@@ -1536,10 +1551,12 @@ class SpectroscopyTab(QWidget):
         self.edit_weighting_power.setText(str(self._parse_float(config.get("weighting_power", 1.0), 1.0)))
         self.chk_weighting_normalize.setChecked(bool(config.get("weighting_normalize", True)))
 
-        eps_solver_mode = str(config.get("eps_solver_mode") or "soft_penalty").strip().lower()
+        # A project saved before the unconstrained default has no key: it used the soft penalty.
+        eps_solver_mode = str(config.get("eps_solver_mode") or self.LEGACY_EPS_SOLVER_MODE).strip().lower()
         ix_solver = self.combo_eps_solver_mode.findData(eps_solver_mode)
-        if ix_solver >= 0:
-            self.combo_eps_solver_mode.setCurrentIndex(ix_solver)
+        if ix_solver < 0:
+            raise ValueError(f"Unknown absorptivity solver in the project: {eps_solver_mode!r}")
+        self.combo_eps_solver_mode.setCurrentIndex(ix_solver)
         self.edit_eps_mu.setText(str(self._parse_float(config.get("mu", 1e-2), 1e-2)))
         self.edit_delta_rel.setText(str(self._parse_float(config.get("delta_rel", 0.01), 0.01)))
         self.edit_alpha_smooth.setText(str(self._parse_float(config.get("alpha_smooth", 0.0), 0.0)))
@@ -1635,7 +1652,8 @@ class SpectroscopyTab(QWidget):
         self.combo_weighting_mode.setCurrentIndex(self.combo_weighting_mode.findData("none"))
         self.edit_weighting_power.setText("1.0")
         self.chk_weighting_normalize.setChecked(True)
-        self.combo_eps_solver_mode.setCurrentIndex(self.combo_eps_solver_mode.findData("soft_penalty"))
+        self.combo_eps_solver_mode.setCurrentIndex(
+            self.combo_eps_solver_mode.findData(self.NEW_PROJECT_EPS_SOLVER_MODE))
         self.edit_eps_mu.setText("0.01")
         self.edit_delta_rel.setText("0.01")
         self.edit_alpha_smooth.setText("0.0")

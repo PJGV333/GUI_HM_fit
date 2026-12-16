@@ -25,7 +25,11 @@ def run_spectroscopy(config: Mapping[str, Any] | Any, progress_cb: ProgressCallb
     from hmfit_core.api import _reject_retired_optimizer
 
     _reject_retired_optimizer(cfg)
-    from hmfit_core.processors.spectroscopy_processor import process_spectroscopy_data, set_progress_callback
+    from hmfit_core.processors.spectroscopy_processor import (
+        LEGACY_EPS_SOLVER_MODE,
+        process_spectroscopy_data,
+        set_progress_callback,
+    )
 
     set_progress_callback(progress_cb, loop=None)
 
@@ -70,7 +74,8 @@ def run_spectroscopy(config: Mapping[str, Any] | Any, progress_cb: ProgressCallb
         weighting_normalize=bool(cfg.get("weighting_normalize", True)),
         weights_matrix=cfg.get("weights_matrix"),
         weight_regularization_mode=cfg.get("weight_regularization_mode", "legacy"),
-        eps_solver_mode=str(cfg.get("eps_solver_mode") or "soft_penalty"),
+        # a project file without the key predates the unconstrained default: soft penalty
+        eps_solver_mode=str(cfg.get("eps_solver_mode") or LEGACY_EPS_SOLVER_MODE),
         eps_mu=cfg.get("mu", 1e-2),
         delta_mode=str(cfg.get("delta_mode") or "off"),
         delta_rel=cfg.get("delta_rel", 0.01),

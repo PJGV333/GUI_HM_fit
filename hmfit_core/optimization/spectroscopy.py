@@ -8,7 +8,8 @@ Only the Jacobian depends on the regime:
 
 analytic (verified, docs/ANALYTICAL_JACOBIAN_VALIDATION.md)
     implicit equilibrium sensitivities + variable projection, for
-    * OLS / soft penalty without negative coefficients, wavelength weights,
+    * unconstrained OLS / WLS absorptivities, and the soft penalty without negative
+      coefficients, wavelength weights,
       groups and non-absorbing species (vectorized Golub--Pereyra);
     * per-observation weights, the soft non-negativity penalty (legacy and
       absolute) and the NNLS free set, wavelength by wavelength with the
@@ -57,8 +58,10 @@ class SpectroscopyResidualModel:
                          delta_mode=delta_mode, delta_rel=float(delta_rel), alpha_smooth=float(alpha_smooth),
                          smooth_matrix=smooth_matrix, max_iters=300, weights_row=self.weights_row,
                          weight_regularization_mode=weight_regularization_mode)
-        self.eps_solver_mode = sp._normalize_mode(eps_solver_mode, {"soft_penalty", "soft_bound", "nnls_hard"},
-                                                  "soft_penalty")
+        self.eps_solver_mode = sp.normalize_eps_solver_mode(eps_solver_mode, missing=sp.LEGACY_EPS_SOLVER_MODE)
+        if self.eps_solver_mode == "unconstrained":
+            eps_mu, delta_mode = 0.0, "off"
+            self.opts.update(mu=0.0, delta_mode="off")
         self.mu = float(eps_mu)
         self.alpha_smooth = float(alpha_smooth)
         self.smooth_matrix = smooth_matrix
@@ -196,15 +199,20 @@ class SpectroscopyResidualModel:
         scale_a = max(float(np.max(np.abs(A), initial=0.0)), np.finfo(float).tiny)
         info = {"jacobian_source": "analytic", "condition_equilibrium": ev.condition_number}
         soft = self.eps_solver_mode == "soft_penalty"
+        unconstrained = self.eps_solver_mode == "unconstrained"
         if soft and self.mu > 0.0 and np.any((A != 0.0) & (np.abs(A) <= KINK_RTOL * scale_a)):
             raise SensitivityUnavailable("absorptivity on the soft-penalty kink")
         negatives = soft and self.mu > 0.0 and bool(np.any(A < 0.0))
         ols_path = (soft and not negatives and not self.per_point and self.mode == "legacy") or (
-            soft and self.mu == 0.0 and not self.per_point and self.mode == "legacy")
+            soft and self.mu == 0.0 and not self.per_point and self.mode == "legacy") or (
+            unconstrained and not self.per_point)
         if ols_path:
             R0, _, J0, vinfo = ols_varpro_jacobian(C, dC, Y, form=self.form)
             w = self.W[0]                                                  # constant along points
             J = -(J0.reshape(m, nw, p) * w[None, :, None]).reshape(m * nw, p) / sq
+            if unconstrained and r.size > J.shape[0]:
+                # absolute convention: the negativity-penalty rows exist but are identically 0
+                J = np.vstack((J, np.zeros((r.size - J.shape[0], p))))
             info.update(path="ols", rank=vinfo["rank"], rank_deficient=vinfo["rank_deficient"],
                         spectral_condition=vinfo["condition"],
                         # beyond ~1e12 (equilibrated) the float64 projected derivative is not
@@ -224,7 +232,9 @@ class SpectroscopyResidualModel:
                 iw = wk
             else:
                 iw = np.ones(m)
-            if soft:
+            if unconstrained:
+                mu_k, pmask, fmask = 0.0, None, None
+            elif soft:
                 if absolute:
                     mu_k = self.mu
                 elif self.per_point:

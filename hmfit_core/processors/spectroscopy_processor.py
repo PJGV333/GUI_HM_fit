@@ -243,6 +243,30 @@ def _normalize_mode(raw, allowed, default):
     return mode
 
 
+#: Absorptivity estimators. ``unconstrained`` is ordinary (OLS) or weighted (WLS) least
+#: squares: absorptivities of either sign, no penalty, no bound, no clipping. It is the
+#: default of new computations; penalties and bounds are an explicit choice.
+EPS_SOLVER_MODES = ("unconstrained", "soft_penalty", "soft_bound", "nnls_hard")
+DEFAULT_EPS_SOLVER_MODE = "unconstrained"
+#: estimator of projects saved before the unconstrained default (key absent from the file)
+LEGACY_EPS_SOLVER_MODE = "soft_penalty"
+#: other names of the same estimators (before 2026-12 an unknown name such as "ols" was
+#: silently replaced by the soft penalty; it now means what it says)
+EPS_SOLVER_ALIASES = {"ols": "unconstrained", "wls": "unconstrained", "nnls": "nnls_hard"}
+
+
+def normalize_eps_solver_mode(raw, *, missing=DEFAULT_EPS_SOLVER_MODE):
+    """The absorptivity estimator; ``missing`` when none is given. An unknown name is an
+    error: it is never replaced by another estimator."""
+    if raw is None or str(raw).strip() == "":
+        return str(missing)
+    mode = str(raw).strip().lower()
+    mode = EPS_SOLVER_ALIASES.get(mode, mode)
+    if mode not in EPS_SOLVER_MODES:
+        raise ValueError(f"unknown absorptivity solver {raw!r}; expected one of {', '.join(EPS_SOLVER_MODES)}")
+    return mode
+
+
 def baseline_correct(
     Y,
     wavelengths,
@@ -482,8 +506,9 @@ def absorptivity_constraint_report(
     """
     A = onp.asarray(A_unconstrained, dtype=float)
     n_total = int(A.size)
-    mode = str(eps_solver_mode or "soft_penalty").strip().lower()
-    constrained = mode in {"soft_penalty", "nnls_hard", "soft_bound"} or str(delta_mode).lower() != "off"
+    mode = normalize_eps_solver_mode(eps_solver_mode, missing=LEGACY_EPS_SOLVER_MODE)
+    constrained = mode in {"soft_penalty", "nnls_hard", "soft_bound"} or (
+        mode != "unconstrained" and str(delta_mode).lower() != "off")
     if lower_bound is not None:
         lb = onp.asarray(lower_bound, dtype=float)
         if lb.ndim == 1 and A.ndim == 2 and lb.size == A.shape[0]:
@@ -513,6 +538,64 @@ def absorptivity_constraint_report(
         "penalized": penalized,
         "note": " ".join(notes),
     }
+
+
+#: negative coefficients within this many units of rounding of a species' largest
+#: |absorptivity| are rounding, not evidence of a chemical problem
+NEGATIVE_ABSORPTIVITY_ROUNDING_ULPS = 1e3
+
+NEGATIVE_ABSORPTIVITY_HINT = (
+    "Negative absorptivities do not invalidate the fit; they may point to an incomplete chemical "
+    "model (missing species or wrong stoichiometry), a baseline problem, poor identifiability "
+    "or noise.")
+
+
+def negative_absorptivity_report(A_species, species_names=None, axis=None):
+    """Informative diagnostic of negative absorptivities (never a validity verdict).
+
+    For each species: the minimum absorptivity and its channel, the number and percentage of
+    channels below zero, and the contiguous channel ranges where it is negative (on ``axis``,
+    e.g. wavelengths, when given). Values above -1000 ulps of the species' largest |a| are
+    rounding and are not counted; no physical threshold is applied.
+    """
+    A = onp.asarray(A_species, dtype=float)
+    if A.ndim == 1:
+        A = A[None, :]
+    out = {"species": [], "any_negative": False, "note": ""}
+    if A.size == 0:
+        return out
+    nw = A.shape[1]
+    ax = onp.arange(nw, dtype=float) if axis is None or len(axis) != nw else onp.asarray(axis, dtype=float)
+    names = list(species_names or [])
+    lines = []
+    for i in range(A.shape[0]):
+        a = A[i]
+        finite = onp.isfinite(a)
+        if not finite.any():
+            continue
+        scale = float(onp.max(onp.abs(a[finite])))
+        tol = NEGATIVE_ABSORPTIVITY_ROUNDING_ULPS * onp.finfo(float).eps * scale
+        neg = finite & (a < -tol)
+        n_neg = int(neg.sum())
+        name = names[i] if i < len(names) else f"sp{i + 1}"
+        row = {"species": str(name), "n_negative": n_neg, "n_channels": int(finite.sum()),
+               "percent_negative": 100.0 * n_neg / max(int(finite.sum()), 1),
+               "min_absorptivity": None, "min_at": None, "max_abs_absorptivity": scale, "ranges": []}
+        if n_neg:
+            k = int(onp.argmin(onp.where(finite, a, onp.inf)))
+            row["min_absorptivity"] = float(a[k])
+            row["min_at"] = float(ax[k])
+            edges = onp.flatnonzero(onp.diff(onp.concatenate(([0], neg.astype(int), [0]))))
+            row["ranges"] = [[float(ax[s]), float(ax[e - 1])] for s, e in zip(edges[::2], edges[1::2])]
+            widest = max(row["ranges"], key=lambda r: abs(r[1] - r[0]))
+            lines.append(f"{name}: min {row['min_absorptivity']:.3g} at {row['min_at']:g}, "
+                         f"{n_neg}/{row['n_channels']} channels ({row['percent_negative']:.0f}%) negative, "
+                         f"{len(row['ranges'])} region(s), widest {widest[0]:g}-{widest[1]:g}")
+        out["species"].append(row)
+    out["any_negative"] = bool(lines)
+    if lines:
+        out["note"] = "Negative absorptivities: " + "; ".join(lines) + ". " + NEGATIVE_ABSORPTIVITY_HINT
+    return out
 
 
 def regularization_scale_report(C, weights_row, mu, alpha_smooth, smooth_matrix,
@@ -754,6 +837,52 @@ def _exact_soft_penalty_columns(C, YT, mu=1e-2, max_newton=60, weights_row=None)
     return A
 
 
+def _weighted_lstsq_grouped(C, Y, W):
+    """Per-column weighted least squares min ||w_j (C a_j - y_j)||, all columns at once.
+
+    Columns whose multipliers are proportional and share the same zero pattern have the same
+    weighted design (a positive scale cancels), so each such group is one least-squares
+    problem with several right-hand sides. Exact: the grouping changes the floating-point
+    order only. Columns with no positive multiplier keep a zero coefficient vector."""
+    m, nw = Y.shape
+    A = onp.zeros((C.shape[1], nw), dtype=float)
+    groups = {}
+    for j in range(nw):
+        w = W[:, j]
+        pos = w > 0.0
+        if not pos.any():
+            continue
+        ref = w[pos][0]
+        key = (pos.tobytes(), (w / ref).tobytes())
+        groups.setdefault(key, []).append(j)
+    for cols in groups.values():
+        w = W[:, cols[0]]
+        idx = onp.flatnonzero(w > 0.0)
+        Cs = C[idx] * w[idx, None]
+        Ys = Y[onp.ix_(idx, cols)] * w[idx, None]
+        A[:, cols] = onp.linalg.lstsq(Cs, Ys, rcond=None)[0]
+    return A
+
+
+def _unconstrained_absorptivities(C, YT, W_per_point, alpha_smooth, smooth_matrix, weight_regularization_mode):
+    """OLS / WLS absorptivities of either sign (no penalty, bound or clipping).
+
+    Without per-point weights every wavelength column has the same design matrix: one
+    least-squares solve with all columns as right-hand sides (per-wavelength weights do not
+    change a column's solution). Per-point weights: weighted columns, grouped by weight
+    profile. A smoothing penalty (alpha_smooth > 0, an explicit choice) couples the
+    wavelengths and is solved exactly as a linear system (no sign constraint)."""
+    C = onp.asarray(C, dtype=float)
+    Y = onp.asarray(YT, dtype=float)
+    if float(alpha_smooth) > 0.0 and smooth_matrix is not None:
+        multipliers = onp.ones_like(Y) if W_per_point is None else onp.asarray(W_per_point, dtype=float)
+        return _solve_weighted_penalty_newton(C, Y, multipliers, 0.0, 0.0, None, float(alpha_smooth),
+                                              smooth_matrix, 300)
+    if W_per_point is None:
+        return onp.linalg.lstsq(C, Y, rcond=None)[0]
+    return _weighted_lstsq_grouped(C, Y, onp.asarray(W_per_point, dtype=float))
+
+
 def _exact_nnls_columns(C, YT, weights_row=None):
     """Exact NNLS (Lawson-Hanson active set) for every wavelength column.
 
@@ -806,7 +935,7 @@ def spectral_inner_optimality(C, Y, A, *, eps_solver_mode, weight_regularization
                 or not all(onp.isfinite(x).all() for x in (C, Y, A))):
             report["reason"] = "invalid, empty or nonfinite arrays"
             return report
-        if eps_solver_mode not in {"soft_penalty", "soft_bound", "nnls_hard"} or weight_regularization_mode not in {"legacy", "absolute"}:
+        if eps_solver_mode not in EPS_SOLVER_MODES or weight_regularization_mode not in {"legacy", "absolute"}:
             report["reason"] = "unsupported solver mode"
             return report
         mu, alpha = float(mu), float(alpha_smooth)
@@ -819,6 +948,8 @@ def spectral_inner_optimality(C, Y, A, *, eps_solver_mode, weight_regularization
         W, per_point = _resolve_weights_matrix(weights_row, *Y.shape)
         W = onp.ones_like(Y) if W is None else onp.asarray(W, dtype=float)
         hard = eps_solver_mode == "nnls_hard"
+        if eps_solver_mode == "unconstrained":
+            mu, delta_mode, lower_bound = 0.0, "off", None
         exact_soft = (weight_regularization_mode == "legacy" and eps_solver_mode == "soft_penalty"
                       and delta_mode == "off" and alpha <= 0)
         if weight_regularization_mode == "absolute" and hard and alpha > 0:
@@ -927,7 +1058,7 @@ def _solve_absorptivities(
     weights_row=None,
     weight_regularization_mode="legacy",
 ):
-    mode_norm = _normalize_mode(eps_solver_mode, {"soft_penalty", "soft_bound", "nnls_hard"}, "soft_penalty")
+    mode_norm = normalize_eps_solver_mode(eps_solver_mode, missing=LEGACY_EPS_SOLVER_MODE)
     if weight_regularization_mode not in {"legacy", "absolute"}:
         raise ValueError("weight_regularization_mode must be 'legacy' or 'absolute'")
     if weight_regularization_mode == "absolute" and (
@@ -936,6 +1067,9 @@ def _solve_absorptivities(
         raise ValueError("absolute mode requires finite, nonnegative mu and alpha_smooth")
     W, per_point = _resolve_weights_matrix(weights_row, C.shape[0] if hasattr(C, "shape") else len(C), YT.shape[1])
     W_arg = W if per_point else weights_row
+    if mode_norm == "unconstrained":
+        return _unconstrained_absorptivities(C, YT, W if per_point else None, float(alpha_smooth), smooth_matrix,
+                                             weight_regularization_mode), None
     if weight_regularization_mode == "absolute" and mode_norm != "nnls_hard":
         lb_mode = "relative" if mode_norm == "soft_bound" else delta_mode
         lower_bound = _compute_lower_bound(C, YT, delta_mode=lb_mode, delta_rel=delta_rel, weights_row=W_arg)
@@ -2114,7 +2248,7 @@ def process_spectroscopy_data(
     weighting_eps: float = 1e-12,
     weighting_power: float = 1.0,
     weighting_normalize: bool = True,
-    eps_solver_mode: str = "soft_penalty",
+    eps_solver_mode: str = DEFAULT_EPS_SOLVER_MODE,
     eps_mu: float = 1e-2,
     delta_mode: str = "off",
     delta_rel: float = 0.01,
@@ -2177,7 +2311,7 @@ def process_spectroscopy_data(
     regularization_convention = weight_regularization_mode
     baseline_mode = _normalize_mode(baseline_mode, {"off", "range", "auto"}, "off")
     weighting_mode = _normalize_mode(weighting_mode, {"none", "std", "max"}, "none")
-    eps_solver_mode = _normalize_mode(eps_solver_mode, {"soft_penalty", "soft_bound", "nnls_hard"}, "soft_penalty")
+    eps_solver_mode = normalize_eps_solver_mode(eps_solver_mode)
     delta_mode = _normalize_mode(delta_mode, {"off", "relative"}, "off")
     try:
         baseline_start = float(baseline_start)
@@ -2601,6 +2735,11 @@ def process_spectroscopy_data(
     
     if eps_solver_mode == "soft_bound" and delta_mode == "off":
         delta_mode = "relative"
+    if eps_solver_mode == "unconstrained":
+        # OLS / WLS: no negativity penalty and no lower bound, whatever the fields say
+        if eps_mu != 0.0 or delta_mode != "off":
+            log_progress("Unconstrained absorptivities: mu and delta_rel are not used.")
+        eps_mu, delta_mode = 0.0, "off"
     log(
         "Epsilon solver: %s (mu=%.3g, delta_mode=%s, delta_rel=%.3g, alpha_smooth=%.3g)"
         % (eps_solver_mode, eps_mu, delta_mode, delta_rel, alpha_smooth)
@@ -3015,6 +3154,12 @@ def process_spectroscopy_data(
     )
     if constraint_report["note"]:
         log_progress("WARNING: " + constraint_report["note"])
+    try:
+        negative_report = negative_absorptivity_report(A_species_solver, species_labels, nm)
+    except Exception as exc:  # a diagnostic never alters the fit
+        negative_report = {"species": [], "any_negative": False, "note": "", "error": str(exc)}
+    if negative_report["note"]:
+        log_progress("NOTE: " + negative_report["note"])
     if lower_bound_final is not None:
         lb_fin = onp.asarray(lower_bound_final, dtype=float).ravel()
         log_progress(
@@ -3213,6 +3358,8 @@ def process_spectroscopy_data(
         results_text += f"\n\n>>> WARNING: {_note}"
     if constraint_report["note"]:
         results_text += f"\n\n>>> WARNING (uncertainty model): {constraint_report['note']}"
+    if negative_report["note"]:
+        results_text += f"\n\n>>> NOTE (absorptivities): {negative_report['note']}"
     if inner_warning:
         results_text += f"\n\n>>> WARNING (inner optimality): {inner_warning}"
     if bound_note:
@@ -3361,6 +3508,7 @@ def process_spectroscopy_data(
         "uncertainty_status": uncertainty_status,
         "regularization_scale": regularization_scale,
         "eps_constraint_active": int(constraint_report["n_active"]),
+        "negative_absorptivities": negative_report,
         "eps_constraint_total": int(constraint_report["n_total"]),
         "uncertainty_notes": [n for n in (list(metrics.get("notes") or []) + [constraint_report["note"]] +
                                               [w for w in warnings_list if 'límite' in w] + [bound_note]) if n],
