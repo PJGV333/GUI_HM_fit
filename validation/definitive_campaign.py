@@ -83,30 +83,62 @@ def input_hashes(tree):
     return {f: hashlib.sha256((Path(tree) / f).read_bytes()).hexdigest() for f in files if (Path(tree) / f).is_file()}
 
 
+GOLDEN_EXPECTED_FAILURES = tuple(
+    f"tests/test_spectro_golden_regression.py::test_spectro_golden_scientific_fit_quality[{c}]"
+    for c in ("1-0.0", "2-0.0", "3-0.0015"))
+
+
+def junit_verdict(path, allowed_failures):
+    """A test step passes only with 0 errors and no failure outside the allowed list."""
+    import xml.etree.ElementTree as ET
+    if not Path(path).exists():
+        return False, dict(reason="junit file missing")
+    counts = dict(tests=0, failures=0, errors=0, skipped=0)
+    failed, errored = [], []
+    for case in ET.parse(path).getroot().iter("testcase"):
+        counts["tests"] += 1
+        node = case.get("classname", "").replace(".", "/") + ".py::" + case.get("name", "")
+        if case.find("error") is not None:
+            counts["errors"] += 1
+            errored.append(node)
+        elif case.find("failure") is not None:
+            counts["failures"] += 1
+            failed.append(node)
+        elif case.find("skipped") is not None:
+            counts["skipped"] += 1
+    unexpected = [n for n in failed if n not in allowed_failures]
+    ok = not errored and not unexpected
+    return ok, dict(counts, errored=errored, failed=failed, unexpected_failures=unexpected)
+
+
 def steps(tree, out, py, workers):
     av, avi = out / "analytical_varpro", out / "analytical_varpro_independent"
     sc, sci = out / "scientific_consolidation", out / "scientific_consolidation_independent"
     tmp = out / "pytest_tmp"
+    tmp.mkdir(parents=True, exist_ok=True)  # pytest creates --basetemp but not its parent
     pytest = [py, "-m", "pytest", "-p", "no:cacheprovider", "-q", "-rfEsx"]
     S = []
 
-    def add(name, cmd, env=None, expect=(0,), kind="reproduction"):
-        S.append(dict(name=name, cmd=cmd, env=env or {}, expect=list(expect), kind=kind))
+    def add(name, cmd, env=None, expect=(0,), kind="reproduction", junit=None, allowed_failures=()):
+        S.append(dict(name=name, cmd=cmd, env=env or {}, expect=list(expect), kind=kind,
+                      junit=junit, allowed_failures=list(allowed_failures)))
 
     # tests
     add("pytest_default", pytest + [f"--basetemp={tmp}/default", f"--junitxml={out}/tests/pytest_default.xml"],
-        kind="tests")
+        kind="tests", junit=out / "tests" / "pytest_default.xml")
     add("pytest_gui_offscreen", pytest + ["-m", "gui", f"--basetemp={tmp}/gui", f"--junitxml={out}/tests/pytest_gui.xml"],
-        kind="tests")
+        kind="tests", junit=out / "tests" / "pytest_gui.xml")
     add("pytest_slow", pytest + ["-m", "slow", f"--basetemp={tmp}/slow", f"--junitxml={out}/tests/pytest_slow.xml"],
-        kind="tests")
+        kind="tests", junit=out / "tests" / "pytest_slow.xml")
     # the 3 golden scientific-acceptance failures are expected (docs/GOLDEN_ACCEPTANCE_AUDIT.md)
     add("pytest_scientific_acceptance", pytest + ["-m", "scientific_acceptance", f"--basetemp={tmp}/acc",
                                                   f"--junitxml={out}/tests/pytest_acceptance.xml"],
-        expect=(0, 1), kind="tests")
+        expect=(0, 1), kind="tests", junit=out / "tests" / "pytest_acceptance.xml",
+        allowed_failures=GOLDEN_EXPECTED_FAILURES)
     # analytical VarPro / TRF campaign, original seeds (reproduction)
     env_av = {"HMFIT_ANALYTICAL_OUT": str(av)}
-    for ph in ("jacobian", "m7a", "refmodel", "hparams", "production", "strategies", "confirm"):
+    # m7a reads the starts written by refmodel, so it must run after it
+    for ph in ("jacobian", "refmodel", "m7a", "hparams", "production", "strategies", "confirm"):
         add(f"av_{ph}", [py, "-m", "validation.analytical_varpro", ph, "--workers", str(workers)], env_av)
     # scientific consolidation (calibration, confirmation, C15, C20, bootstrap)
     env_sc = {"HMFIT_CONSOLIDATION_OUT": str(sc)}
@@ -194,8 +226,14 @@ def main(argv=None):
         start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         rc, secs = sh(s["cmd"], cwd=tree, env=dict(env, **s["env"]), log=out / "logs" / f"{s['name']}.log")
         status = "done" if rc in s["expect"] else "failed"
+        verdict = None
+        if s.get("junit"):
+            ok, verdict = junit_verdict(s["junit"], s["allowed_failures"])
+            if not ok:
+                status = "failed"
         state["steps"][s["name"]] = dict(status=status, returncode=rc, seconds=secs, start_utc=start,
-                                         command=shlex.join(s["cmd"]), env=s["env"], kind=s["kind"])
+                                         command=shlex.join(s["cmd"]), env=s["env"], kind=s["kind"],
+                                         junit=verdict)
         state_path.write_text(json.dumps(state, indent=1))
         print(f"[definitive] {s['name']}: {status} (rc {rc}, {secs:.0f} s)", flush=True)
     # the executed tree must be unchanged
