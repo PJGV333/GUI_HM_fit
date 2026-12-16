@@ -43,7 +43,9 @@ from validation import solver_optimizer_audit as A  # noqa: E402
 
 OUT = Path(os.environ.get("HMFIT_CONSOLIDATION_OUT", ROOT / "validation" / "results" / "scientific_consolidation"))
 RAW = OUT / "raw"
-SEED_BASE = 7_232_616            # reserved for the consolidation (previous: 7_212_614, 7_222_615)
+ORIGINAL_SEED_BASE = 7_232_616   # reserved for the consolidation (previous: 7_212_614, 7_222_615)
+# an independent confirmation (docs/REPRODUCIBILITY_PROTOCOL.md) uses a new base, never reused
+SEED_BASE = int(os.environ.get("HMFIT_CONSOLIDATION_SEED_BASE", ORIGINAL_SEED_BASE))
 SEED_POLICY = "SeedSequence([SEED_BASE, phase word, set word, regime index, data set index, ...])"
 SOURCE_FILES = (
     "hmfit_core/optimization/validation.py", "hmfit_core/optimization/local.py",

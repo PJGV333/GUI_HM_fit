@@ -43,6 +43,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import argparse  # noqa: E402
 import gzip  # noqa: E402
+import hashlib  # noqa: E402
+import subprocess  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
 import sys  # noqa: E402
@@ -59,9 +61,13 @@ if str(ROOT) not in sys.path:
 
 from validation import solver_optimizer_audit as A  # noqa: E402
 
-OUT = ROOT / "validation" / "results" / "analytical_varpro"
+# Output directory and seed base can be redirected for the definitive campaign
+# (docs/REPRODUCIBILITY_PROTOCOL.md): results outside the executed tree, and an independent
+# confirmation with a new seed base. Defaults reproduce the original campaign.
+OUT = Path(os.environ.get("HMFIT_ANALYTICAL_OUT", ROOT / "validation" / "results" / "analytical_varpro"))
 RAW = OUT / "raw"
-SEED_BASE = 7_222_615          # reserved for this campaign (previous audit: 7_212_614)
+ORIGINAL_SEED_BASE = 7_222_615
+SEED_BASE = int(os.environ.get("HMFIT_ANALYTICAL_SEED_BASE", ORIGINAL_SEED_BASE))  # previous audit: 7_212_614
 SEED_POLICY = "SeedSequence([SEED_BASE, phase, scenario index, noise index, rep, start index])"
 DEV_SCENARIOS = A.STRAT_SCENARIOS        # M2-neg M2-stat-corr M3 M4 M5 M6 M7a M7b
 DEV_NOISES = ("low", "moderate")
@@ -127,8 +133,41 @@ def _dispatch(task_):
     return row
 
 
+def _run_identity(phase):
+    """Checkpoint identity: code (git SHA and tracked changes), phase and seed base."""
+    def git(*a):
+        try:
+            return subprocess.check_output(["git", *a], cwd=ROOT, text=True).strip()
+        except Exception:
+            return None
+    ident = dict(git_sha=git("rev-parse", "HEAD"),
+                 tracked_changes=(git("status", "--porcelain", "--untracked-files=no") or ""),
+                 phase=phase, seed_base=SEED_BASE)
+    ident["run_id"] = hashlib.sha256(json.dumps(ident, sort_keys=True).encode()).hexdigest()[:20]
+    return ident
+
+
+def _bind_manifest(phase, n_tasks):
+    ident = _run_identity(phase)
+    RAW.mkdir(parents=True, exist_ok=True)
+    mpath = RAW / f"{phase}.manifest.json"
+    if mpath.exists():
+        man = json.loads(mpath.read_text())
+        if man["run_id"] != ident["run_id"]:
+            raise RuntimeError(f"{phase}: checkpoint belongs to run {man['run_id']} (git {man['git_sha']}, seed base "
+                               f"{man['seed_base']}); this run is {ident['run_id']}. Use another output directory.")
+    elif _raw_lines(phase):
+        raise RuntimeError(f"{phase}: rows without a manifest in {RAW}; use another output directory.")
+    else:
+        man = dict(ident, provenance=provenance(), n_tasks=n_tasks, sessions=[])
+    man["sessions"].append(dict(argv=sys.argv, start_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())))
+    mpath.write_text(json.dumps(A.clean(man), indent=1) + "\n")
+    return ident["run_id"]
+
+
 def run_campaign(phase, tasks, workers):
     RAW.mkdir(parents=True, exist_ok=True)
+    rid = _bind_manifest(phase, len(tasks)) if os.environ.get("HMFIT_ANALYTICAL_OUT") else None
     path = RAW / f"{phase}.jsonl"
     done = {json.loads(ln)["key"] for ln in _raw_lines(phase)}
     todo = [t for t in tasks if t["key"] not in done]
@@ -146,6 +185,8 @@ def run_campaign(phase, tasks, workers):
                 row = f.result()
             except Exception as exc:
                 row = {"key": t["key"], "task": t, "task_error": f"pool: {type(exc).__name__}: {exc}"}
+            if rid is not None:
+                row["run_id"] = rid
             fh.write(json.dumps(A.clean(row)) + "\n")
             fh.flush()
             if n % max(1, len(todo) // 20) == 0:
@@ -309,6 +350,8 @@ def main(argv=None):
     if a.phase in PHASE_TASKS:
         run_campaign(a.phase, PHASE_TASKS[a.phase](), a.workers)
     elif a.phase in PHASE_INLINE:
+        if os.environ.get("HMFIT_ANALYTICAL_OUT"):
+            _bind_manifest(a.phase, 1)
         PHASE_INLINE[a.phase]()
     else:
         raise SystemExit(f"unknown phase {a.phase}; choose from {sorted(PHASE_TASKS) + sorted(PHASE_INLINE)}")
