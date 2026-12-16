@@ -306,6 +306,254 @@ def main(argv=None):
 
 
 ANALYSES, FORMATS = {}, {}
+Z = {"68": 0.994457883209753, "95": 1.959963984540054, "99": 2.5758293035489}
+CHI2_2 = {"68": 2.27886856637673, "95": 5.991464547107979, "99": 9.21034037197618}   # chi^2_2 quantiles
+
+
+def _ok_rows(out_dir, phase):
+    good, bad = [], []
+    for row in rows(out_dir, phase):
+        (bad if "task_error" in row else good).append(row)
+    return good, bad
+
+
+# ---------------------------------------------------------------------------- Phase 4: C20
+def c20_report(out_dir):
+    good, bad = _ok_rows(out_dir, "c20")
+    rep = dict(n_rows=len(good), task_errors=len(bad), noises={})
+    for nz in sorted({r["key"].split("/")[1] for r in good}):
+        rr = [r for r in good if r["key"].split("/")[1] == nz]
+        truth = np.asarray(rr[0]["truth"], float)
+        p = truth.size
+        methods = {}
+        for name in rr[0]["methods"]:
+            th = np.array([r["methods"][name]["theta"] for r in rr], float)
+            se = np.array([r["methods"][name]["se"] for r in rr], float)
+            cov = np.array([r["methods"][name]["cov"] for r in rr], float)
+            ok = np.all(np.isfinite(th), axis=1) & np.all(np.isfinite(se), axis=1)
+            th, se, cov = th[ok], se[ok], cov[ok]
+            err = th - truth
+            sd = th.std(axis=0, ddof=1)
+            m = dict(n=int(ok.sum()), failures=int((~ok).sum()), bias=err.mean(axis=0), rmse=np.sqrt((err ** 2).mean(axis=0)),
+                     sd=sd, mean_se=se.mean(axis=0), se_over_sd=se.mean(axis=0) / sd,
+                     seconds=float(np.mean([r["methods"][name]["seconds"] for r in rr])))
+            for q, z in Z.items():
+                m[f"coverage{q}"] = (np.abs(err) <= z * se).mean(axis=0)
+                d2 = np.array([e @ np.linalg.pinv(c) @ e for e, c in zip(err, cov)])
+                m[f"simultaneous{q}"] = float((d2 <= CHI2_2[q]).mean())
+            if "pct" in rr[0]["methods"][name]:
+                for q in Z:
+                    lo = np.array([r["methods"][name]["pct"][q][0] for r in rr], float)[ok]
+                    hi = np.array([r["methods"][name]["pct"][q][1] for r in rr], float)[ok]
+                    # percentile interval of theta*: the basic (reflected) interval is 2 theta_hat - [hi, lo]
+                    m[f"percentile_coverage{q}"] = ((truth >= lo) & (truth <= hi)).mean(axis=0)
+                    m[f"basic_coverage{q}"] = ((truth >= 2 * th - hi) & (truth <= 2 * th - lo)).mean(axis=0)
+                m["boot_failures"] = int(sum(r["methods"][name].get("boot_failures", 0) for r in rr))
+            if "se_production" in rr[0]["methods"][name]:
+                sp = np.array([r["methods"][name]["se_production"] for r in rr], float)[ok]
+                m["production_se_over_this_se"] = np.median(sp / se, axis=0)
+            methods[name] = m
+        # truth recovery max|theta - truth| / SE_pred <= 3 under three SE_pred definitions
+        rec = {}
+        for pred in ("se_pred_nominal", "se_pred_ols_true_omega", "se_pred_wls_known"):
+            spred = np.array([r[pred] for r in rr], float)
+            for name in ("OLS homoscedastic (production)", "WLS true variances (known)"):
+                th = np.array([r["methods"][name]["theta"] for r in rr], float)
+                rec[f"{name} / {pred}"] = int(np.sum(np.max(np.abs(th - truth) / spred, axis=1) <= 3))
+        rep["noises"][nz] = dict(n=len(rr), methods=methods, truth_recovery=rec,
+                                 se_pred_nominal=np.mean([r["se_pred_nominal"] for r in rr], axis=0),
+                                 se_pred_ols_true_omega=np.mean([r["se_pred_ols_true_omega"] for r in rr], axis=0),
+                                 se_pred_wls_known=np.mean([r["se_pred_wls_known"] for r in rr], axis=0))
+    return rep
+
+
+def _f(v, d=3):
+    v = np.atleast_1d(np.asarray(v, float))
+    return "/".join(f"{x:.{d}g}" for x in v)
+
+
+def c20_format(rep):
+    lines = [f"## C20 heteroscedastic: {rep['n_rows']} data sets, {rep['task_errors']} task errors"]
+    for nz, d in rep["noises"].items():
+        lines.append(f"\n### noise {nz} (n = {d['n']}); SE_pred nominal {_f(d['se_pred_nominal'])}, OLS true-Omega "
+                     f"{_f(d['se_pred_ols_true_omega'])}, WLS known {_f(d['se_pred_wls_known'])}")
+        lines.append("| method | bias | RMSE | SD | mean SE | SE/SD | cov68 | cov95 | cov99 | simult. 68/95/99 | s |")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
+        for name, m in d["methods"].items():
+            lines.append(f"| {name} | {_f(m['bias'])} | {_f(m['rmse'])} | {_f(m['sd'])} | {_f(m['mean_se'])} | "
+                         f"{_f(m['se_over_sd'])} | {_f(m['coverage68'])} | {_f(m['coverage95'])} | {_f(m['coverage99'])} | "
+                         f"{m['simultaneous68']:.3f}/{m['simultaneous95']:.3f}/{m['simultaneous99']:.3f} | {m['seconds']:.2f} |")
+            if "percentile_coverage95" in m:
+                lines.append(f"|  percentile intervals | | | | | | {_f(m['percentile_coverage68'])} | "
+                             f"{_f(m['percentile_coverage95'])} | {_f(m['percentile_coverage99'])} | basic 95: "
+                             f"{_f(m['basic_coverage95'])}; failed refits {m['boot_failures']} | |")
+            if "production_se_over_this_se" in m:
+                lines.append(f"|  production SE / this SE (median) | {_f(m['production_se_over_this_se'], 4)} | | | | | | | | | |")
+        lines.append("truth recovery (max |z| <= 3): " + json.dumps(d["truth_recovery"]))
+    return "\n".join(lines)
+
+
+ANALYSES["c20"], FORMATS["c20"] = c20_report, c20_format
+
+
+# ---------------------------------------------------------------------------- Phase 6: bootstrap
+def boot_report(out_dir):
+    good, bad = _ok_rows(out_dir, "boot")
+    rep = dict(n_rows=len(good), task_errors=len(bad), groups={})
+    for g in sorted({tuple(r["key"].split("/")[1:3]) for r in good}):
+        rr = [r for r in good if tuple(r["key"].split("/")[1:3]) == g]
+        out = {}
+        for name in rr[0]["methods"]:
+            ms = [r["methods"][name] for r in rr]
+            B = ms[0]["n_valid"] + ms[0]["n_failed"]
+            fails = np.array([m["n_failed"] for m in ms])
+            reasons = defaultdict(int)
+            for m in ms:
+                for k, v in m["reasons"].items():
+                    reasons[k] += v
+            conc = sum(any(t["concentrated"] for t in m["side_test"]) for m in ms)
+            tested = sum(bool(m["side_test"]) for m in ms)
+            cov = {}
+            for tag in ("valid", "all"):
+                for q in ("95", "68"):
+                    hits = [((np.asarray(r["truth"]) >= np.asarray(m[f"pct{q}_{tag}"])[0])
+                             & (np.asarray(r["truth"]) <= np.asarray(m[f"pct{q}_{tag}"])[1]))
+                            for r, m in zip(rr, ms) if f"pct{q}_{tag}" in m]
+                    cov[f"percentile{q}_{tag}"] = np.mean(hits, axis=0) if hits else None
+            sd_ratio = [np.asarray(m["sd_valid"]) / np.asarray(m["sd_all"]) for m in ms
+                        if "sd_valid" in m and "sd_all" in m and m["n_failed"]]
+            out[name] = dict(n_sets=len(ms), B=B, failure_rate=float(fails.sum() / (B * len(ms))),
+                             sets_with_failures=int((fails > 0).sum()), max_failures=int(fails.max()),
+                             reasons=dict(reasons), side_test_sets=tested, side_concentrated_sets=conc,
+                             coverage=cov, sd_valid_over_all=np.median(sd_ratio, axis=0) if sd_ratio else None,
+                             worse_than_full=int(sum(m.get("n_worse_than_full_dchi2_gt1", 0) for m in ms)),
+                             seconds=float(np.mean([m["seconds"] for m in ms])))
+        rep["groups"]["/".join(g)] = out
+    return rep
+
+
+def boot_format(rep):
+    lines = [f"## Bootstrap refits: {rep['n_rows']} data sets, {rep['task_errors']} task errors"]
+    lines.append("| scenario/noise | refit | failure % | sets with failures | side-concentrated | pct95 valid | "
+                 "pct95 all | SD valid/all | worse than full (dchi2>1) | s/set |")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|")
+    for g, d in rep["groups"].items():
+        for name, m in d.items():
+            c = m["coverage"]
+            lines.append(f"| {g} | {name} | {100 * m['failure_rate']:.2f} | {m['sets_with_failures']}/{m['n_sets']} | "
+                         f"{m['side_concentrated_sets']}/{m['side_test_sets']} | {_f(c['percentile95_valid'])} | "
+                         f"{_f(c['percentile95_all'])} | {_f(m['sd_valid_over_all']) if m['sd_valid_over_all'] is not None else '-'} | "
+                         f"{m['worse_than_full']} | {m['seconds']:.0f} |")
+        for name, m in d.items():
+            if m["reasons"]:
+                lines.append(f"  {g} {name} reasons: {json.dumps(m['reasons'])}")
+    return "\n".join(lines)
+
+
+ANALYSES["boot"], FORMATS["boot"] = boot_report, boot_format
+
+
+# ---------------------------------------------------------------------------- Phase 3: C15
+def c15prof_report(out_dir):
+    good, bad = _ok_rows(out_dir, "c15profiles")
+    rep = dict(n_rows=len(good), task_errors=len(bad), noises={})
+    for nz in sorted({r["key"].split("/")[1] for r in good}):
+        rr = [r for r in good if r["key"].split("/")[1] == nz]
+        p = len(rr[0]["profiles"])
+        feat = {k: np.mean([[pr[k] for pr in r["profiles"]] for r in rr], axis=0)
+                for k in ("open_low", "open_high", "flat", "asymmetric", "multimodal", "at_box_edge",
+                          "truth_in_profile_ci", "truth_in_linear_ci")}
+        bounded = np.mean([[not (pr["open_low"] or pr["open_high"]) for pr in r["profiles"]] for r in rr], axis=0)
+        width_prof, width_lin = [], []
+        for r in rr:
+            for j, pr in enumerate(r["profiles"]):
+                if pr["ci95_low"] is not None and pr["ci95_high"] is not None:
+                    width_prof.append((j, pr["ci95_high"] - pr["ci95_low"], pr["linear_ci"][1] - pr["linear_ci"][0]))
+        ratio = {j: float(np.median([w / l for jj, w, l in width_prof if jj == j]))
+                 for j in range(p) if any(jj == j for jj, _, _ in width_prof)}
+        rec_hat = np.mean([np.all(np.abs(np.asarray(r["theta_hat"]) - np.asarray(r["theta_true"]))
+                                  / np.asarray(r["lin_true"]["se"]) <= 3) for r in rr])
+        rep["noises"][nz] = dict(
+            n=len(rr), features=feat, both_sides_closed=bounded, profile_over_linear_width=ratio,
+            alt_within_1=float(np.mean([r["n_alt_within_1"] > 0 for r in rr])),
+            alt_within_95=float(np.mean([r["n_alt_within_95"] > 0 for r in rr])),
+            median_alt_within_95=float(np.median([r["n_alt_within_95"] for r in rr])),
+            cond_scaled_truth=float(np.median([r["lin_true"]["cond_scaled"] for r in rr])),
+            cond_scaled_hat=float(np.median([r["lin_hat"]["cond_scaled"] for r in rr])),
+            se_pred_truth=np.median([r["lin_true"]["se"] for r in rr], axis=0),
+            se_hat=np.median([r["lin_hat"]["se"] for r in rr], axis=0),
+            corr_truth=np.median([np.asarray(r["lin_true"]["corr"]) for r in rr], axis=0),
+            weakest_direction_truth=np.median([np.abs(r["lin_true"]["weakest_direction"]) for r in rr], axis=0),
+            column_sensitivity_truth=np.median([r["lin_true"]["column_sensitivity"] for r in rr], axis=0),
+            best_minimum_recovers_truth=float(rec_hat))
+    return rep
+
+
+def c15prof_format(rep):
+    lines = [f"## C15 profiles: {rep['n_rows']} data sets, {rep['task_errors']} task errors"]
+    for nz, d in rep["noises"].items():
+        lines.append(f"\n### noise {nz} (n = {d['n']})")
+        for k, v in d["features"].items():
+            lines.append(f"- {k}: {_f(v)}")
+        lines.append(f"- both sides closed: {_f(d['both_sides_closed'])}; profile/linear 95 % width (closed "
+                     f"profiles, median): {json.dumps(d['profile_over_linear_width'])}")
+        lines.append(f"- alternative minima within dchi2 < 1: {d['alt_within_1']:.3f} of data sets; < 3.84: "
+                     f"{d['alt_within_95']:.3f} (median count {d['median_alt_within_95']})")
+        lines.append(f"- scaled condition number at truth {d['cond_scaled_truth']:.3g}, at the best minimum "
+                     f"{d['cond_scaled_hat']:.3g}; SE_pred(truth) {_f(d['se_pred_truth'])}; SE at the best minimum "
+                     f"{_f(d['se_hat'])}")
+        lines.append(f"- correlation at truth: {np.round(d['corr_truth'], 3).tolist()}; weakest direction "
+                     f"|v| {_f(d['weakest_direction_truth'])}; column sensitivity {_f(d['column_sensitivity_truth'])}")
+        lines.append(f"- best minimum within 3 SE_pred of the truth: {d['best_minimum_recovers_truth']:.3f}")
+    return "\n".join(lines)
+
+
+ANALYSES["c15profiles"], FORMATS["c15profiles"] = c15prof_report, c15prof_format
+
+
+def c15design_report(out_dir):
+    good, bad = _ok_rows(out_dir, "c15design")
+    cells = defaultdict(list)
+    for r in good:
+        _, n, e, sp, nz, _rep = r["key"].split("/")
+        cells[(int(n), float(e), sp, nz)].append(r)
+    table = []
+    for (n, e, sp, nz), rr in sorted(cells.items()):
+        prof = [pr for r in rr for pr in r.get("profiles", [])]
+        table.append(dict(
+            n=n, equiv=e, spacing=sp, noise=nz, reps=len(rr),
+            cond=float(np.median([r["cond_scaled_true"] for r in rr])),
+            se_pred=np.median([r["se_pred"] for r in rr], axis=0),
+            max_abs_corr=float(np.median([np.max(np.abs(np.asarray(r["corr_true"]) - np.eye(len(r["se_pred"]))))
+                                          for r in rr])),
+            single_recovered=float(np.mean([r["single"]["truth_recovered"] for r in rr])),
+            multi5_recovered=float(np.mean([r["multi5"]["truth_recovered"] for r in rr])),
+            single_acceptable=float(np.mean([r["single"]["acceptable"] for r in rr])),
+            multi5_acceptable=float(np.mean([r["multi5"]["acceptable"] for r in rr])),
+            alt_within_95=float(np.mean([r["n_minima_within_95"] > 1 for r in rr])),
+            profiles_closed=float(np.mean([not (p_["open_low"] or p_["open_high"]) for p_ in prof])) if prof else None,
+            profile_truth_coverage=float(np.mean([p_["truth_in_profile_ci"] for p_ in prof])) if prof else None))
+    return dict(n_rows=len(good), task_errors=len(bad), cells=table)
+
+
+def _o(x):
+    return "-" if x is None else f"{x:.2f}"
+
+
+def c15design_format(rep):
+    lines = [f"## C15 design: {rep['n_rows']} data sets, {rep['task_errors']} task errors",
+             "| n | equiv | spacing | noise | cond | SE_pred | max|corr| | recovered single/multi5 | "
+             "acceptable single/multi5 | alt. minima <3.84 | profiles closed | profile coverage |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for c in rep["cells"]:
+        lines.append(f"| {c['n']} | {c['equiv']:g} | {c['spacing']} | {c['noise']} | {c['cond']:.3g} | {_f(c['se_pred'], 2)} | "
+                     f"{c['max_abs_corr']:.3f} | {c['single_recovered']:.2f}/{c['multi5_recovered']:.2f} | "
+                     f"{c['single_acceptable']:.2f}/{c['multi5_acceptable']:.2f} | {c['alt_within_95']:.2f} | "
+                     f"{_o(c['profiles_closed'])} | {_o(c['profile_truth_coverage'])} |")
+    return "\n".join(lines)
+
+
+ANALYSES["c15design"], FORMATS["c15design"] = c15design_report, c15design_format
 
 if __name__ == "__main__":
     main(sys.argv[1:])
