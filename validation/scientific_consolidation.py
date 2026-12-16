@@ -1105,6 +1105,32 @@ def t_c20(t):
     record("IRLS estimated variances (sigma = a + b|yhat|)", th_i, _cov_lin(icase, th_i),
            time.perf_counter() - t0, extra=dict(cycles=cyc, variance_model=p_ab),
            se_prod=production_se(icase, data, th_i, weights=1.0 / sig_hat))
+    # 4b (added after the development run, which showed that the unfloored model diverges when
+    # the intercept a collapses to 0 and sigma_hat -> 0 where yhat ~ 0): the same IRLS with the
+    # estimated sigma floored at 10 % of its median, as production IRLS floors its variances
+    t0 = time.perf_counter()
+    th_f = th.copy()
+    yhat = data["y"] + np.reshape(case["model"].residual(th)[:n_data] * np.sqrt(n_data), data["y"].shape)
+    cyc_f = 0
+    for cyc_f in range(1, 6):
+        resid = data["y"] - yhat
+
+        def vmf(p):
+            return (np.abs(p[0]) + np.abs(p[1]) * np.abs(yhat)).ravel() * np.sqrt(2 / np.pi) - np.abs(resid).ravel()
+        p_f = np.abs(least_squares(vmf, [np.median(np.abs(resid)), 0.01]).x)
+        sraw = p_f[0] + p_f[1] * np.abs(yhat)
+        sig_f = np.maximum(sraw, 0.1 * np.median(sraw))
+        fcase = spectro_case(data, weights_row=1.0 / sig_f)
+        new = np.asarray(_fit(fcase, x0=th_f).x, float)
+        r_f = fcase["model"].residual(new)[:n_data] * np.sqrt(n_data)
+        yhat = data["y"] + np.reshape(r_f, data["y"].shape) * sig_f
+        done = np.max(np.abs(new - th_f)) < 1e-6
+        th_f = new
+        if done:
+            break
+    record("IRLS estimated variances, floored (sigma >= 0.1 median)", th_f, _cov_lin(fcase, th_f),
+           time.perf_counter() - t0, extra=dict(cycles=cyc_f, variance_model=p_f),
+           se_prod=production_se(fcase, data, th_f, weights=1.0 / sig_f))
     # 5: wild bootstrap of the OLS fit (Rademacher), percentile and normal intervals
     t0 = time.perf_counter()
     yhat_ols = data["y"] + np.reshape(case["model"].residual(th)[:n_data] * np.sqrt(n_data), data["y"].shape)
@@ -1134,7 +1160,7 @@ def _c20_tasks():
 
 PHASES["c20"] = (_c20_tasks, dict(reps=C20_REPS, bootstrap=C20_BOOT, noise="sigma_ij = s + 0.01 |signal_ij|",
                                   methods=["OLS production", "OLS HC1", "OLS HC3", "WLS true (est/known)",
-                                           "IRLS sigma=a+b|yhat|", "wild bootstrap Rademacher"]))
+                                           "IRLS sigma=a+b|yhat|", "IRLS floored (added after the development run)", "wild bootstrap Rademacher"]))
 
 
 # ---------------------------------------------------------------------------
