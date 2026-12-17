@@ -302,8 +302,10 @@ def model_subset(config: dict[str, Any]) -> dict[str, Any]:
     return {k: config[k] for k in MODEL_KEYS if k in config}
 
 
-def build_payload(record, project_config: dict[str, Any], inputs: dict[str, Any] | None) -> dict[str, Any]:
-    """The project document of a run (``record`` is a RunRecord)."""
+def build_payload(record, project_config: dict[str, Any], inputs: dict[str, Any] | None, *,
+                  export: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The project document of a run (``record`` is a RunRecord). ``export`` describes the
+    export mode and the worksheets embedded (additive field: schema 1 readers ignore it)."""
     from .run_record import json_safe
 
     config = json_safe(project_config) or {}
@@ -318,11 +320,15 @@ def build_payload(record, project_config: dict[str, Any], inputs: dict[str, Any]
         "software": dict(record.versions), "seed_mechanism": SEED_MECHANISM,
         "reproducible": not (inputs or {}).get("missing"),
     }
+    if export is not None:
+        payload["export"] = json_safe(export)
     payload["integrity"] = {
         "algorithm": "sha256 of canonical JSON (sorted keys, no whitespace)",
         "config": sha256_value(config), "model": sha256_value(model_subset(config)),
         "inputs": sha256_value(inputs), "stored_results": sha256_value(stored),
-        "files": {f["name"]: {"sha256_source": f.get("sha256_source"), "sha256_embedded": f.get("sha256_embedded")}
+        "files": {f["name"]: {"sha256_source": f.get("sha256_source"), "sha256_embedded": f.get("sha256_embedded"),
+                              **({"sha256_embedded_all_sheets": f["sha256_embedded_all_sheets"]}
+                                 if f.get("sha256_embedded_all_sheets") else {})}
                   for f in inputs.get("files") or []},
         "note": "Detects accidental modification; not a cryptographic proof of authenticity.",
     }
@@ -343,11 +349,12 @@ def encode_payload(payload: dict[str, Any]) -> tuple[str, list[str], str]:
     return encoding, chunks, digest
 
 
-def write_project_sheet(workbook, payload: dict[str, Any]) -> None:
-    """Add the ``HMFit_Project`` sheet to an openpyxl workbook."""
+def write_project_sheet(workbook, payload: dict[str, Any], encoded: tuple[str, list[str], str] | None = None) -> None:
+    """Add the ``HMFit_Project`` sheet to an openpyxl workbook (``encoded``: the result of
+    ``encode_payload(payload)`` when the caller already has it)."""
     from openpyxl.styles import Font
 
-    encoding, chunks, digest = encode_payload(payload)
+    encoding, chunks, digest = encoded or encode_payload(payload)
     ws = workbook.create_sheet(SHEET)
     header = [
         ("format", FORMAT), ("hmfit_project_schema_version", SCHEMA_VERSION),
@@ -508,8 +515,50 @@ def classify_workbook(path: str | Path) -> dict[str, Any]:
     return {"kind": "data", "sheets": names}
 
 
+def _norm_cell(v: Any) -> Any:
+    """Value of a cell for comparison: cosmetic and serialization differences ignored."""
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, (int, float)):
+        x = float(v)
+        return None if math.isnan(x) else x
+    if isinstance(v, str):
+        t = v.strip()
+        if t.startswith("'="):          # a formula-looking text is written with a leading quote
+            t = t[1:]
+        return t or None
+    return v
+
+
+def _same_value(want: Any, have: Any) -> bool:
+    a, b = _norm_cell(want), _norm_cell(have)
+    if isinstance(a, float) and isinstance(b, float):
+        return a == b or abs(a - b) <= 1e-12 * max(1.0, abs(a), abs(b))
+    if isinstance(a, (int, float)) != isinstance(b, (int, float)) and a is not None and b is not None:
+        try:                              # "1.5" typed as text vs the number 1.5
+            return float(str(a)) == float(str(b))
+        except ValueError:
+            return False
+    return a == b
+
+
+def _trimmed(rows: list[list[Any]]) -> list[list[Any]]:
+    """Rows without trailing empty rows/columns (empty = None or blank text)."""
+    norm = [[_norm_cell(v) for v in r] for r in rows]
+    while norm and all(v is None for v in norm[-1]):
+        norm.pop()
+    width = max((max((j + 1 for j, v in enumerate(r) if v is not None), default=0) for r in norm), default=0)
+    return [list(r[:width]) + [None] * max(0, width - len(r)) for r in norm]
+
+
 def compare_visible_inputs(path: str | Path, payload: dict[str, Any]) -> list[str]:
-    """Differences between the visible Experimental_Data sheets and the embedded inputs."""
+    """Differences between the visible experimental-data sheets and the embedded inputs.
+
+    Detected: modified cells (headers and identifiers included), a deleted data sheet,
+    data rows or columns added or removed. Ignored: formats, column widths, colours,
+    fonts, trailing empty rows/columns and number-serialization differences (1 vs 1.0).
+    At most 20 messages are returned.
+    """
     from openpyxl import load_workbook
 
     mapping = (payload.get("stored_results") or {}).get("extra", {}).get("visible_input_sheets") or {}
@@ -522,36 +571,184 @@ def compare_visible_inputs(path: str | Path, payload: dict[str, Any]) -> list[st
     try:
         for visible, ref in mapping.items():
             key = (ref.get("file"), ref.get("sheet"))
-            if visible not in wb.sheetnames or key not in embedded:
+            if key not in embedded:
+                continue
+            if visible not in wb.sheetnames:
+                issues.append(f"{visible}: the experimental-data sheet was deleted")
                 continue
             first = int(ref.get("first_row") or 1)
-            rows = list(wb[visible].iter_rows(min_row=first, values_only=True))
-            cells = embedded[key]
-            for i, row in enumerate(cells):
-                got = rows[i] if i < len(rows) else ()
-                for j, want in enumerate(row):
-                    have = got[j] if j < len(got) else None
-                    w = decode_cell(want)
-                    if isinstance(w, float) and isinstance(have, (int, float)) and not isinstance(have, bool):
-                        same = (math.isnan(w) and math.isnan(float(have))) or float(have) == w or \
-                               abs(float(have) - w) <= 1e-15 * max(1.0, abs(w))
-                    elif isinstance(w, float) and math.isnan(w):
-                        same = have is None
-                    else:
-                        same = have == w
-                    if not same:
-                        issues.append(f"{visible}: cell row {i + first}, column {j + 1} differs from the embedded "
-                                      "data")
-                        break
-                if len(issues) >= 5:
-                    break
+            have = _trimmed([list(r) for r in wb[visible].iter_rows(min_row=first, values_only=True)])
+            want = _trimmed([[decode_cell(v) for v in r] for r in embedded[key]])
+            n_want, n_have = len(want), len(have)
+            w_want = len(want[0]) if want else 0
+            w_have = len(have[0]) if have else 0
+            if n_have > n_want:
+                issues.append(f"{visible}: {n_have - n_want} data row(s) added after row {n_want + first - 1}")
+            elif n_have < n_want:
+                issues.append(f"{visible}: {n_want - n_have} data row(s) removed")
+            if w_have > w_want:
+                issues.append(f"{visible}: {w_have - w_want} data column(s) added")
+            elif w_have < w_want:
+                issues.append(f"{visible}: {w_want - w_have} data column(s) removed")
+            changed = 0
+            for i in range(min(n_want, n_have)):
+                for j in range(min(w_want, w_have)):
+                    if not _same_value(want[i][j], have[i][j]):
+                        changed += 1
+                        if changed <= 3:
+                            what = "header" if i == 0 else "cell"
+                            issues.append(f"{visible}: {what} row {i + first}, column {j + 1} differs from the "
+                                          "embedded data")
+            if changed > 3:
+                issues.append(f"{visible}: {changed} modified cells in total")
+            if len(issues) >= 20:
+                break
     finally:
         wb.close()
-    return issues
+    return issues[:20]
+
+
+# --------------------------------------------------------------------------- export modes
+EXPORT_REQUIRED = "required"
+EXPORT_ALL = "all"
+EXPORT_MODES = {
+    EXPORT_REQUIRED: "Required data only (recommended)",
+    EXPORT_ALL: "All source worksheets",
+}
+_SHEET_KEY_SUFFIXES = ("sheet", "sheet_name")
+_SHEET_LIST_SUFFIXES = ("sheets", "sheet_names")
+
+
+def _sheet_refs(node: dict[str, Any]) -> list[str] | None:
+    """Sheet names a configuration dict refers to, next to its file path (None: none named)."""
+    found: list[str] = []
+    named = False
+    for key, value in node.items():
+        k = str(key).lower()
+        if k.endswith(_SHEET_KEY_SUFFIXES) and isinstance(value, str):
+            named = True
+            if value.strip():
+                found.append(value)
+        elif k.endswith(_SHEET_LIST_SUFFIXES) and isinstance(value, list):
+            named = True
+            found += [str(v) for v in value if isinstance(v, str) and v.strip()]
+    return list(dict.fromkeys(found)) if named and found else None
+
+
+def required_sheets(project_config: dict[str, Any]) -> dict[str, list[str] | None]:
+    """Embedded file name -> worksheets the calculation reads (None: not determined).
+
+    Resolved from the effective configuration of the run: every dict that names an input
+    file (``file_path``, ``source_path``...) and the sheet keys next to it
+    (``*_sheet``, ``sheet_name``, ``*_sheets``). One file used by several dicts collects
+    the sheets of all of them; a file used once without a sheet key is "not determined".
+    """
+    out: dict[str, list[str] | None] = {}
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            refs = _sheet_refs(node)
+            for key in PATH_KEYS:
+                value = node.get(key)
+                if isinstance(value, str) and value.startswith(EMBED_TOKEN):
+                    name = value[len(EMBED_TOKEN):]
+                    if refs is None:
+                        out[name] = None
+                    elif name not in out:
+                        out[name] = list(refs)
+                    elif out[name] is not None:
+                        out[name] = list(dict.fromkeys(out[name] + refs))
+            for value in node.values():
+                if isinstance(value, (dict, list)):
+                    walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(project_config or {})
+    return out
+
+
+def export_policy(project_config: dict[str, Any] | None, inputs: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Per embedded file: total sheets, the sheets the run needs and whether that was determined."""
+    needed = required_sheets(project_config or {})
+    policy = []
+    for f in (inputs or {}).get("files") or []:
+        sheets = [str(s.get("name")) for s in f.get("sheets") or []]
+        order = [str(n) for n in f.get("sheet_order") or sheets]
+        entry = {"file": f.get("name"), "kind": f.get("kind"), "sheet_order": order, "sheets_total": len(order),
+                 "available": sheets, "required": None, "determined": False, "reason": ""}
+        if f.get("kind") != "xlsx":
+            entry.update(required=None, determined=True, reason="text/binary input: embedded whole")
+        elif f.get("name") not in needed:
+            entry["reason"] = "the configuration names no worksheet of this file: all sheets kept"
+        elif needed[f.get("name")] is None:
+            entry["reason"] = "the worksheets read from this file are not named in the configuration: all kept"
+        else:
+            req = needed[f.get("name")]
+            absent = [s for s in req if s not in sheets]
+            if absent:
+                entry["reason"] = ("worksheet(s) " + ", ".join(absent) + " named by the configuration are not in "
+                                   "the embedded file: all sheets kept")
+            else:
+                entry.update(required=[n for n in order if n in req] + [n for n in req if n not in order],
+                             determined=True)
+        policy.append(entry)
+    return policy
+
+
+def filter_inputs(project_config: dict[str, Any] | None, inputs: dict[str, Any] | None,
+                  mode: str = EXPORT_REQUIRED) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """(inputs to embed, policy) for an export mode. The original file keeps its identity
+    (name, ``sha256_source``, ``sheet_order``); a subset gets its own ``sha256_embedded``.
+    Nothing is read from disk: the subset is taken from the run's snapshot."""
+    if mode not in EXPORT_MODES:
+        raise ValueError(f"unknown export mode {mode!r}")
+    inputs = inputs or {"files": [], "missing": []}
+    policy = export_policy(project_config, inputs)
+    by_name = {p["file"]: p for p in policy}
+    files = []
+    for f in inputs.get("files") or []:
+        p = by_name.get(f.get("name")) or {}
+        keep = p.get("required") if (mode == EXPORT_REQUIRED and p.get("determined")) else None
+        if f.get("kind") != "xlsx" or keep is None:
+            entry = dict(f)
+            entry.setdefault("sheet_order", [s.get("name") for s in f.get("sheets") or []])
+            p["included"] = [s.get("name") for s in f.get("sheets") or []]
+        else:
+            entry = {k: v for k, v in f.items() if k != "sheets"}
+            entry["sheets"] = [s for s in f.get("sheets") or [] if s.get("name") in keep]
+            entry["sha256_embedded_all_sheets"] = f.get("sha256_embedded")
+            entry["sha256_embedded"] = sha256_value({k: entry[k] for k in ("kind", "sheets", "text", "data_base64")
+                                                     if k in entry})
+            entry["subset"] = True
+            p["included"] = [s.get("name") for s in entry["sheets"]]
+        if p:
+            p["excluded"] = [n for n in p.get("sheet_order") or [] if n not in p["included"]]
+        files.append(entry)
+    out = dict(inputs)
+    out["files"] = files
+    return out, policy
+
+
+def export_choices(project_config: dict[str, Any] | None, inputs: dict[str, Any] | None) -> dict[str, Any]:
+    """What the two export modes would contain (for the Save results dialog)."""
+    policy = export_policy(project_config, inputs)
+    total = sum(p["sheets_total"] for p in policy if p.get("kind") == "xlsx")
+    required: list[str] = []
+    for p in policy:
+        if p.get("kind") != "xlsx":
+            continue
+        required += p["required"] if p.get("determined") else p["available"]
+    return {"total": total, "required": required, "n_required": len(required),
+            "determined": all(p.get("determined") for p in policy),
+            "differs": bool(policy) and len(required) < total, "policy": policy}
 
 
 __all__ = [
     "FORMAT", "SCHEMA_VERSION", "SHEET", "ProjectError", "embed_file", "embed_inputs", "materialize_inputs",
     "build_payload", "encode_payload", "write_project_sheet", "read_project_sheet", "validate_payload",
     "classify_workbook", "compare_visible_inputs", "sha256_value", "sha256_file", "encode_cell", "decode_cell",
+    "required_sheets", "export_policy", "filter_inputs", "export_choices", "EXPORT_MODES", "EXPORT_REQUIRED",
+    "EXPORT_ALL",
 ]

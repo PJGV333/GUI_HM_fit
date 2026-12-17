@@ -512,6 +512,7 @@ def write_kinetics_results_xlsx(
     record: Any = None,
     project_config: dict[str, Any] | None = None,
     writer: Any = None,
+    export_mode: str = "required",
 ) -> Any:
     """Historical kinetics sheets; with a ``RunRecord`` the full report and project
     (hmfit_core.reporting.xlsx_report): Summary/Parameters/Diagnostics then become the
@@ -520,6 +521,7 @@ def write_kinetics_results_xlsx(
         from hmfit_core.reporting.xlsx_report import write_report_workbook
 
         return write_report_workbook(path, record, project_config=project_config, inputs={"files": [], "missing": []},
+                                     export_mode=export_mode,
                                      legacy=lambda w: write_kinetics_results_xlsx(path, result=result, config=config,
                                                                                   writer=w))
     sheets: list[tuple[str, pd.DataFrame]] = [
