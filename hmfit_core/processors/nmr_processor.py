@@ -922,7 +922,10 @@ def process_nmr_data(
         diff_w = None  # No weight update has occurred in this cycle yet.
         iter_state["best"] = np.inf  # Reset for current weights
         weights_used_for_fit = weights_per_signal.copy()
-        log_progress(f"--- IRLS Cycle {cycle_count}/{MAX_IRLS_CYCLES} ---")
+        if weights_mode == "unit":
+            log_progress("--- Optimization (unit weights) ---")
+        else:
+            log_progress(f"--- IRLS Cycle {cycle_count}/{MAX_IRLS_CYCLES} ---")
         param_opt_failed = False
         try:
             if free_idx.size == 0:
@@ -1258,6 +1261,8 @@ def process_nmr_data(
     if local_optimality_check and not param_opt_failed and free_idx.size:
         saved_weights, saved_state = weights_per_signal, dict(iter_state)
         weights_per_signal = weights_used_for_fit
+        log_progress("--- Local optimality check: Nelder–Mead polish from the final point "
+                     "(diagnostic; the reported constants are not changed) ---")
         try:
             x_rep = np.asarray(k_opt_full, dtype=float)[free_idx]
             f_rep = float(f_m(x_rep))
