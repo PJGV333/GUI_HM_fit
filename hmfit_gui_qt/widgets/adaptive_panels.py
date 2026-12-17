@@ -125,7 +125,11 @@ class ParameterTable(QTableWidget):
         self.horizontalScrollBar().rangeChanged.connect(self.updateGeometry)
 
     def _rows_height(self):
-        height = self.horizontalHeader().sizeHint().height() + 2 * self.frameWidth()
+        # The wrapped heading and the viewport share the layout's rounding
+        # budget. Leave one style spacing so a fractional row never triggers
+        # a scrollbar on a short panel, even with a different system font.
+        gap = self.style().pixelMetric(QStyle.PixelMetric.PM_LayoutVerticalSpacing, None, self)
+        height = self.horizontalHeader().sizeHint().height() + 2 * self.frameWidth() + max(0, gap)
         if self.horizontalScrollBar().maximum() > 0:
             height += self.horizontalScrollBar().sizeHint().height()
         return height + sum(self.rowHeight(i) for i in range(min(6, self.rowCount()))) + (
