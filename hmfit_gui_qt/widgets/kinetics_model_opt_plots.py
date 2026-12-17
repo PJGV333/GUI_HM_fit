@@ -6,6 +6,7 @@ from typing import Any, Iterable
 import numpy as np
 
 from PySide6.QtCore import Qt, Signal
+from hmfit_gui_qt.widgets.adaptive_panels import ParameterTable
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QStyledItemDelegate,
@@ -179,7 +180,9 @@ class KineticsModelOptPlotsWidget(QWidget):
 
         params_head = QLabel("Initial estimates", opt_tab)
         params_head.setProperty("hmfitRole", "sectionTitle")
-        opt_layout.addWidget(params_head)
+        params_row = QHBoxLayout()
+        params_row.addWidget(params_head, 1)
+        opt_layout.addLayout(params_row)
         self.lbl_params_hint = QLabel(
             "Suggested from the data's time span; edit a value to keep your own. "
             "Fixed parameters are not estimated.", opt_tab
@@ -187,7 +190,8 @@ class KineticsModelOptPlotsWidget(QWidget):
         self.lbl_params_hint.setWordWrap(True)
         self.lbl_params_hint.setProperty("hmfitRole", "hint")
         opt_layout.addWidget(self.lbl_params_hint)
-        self.params_table = QTableWidget(opt_tab)
+        self.params_table = ParameterTable(opt_tab)
+        params_row.addWidget(self.params_table.expand_button("kinetics"))
         self.params_table.setColumnCount(7)
         self.params_table.setHorizontalHeaderLabels(["Name", "Value", "Min", "Max", "Fixed", "Log10", "Units"])
         self.params_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)

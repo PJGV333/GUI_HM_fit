@@ -85,3 +85,19 @@ def _destroy_windows_left_by_the_test():
             w.hide()
             shiboken6.delete(w)
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _isolated_qsettings(tmp_path_factory):
+    """Layout preferences (QSettings) written by GUI tests go to a temporary folder, never
+    to the user's configuration."""
+    try:
+        from PySide6.QtCore import QSettings
+    except Exception:  # Qt not installed: nothing to isolate
+        yield
+        return
+    folder = str(tmp_path_factory.mktemp("qsettings"))
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    for scope in (QSettings.Scope.UserScope, QSettings.Scope.SystemScope):
+        QSettings.setPath(QSettings.Format.IniFormat, scope, folder)
+    yield

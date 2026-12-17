@@ -43,7 +43,20 @@ class MplCanvas(FigureCanvasQTAgg):
     def resizeEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().resizeEvent(event)
         # Plots are laid out for the canvas size at draw time; lay them out again for the
-        # new size so titles and tick labels are not clipped after the window is resized.
+        # new size so titles and tick labels are not clipped. Debounced: a splitter drag
+        # or a window resize sends many events, and one layout + draw at the end suffices
+        # (tight_layout never changes the widget size, so no resize/draw cycle is possible).
+        timer = getattr(self, "_relayout_timer", None)
+        if timer is None:
+            from PySide6.QtCore import QTimer
+
+            timer = self._relayout_timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.setInterval(120)
+            timer.timeout.connect(self._relayout)
+        timer.start()
+
+    def _relayout(self) -> None:
         if self._message is None and self.ax.has_data() and self.ax.axison:
             import warnings
 

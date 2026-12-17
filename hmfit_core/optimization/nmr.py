@@ -83,6 +83,19 @@ class NMRResidualModel:
                 dF = (dCr * s[None, None, :]) / Dr[None, :, None] - F[None, :, :] * (dD / Dr[None, :])[:, :, None]
         return rows, F, dF
 
+    def linear_parameter_count(self, C):
+        """Limiting shifts that can actually be estimated: the sum over signals of the rank of
+        each signal's design matrix (as compute_errors_nmr_varpro counts them). Species absent
+        from a signal's stoichiometry give structurally null columns and are not counted."""
+        C = np.asarray(C, dtype=float)
+        total = 0
+        for j in range(self.dq.shape[1]):
+            rows, F, _ = self._signal_design(C, j)
+            if F is None or not np.isfinite(F).all():
+                continue
+            total += int(np.linalg.lstsq(F, self.dq[rows, j], rcond=self.rcond)[2])
+        return total
+
     def _residual_from_C(self, C, dC=None):
         m, nP = self.dq.shape
         r_mat = np.full((m, nP), np.nan)

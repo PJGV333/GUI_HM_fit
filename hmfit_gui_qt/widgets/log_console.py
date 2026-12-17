@@ -39,8 +39,9 @@ class MessageKind:
     ERROR = "error"          # failures (fit, configuration, export)
     RESULT = "result"        # the fit report (results_text) and final summaries
     DIAGNOSTIC = "diagnostic"  # technical detail (stability diagnostics, buffering stats)
+    ITERATION = "iteration"    # optimizer iteration lines ("Iter 12: f(x)=...")
 
-    ALL = (INFO, PROGRESS, WARNING, ERROR, RESULT, DIAGNOSTIC)
+    ALL = (INFO, PROGRESS, WARNING, ERROR, RESULT, DIAGNOSTIC, ITERATION)
     ALWAYS_SHOWN = (WARNING, ERROR, RESULT)
 
 
@@ -51,6 +52,7 @@ TAGS = {
     MessageKind.ERROR: "ERROR",
     MessageKind.RESULT: "RESULT",
     MessageKind.DIAGNOSTIC: "DIAG",
+    MessageKind.ITERATION: "ITER",
 }
 _TOKEN_FOR_KIND = {
     MessageKind.INFO: "info",
@@ -59,12 +61,29 @@ _TOKEN_FOR_KIND = {
     MessageKind.ERROR: "error",
     MessageKind.RESULT: "result",
     MessageKind.DIAGNOSTIC: "diagnostic",
+    MessageKind.ITERATION: "progress",
 }
 TIME_WIDTH = 10   # "14:03:41  "
 TAG_WIDTH = 8     # "RESULT  "
 
 _ERROR_TOKENS = ("error", "traceback", "failed")
 _WARNING_TOKENS = ("warning", "not reliable", "advertencia")
+
+
+# Technical lines hidden unless "Technical details" is on (they stay in the history, Copy
+# and Save): debug output, internal shapes and maps, routine preflight checks.
+_TECHNICAL_PREFIXES = ("[debug]", "[ui]", "preflight", "stoichiometry map generated", "stoich_mat",
+                       "timing (s)", "debug:", "[diag]", "shapes:", "using stoichiometry-based")
+
+
+def is_technical_line(line: str) -> bool:
+    head = str(line or "").strip().lower()
+    return head.startswith(_TECHNICAL_PREFIXES) or "[debug]" in head[:40]
+
+
+def is_iteration_line(line: str) -> bool:
+    head = str(line or "").strip()
+    return head.startswith("Iter ") and ":" in head[:16]
 
 
 def classify_message(text: str) -> str:
@@ -90,8 +109,8 @@ class LogEntry:
 
 
 class LogConsole(QTextEdit):
-    MAX_ENTRIES = 5000
-    TRIM = 500
+    MAX_ENTRIES = 50000
+    TRIM = 2000
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -107,6 +126,7 @@ class LogConsole(QTextEdit):
         self._show_progress = True
         self._show_diagnostics = True
         self._show_time = True
+        self._show_iterations = True
         self._run_counter = 0
 
         font = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont)
@@ -147,6 +167,10 @@ class LogConsole(QTextEdit):
         self._show_diagnostics = bool(show)
         self.rerender()
 
+    def set_show_iterations(self, show: bool) -> None:
+        self._show_iterations = bool(show)
+        self.rerender()
+
     def set_show_timestamps(self, show: bool) -> None:
         self._show_time = bool(show)
         self.rerender()
@@ -158,6 +182,8 @@ class LogConsole(QTextEdit):
             return self._show_progress
         if kind == MessageKind.DIAGNOSTIC:
             return self._show_diagnostics
+        if kind == MessageKind.ITERATION:
+            return self._show_progress and self._show_iterations
         return True
 
     # ---- presentation hook ----
@@ -280,6 +306,21 @@ class LogConsole(QTextEdit):
     def append_message(self, text: str, kind: str = MessageKind.INFO) -> None:
         kind = kind if kind in MessageKind.ALL else MessageKind.INFO
         text = str(text)
+        if kind in (MessageKind.INFO, MessageKind.PROGRESS) and text.strip():
+            # Split technical and iteration lines into their own entries so the filters can
+            # hide them without losing the rest of a (buffered) message.
+            groups: list[tuple[str, list[str]]] = []
+            for line in text.strip("\n").split("\n"):
+                k = (MessageKind.DIAGNOSTIC if is_technical_line(line) else
+                     MessageKind.ITERATION if is_iteration_line(line) else kind)
+                if groups and groups[-1][0] == k:
+                    groups[-1][1].append(line)
+                else:
+                    groups.append((k, [line]))
+            if len(groups) > 1 or groups[0][0] != kind:
+                for k, lines in groups:
+                    self._append_entry(LogEntry(k, "\n".join(lines)))
+                return
         self._append_entry(LogEntry(kind, text.strip("\n") if text.strip() else text))
 
     def append_text(self, text: str) -> None:
@@ -362,4 +403,4 @@ class LogConsole(QTextEdit):
         super().clear()
 
 
-__all__ = ["LogConsole", "LogEntry", "MessageKind", "TAGS", "classify_message"]
+__all__ = ["LogConsole", "LogEntry", "MessageKind", "TAGS", "classify_message", "is_technical_line", "is_iteration_line"]

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QItemSelectionModel, QSize, QThread, QTimer, Qt, Slot
 from PySide6.QtGui import QColor, QKeySequence, QShortcut
+from hmfit_gui_qt.widgets.adaptive_panels import InputSplitter
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -69,6 +70,7 @@ from hmfit_gui_qt.style.theme import current_tokens, follow_theme, set_text_kind
 from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.mechanism_builder import describe_model, error_line
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
+from hmfit_gui_qt.widgets.results_integration import ResultsWorkspaceMixin
 from hmfit_gui_qt.widgets.fit_status import summarize_fit
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.widgets.workflow import (
@@ -80,7 +82,8 @@ from hmfit_gui_qt.plots.kinetics_sources import (
 from hmfit_gui_qt.workers.fit_worker import FitWorker
 
 
-class KineticsTab(QWidget):
+class KineticsTab(ResultsWorkspaceMixin, QWidget):
+    RESULTS_MODULE = "kinetics"
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._datasets: list[KineticsFitDataset] = []
@@ -292,10 +295,9 @@ class KineticsTab(QWidget):
         self.lbl_conditions_title.setProperty("hmfitRole", "subTitle")
         data_layout.addWidget(self.lbl_conditions_title)
         data_layout.addWidget(mop.conditions_box)
-        left_layout.addWidget(self._data_group)
 
-        left_layout.addWidget(mop)
-        left_layout.addStretch(1)
+        self._input_split = InputSplitter(self._data_group, mop)
+        left_layout.addWidget(self._input_split, 1)
         # The sub-tabs take the size of the page on show, not of the largest page.
         mop.tabs.currentChanged.connect(self._fit_subtab_size)
         self._fit_subtab_size(mop.tabs.currentIndex())
@@ -365,19 +367,24 @@ class KineticsTab(QWidget):
         main_plot_layout.addLayout(nav)
         main_plot_layout.addWidget(self.canvas_main, 1)
 
-        # Result and console share the area under the plot.
-        self.bottom_tabs = QTabWidget(right_split)
-        self.bottom_tabs.setDocumentMode(True)
-        self.bottom_tabs.addTab(self._build_result_panel(), "Result")
-        self.diagnostics = DiagnosticsPanel(self.bottom_tabs)
-        self.diagnostics.lbl_title.setVisible(False)  # the tab already names it
+        # Results | Diagnostics | Console under the plot (shared workspace). The kinetics
+        # panel adds what is specific to this module (runs, equivalent solutions, residual
+        # inspection) below the common parameter table.
+        self.diagnostics = DiagnosticsPanel(right_split)
         for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
             setattr(self, attr, getattr(self.diagnostics, attr))
-        self.log.setMinimumHeight(60)
-        self.bottom_tabs.addTab(self.diagnostics, "Console")
+        self.bottom_tabs = self.diagnostics.tabs
+        result_panel = self._build_result_panel()
+        self._setup_results_workspace(extra_widget=result_panel)
+        # The common table, status and statistics replace these (kept, hidden, for the
+        # module's own state and the tests).
+        for w in (self.table_fit_summary, self.lbl_result_status, self.lbl_result_stability,
+                  self.btn_save_result, self.lbl_result_placeholder):
+            w.setVisible(False)
+        self._hide_layout_widgets(self._metrics_grid)
 
         right_split.addWidget(main_plot_panel)
-        right_split.addWidget(self.bottom_tabs)
+        right_split.addWidget(self.diagnostics)
         right_split.setStretchFactor(0, 3)
         right_split.setStretchFactor(1, 1)
         # The result area grows after a fit and stays small before; once the user drags
@@ -445,6 +452,7 @@ class KineticsTab(QWidget):
         self.lbl_fit_metrics.setVisible(False)  # plain-text form, kept for logs and tests
         self._metric_labels: dict[str, QLabel] = {}
         metrics = QGridLayout()
+        self._metrics_grid = metrics
         metrics.setHorizontalSpacing(6)
         metrics.setVerticalSpacing(0)
         for col, (key, title, tip) in enumerate((
@@ -492,7 +500,7 @@ class KineticsTab(QWidget):
         self.lbl_result_warnings = QLabel("", self.frame_result_warnings)
         self.lbl_result_warnings.setWordWrap(True)
         self.lbl_result_warnings.setTextFormat(Qt.TextFormat.RichText)
-        self.lbl_result_warnings.linkActivated.connect(lambda _l: self.bottom_tabs.setCurrentIndex(1))
+        self.lbl_result_warnings.linkActivated.connect(lambda _l: self.diagnostics.show_tab("diagnostics"))
         w_layout.addWidget(self.lbl_result_warnings)
         self.frame_result_warnings.setVisible(False)
         c_layout.addWidget(self.frame_result_warnings)
@@ -524,7 +532,7 @@ class KineticsTab(QWidget):
         self.lbl_equivalence.setWordWrap(True)
         self.lbl_equivalence.setTextFormat(Qt.TextFormat.RichText)
         self.lbl_equivalence.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
-        self.lbl_equivalence.linkActivated.connect(lambda _l: self.bottom_tabs.setCurrentIndex(1))
+        self.lbl_equivalence.linkActivated.connect(lambda _l: self.diagnostics.show_tab("diagnostics"))
         eq_layout.addWidget(self.lbl_equivalence)
         eq_layout.addStretch(1)
         self.frame_equivalence.setVisible(False)
@@ -552,6 +560,13 @@ class KineticsTab(QWidget):
         self._result_stack.currentChanged.connect(self._fit_result_stack_size)
         self._fit_result_stack_size(0)
         return page
+
+    @staticmethod
+    def _hide_layout_widgets(layout) -> None:
+        for i in range(layout.count()):
+            w = layout.itemAt(i).widget()
+            if w is not None:
+                w.setVisible(False)
 
     def _fit_result_stack_size(self, index: int) -> None:
         for i in range(self._result_stack.count()):
@@ -1358,7 +1373,8 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         self._clear_fit_summary()
         self.model_opt_plots.set_errors_context(None)
         hypothesis = self._hypotheses[self._active_hypothesis]["name"]
-        self.diagnostics.set_running_status(f"Kinetics · {hypothesis}", self._run_summary(config))
+        self._fit_datasets_snapshot = list(datasets)
+        self.diagnostics.set_running_status(f"Kinetics · {hypothesis}", self._run_summary(config), config=config)
         self.lbl_result_placeholder.setText(
             f"Fitting {len(datasets)} dataset{'s' if len(datasets) != 1 else ''}... "
             "Progress messages appear in the Console."
@@ -1503,13 +1519,11 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         if self._plot_controller is not None:
             self._plot_controller.show_plot("kinetics_d_fit")
         self._apply_shown_channel()
-        self.bottom_tabs.setCurrentIndex(0)
+        self.diagnostics.show_tab("results")
         self._set_bottom_height(fitted=True)
 
         self.diagnostics.show_result_status(result)
-        results_text = result.get("results_text") or ""
-        if results_text:
-            self.log.result(str(results_text).rstrip())
+        # The full report is in Results / Full report; the Console keeps the chronology.
         self.diagnostics.finish_run(result)
         self._remember_fit_summary(result)
 
@@ -1661,8 +1675,11 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
     def _on_import_config(self) -> None:
         if self._is_running:
             return
-        path, _ = QFileDialog.getOpenFileName(self, "Open configuration", "", "JSON (*.json)")
+        path = self._ask_config_or_results_path("Open configuration or HM Fit results")
         if not path:
+            return
+        if str(path).lower().endswith((".xlsx", ".xlsm")):
+            self._import_config_or_results(path)
             return
         self.open_config(path)
 
@@ -1883,7 +1900,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         self._clear_fit_summary()
         self._reset_plot_state()
         self.canvas_main.clear()
-        self.diagnostics.clear_result_status()
+        self.diagnostics.reset_records()
         self.model_opt_plots.set_errors_context(None)
         self._show_model_interpretation()
         self.log.clear()
@@ -1896,20 +1913,73 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         if not self._last_result:
             QMessageBox.information(self, "Save results", "Run a fit first.")
             return
-        path, _ = QFileDialog.getSaveFileName(
-            self, "Save results", "kinetics_results.xlsx", "Excel (*.xlsx)"
-        )
+        path, _ = self._ask_results_save_path()
         if not path:
             return
         try:
-            write_kinetics_results_xlsx(
+            kwargs = self._results_export_kwargs()
+            kwargs.pop("inputs", None)
+            info = write_kinetics_results_xlsx(
                 path,
                 result=self._last_result,
                 config=self._last_config,
+                **kwargs,
             )
-            self.log.info(f"Results saved to {path}")
+            self._report_saved(path, info)
         except Exception as exc:
             QMessageBox.critical(self, "Save error", str(exc))
+
+    # ---- Results workspace: reproducible snapshot / stored results ----
+    def _results_project_snapshot(self, _runtime_config: dict[str, Any]) -> dict[str, Any]:
+        """The module configuration with the fitted runs' data inline (no external file
+        is needed to repeat the fit) and only the runs of this fit."""
+        config = self._collect_config(base_dir=None)
+        fitted = list(getattr(self, "_fit_datasets_snapshot", None) or self._datasets)
+        entries = []
+        for ds in fitted:
+            entry = _dataset_to_config(ds, None)
+            entry.pop("source", None)
+            entry["data"] = {
+                "t": np.asarray(ds.t, dtype=float).tolist(),
+                "D": np.asarray(ds.D, dtype=float).tolist() if ds.D is not None else None,
+                "x": np.asarray(ds.x, dtype=float).tolist() if ds.x is not None else None,
+                "channel_labels": [str(c) for c in (ds.channel_labels or [])],
+            }
+            if getattr(ds, "source_path", None):
+                entry["original_source_name"] = Path(str(ds.source_path)).name
+            entries.append(entry)
+        config["datasets"] = entries
+        from hmfit_core.reporting.project import strip_local_paths
+
+        config = strip_local_paths(config)
+        return {"project_config": config, "inputs": {"files": [], "missing": []}, "record_config": config}
+
+    def load_config(self, config: dict[str, Any]) -> None:
+        """Restore a module configuration (used to open a stored HM Fit project)."""
+        if self._is_running:
+            raise RuntimeError("Cancel the running fit before opening a project.")
+        self._apply_config(config, base_dir=None)
+
+    def _initial_values_config(self, config: dict[str, Any], record) -> dict[str, Any]:
+        import copy as _copy
+
+        cfg = _copy.deepcopy(config)
+        fitted = {str(p.get("name")): p.get("value") for p in record.parameters if p.get("value") is not None}
+        blocks = [cfg.get("params") or {}]
+        hyps = cfg.get("hypotheses") or []
+        try:
+            blocks.append((hyps[int(cfg.get("active_hypothesis") or 0)] or {}).get("params") or {})
+        except (IndexError, TypeError, ValueError):
+            pass
+        changed = 0
+        for block in blocks:
+            for name, spec in block.items():
+                if name in fitted and isinstance(spec, dict) and not spec.get("fixed"):
+                    spec["value"] = float(fitted[name])
+                    changed += 1
+        if not changed:
+            raise ValueError("The stored parameters do not match the parameters of this configuration.")
+        return cfg
 
     # ---- Helpers ----
     def _set_running(self, running: bool) -> None:
@@ -2122,7 +2192,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
             if self._last_result is None and self.btn_process.isEnabled():
                 self._on_process_clicked()
                 return
-            self.bottom_tabs.setCurrentIndex(0)
+            self.diagnostics.show_tab("results")
             if self._last_result is not None:
                 self._show_plot("kinetics_d_fit")
 

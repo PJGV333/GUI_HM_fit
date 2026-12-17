@@ -50,11 +50,12 @@ class ActionsBar(QGroupBox):
         # forces the left panel wider than its content (see _arrange).
         self._config_box = QWidget(self)
         self._calc_box = QWidget(self)
-        config_row = QHBoxLayout(self._config_box)
-        calc_row = QHBoxLayout(self._calc_box)
-        for row in (config_row, calc_row):
-            row.setContentsMargins(0, 0, 0, 0)
-            row.setSpacing(SPACE_M)
+        # Each group wraps on its own as well (very narrow panel: one button per line), so
+        # the bar's minimum width is that of its widest button.
+        from hmfit_gui_qt.widgets.layout_utils import FlowLayout
+
+        config_row = FlowLayout(self._config_box, spacing=SPACE_M, line_spacing=SPACE_M)
+        calc_row = FlowLayout(self._calc_box, spacing=SPACE_M, line_spacing=SPACE_M)
         self._layout = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
         self._layout.setContentsMargins(0, SPACE_M, 0, 0)
         self._layout.setSpacing(SPACE_M)
@@ -65,10 +66,12 @@ class ActionsBar(QGroupBox):
         self.btn_process = QPushButton(PROCESS_TEXT, self)
         self.btn_cancel = QPushButton("Cancel", self)
         self.btn_save = QPushButton("Save results", self)
-        self.btn_import.setToolTip("Load a saved configuration (JSON). Previous results are cleared.")
+        self.btn_import.setToolTip("Load a saved configuration (JSON), or open an HM Fit results workbook (XLSX) to "
+                                   "restore and repeat its calculation. Previous results are cleared.")
         self.btn_export.setToolTip("Save the current configuration (JSON).")
         self.btn_reset.setToolTip("Return the module to its initial state: data, model, settings and results are cleared.")
-        self.btn_save.setToolTip("Save the results of the last successful calculation.")
+        self.btn_save.setToolTip("Save the results of the last successful calculation: report and reproducible "
+                                 "project in one XLSX workbook.")
         # Configuration actions (secondary) on the left; the calculation on the right, with
         # Process Data as the primary action and Cancel highlighted while a fit runs.
         for button, name in ((self.btn_import, "import"), (self.btn_export, "export"), (self.btn_reset, "reset"),
@@ -133,6 +136,18 @@ class ActionsBar(QGroupBox):
         height = (self._config_box.minimumSizeHint().height() + self._calc_box.minimumSizeHint().height()
                   + SPACE_M + m.top() + m.bottom())
         return QSize(width + m.left() + m.right(), height)
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt API)
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt API)
+        m = self._layout.contentsMargins()
+        inner = max(1, width - m.left() - m.right())
+        cfg = self._config_box.layout().heightForWidth(inner)
+        calc = self._calc_box.layout().heightForWidth(inner)
+        if width >= self._one_row_width():
+            return max(cfg, calc) + m.top() + m.bottom()
+        return cfg + calc + SPACE_M + m.top() + m.bottom()
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt API)
         self._arrange(event.size().width() >= self._one_row_width())
@@ -282,8 +297,8 @@ def _elapsed_text(seconds: float) -> str:
     return f"{minutes} min {sec:02d} s"
 
 
-class DiagnosticsPanel(QWidget):
-    """Diagnostics / Log area of a module: status chips, console options and the console."""
+class LegacyDiagnosticsPanel(QWidget):
+    """Former Diagnostics / Log area (kept for reference; modules use ResultsWorkspace)."""
 
     def __init__(self, parent: QWidget | None = None, *, stability_toggle: bool = True,
                  summary_widget: QWidget | None = None) -> None:
@@ -512,6 +527,9 @@ def decorate_module(tab: QWidget) -> None:
             table = getattr(holder, attr, None) if holder is not None else None
             if isinstance(table, QTableWidget):
                 style_parameter_table(table)
+    from hmfit_gui_qt.widgets.results_integration import wire_module
+
+    wire_module(tab)
     path_label = getattr(tab, "lbl_file_status", None)
     if isinstance(path_label, QLabel):
         from hmfit_gui_qt.widgets.layout_utils import make_path_label
@@ -540,3 +558,13 @@ def summary_items(config: dict[str, Any] | None, spec: list[tuple[str, Any]]) ->
 
 
 __all__ = ["summary_items", "StatusChip", "decorate_module", "MODULE_ICONS","ActionsBar", "DiagnosticsPanel", "confirm_reset", "format_stability", "PROCESS_TEXT", "PROCESS_RUNNING_TEXT"]
+
+
+def __getattr__(name: str):
+    # DiagnosticsPanel is the shared Results | Diagnostics | Console workspace (imported
+    # lazily: results_workspace imports StatusChip & co. from this module).
+    if name == "DiagnosticsPanel":
+        from hmfit_gui_qt.widgets.results_workspace import ResultsWorkspace
+
+        return ResultsWorkspace
+    raise AttributeError(name)

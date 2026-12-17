@@ -287,6 +287,11 @@ class ErrorAnalysisWidget(QWidget):
         controls_grid.addWidget(self.spin_error_workers, 5, 6, 1, 2)
         self._b_default_method: str | None = None
 
+        # Two label/field pairs per row: the panel keeps a moderate minimum width and the
+        # left pane can be narrowed (the Errors page used to impose ~640 px on it).
+        from hmfit_gui_qt.widgets.layout_utils import FlowLayout, reflow_label_grid
+
+        reflow_label_grid(controls_grid, pairs_per_row=2)
         layout.addLayout(controls_grid)
 
         self.lbl_error_audit_warning = QLabel("", self)
@@ -294,7 +299,7 @@ class ErrorAnalysisWidget(QWidget):
         self.lbl_error_audit_warning.setVisible(False)
         layout.addWidget(self.lbl_error_audit_warning)
 
-        flags_row = QHBoxLayout()
+        flags_row = FlowLayout()
         self.chk_error_ci_16_84 = QCheckBox("Include 16/84 percentiles", self)
         self.chk_error_ci_16_84.setChecked(False)
         self.chk_error_ci_16_84.toggled.connect(self._apply_errors_ci_visibility)
@@ -305,7 +310,6 @@ class ErrorAnalysisWidget(QWidget):
         self.chk_error_show_corr.toggled.connect(self._apply_errors_corr_visibility)
         flags_row.addWidget(self.chk_error_show_corr)
 
-        flags_row.addStretch(1)
         self.btn_error_compute = QPushButton("Compute", self)
         self.btn_error_compute.clicked.connect(self._on_error_compute_clicked)
         flags_row.addWidget(self.btn_error_compute)
@@ -435,7 +439,14 @@ class ErrorAnalysisWidget(QWidget):
     def last_output(self) -> dict[str, Any] | None:
         return self._errors_last_output
 
+    # Set by the module: returns the run id of the calculation the context belongs to, so an
+    # uncertainty analysis is attached to that run only (never to another fit).
+    run_id_provider = None
+
     def set_errors_context(self, context: dict[str, Any] | None, *, auto_compute: bool = False) -> None:
+        if context is not None and callable(self.run_id_provider):
+            context = dict(context)
+            context.setdefault("run_id", self.run_id_provider())
         self._errors_context = context
         self._errors_last_output = None
         self._param_status = []
@@ -454,6 +465,7 @@ class ErrorAnalysisWidget(QWidget):
             raise ValueError("Run a fit first.")
         options = self._collect_errors_options()
         payload = {"ctx": dict(self._errors_context), "options": options}
+        self._errors_last_options = dict(options) if isinstance(options, dict) else {}
         output = self._compute_errors_payload(payload)
         self._apply_errors_output(output)
         return output
@@ -614,6 +626,7 @@ class ErrorAnalysisWidget(QWidget):
             QMessageBox.warning(self, "Errors", str(exc))
             return
         payload = {"ctx": dict(self._errors_context), "options": options}
+        self._errors_last_options = dict(options) if isinstance(options, dict) else {}
         self._start_errors_worker(payload)
 
     def _start_errors_worker(self, payload: dict[str, Any]) -> None:
@@ -777,7 +790,10 @@ class ErrorAnalysisWidget(QWidget):
         self.text_error_summary.setPlainText(str(output.get("summary") or ""))
         self._errors_last_output = output
         self._refresh_idle_state()
-        self.output_ready.emit(output)
+        tagged = dict(output)
+        tagged.setdefault("run_id", (self._errors_context or {}).get("run_id"))
+        tagged.setdefault("options", dict(getattr(self, "_errors_last_options", {}) or {}))
+        self.output_ready.emit(tagged)
 
     def _apply_result_states(self, output: dict[str, Any]) -> None:
         """Status column (fitted / fixed / at bound / undefined) from the core's own flags.

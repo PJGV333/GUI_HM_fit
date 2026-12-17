@@ -302,7 +302,9 @@ def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weight
         rms_start = float(model.objective(np.asarray(k_start, dtype=float)))
         C = np.asarray(solver.concentraciones(k_final)[0], dtype=float)
         n_obs = int(np.count_nonzero(mask & np.isfinite(dq)))
-        dof = n_obs - int(dq.shape[1]) * int(C.shape[1]) - int((~fixed).sum())
+        # Linear parameters: the estimable limiting shifts (effective rank per signal), not
+        # n_signals x n_species - species outside a signal's stoichiometry have no column.
+        dof = n_obs - model.linear_parameter_count(C) - int((~fixed).sum())
         point_check = assess_point(model, k_final, bounds, fixed, dof=dof,
                                    names=[f"K{i + 1}" for i in range(k_final.size)])
         rms_final = float(model.objective(k_final))
@@ -920,7 +922,10 @@ def process_nmr_data(
         diff_w = None  # No weight update has occurred in this cycle yet.
         iter_state["best"] = np.inf  # Reset for current weights
         weights_used_for_fit = weights_per_signal.copy()
-        log_progress(f"--- IRLS Cycle {cycle_count}/{MAX_IRLS_CYCLES} ---")
+        if weights_mode == "unit":
+            log_progress("--- Optimization (unit weights) ---")
+        else:
+            log_progress(f"--- IRLS Cycle {cycle_count}/{MAX_IRLS_CYCLES} ---")
         param_opt_failed = False
         try:
             if free_idx.size == 0:
@@ -1256,6 +1261,8 @@ def process_nmr_data(
     if local_optimality_check and not param_opt_failed and free_idx.size:
         saved_weights, saved_state = weights_per_signal, dict(iter_state)
         weights_per_signal = weights_used_for_fit
+        log_progress("--- Local optimality check: Nelder–Mead polish from the final point "
+                     "(diagnostic; the reported constants are not changed) ---")
         try:
             x_rep = np.asarray(k_opt_full, dtype=float)[free_idx]
             f_rep = float(f_m(x_rep))

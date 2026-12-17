@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .axis_choice import POINT_AXIS_ID, POINT_AXIS_LABEL, choose_x_axis, point_axis
+
 
 def build_nmr_plot_sources(result: dict[str, Any]) -> dict[str, Any]:
     plot_data = result.get("plotData", {}).get("nmr") or {}
@@ -22,15 +24,20 @@ def build_nmr_plot_sources(result: dict[str, Any]) -> dict[str, Any]:
             axis_vectors[col] = [row[idx] if isinstance(row, list) and idx < len(row) else None for row in c_tot]
 
     x_label = str((plot_data.get("nmr_shifts_fit") or {}).get("xLabel") or "")
-    default_id = ""
+    preferred = ""
     if x_label:
         match = re.search(r"\[([^\]]+)\]", x_label)
         if match:
             label = match.group(1)
             if label in column_names:
-                default_id = label
-    if not default_id and column_names:
-        default_id = column_names[0]
+                preferred = label
+    default_id = choose_x_axis(axis_vectors, preferred) if axis_vectors else ""
+    if axis_vectors and not default_id:            # no column varies: point index
+        n = max(len(v) for v in axis_vectors.values())
+        axis_vectors[POINT_AXIS_ID] = point_axis(n)
+        default_id = POINT_AXIS_ID
+    if default_id != preferred:
+        x_label = ""                                   # the core's label names another column
 
     axis_options: list[dict[str, str]] = []
     if column_names:
@@ -40,6 +47,8 @@ def build_nmr_plot_sources(result: dict[str, Any]) -> dict[str, Any]:
         for col in ordered:
             label = x_label if col == default_id and x_label else f"[{col}] Total (M)"
             axis_options.append({"id": col, "label": label})
+        if POINT_AXIS_ID in axis_vectors:
+            axis_options.insert(0, {"id": POINT_AXIS_ID, "label": POINT_AXIS_LABEL})
 
     if not axis_vectors:
         axis_options = []

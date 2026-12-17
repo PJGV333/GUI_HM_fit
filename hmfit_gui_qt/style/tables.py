@@ -93,7 +93,9 @@ def style_table(table: QTableWidget, *, row_numbers: bool | None = None, select:
         header.setStretchLastSection(True)
     elif stretch == "all":
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-    if not isinstance(table.itemDelegate(), NumericAlignDelegate):
+    # A matrix of numbers (e.g. stoichiometric coefficients) keeps its own, uniform alignment:
+    # its first column is a value, not a row label.
+    if not isinstance(table.itemDelegate(), NumericAlignDelegate) and not getattr(table, "keep_item_alignment", False):
         table.setItemDelegate(NumericAlignDelegate(table))
     return table
 

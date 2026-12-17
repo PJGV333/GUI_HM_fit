@@ -7,6 +7,60 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- The input/settings divider can be dragged vertically in NMR, Spectroscopy,
+  classic Acid–Base and Kinetics. *Restore layout* returns it to automatic sizing.
+  Short lists fit their contents and long lists scroll. Parameter tables reserve
+  space for up to six rows and have a resizable editor with OK/Cancel.
+- **Model tab working area** (NMR, Spectroscopy): the stoichiometric matrix always shows
+  whole rows (all of a small matrix, at least six of a larger one, up to ten when there is
+  room); its columns share the panel width and scroll horizontally beyond six components.
+  On short screens the input column scrolls instead of shrinking the matrix. *Expand* opens
+  the matrix (coefficients and species selection) or the equations in a larger, resizable
+  editor with OK/Cancel; nothing else changes and no fit is run. The equation editor shows
+  at least six lines. The input/settings divider has a visible grip and remembers a manual
+  share per settings tab (Model, Optimization, ...).
+- **Results workspace** under the plot of every module: *Results* (outcome, parameter table
+  with Fixed / N/A instead of zero or missing errors, separated statistics, copy as
+  tab-separated full-precision values, adjustable decimals, Full report, Save results),
+  *Diagnostics* (ten sections, Passed / Warning / Failed / Not assessed / Not applicable in
+  words) and *Console* (technical and iteration lines filtered, never deleted). A failed run
+  never shows the previous results as its own. See `docs/RESULTS_WORKSPACE.md`.
+- **Full report** on demand, built from the stored run (no refit), with search, copy and
+  TXT / self-contained HTML export.
+- **Reproducible results workbook**: *Save results* adds Summary (first), Parameters,
+  Statistics, Diagnostics, Uncertainty, Covariance/Correlation, Optimization, Model, Run_Info
+  and the `HMFit_Project` block (schema 1, embedded inputs, SHA-256 integrity, no absolute
+  paths, no executable content); historical sheets are kept. Import Config / Open project
+  accepts these workbooks: validated before anything changes, original settings restored,
+  stored results shown until Process Data recomputes them. See `docs/XLSX_REPORT_FORMAT.md`
+  and `docs/PROJECT_REPRODUCIBILITY.md`.
+- **XLSX reports**:
+  * **Identifiers:** universal IDs C1.. (components), Sp1.. (species of the full model,
+    never renumbered in subsets) and Rxn1.. (kinetic reactions), one mechanism for all
+    modules (`hmfit_core/reporting/identity.py`). The user's names are kept as metadata and
+    nothing is invented.
+  * **Model sheet:** a new sheet in every module with model information, components,
+    stoichiometric matrix with its orientation, species, equilibria/reactions and
+    parameters, NMR signal parents, and the constraints used.
+  * **Sheet order:** Summary, Parameters, Statistics, Model, Uncertainty,
+    Covariance/Correlation, Diagnostics, Optimization, Run_Info, `Exp_*`, then the module
+    sheets.
+  * **Parameters:** scale stated (log10 β / log10 K / pKa / linear) and Species/Reaction
+    IDs; a fixed parameter has no SE.
+  * **Statistics:** definitions verified against the run's numbers.
+  * **Run_Info:** export mode and the original-file, embedded-data, configuration, results
+    and project hashes.
+  * **Export modes:** two modes, chosen in *Save results* as the file type: *Required data
+    only (recommended)* embeds and shows only the worksheets the calculation reads (resolved
+    from the configuration); *All source worksheets* embeds every worksheet as cell values.
+  * **Integrity check:** `compare_visible_inputs` also detects deleted sheets and
+    added/removed rows and columns, and ignores cosmetic changes.
+  * **Source check:** the report says when the source file changed after the run.
+  * **Compatibility:** schema 1 with additive fields only; older projects are still read.
+  See `docs/XLSX_REPORT_FORMAT.md` and `docs/PROJECT_REPRODUCIBILITY.md`.
+- Maximize plot / Maximize results / Restore layout; splitter proportions remembered per
+  module (QSettings), kept by Reset Calculation. See `docs/RESPONSIVE_GUI.md`.
+- Uncertainty analyses are attached to the run they were computed for (run id).
 - Spectroscopy and NMR: optimizer `trf` (SciPy bounded trust-region-reflective least
   squares) with the analytic variable-projection Jacobian of HM Fit's residual (default
   for new Spectroscopy projects, see *Changed*); existing projects are unchanged. Evidence:
@@ -69,6 +123,23 @@ All notable user-visible changes. Versions follow the GitHub releases
   Details: `docs/BOOTSTRAP_STRATEGIES.md` §6.
 
 ### Changed
+- XLSX reports: the historical sheets `Constants`, `Report`, `Scientific_status`,
+  `Optimization_validation` and `Stats` are consolidated into Parameters, Statistics,
+  Diagnostics and Optimization after a field-by-field audit (see
+  docs/XLSX_REPORT_FORMAT.md, *Consolidated sheets*). Statistics gains a `Core name`
+  column; Diagnostics a technical core validation record. Acid–base species carry Sp IDs
+  with their chemical names (`Sp2 (HL)`) and protonation numbers. The kinetics Model sheet
+  states the elementary-step (mass-action) assumption.
+- The window no longer grows wider than the screen after a fit, and a divider moved by the
+  user is no longer pushed back; the left panel can be narrowed (status chips, Errors grid,
+  pre-processing rows and action buttons wrap). The plot is laid out once a resize ends.
+- The console no longer repeats the full report; a run ends with a one-line summary.
+  Technical lines ([DEBUG], preflight, stoichiometry maps, timings) are hidden by default.
+- NMR log: unit-weight fits are labelled "Optimization (unit weights)" instead of
+  "IRLS Cycle 1/5"; the Nelder–Mead polish is labelled as a local optimality check.
+- The legacy "Diferencia en C total" (`dif_en_ct`) is no longer shown as a summary statistic:
+  it compares concentration sums with the largest first-component total and is not a mass
+  balance; it remains as a technical indicator with an explanation.
 - **New NMR projects use TRF** with local refinement. Saved NMR projects keep their
   optimizer; Powell is used when the project does not name one.
 - Bootstrap refits no longer inherit hidden iteration caps from the dialog:
@@ -136,6 +207,37 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- Model tab nearly unusable on short or high-DPI screens: the matrix showed a fraction of
+  one row and the *Number of Components* / *additional species* boxes were clipped. The
+  settings tabs received only their minimum height while the data section took its
+  natural height, and wrapped labels and wrapping rows took their extra lines from the
+  controls below them. Same cause fixed in Optimization, Kinetics *Parameters* and the
+  *Errors* tab of every module. *Model definition* options are aligned (one row, or one per
+  line in a narrow panel).
+- Model definition (NMR, Spectroscopy): *Stoichiometric matrix* and *Equation editor* could both
+  stay checked. The responsive layout had moved the first button into a wrapper widget, so
+  Qt's automatic exclusivity (per parent) no longer covered the pair. Each pair is now an
+  explicit exclusive button group with one source of truth for the mode. The mode on screen
+  is the mode computed, saved in the configuration and restored. In equation mode, Process
+  Data refuses equations that are empty, not parsed or no longer the ones applied to the
+  matrix, instead of silently using a hidden matrix. A hidden editor no longer rewrites the
+  matrix.
+- Acid–base: the page shown and the model processed now read the same mode. In equation
+  mode, empty equations, or equations edited after *Apply equations*, are refused instead of
+  silently using the hidden tables.
+- XLSX reports, acid–base: species no longer lost when their name begins with "ph" or
+  "volume" (PhOH, PhO⁻, PhNH₂); the species come from the model structure.
+- XLSX reports:
+  * The historical numeric `Model` sheet (spectroscopy, NMR) no longer prevents the common
+    Model sheet from being written; kinetics keeps its model sheet as `Legacy_Model`.
+  * `K_calculated` / `Init_guess_K` now state their log10 scale; `Constants` → `Refined value
+    (log10 β)` and `Error (%)` → `Relative SE of linear constant (%)`.
+  * Species, component and point columns use Sp/C IDs and a `Point` column from 1 instead of
+    0-based pandas indices.
+- NMR optimization validation: the residual degrees of freedom count only the estimable
+  limiting shifts (structurally absent signal/species pairs are no longer subtracted); the
+  linearized screening SE of case B is now 0.1117 (dof 51) instead of 0.1151 (dof 48). The
+  reported standard errors were already correct.
 - NMR and UV-Vis analytic standard errors with `Step by step` or `Non-cooperative`
   model settings were computed for the cumulative log β and shown under the stepwise
   or non-cooperative labels (1:2 NMR example: SE(log K2) 0.224 reported instead of

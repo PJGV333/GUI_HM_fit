@@ -50,6 +50,20 @@ from hmfit_core.potentiometry import (
 ProgressCallback = Callable[[str], None] | None
 
 
+
+def _species_table(system) -> list[dict[str, Any]]:
+    """Species of the fitted system in the order of the distribution columns
+    (``simulate_species_vs_pH``): component, name, charge and number of protons, as the
+    model defines them. Export metadata only."""
+    from hmfit_core.acid_base import component_species_sorted
+
+    rows: list[dict[str, Any]] = []
+    for comp in system.components:
+        for sp in component_species_sorted(comp):
+            rows.append({"component": str(comp.name), "name": str(sp.name), "charge": int(sp.charge),
+                         "protons": int(sp.h_count)})
+    return rows
+
 def _normalize_config(config: Mapping[str, Any] | Any) -> dict[str, Any]:
     if is_dataclass(config):
         return asdict(config)
@@ -834,6 +848,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
                 "source_volume_unit": [volume_unit] * volumes.size,
             }
         ).to_dict(orient="list"),
+        "species_table": _species_table(fitted_system),
         "species_vs_pH": pd.DataFrame(
             np.column_stack([dist_ph.x, dist_ph.fractions]),
             columns=["pH"] + dist_ph.species_names,
@@ -1047,6 +1062,7 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
                 "signal_calculated": np.asarray(pred["calculated"]).reshape(pH.size, -1)[:, 0],
             }
         ).to_dict(orient="list"),
+        "species_table": _species_table(fitted_system),
         "species_vs_pH": pd.DataFrame(
             np.column_stack([dist_ph.x, dist_ph.fractions]),
             columns=["pH"] + dist_ph.species_names,
@@ -1119,6 +1135,7 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
                 "shift_calculated": np.asarray(pred["calculated"]).reshape(pH.size, -1)[:, 0],
             }
         ).to_dict(orient="list"),
+        "species_table": _species_table(fitted_system),
         "species_vs_pH": pd.DataFrame(
             np.column_stack([dist_ph.x, dist_ph.fractions]),
             columns=["pH"] + dist_ph.species_names,

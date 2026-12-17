@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QThread, QTimer, Qt, Signal, Slot
+from hmfit_gui_qt.widgets.adaptive_panels import InputSplitter, RowsScrollArea, ChannelList
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -33,8 +34,9 @@ from hmfit_core.exports import write_results_xlsx
 from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.plots.spectroscopy_registry import build_spectroscopy_registry
 from hmfit_gui_qt.plots.spectroscopy_sources import build_spectroscopy_plot_sources
-from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
+from hmfit_gui_qt.widgets.layout_utils import row_to_flow, setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
+from hmfit_gui_qt.widgets.results_integration import ResultsWorkspaceMixin
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.widgets.channel_spec import DEFAULT_CHANNEL_TOL, parse_channel_spec, parse_channels_spec
@@ -89,7 +91,8 @@ def _axis_range_text(axis_values: list[float]) -> str:
     return f"{_format_axis_val(min(axis_values))}–{_format_axis_val(max(axis_values))}"
 
 
-class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
+class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
+    RESULTS_MODULE = "spectroscopy"
     _MIN_CHANNELS_FOR_EFA = 10
     pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
 
@@ -221,9 +224,8 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         self._channels_custom_box = QWidget(self._data_group)
         channels_custom_layout = QVBoxLayout(self._channels_custom_box)
         channels_custom_layout.setContentsMargins(0, 0, 0, 0)
-        self.list_channels = QListWidget(self._channels_custom_box)
+        self.list_channels = ChannelList(self._channels_custom_box)
         self.list_channels.itemChanged.connect(self._on_channels_selection_changed)
-        self.list_channels.setMinimumHeight(120)
         channels_custom_layout.addWidget(self.list_channels, 1)
         ch_btns = QHBoxLayout()
         self.btn_channels_all = QPushButton("Select all", self._channels_custom_box)
@@ -238,13 +240,12 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
 
         # Column names (concentration columns)
         data_layout.addWidget(QLabel("Column names", self._data_group))
-        self._columns_scroll = QScrollArea(self._data_group)
+        self._columns_scroll = RowsScrollArea(self._data_group)
         self._columns_scroll.setWidgetResizable(True)
         self._columns_widget = QWidget(self._columns_scroll)
         self._columns_layout = QVBoxLayout(self._columns_widget)
         self._columns_layout.setContentsMargins(0, 0, 0, 0)
         self._columns_scroll.setWidget(self._columns_widget)
-        self._columns_scroll.setMinimumHeight(90)
         data_layout.addWidget(self._columns_scroll)
 
         # EFA
@@ -287,6 +288,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         baseline_row.addWidget(self.spin_baseline_auto_q)
         baseline_row.addStretch(1)
         data_layout.addLayout(baseline_row)
+        row_to_flow(data_layout, baseline_row)  # wraps in a narrow panel
 
         # Weighting controls
         weighting_row = QHBoxLayout()
@@ -306,6 +308,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         weighting_row.addWidget(self.chk_weighting_normalize)
         weighting_row.addStretch(1)
         data_layout.addLayout(weighting_row)
+        row_to_flow(data_layout, weighting_row)  # wraps in a narrow panel
 
         # Epsilon solver controls
         eps_row = QHBoxLayout()
@@ -339,6 +342,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         eps_row.addWidget(self.edit_alpha_smooth)
         eps_row.addStretch(1)
         data_layout.addLayout(eps_row)
+        row_to_flow(data_layout, eps_row)  # wraps in a narrow panel
 
         self.combo_baseline_mode.currentIndexChanged.connect(self._update_preprocess_controls)
         self.combo_weighting_mode.currentIndexChanged.connect(self._update_preprocess_controls)
@@ -354,7 +358,6 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         self.edit_alpha_smooth.setToolTip("Smooths ε(λ) by penalising curvature (2nd derivative).")
         self._update_preprocess_controls()
 
-        left_layout.addWidget(self._data_group)
 
         # Sub-tabs: Model / Optimization / Plots
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
@@ -365,7 +368,9 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
-        left_layout.addWidget(self.model_opt_plots, 1)
+            self.model_opt_plots.component_assignment_confirmed.connect(self._on_component_assignment_confirmed)
+        self._input_split = InputSplitter(self._data_group, self.model_opt_plots)
+        left_layout.addWidget(self._input_split, 1)
 
         # Main actions (shared component: same order and states in every module)
         self.actions_bar = ActionsBar(left_container, extra=[("btn_render_graphs", "Render graphs")])
@@ -408,6 +413,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
 
         self.diagnostics = DiagnosticsPanel(right_split)
         right_split.addWidget(self.diagnostics)
+        self._setup_results_workspace()
         for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
             setattr(self, attr, getattr(self.diagnostics, attr))
 
@@ -574,6 +580,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
             item = self._columns_layout.takeAt(0)
             w = item.widget()
             if w is not None:
+                w.hide()          # out of the layout now; never drawn over the new rows
                 w.deleteLater()
         self.model_opt_plots.set_available_conc_columns([])
 
@@ -597,6 +604,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
     def _on_conc_columns_toggled(self) -> None:
         selected = self._selected_conc_columns()
         self.model_opt_plots.set_available_conc_columns(selected)
+        self._reapply_equations_for_columns()
         if self._last_result is not None:
             self._render_current_plot()
 
@@ -793,13 +801,41 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         self._refresh_action_states()
 
     @Slot(object)
+    def _model_component_columns(self) -> list[str]:
+        """Concentration columns the model components are assigned to, in model order."""
+        return self._selected_conc_columns()
+
+    def _on_component_assignment_confirmed(self, _mapping: dict) -> None:
+        pending = self.model_opt_plots.pending_solver_inputs()
+        if pending is not None:
+            self._on_equation_model_parsed(pending)
+
+    def _reapply_equations_for_columns(self) -> None:
+        """The concentration columns changed: assign the parsed equations again."""
+        ed = self.model_opt_plots.equation_editor
+        if ed is None or self.model_opt_plots.model_definition_mode() != "equations":
+            return
+        inputs = self.model_opt_plots.pending_solver_inputs() or ed._last_solver_inputs
+        if inputs is not None:
+            self._on_equation_model_parsed(dict(inputs))
+
     def _on_equation_model_parsed(self, solver_inputs_obj: object) -> None:
         if not isinstance(solver_inputs_obj, dict):
             return
-        solver_inputs = dict(solver_inputs_obj)
+        if self.model_opt_plots.model_definition_mode() != "equations":
+            return      # a hidden editor (e.g. text restored from a config) never rewrites the matrix
+        try:
+            solver_inputs = self.model_opt_plots.resolve_equation_components(
+                dict(solver_inputs_obj), self._model_component_columns())
+        except Exception as exc:
+            self.log.append_text(f"[Graph] Could not assign the equation components: {exc}")
+            return
+        if solver_inputs is None:
+            return          # assignment pending: the current matrix is kept
         self._graph_solver_inputs = solver_inputs
         try:
             self._apply_solver_inputs_to_classic_matrix(solver_inputs)
+            self.model_opt_plots.note_equations_applied()
         except Exception as exc:
             self.log.append_text(f"[Graph] Could not apply parsed model: {exc}")
 
@@ -1083,6 +1119,9 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
             "_progress_throttle_ms": 80,
             "_progress_batch_size": 20,
         }
+        config["model_definition_mode"] = self.model_opt_plots.model_definition_mode()
+        if config["model_definition_mode"] == "equations" and self.model_opt_plots.effective_component_mapping:
+            config["equation_component_mapping"] = dict(self.model_opt_plots.effective_component_mapping)
         config["equation_text"] = (
             self.equation_editor.get_text()
             if hasattr(self, "equation_editor") and self.equation_editor is not None
@@ -1090,10 +1129,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         )
         if not config["equation_text"]:
             config["equation_text"] = ""
-        use_equation_mode = bool(
-            self.model_opt_plots.radio_mode_equations is not None
-            and self.model_opt_plots.radio_mode_equations.isChecked()
-        )
+        use_equation_mode = self.model_opt_plots.model_definition_mode() == "equations"
         graph_payload = self._graph_solver_inputs if isinstance(self._graph_solver_inputs, dict) else {}
         if graph_payload and use_equation_mode:
             component_names = list(graph_payload.get("components") or [])
@@ -1178,6 +1214,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
             return
         try:
             self.model_opt_plots.validate_parameter_table()
+            self.model_opt_plots.raise_if_model_definition_issue()
             config = self._collect_config()
         except Exception as exc:
             self.log.append_text(f"ERROR: {exc}")
@@ -1194,7 +1231,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         self.canvas_main.clear()
         # Results of the previous configuration must not stay on screen.
         self.model_opt_plots.set_errors_context(None)
-        self.diagnostics.set_running_status("Spectroscopy", self._run_summary(config))
+        self.diagnostics.set_running_status("Spectroscopy", self._run_summary(config), config=config)
 
         self._worker = FitWorker(run_spectroscopy_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -1296,10 +1333,8 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
 
         self.diagnostics.show_result_status(result)
 
-        results_text = result.get("results_text") or ""
+        # The full report is in Results / Full report; the Console keeps the chronology.
         self._flush_log_buffer()
-        if results_text:
-            self.log.result(str(results_text).rstrip())
         if self._log_buffered_count > 0:
             self._flush_log_buffer()
             self.log.diagnostic(
@@ -1352,8 +1387,11 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
             QMessageBox.critical(self, "Export error", str(exc))
 
     def _on_import_clicked(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Import config", "", "JSON (*.json)")
+        path = self._ask_config_or_results_path()
         if not path:
+            return
+        if str(path).lower().endswith((".xlsx", ".xlsm")):
+            self._import_config_or_results(path)
             return
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -1543,11 +1581,15 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
             workers_int = None
         self._multi_start_max_workers = workers_int if (workers_int is not None and workers_int > 0) else None
         equation_text = str(config.get("equation_text") or "").strip()
+        mapping = config.get("equation_component_mapping")
+        self.model_opt_plots.equation_component_mapping = (
+            {str(k): str(v) for k, v in mapping.items()} if isinstance(mapping, dict) else {})
         if self.equation_editor is not None:
             if equation_text:
                 self.equation_editor.set_text(equation_text)
             else:
                 self.equation_editor.clear()
+        self.model_opt_plots.set_model_definition_mode(str(config.get("model_definition_mode") or "matrix"))
 
         if "show_stability_diagnostics" in config:
             self.chk_show_diag.setChecked(bool(config["show_stability_diagnostics"]))
@@ -1610,7 +1652,7 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
         self._reset_plot_state()
         self.log.clear()
         self.chk_show_diag.setChecked(False)
-        self.diagnostics.clear_result_status()
+        self.diagnostics.reset_records()
         self._last_result = None
         self._last_config = None
         self._last_fit_context = None
@@ -1693,17 +1735,18 @@ class SpectroscopyTab(SuggestInitialValuesMixin, QWidget):
             QMessageBox.information(self, "No results", "Run 'Process Data' first.")
             return
 
-        path, _ = QFileDialog.getSaveFileName(self, "Save results", "hmfit_results.xlsx", "Excel (*.xlsx)")
+        path, _ = self._ask_results_save_path()
         if not path:
             return
         try:
-            write_results_xlsx(
+            info = write_results_xlsx(
                 path,
                 constants=self._last_result.get("constants") or [],
                 statistics=self._last_result.get("statistics") or {},
                 results_text=str(self._last_result.get("results_text") or ""),
                 export_data=self._last_result.get("export_data") or {},
+                **self._results_export_kwargs(),
             )
-            self.log.append_text(f"Results saved to {path}")
+            self._report_saved(path, info)
         except Exception as exc:
             QMessageBox.critical(self, "Save error", str(exc))

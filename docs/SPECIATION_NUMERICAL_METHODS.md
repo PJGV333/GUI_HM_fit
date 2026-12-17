@@ -78,7 +78,8 @@ reference path. Cache keys include the algorithm identifier.
 ## 4. No false success (P0.3)
 
 Every spectroscopy and NMR fit reports, in the results text (GUI log and
-console), the results JSON / export_data and an XLSX sheet `Scientific_status`:
+console), the results JSON / export_data and the XLSX (sheet `Scientific_status` of the core
+writer; in the results report, the core validation record of the Diagnostics sheet):
 
 | field | meaning |
 |---|---|

@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 
 from PySide6.QtCore import QThread, Qt, Signal, Slot
+from hmfit_gui_qt.widgets.adaptive_panels import InputSplitter, RowsScrollArea
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -36,6 +37,7 @@ from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.widgets.channel_spec import ChannelSpecWidget
 from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
+from hmfit_gui_qt.widgets.results_integration import ResultsWorkspaceMixin
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
@@ -56,7 +58,8 @@ def _list_excel_columns(file_path: str, sheet_name: str) -> list[str]:
     return [str(c) for c in df.columns]
 
 
-class NMRTab(SuggestInitialValuesMixin, QWidget):
+class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
+    RESULTS_MODULE = "nmr"
     pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -148,19 +151,17 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
 
         # Column names (concentration columns)
         data_layout.addWidget(QLabel("Column names / Components", self._data_group))
-        self._columns_scroll = QScrollArea(self._data_group)
+        self._columns_scroll = RowsScrollArea(self._data_group)
         self._columns_scroll.setWidgetResizable(True)
         self._columns_widget = QWidget(self._columns_scroll)
         self._columns_layout = QVBoxLayout(self._columns_widget)
         self._columns_layout.setContentsMargins(0, 0, 0, 0)
         self._columns_scroll.setWidget(self._columns_widget)
-        self._columns_scroll.setMinimumHeight(100)
         data_layout.addWidget(self._columns_scroll)
 
         # Signals selector
         data_layout.addWidget(QLabel("Chemical Shifts (Signals) & Parent Assignment", self._data_group))
         self.channel_spec_widget = ChannelSpecWidget(self._data_group)
-        self.channel_spec_widget.setMinimumHeight(180)
         data_layout.addWidget(self.channel_spec_widget, 1)
         sig_btns = QHBoxLayout()
         self.btn_signals_all = QPushButton("Select all", self._data_group)
@@ -180,10 +181,10 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
         self.combo_weights.setCurrentIndex(self.combo_weights.findData("unit"))
         weights_row.addWidget(self.combo_weights)
         data_layout.addLayout(weights_row)
-        left_layout.addWidget(self._data_group)
 
         # Model-definition area inside Model tab: matrix or equations.
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
+        self.model_opt_plots.set_technique("nmr")
         # optimization strategies and the guided suggestion, as in Spectroscopy
         # (docs/NMR_OPTIMIZATION_STRATEGIES.md)
         self.model_opt_plots.set_strategy_available(True)
@@ -194,7 +195,9 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
-        left_layout.addWidget(self.model_opt_plots, 1)
+            self.model_opt_plots.component_assignment_confirmed.connect(self._on_component_assignment_confirmed)
+        self._input_split = InputSplitter(self._data_group, self.model_opt_plots)
+        left_layout.addWidget(self._input_split, 1)
 
         # Main actions (shared component: same order and states in every module)
         self.actions_bar = ActionsBar(left_container)
@@ -232,6 +235,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
 
         self.diagnostics = DiagnosticsPanel(right_split)
         right_split.addWidget(self.diagnostics)
+        self._setup_results_workspace()
         for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
             setattr(self, attr, getattr(self.diagnostics, attr))
 
@@ -370,6 +374,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
             item = self._columns_layout.takeAt(0)
             w = item.widget()
             if w is not None:
+                w.hide()          # out of the layout now; never drawn over the new rows
                 w.deleteLater()
         self.model_opt_plots.set_available_conc_columns([])
 
@@ -391,6 +396,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
     def _on_conc_columns_toggled(self) -> None:
         selected = self._selected_conc_columns()
         self.model_opt_plots.set_available_conc_columns(selected)
+        self._reapply_equations_for_columns()
         # Tarea 3: Update parent options in signals widget
         self.channel_spec_widget.update_parent_options(selected)
 
@@ -410,106 +416,6 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
                 columns.append(str(w.text()))
         return columns
 
-    @staticmethod
-    def _component_key(label: object) -> str:
-        text = str(label or "").strip()
-        if not text:
-            return ""
-        match = re.search(r"\w+", text, flags=re.UNICODE)
-        if match:
-            return match.group(0).strip().lower()
-        return text.lower()
-
-    def _ui_component_keys(self) -> list[str]:
-        headers = self._selected_conc_columns() or self._all_conc_columns()
-        keys: list[str] = []
-        seen: set[str] = set()
-        for header in headers:
-            key = self._component_key(header)
-            if not key or key in seen:
-                continue
-            seen.add(key)
-            keys.append(key)
-        return keys
-
-    def _solver_component_names(self, solver_inputs: dict[str, Any]) -> list[str]:
-        components_block = solver_inputs.get("components")
-        if isinstance(components_block, dict):
-            names = components_block.get("names")
-            if isinstance(names, str):
-                return [names]
-            if isinstance(names, (list, tuple, np.ndarray)):
-                return [str(x) for x in list(names)]
-        if isinstance(components_block, (list, tuple, np.ndarray)):
-            return [str(x) for x in list(components_block)]
-        solver_block_raw = solver_inputs.get("solver_inputs")
-        solver_block = solver_block_raw if isinstance(solver_block_raw, dict) else {}
-        names = solver_block.get("components")
-        if isinstance(names, str):
-            return [names]
-        if isinstance(names, (list, tuple, np.ndarray)):
-            return [str(x) for x in list(names)]
-        return []
-
-    def _reorder_solver_inputs_to_ui(self, solver_inputs: dict[str, Any]) -> dict[str, Any]:
-        ui_comps = self._ui_component_keys()
-        solver_comps = self._solver_component_names(solver_inputs)
-        if not ui_comps or not solver_comps:
-            return solver_inputs
-
-        solver_keys = [self._component_key(name) for name in solver_comps]
-        used: set[int] = set()
-        indices: list[int] = []
-        for ui_key in ui_comps:
-            for idx, solver_key in enumerate(solver_keys):
-                if idx in used:
-                    continue
-                if solver_key == ui_key:
-                    used.add(idx)
-                    indices.append(idx)
-                    break
-        for idx in range(len(solver_comps)):
-            if idx not in used:
-                indices.append(idx)
-
-        if indices == list(range(len(solver_comps))):
-            return solver_inputs
-
-        reordered = dict(solver_inputs)
-        components_block = solver_inputs.get("components")
-        if isinstance(components_block, dict):
-            components_copy = dict(components_block)
-            for key in ("names", "species", "indices", "total_concentrations"):
-                raw = components_block.get(key)
-                if raw is None:
-                    continue
-                raw_list = list(raw)
-                if len(raw_list) == len(indices):
-                    components_copy[key] = [raw_list[i] for i in indices]
-            reordered["components"] = components_copy
-        elif isinstance(components_block, (list, tuple, np.ndarray)) and len(components_block) == len(indices):
-            reordered["components"] = [components_block[i] for i in indices]
-
-        solver_block = dict(solver_inputs.get("solver_inputs") or {})
-        model_raw = solver_block.get("modelo")
-        if model_raw is not None:
-            model = np.asarray(model_raw, dtype=float)
-            if model.ndim == 2 and model.shape[0] == len(indices):
-                solver_block["modelo"] = model[indices, :].tolist()
-
-        ctot_raw = solver_block.get("ctot")
-        if ctot_raw is not None:
-            ctot = np.asarray(ctot_raw, dtype=float)
-            if ctot.ndim == 2 and ctot.shape[1] == len(indices):
-                solver_block["ctot"] = ctot[:, indices].tolist()
-
-        solver_comp_raw = solver_block.get("components")
-        if isinstance(solver_comp_raw, (list, tuple, np.ndarray)) and len(solver_comp_raw) == len(indices):
-            solver_block["components"] = [solver_comp_raw[i] for i in indices]
-
-        reordered["solver_inputs"] = solver_block
-        return reordered
-
     def _populate_signals(self, columns: list[str]) -> None:
         self.channel_spec_widget.set_channels(columns or [])
 
@@ -518,17 +424,41 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
 
     # ---- Graph-driven model sync ----
     @Slot(object)
+    def _model_component_columns(self) -> list[str]:
+        """Concentration columns the model components are assigned to, in model order."""
+        return self._selected_conc_columns() or self._all_conc_columns()
+
+    def _on_component_assignment_confirmed(self, _mapping: dict) -> None:
+        pending = self.model_opt_plots.pending_solver_inputs()
+        if pending is not None:
+            self._on_equation_model_parsed(pending)
+
+    def _reapply_equations_for_columns(self) -> None:
+        """The concentration columns changed: assign the parsed equations again."""
+        ed = self.model_opt_plots.equation_editor
+        if ed is None or self.model_opt_plots.model_definition_mode() != "equations":
+            return
+        inputs = self.model_opt_plots.pending_solver_inputs() or ed._last_solver_inputs
+        if inputs is not None:
+            self._on_equation_model_parsed(dict(inputs))
+
     def _on_equation_model_parsed(self, solver_inputs_obj: object) -> None:
         if not isinstance(solver_inputs_obj, dict):
             return
-        solver_inputs = dict(solver_inputs_obj)
+        if self.model_opt_plots.model_definition_mode() != "equations":
+            return      # a hidden editor (e.g. text restored from a config) never rewrites the matrix
         try:
-            solver_inputs = self._reorder_solver_inputs_to_ui(solver_inputs)
+            solver_inputs = self.model_opt_plots.resolve_equation_components(
+                dict(solver_inputs_obj), self._model_component_columns())
         except Exception as exc:
-            self.log.append_text(f"[Graph] Component reorder skipped: {exc}")
+            self.log.append_text(f"[Graph] Could not assign the equation components: {exc}")
+            return
+        if solver_inputs is None:
+            return          # assignment pending: the current matrix is kept
         self._graph_solver_inputs = solver_inputs
         try:
             self._apply_solver_inputs_to_classic_matrix(solver_inputs)
+            self.model_opt_plots.note_equations_applied()
             self._pending_graph_preview = True
             self._trigger_forward_preview_from_graph()
         except Exception as exc:
@@ -791,6 +721,9 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
             "multi_start_parallel": False,
             "multi_start_max_workers": None,
         }
+        config["model_definition_mode"] = self.model_opt_plots.model_definition_mode()
+        if config["model_definition_mode"] == "equations" and self.model_opt_plots.effective_component_mapping:
+            config["equation_component_mapping"] = dict(self.model_opt_plots.effective_component_mapping)
         config["equation_text"] = (
             self.equation_editor.get_text()
             if hasattr(self, "equation_editor") and self.equation_editor is not None
@@ -896,6 +829,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
             return
         try:
             self.model_opt_plots.validate_parameter_table()
+            self.model_opt_plots.raise_if_model_definition_issue()
             config = self._collect_config()
             self._preflight_nmr_shapes(config)
             self._inject_stoichiometry_map(config, debug=True)
@@ -911,7 +845,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
         self.canvas_main.clear()
         # Results of the previous configuration must not stay on screen.
         self.model_opt_plots.set_errors_context(None)
-        self.diagnostics.set_running_status("NMR", self._run_summary(config))
+        self.diagnostics.set_running_status("NMR", self._run_summary(config), config=config)
         if self._preview_worker is not None:
             self._preview_worker.request_cancel()
 
@@ -950,15 +884,11 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
         shifts = plot_sources.get("nmr_shifts_fit") or {}
         signal_opts = shifts.get("signalOptions") or []
         x_vals = shifts.get("x") or []
-        self.log.append_text(
-            f"NMR result received. signals={len(signal_opts)}, points={len(x_vals)}"
-        )
+        self.log.diagnostic(f"[UI] NMR result received. signals={len(signal_opts)}, points={len(x_vals)}")
         if not signal_opts:
             self.log.append_text("NMR plot warning: no signals found for plot sources.")
 
-        results_text = result.get("results_text") or ""
-        if results_text:
-            self.log.result(str(results_text).rstrip())
+        # The full report is in Results / Full report; the Console keeps the chronology.
         self.diagnostics.finish_run(result)
 
         self._update_errors_context_from_result(result)
@@ -996,8 +926,11 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
             QMessageBox.critical(self, "Export error", str(exc))
 
     def _on_import_clicked(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Import config", "", "JSON (*.json)")
+        path = self._ask_config_or_results_path()
         if not path:
+            return
+        if str(path).lower().endswith((".xlsx", ".xlsm")):
+            self._import_config_or_results(path)
             return
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -1108,11 +1041,15 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
             config.get("multi_start_seeds"),
         )
         equation_text = str(config.get("equation_text") or "").strip()
+        mapping = config.get("equation_component_mapping")
+        self.model_opt_plots.equation_component_mapping = (
+            {str(k): str(v) for k, v in mapping.items()} if isinstance(mapping, dict) else {})
         if self.equation_editor is not None:
             if equation_text:
                 self.equation_editor.set_text(equation_text)
             else:
                 self.equation_editor.clear()
+        self.model_opt_plots.set_model_definition_mode(str(config.get("model_definition_mode") or "matrix"))
 
         if "show_stability_diagnostics" in config:
             self.chk_show_diag.setChecked(bool(config["show_stability_diagnostics"]))
@@ -1169,7 +1106,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
         self._reset_plot_state()
         self.log.clear()
         self.chk_show_diag.setChecked(False)
-        self.diagnostics.clear_result_status()
+        self.diagnostics.reset_records()
         self._last_result = None
         self._last_config = None
         self._last_fit_context = None
@@ -1242,17 +1179,18 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
             QMessageBox.information(self, "No results", "Run 'Process Data' first.")
             return
 
-        path, _ = QFileDialog.getSaveFileName(self, "Save results", "hmfit_results.xlsx", "Excel (*.xlsx)")
+        path, _ = self._ask_results_save_path()
         if not path:
             return
         try:
-            write_results_xlsx(
+            info = write_results_xlsx(
                 path,
                 constants=self._last_result.get("constants") or [],
                 statistics=self._last_result.get("statistics") or {},
                 results_text=str(self._last_result.get("results_text") or ""),
                 export_data=self._last_result.get("export_data") or {},
+                **self._results_export_kwargs(),
             )
-            self.log.append_text(f"Results saved to {path}")
+            self._report_saved(path, info)
         except Exception as exc:
             QMessageBox.critical(self, "Save error", str(exc))
