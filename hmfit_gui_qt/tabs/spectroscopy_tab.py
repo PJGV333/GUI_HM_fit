@@ -370,6 +370,7 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
+            self.model_opt_plots.component_assignment_confirmed.connect(self._on_component_assignment_confirmed)
         left_layout.addWidget(self.model_opt_plots, 1)
 
         # Main actions (shared component: same order and states in every module)
@@ -603,6 +604,7 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
     def _on_conc_columns_toggled(self) -> None:
         selected = self._selected_conc_columns()
         self.model_opt_plots.set_available_conc_columns(selected)
+        self._reapply_equations_for_columns()
         if self._last_result is not None:
             self._render_current_plot()
 
@@ -799,12 +801,37 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
         self._refresh_action_states()
 
     @Slot(object)
+    def _model_component_columns(self) -> list[str]:
+        """Concentration columns the model components are assigned to, in model order."""
+        return self._selected_conc_columns()
+
+    def _on_component_assignment_confirmed(self, _mapping: dict) -> None:
+        pending = self.model_opt_plots.pending_solver_inputs()
+        if pending is not None:
+            self._on_equation_model_parsed(pending)
+
+    def _reapply_equations_for_columns(self) -> None:
+        """The concentration columns changed: assign the parsed equations again."""
+        ed = self.model_opt_plots.equation_editor
+        if ed is None or self.model_opt_plots.model_definition_mode() != "equations":
+            return
+        inputs = self.model_opt_plots.pending_solver_inputs() or ed._last_solver_inputs
+        if inputs is not None:
+            self._on_equation_model_parsed(dict(inputs))
+
     def _on_equation_model_parsed(self, solver_inputs_obj: object) -> None:
         if not isinstance(solver_inputs_obj, dict):
             return
         if self.model_opt_plots.model_definition_mode() != "equations":
             return      # a hidden editor (e.g. text restored from a config) never rewrites the matrix
-        solver_inputs = dict(solver_inputs_obj)
+        try:
+            solver_inputs = self.model_opt_plots.resolve_equation_components(
+                dict(solver_inputs_obj), self._model_component_columns())
+        except Exception as exc:
+            self.log.append_text(f"[Graph] Could not assign the equation components: {exc}")
+            return
+        if solver_inputs is None:
+            return          # assignment pending: the current matrix is kept
         self._graph_solver_inputs = solver_inputs
         try:
             self._apply_solver_inputs_to_classic_matrix(solver_inputs)
@@ -1093,6 +1120,8 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
             "_progress_batch_size": 20,
         }
         config["model_definition_mode"] = self.model_opt_plots.model_definition_mode()
+        if config["model_definition_mode"] == "equations" and self.model_opt_plots.effective_component_mapping:
+            config["equation_component_mapping"] = dict(self.model_opt_plots.effective_component_mapping)
         config["equation_text"] = (
             self.equation_editor.get_text()
             if hasattr(self, "equation_editor") and self.equation_editor is not None
@@ -1552,6 +1581,9 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
             workers_int = None
         self._multi_start_max_workers = workers_int if (workers_int is not None and workers_int > 0) else None
         equation_text = str(config.get("equation_text") or "").strip()
+        mapping = config.get("equation_component_mapping")
+        self.model_opt_plots.equation_component_mapping = (
+            {str(k): str(v) for k, v in mapping.items()} if isinstance(mapping, dict) else {})
         if self.equation_editor is not None:
             if equation_text:
                 self.equation_editor.set_text(equation_text)

@@ -234,6 +234,70 @@ STRATEGY_ITEMS = (
 )
 
 
+class ComponentAssignmentWidget(QGroupBox):
+    """Equation component -> concentration column, when the names do not settle it.
+
+    Inline (never a modal dialog while typing). Nothing is applied until *Apply assignment*;
+    until then the previous valid model stays and Process Data is refused."""
+
+    confirmed = Signal(dict)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__("Component assignment", parent)
+        lay = QVBoxLayout(self)
+        self.lbl_message = QLabel("", self)
+        self.lbl_message.setWordWrap(True)
+        lay.addWidget(self.lbl_message)
+        self._form = QFormLayout()
+        lay.addLayout(self._form)
+        self.btn_apply = QPushButton("Apply assignment", self)
+        self.btn_apply.clicked.connect(self._on_apply)
+        lay.addWidget(self.btn_apply, 0, Qt.AlignmentFlag.AlignLeft)
+        self.combos: dict[str, QComboBox] = {}
+        self._issue: str | None = None
+        self._can_assign = False
+
+    def pending_issue(self) -> str | None:
+        return self._issue
+
+    def clear(self) -> None:
+        self._issue = None
+        self.combos = {}
+        while self._form.rowCount():
+            self._form.removeRow(0)
+        self.hide()
+
+    def ask(self, equation_names: list[str], columns: list[str], match) -> None:
+        self.clear()
+        self._issue = match.message() or "Assign each equation component to a concentration column."
+        self.lbl_message.setText(self._issue)
+        self._can_assign = len(equation_names) == len(columns) and bool(columns) and match.status != "incompatible"
+        if self._can_assign:
+            for name in equation_names:
+                combo = QComboBox(self)
+                combo.addItem("— choose —", "")
+                for c in columns:
+                    combo.addItem(c, c)
+                target = match.mapping.get(name)
+                if target is not None:
+                    combo.setCurrentIndex(combo.findData(target))
+                self._form.addRow(f"{name}  →", combo)
+                self.combos[name] = combo
+        self.btn_apply.setVisible(self._can_assign)
+        self.show()
+
+    def current_mapping(self) -> dict[str, str]:
+        return {name: str(combo.currentData() or "") for name, combo in self.combos.items()}
+
+    def _on_apply(self) -> None:
+        mapping = self.current_mapping()
+        values = list(mapping.values())
+        if not all(values) or len(set(values)) != len(values):
+            self.lbl_message.setText("Each equation component needs a different concentration column.")
+            return
+        self.confirmed.emit(mapping)
+
+
 class ModelOptPlotsWidget(QWidget):
     """
     Shared (Spectroscopy + NMR) controls matching the legacy workflow:
@@ -244,6 +308,7 @@ class ModelOptPlotsWidget(QWidget):
     """
 
     model_defined = Signal(int, int)  # n_components, n_species
+    component_assignment_confirmed = Signal(dict)   # {equation component: concentration column}
     suggest_requested = Signal()      # "Suggest initial values" (handled by the technique tab)
 
     def __init__(self, parent: QWidget | None = None, *, enable_equation_editor: bool = False) -> None:
@@ -300,6 +365,12 @@ class ModelOptPlotsWidget(QWidget):
             self.radio_mode_equations = None
             self._model_mode_group = None
         self._applied_equations: tuple[str, list] | None = None
+        # equation component -> concentration column: confirmed by the user (or restored), and
+        # the one used for the current matrix (also exact name matches)
+        self.equation_component_mapping: dict[str, str] = {}
+        self.effective_component_mapping: dict[str, str] = {}
+        self._pending_solver_inputs: dict | None = None
+        self.component_assignment = None
 
         self.model_definition_stack = QStackedWidget(model_tab)
         model_layout.addWidget(self.model_definition_stack, 1)
@@ -322,11 +393,17 @@ class ModelOptPlotsWidget(QWidget):
         self.spin_n_species.setValue(0)
         dims_grid.addWidget(QLabel("Number of Components"), 0, 0)
         dims_grid.addWidget(self.spin_n_components, 0, 1)
-        dims_grid.addWidget(QLabel("Number of Species"), 1, 0)
+        lbl_n_species = QLabel("Number of additional species", matrix_page)
+        lbl_n_species.setToolTip("Species formed from the components (complexes), besides the free components: "
+                                 "the matrix has Components + additional species rows.")
+        self.spin_n_species.setToolTip(lbl_n_species.toolTip())
+        dims_grid.addWidget(lbl_n_species, 1, 0)
         dims_grid.addWidget(self.spin_n_species, 1, 1)
         matrix_layout.addLayout(dims_grid)
 
-        matrix_layout.addWidget(QLabel("Select non-absorbent species"), 0)
+        self.lbl_species_selection = QLabel(self.SPECIES_SELECTION_LABELS["spectroscopy"], matrix_page)
+        self.lbl_species_selection.setWordWrap(True)
+        matrix_layout.addWidget(self.lbl_species_selection, 0)
 
         self.model_table = QTableWidget(matrix_page)
         self.model_table.setColumnCount(0)
@@ -350,6 +427,10 @@ class ModelOptPlotsWidget(QWidget):
             equations_layout.addWidget(equations_hint)
             self.equation_editor = EquationEditorWidget(equations_page)
             equations_layout.addWidget(self.equation_editor, 1)
+            self.component_assignment = ComponentAssignmentWidget(equations_page)
+            self.component_assignment.confirmed.connect(self._on_component_assignment_applied)
+            self.component_assignment.hide()
+            equations_layout.addWidget(self.component_assignment)
             self.model_definition_stack.addWidget(equations_page)
 
         self._sync_model_mode_ui()
@@ -1702,6 +1783,8 @@ class ModelOptPlotsWidget(QWidget):
 
     def set_available_conc_columns(self, selected_columns: list[str]) -> None:
         self._available_conc_columns = [str(c) for c in (selected_columns or []) if str(c).strip()]
+        if self.equation_editor is not None:
+            self.equation_editor.set_component_names(self._available_conc_columns)
         prev_receptor = str(self.combo_receptor.currentData() or "")
         prev_guest = str(self.combo_guest.currentData() or "")
 
@@ -1742,6 +1825,16 @@ class ModelOptPlotsWidget(QWidget):
 
     # ---- Model tab ----
     MODE_IDS = {"matrix": 0, "equations": 1}
+    # What selecting rows of the matrix means (non_abs_species; same semantics in both techniques)
+    SPECIES_SELECTION_LABELS = {
+        "spectroscopy": "Select non-absorbent species",
+        "nmr": "Select species that do not contribute to the observed shifts (no limiting shift fitted)",
+    }
+
+    def set_technique(self, technique: str) -> None:
+        """Wording of technique-specific labels (the controls and their meaning are unchanged)."""
+        self.lbl_species_selection.setText(self.SPECIES_SELECTION_LABELS.get(technique,
+                                           self.SPECIES_SELECTION_LABELS["spectroscopy"]))
 
     def model_definition_mode(self) -> str:
         """The active model definition: "matrix" or "equations" (single source of truth)."""
@@ -1789,6 +1882,9 @@ class ModelOptPlotsWidget(QWidget):
         if not text:
             return ("Model definition: the Equation editor is empty. Enter the equations, or select "
                     "Stoichiometric matrix to use the matrix.")
+        pending = self.component_assignment.pending_issue() if self.component_assignment else None
+        if pending:
+            return f"Model definition: component assignment required. {pending}"
         from hmfit_gui_qt.widgets.equation_editor import normalize_equilibria_text
 
         norm = normalize_equilibria_text(ed.editor.toPlainText())
@@ -1802,6 +1898,45 @@ class ModelOptPlotsWidget(QWidget):
                     "Stoichiometric matrix to use the matrix as shown there.")
         return None
 
+    def resolve_equation_components(self, solver_inputs: dict, columns: list[str]) -> dict | None:
+        """The parsed equations in the order of the concentration columns, or None while the
+        correspondence of their components with the columns is not settled (the panel asks;
+        the current matrix is kept)."""
+        from hmfit_core.utils.component_mapping import (
+            column_order, match_components, permute_solver_inputs, solver_component_names)
+
+        names = solver_component_names(solver_inputs)
+        columns = [str(c) for c in columns]
+        match = match_components(names, columns, self.equation_component_mapping or None)
+        if not match.resolved:
+            self._pending_solver_inputs = solver_inputs
+            self.show_component_assignment(names, columns, match)
+            return None
+        self._pending_solver_inputs = None
+        self.show_component_assignment(None)
+        self.equation_component_mapping = dict(match.mapping) if match.status == "explicit" else \
+            self.equation_component_mapping
+        self.effective_component_mapping = dict(match.mapping)
+        return permute_solver_inputs(solver_inputs, column_order(names, columns, match.mapping))
+
+    def _on_component_assignment_applied(self, mapping: dict) -> None:
+        self.equation_component_mapping = dict(mapping)
+        self.component_assignment_confirmed.emit(dict(mapping))
+
+    def pending_solver_inputs(self) -> dict | None:
+        return self._pending_solver_inputs
+
+    def show_component_assignment(self, equation_names: list[str] | None = None,
+                                  columns: list[str] | None = None, match=None) -> None:
+        """Ask for the assignment of the equation components to the concentration columns
+        (``match`` not resolved), or hide the panel (``match`` None or resolved)."""
+        if self.equation_editor is None:
+            return
+        if match is None or match.resolved:
+            self.component_assignment.clear()
+            return
+        self.component_assignment.ask(list(equation_names or []), list(columns or []), match)
+
     def raise_if_model_definition_issue(self) -> None:
         issue = self.model_definition_issue()
         if issue:
@@ -1811,7 +1946,7 @@ class ModelOptPlotsWidget(QWidget):
         n_components = int(self.spin_n_components.value())
         n_species = int(self.spin_n_species.value())
         if n_components <= 0 or n_species <= 0:
-            QMessageBox.warning(self, "Invalid model", "Enter Number of Components and Species (>0).")
+            QMessageBox.warning(self, "Invalid model", "Enter the number of components and of additional species (>0).")
             return
         self.set_model_dimensions(n_components, n_species)
         self.model_defined.emit(n_components, n_species)
@@ -2437,6 +2572,10 @@ class ModelOptPlotsWidget(QWidget):
         self.set_model_definition_mode("matrix")
         if self.equation_editor is not None:
             self.equation_editor.set_text("")
+            self.component_assignment.clear()
+        self.equation_component_mapping = {}
+        self.effective_component_mapping = {}
+        self._pending_solver_inputs = None
 
         self.combo_algorithm.setCurrentIndex(0)
         self.combo_model_settings.setCurrentIndex(0)

@@ -152,16 +152,29 @@ def _equilibrium_identity(record) -> ModelIdentity:
     nas = {int(x) for x in (cfg.get("non_abs_species") or ed.get("non_absorbent_species") or [])
            if str(x).lstrip("-").isdigit()}
     observed_label = "Not observed (non-absorbing)" if record.module == "spectroscopy" else "Not observed"
+    # The core takes the first n_comp species as the free components (log10 β = 0). Which
+    # component each one is follows from its own row of the matrix (a unit row e_j is C_j),
+    # never from its position: the rows may be in any order.
+    free_of = free_component_of_rows(M)
     for i in range(n_species):
         coeffs = [float(v) for v in M[i]]
-        free = i < n_comp                                  # core convention: free components first
+        reference = i < n_comp
+        j = free_of.get(i) if reference else None
+        if reference and j is not None:
+            name, role = labels[j], f"Free component {comp_ids[j]} (reference, log10 β = 0 by definition)"
+        elif reference:
+            name, role = "", "Reference species of the core (log10 β = 0) that is not a single free component"
+        else:
+            name, role = "", "Complex"
         ident.species.append({
-            "id": species_id(i), "name": labels[i] if free else "", "coeffs": coeffs,
-            "composition": composition_text(coeffs, comp_ids),
-            "role": f"Free component {comp_ids[i]} (reference, log10 β = 0 by definition)" if free else "Complex",
+            "id": species_id(i), "name": name, "coeffs": coeffs, "component": comp_ids[j] if j is not None else "",
+            "composition": composition_text(coeffs, comp_ids), "role": role,
             "observed": observed_label if i in nas else "Observed",
-            "parameter": "", "parameter_type": "", "status": "Reference" if free else "",
+            "parameter": "", "parameter_type": "", "status": "Reference" if reference else "",
         })
+    if len(free_of) < n_comp:
+        ident.notes.append("The first species of the matrix are not one free component each: their "
+                           "correspondence with the components is not stated (not inferred).")
     # Constants -> species: the core prepends zeros for the components and assigns the
     # remaining constants to the complexes in model order.
     params = [p for p in record.parameters if not p.get("derived")]
@@ -203,6 +216,22 @@ def _equilibrium_identity(record) -> ModelIdentity:
         for name in cfg.get("signal_names") or ed.get("signal_names") or []:
             ident.signals.append({"name": str(name), "parent_id": "", "parent_name": ""})
     return ident
+
+
+def free_component_of_rows(M) -> dict[int, int]:
+    """{row i: component j} for the reference rows (the first n_comp) that are the unit row
+    e_j, each component used once; rows that are not, or a repeated component, are left out."""
+    M = np.asarray(M, dtype=float)
+    n_species, n_comp = M.shape
+    out: dict[int, int] = {}
+    for i in range(min(n_comp, n_species)):
+        row = M[i]
+        nz = np.flatnonzero(np.abs(row) > 0)
+        if len(nz) == 1 and row[nz[0]] == 1.0:
+            out[i] = int(nz[0])
+    if len(set(out.values())) != len(out):
+        return {}
+    return out
 
 
 def _equilibrium_text(settings: str, sp: dict[str, Any], prev: dict[str, Any] | None,

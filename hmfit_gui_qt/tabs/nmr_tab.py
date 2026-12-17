@@ -186,6 +186,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
 
         # Model-definition area inside Model tab: matrix or equations.
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
+        self.model_opt_plots.set_technique("nmr")
         # optimization strategies and the guided suggestion, as in Spectroscopy
         # (docs/NMR_OPTIMIZATION_STRATEGIES.md)
         self.model_opt_plots.set_strategy_available(True)
@@ -196,6 +197,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
         self.equation_editor = self.model_opt_plots.equation_editor
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
+            self.model_opt_plots.component_assignment_confirmed.connect(self._on_component_assignment_confirmed)
         left_layout.addWidget(self.model_opt_plots, 1)
 
         # Main actions (shared component: same order and states in every module)
@@ -394,6 +396,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
     def _on_conc_columns_toggled(self) -> None:
         selected = self._selected_conc_columns()
         self.model_opt_plots.set_available_conc_columns(selected)
+        self._reapply_equations_for_columns()
         # Tarea 3: Update parent options in signals widget
         self.channel_spec_widget.update_parent_options(selected)
 
@@ -413,106 +416,6 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
                 columns.append(str(w.text()))
         return columns
 
-    @staticmethod
-    def _component_key(label: object) -> str:
-        text = str(label or "").strip()
-        if not text:
-            return ""
-        match = re.search(r"\w+", text, flags=re.UNICODE)
-        if match:
-            return match.group(0).strip().lower()
-        return text.lower()
-
-    def _ui_component_keys(self) -> list[str]:
-        headers = self._selected_conc_columns() or self._all_conc_columns()
-        keys: list[str] = []
-        seen: set[str] = set()
-        for header in headers:
-            key = self._component_key(header)
-            if not key or key in seen:
-                continue
-            seen.add(key)
-            keys.append(key)
-        return keys
-
-    def _solver_component_names(self, solver_inputs: dict[str, Any]) -> list[str]:
-        components_block = solver_inputs.get("components")
-        if isinstance(components_block, dict):
-            names = components_block.get("names")
-            if isinstance(names, str):
-                return [names]
-            if isinstance(names, (list, tuple, np.ndarray)):
-                return [str(x) for x in list(names)]
-        if isinstance(components_block, (list, tuple, np.ndarray)):
-            return [str(x) for x in list(components_block)]
-        solver_block_raw = solver_inputs.get("solver_inputs")
-        solver_block = solver_block_raw if isinstance(solver_block_raw, dict) else {}
-        names = solver_block.get("components")
-        if isinstance(names, str):
-            return [names]
-        if isinstance(names, (list, tuple, np.ndarray)):
-            return [str(x) for x in list(names)]
-        return []
-
-    def _reorder_solver_inputs_to_ui(self, solver_inputs: dict[str, Any]) -> dict[str, Any]:
-        ui_comps = self._ui_component_keys()
-        solver_comps = self._solver_component_names(solver_inputs)
-        if not ui_comps or not solver_comps:
-            return solver_inputs
-
-        solver_keys = [self._component_key(name) for name in solver_comps]
-        used: set[int] = set()
-        indices: list[int] = []
-        for ui_key in ui_comps:
-            for idx, solver_key in enumerate(solver_keys):
-                if idx in used:
-                    continue
-                if solver_key == ui_key:
-                    used.add(idx)
-                    indices.append(idx)
-                    break
-        for idx in range(len(solver_comps)):
-            if idx not in used:
-                indices.append(idx)
-
-        if indices == list(range(len(solver_comps))):
-            return solver_inputs
-
-        reordered = dict(solver_inputs)
-        components_block = solver_inputs.get("components")
-        if isinstance(components_block, dict):
-            components_copy = dict(components_block)
-            for key in ("names", "species", "indices", "total_concentrations"):
-                raw = components_block.get(key)
-                if raw is None:
-                    continue
-                raw_list = list(raw)
-                if len(raw_list) == len(indices):
-                    components_copy[key] = [raw_list[i] for i in indices]
-            reordered["components"] = components_copy
-        elif isinstance(components_block, (list, tuple, np.ndarray)) and len(components_block) == len(indices):
-            reordered["components"] = [components_block[i] for i in indices]
-
-        solver_block = dict(solver_inputs.get("solver_inputs") or {})
-        model_raw = solver_block.get("modelo")
-        if model_raw is not None:
-            model = np.asarray(model_raw, dtype=float)
-            if model.ndim == 2 and model.shape[0] == len(indices):
-                solver_block["modelo"] = model[indices, :].tolist()
-
-        ctot_raw = solver_block.get("ctot")
-        if ctot_raw is not None:
-            ctot = np.asarray(ctot_raw, dtype=float)
-            if ctot.ndim == 2 and ctot.shape[1] == len(indices):
-                solver_block["ctot"] = ctot[:, indices].tolist()
-
-        solver_comp_raw = solver_block.get("components")
-        if isinstance(solver_comp_raw, (list, tuple, np.ndarray)) and len(solver_comp_raw) == len(indices):
-            solver_block["components"] = [solver_comp_raw[i] for i in indices]
-
-        reordered["solver_inputs"] = solver_block
-        return reordered
-
     def _populate_signals(self, columns: list[str]) -> None:
         self.channel_spec_widget.set_channels(columns or [])
 
@@ -521,16 +424,37 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
 
     # ---- Graph-driven model sync ----
     @Slot(object)
+    def _model_component_columns(self) -> list[str]:
+        """Concentration columns the model components are assigned to, in model order."""
+        return self._selected_conc_columns() or self._all_conc_columns()
+
+    def _on_component_assignment_confirmed(self, _mapping: dict) -> None:
+        pending = self.model_opt_plots.pending_solver_inputs()
+        if pending is not None:
+            self._on_equation_model_parsed(pending)
+
+    def _reapply_equations_for_columns(self) -> None:
+        """The concentration columns changed: assign the parsed equations again."""
+        ed = self.model_opt_plots.equation_editor
+        if ed is None or self.model_opt_plots.model_definition_mode() != "equations":
+            return
+        inputs = self.model_opt_plots.pending_solver_inputs() or ed._last_solver_inputs
+        if inputs is not None:
+            self._on_equation_model_parsed(dict(inputs))
+
     def _on_equation_model_parsed(self, solver_inputs_obj: object) -> None:
         if not isinstance(solver_inputs_obj, dict):
             return
         if self.model_opt_plots.model_definition_mode() != "equations":
             return      # a hidden editor (e.g. text restored from a config) never rewrites the matrix
-        solver_inputs = dict(solver_inputs_obj)
         try:
-            solver_inputs = self._reorder_solver_inputs_to_ui(solver_inputs)
+            solver_inputs = self.model_opt_plots.resolve_equation_components(
+                dict(solver_inputs_obj), self._model_component_columns())
         except Exception as exc:
-            self.log.append_text(f"[Graph] Component reorder skipped: {exc}")
+            self.log.append_text(f"[Graph] Could not assign the equation components: {exc}")
+            return
+        if solver_inputs is None:
+            return          # assignment pending: the current matrix is kept
         self._graph_solver_inputs = solver_inputs
         try:
             self._apply_solver_inputs_to_classic_matrix(solver_inputs)
@@ -798,6 +722,8 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
             "multi_start_max_workers": None,
         }
         config["model_definition_mode"] = self.model_opt_plots.model_definition_mode()
+        if config["model_definition_mode"] == "equations" and self.model_opt_plots.effective_component_mapping:
+            config["equation_component_mapping"] = dict(self.model_opt_plots.effective_component_mapping)
         config["equation_text"] = (
             self.equation_editor.get_text()
             if hasattr(self, "equation_editor") and self.equation_editor is not None
@@ -1115,6 +1041,9 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
             config.get("multi_start_seeds"),
         )
         equation_text = str(config.get("equation_text") or "").strip()
+        mapping = config.get("equation_component_mapping")
+        self.model_opt_plots.equation_component_mapping = (
+            {str(k): str(v) for k, v in mapping.items()} if isinstance(mapping, dict) else {})
         if self.equation_editor is not None:
             if equation_text:
                 self.equation_editor.set_text(equation_text)

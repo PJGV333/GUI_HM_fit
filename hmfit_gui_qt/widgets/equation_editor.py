@@ -8,6 +8,36 @@ from hmfit_gui_qt.style.theme import set_text_kind
 from hmfit_core.utils.graph_gui_parser import normalize_equilibria_text, parse_multiline_equilibria
 
 
+GENERIC_EXAMPLE_NAMES = ["H", "G"]
+
+
+def example_equations(names: list[str]) -> list[str] | None:
+    """Two example lines using ``names`` as the components, or None when the parser would not
+    read them back as exactly these components (then a generic example is used)."""
+    names = [str(n).strip() for n in names if str(n).strip()]
+    if not names or len(names) > 4 or len({n.lower() for n in names}) != len(names):
+        return None
+    complex_name = "".join(names)
+    lines = [f"{' + '.join(names)} <=> {complex_name} ; 4.5", f"{' + '.join(names)} <=> {complex_name} ; logB=4.5"]
+    try:
+        _graph, inputs = parse_multiline_equilibria("\n".join(lines[:1]))
+    except Exception:
+        return None
+    if [str(c) for c in inputs.get("components") or []] != names:
+        return None
+    return lines
+
+
+def example_placeholder(names: list[str]) -> str:
+    import re
+
+    words = [m.group(0) for m in (re.search(r"\w+", str(n)) for n in names) if m]   # "[R] (M)" -> "R"
+    lines = (example_equations(list(names)) or example_equations(words)
+             or example_equations(GENERIC_EXAMPLE_NAMES) or [])
+    return ("Illustrative example of the syntax (not a suggested model; write your own equilibria):\n"
+            + "\n".join(lines))
+
+
 class _ParserWorkerSignals(QtCore.QObject):
     parsed_finished = QtCore.Signal(int, str, dict)
     parsed_error = QtCore.Signal(int, str)
@@ -50,11 +80,7 @@ class EquationEditorWidget(QtWidgets.QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
 
         self.editor = QtWidgets.QPlainTextEdit(self)
-        self.editor.setPlaceholderText(
-            "Ejemplo:\n"
-            "H + G <=> HG ; 4.5\n"
-            "H + G <=> HG ; logB=4.5"
-        )
+        self.editor.setPlaceholderText(example_placeholder([]))
         font = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont)
         self.editor.setFont(font)
         layout.addWidget(self.editor, 1)
@@ -119,6 +145,11 @@ class EquationEditorWidget(QtWidgets.QWidget):
         self._last_solver_inputs = None
         self.lbl_status.setText(str(message))
         set_text_kind(self.lbl_status, "error")
+
+    def set_component_names(self, names: list[str]) -> None:
+        """Illustrative example built from the experimental component names (placeholder only:
+        text typed by the user is never changed)."""
+        self.editor.setPlaceholderText(example_placeholder(names))
 
     def set_text(self, text: str) -> None:
         self.editor.setPlainText(text)

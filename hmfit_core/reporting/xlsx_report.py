@@ -442,6 +442,15 @@ def _ws_model(wb, record: RunRecord, ident: ModelIdentity) -> None:
         r = _section(ws, r, "Component definitions")
         r = _write_table(ws, ["Component ID", "Component name"], [[c["id"], c["name"]] for c in ident.components],
                          start_row=r, filters=False, freeze=False, widths=[16, 30]) + 1
+        mapping = cfg.get("equation_component_mapping")
+        if cfg.get("model_definition_mode") == "equations" and isinstance(mapping, dict) and mapping:
+            ids = {c["name"]: c["id"] for c in ident.components}
+            r = _section(ws, r, "Equation component assignment",
+                         "Component of the equation editor -> concentration column of the data, as used for "
+                         "this run (matched by name, or set by the user).")
+            r = _write_table(ws, ["Equation component", "Experimental component", "Component ID"],
+                             [[str(e), str(c), ids.get(str(c), "")] for e, c in mapping.items()],
+                             start_row=r, filters=False, freeze=False, widths=[22, 26, 16]) + 1
     # 3. Stoichiometric matrix
     if ident.kind == "equilibrium" and ident.species:
         r = _section(ws, r, "Stoichiometric matrix", ident.orientation)
