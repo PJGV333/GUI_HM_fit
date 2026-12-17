@@ -12,9 +12,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from PySide6.QtCore import QItemSelectionModel, QThread, Qt, Slot
+from PySide6.QtCore import QItemSelectionModel, QSignalBlocker, QThread, Qt, Slot
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QButtonGroup,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
@@ -600,9 +601,14 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         mode_row.addWidget(QLabel("Model definition", tab))
         self.radio_model_matrix = QRadioButton("Stoichiometric matrix", tab)
         self.radio_model_equations = QRadioButton("Equation editor", tab)
+        # explicit exclusive group (does not depend on the buttons sharing a parent)
+        self._model_mode_group = QButtonGroup(self)
+        self._model_mode_group.setExclusive(True)
+        self._model_mode_group.addButton(self.radio_model_matrix, 0)
+        self._model_mode_group.addButton(self.radio_model_equations, 1)
         self.radio_model_matrix.setChecked(True)
-        self.radio_model_matrix.toggled.connect(self._sync_model_mode_ui)
-        self.radio_model_equations.toggled.connect(self._sync_model_mode_ui)
+        self._model_mode_group.idToggled.connect(lambda _id, checked: self._sync_model_mode_ui() if checked else None)
+        self._applied_equations_text = ""
         mode_row.addWidget(self.radio_model_matrix)
         mode_row.addWidget(self.radio_model_equations)
         mode_row.addStretch(1)
@@ -1829,10 +1835,37 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         if hasattr(self, "chk_fit_electrode"):
             self.chk_fit_electrode.setChecked(False)
 
+    def _model_definition_mode(self) -> str:
+        """The active model definition, "matrix" or "equations": the page shown, the model
+        processed and the configuration all read it from here."""
+        group = getattr(self, "_model_mode_group", None)
+        return "equations" if group is not None and group.checkedId() == 1 else "matrix"
+
+    def _set_model_definition_mode(self, mode: str) -> None:
+        button = self.radio_model_equations if str(mode) == "equations" else self.radio_model_matrix
+        with QSignalBlocker(self._model_mode_group):
+            button.setChecked(True)
+        self._sync_model_mode_ui()
+
     def _sync_model_mode_ui(self) -> None:
         if not hasattr(self, "model_definition_stack"):
             return
-        self.model_definition_stack.setCurrentIndex(0 if self.radio_model_matrix.isChecked() else 1)
+        self.model_definition_stack.setCurrentIndex(1 if self._model_definition_mode() == "equations" else 0)
+
+    def _model_definition_issue(self) -> str | None:
+        """Why Process Data must not run: in Equation editor mode the species/matrix tables
+        that are computed must come from the equations on screen."""
+        if self._model_definition_mode() != "equations" or not self._advanced_visible():
+            return None
+        text = str(self.equation_editor.toPlainText() or "").strip()
+        if not text:
+            return ("Model definition: the Equation editor is empty. Enter the equations and click Apply "
+                    "equations, or select Stoichiometric matrix.")
+        tables_filled = bool(self._component_rows()) and bool(self._species_rows())
+        if tables_filled and text != str(self._applied_equations_text or "").strip():
+            return ("Model definition: the equations were edited after Apply equations, so the model tables no "
+                    "longer correspond to them. Click Apply equations, or select Stoichiometric matrix.")
+        return None
 
     def _on_load_template_clicked(self) -> None:
         template_id = str(self.combo_model_type.currentData() or "simple_monoprotic")
@@ -1871,10 +1904,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             mode_idx = self.combo_constant_mode.findData("pKa")
             if mode_idx >= 0:
                 self.combo_constant_mode.setCurrentIndex(mode_idx)
-            self.radio_model_matrix.setChecked(True)
-            self.radio_model_equations.setChecked(False)
+            self._set_model_definition_mode("matrix")
             if hasattr(self, "equation_editor"):
                 self.equation_editor.clear()
+            self._applied_equations_text = ""
             self.spin_n_components_model.setValue(0)
             self.spin_n_species_model.setValue(0)
             self.components_table.setRowCount(0)
@@ -2380,6 +2413,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             QMessageBox.warning(self, "Equation editor", str(exc))
             return
         self._populate_model_from_definition(model, update_equations_text=False)
+        self._applied_equations_text = str(self.equation_editor.toPlainText() or "")
         self.log.append_text("Acid-base equations parsed into matrix/species tables.")
 
     def _populate_model_from_definition(
@@ -2412,9 +2446,9 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
                 self.combo_constant_mode.setCurrentIndex(mode_idx)
             if update_equations_text and hasattr(self, "equation_editor"):
                 self.equation_editor.setPlainText(str(model.get("equations_text") or ""))
+                self._applied_equations_text = str(model.get("equations_text") or "")
             definition_mode = str(model.get("definition_mode") or "matrix")
-            self.radio_model_matrix.setChecked(definition_mode != "equations")
-            self.radio_model_equations.setChecked(definition_mode == "equations")
+            self._set_model_definition_mode("equations" if definition_mode == "equations" else "matrix")
             if self._advanced_visible():
                 self.components_table.setRowCount(0)
                 for comp in list(model.get("components") or []):
@@ -2441,14 +2475,14 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             return self._basic_model_from_species_table()
         equations_text = str(self.equation_editor.toPlainText() or "")
         parsed_equations_model: dict[str, Any] | None = None
-        if self.radio_model_equations.isChecked():
+        if self._model_definition_mode() == "equations":
             parsed_equations_model = acid_base_model_from_equations(
                 equations_text,
                 analytical_concentration=float(_optional_float(self._parameter_value("analyte concentration", default="0.001")) or 1.0e-3),
             )
         model = {
             "template_id": str(self.combo_model_type.currentData() or "custom_acid_base_system"),
-            "definition_mode": "equations" if self.radio_model_equations.isChecked() else "matrix",
+            "definition_mode": self._model_definition_mode(),
             "constant_mode": normalize_constant_mode(self.combo_constant_mode.currentData()),
             "equations_text": equations_text,
             "components": self._component_rows(),
@@ -2870,7 +2904,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _acid_base_model_config(self) -> dict[str, Any]:
         model = self._current_model_from_ui()
         model = self._apply_parameter_table_to_model(model)
-        model["definition_mode"] = "equations" if self.radio_model_equations.isChecked() else "matrix"
+        model["definition_mode"] = self._model_definition_mode()
         model["constant_mode"] = normalize_constant_mode(self.combo_constant_mode.currentData())
         model["equations_text"] = str(self.equation_editor.toPlainText() or "")
         return model
@@ -3585,6 +3619,9 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             return
         try:
             self._validate_pka_table()
+            issue = self._model_definition_issue()
+            if issue:
+                raise ValueError(issue)
             config = self._collect_config()
         except Exception as exc:
             self.log.append_text(f"ERROR: {exc}")

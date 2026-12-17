@@ -5,8 +5,9 @@ from typing import Any, Iterable
 
 import numpy as np
 
-from PySide6.QtCore import QItemSelectionModel, Qt, Signal
+from PySide6.QtCore import QItemSelectionModel, QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
+    QButtonGroup,
     QAbstractItemView,
     QCheckBox,
     QComboBox,
@@ -276,9 +277,17 @@ class ModelOptPlotsWidget(QWidget):
             mode_row.addWidget(QLabel("Model definition", model_tab))
             self.radio_mode_matrix = QRadioButton("Stoichiometric matrix", model_tab)
             self.radio_mode_equations = QRadioButton("Equation editor", model_tab)
+            # Explicit group: Qt's automatic exclusivity only covers buttons with the same
+            # parent, and the wrapping row below reparents the first button (with its label)
+            # into its own container, which left both modes checkable at once.
+            self._model_mode_group = QButtonGroup(self)
+            self._model_mode_group.setExclusive(True)
+            self._model_mode_group.addButton(self.radio_mode_matrix, self.MODE_IDS["matrix"])
+            self._model_mode_group.addButton(self.radio_mode_equations, self.MODE_IDS["equations"])
             self.radio_mode_matrix.setChecked(True)
-            self.radio_mode_matrix.toggled.connect(self._sync_model_mode_ui)
-            self.radio_mode_equations.toggled.connect(self._sync_model_mode_ui)
+            # only the activation of the new mode updates the UI (not the release of the old one)
+            self._model_mode_group.idToggled.connect(
+                lambda _id, checked: self._sync_model_mode_ui() if checked else None)
             mode_row.addWidget(self.radio_mode_matrix)
             mode_row.addWidget(self.radio_mode_equations)
             mode_row.addStretch(1)
@@ -289,6 +298,8 @@ class ModelOptPlotsWidget(QWidget):
         else:
             self.radio_mode_matrix = None
             self.radio_mode_equations = None
+            self._model_mode_group = None
+        self._applied_equations: tuple[str, list] | None = None
 
         self.model_definition_stack = QStackedWidget(model_tab)
         model_layout.addWidget(self.model_definition_stack, 1)
@@ -1730,11 +1741,20 @@ class ModelOptPlotsWidget(QWidget):
             self.combo_guest.setCurrentIndex(ix)
 
     # ---- Model tab ----
+    MODE_IDS = {"matrix": 0, "equations": 1}
+
+    def model_definition_mode(self) -> str:
+        """The active model definition: "matrix" or "equations" (single source of truth)."""
+        group = getattr(self, "_model_mode_group", None)
+        if not self._enable_equation_editor or group is None:
+            return "matrix"
+        return "equations" if group.checkedId() == self.MODE_IDS["equations"] else "matrix"
+
     def _sync_model_mode_ui(self) -> None:
         if not self._enable_equation_editor:
             self.model_definition_stack.setCurrentIndex(0)
             return
-        show_equations = bool(self.radio_mode_equations and self.radio_mode_equations.isChecked())
+        show_equations = self.model_definition_mode() == "equations"
         self.model_definition_stack.setCurrentIndex(1 if show_equations else 0)
         self._sync_param_row_count_from_model()
 
@@ -1745,11 +1765,47 @@ class ModelOptPlotsWidget(QWidget):
 
         mode_norm = str(mode or "").strip().lower()
         use_equations = mode_norm in {"equations", "equation", "editor", "text", "texto"}
-        if self.radio_mode_equations is not None:
-            self.radio_mode_equations.setChecked(use_equations)
-        if self.radio_mode_matrix is not None:
-            self.radio_mode_matrix.setChecked(not use_equations)
+        button = self.radio_mode_equations if use_equations else self.radio_mode_matrix
+        with QSignalBlocker(self._model_mode_group):
+            button.setChecked(True)          # the exclusive group releases the other mode
         self._sync_model_mode_ui()
+
+    def note_equations_applied(self) -> None:
+        """Called by the module after the parsed equations were written into the matrix."""
+        if self.equation_editor is None:
+            return
+        self._applied_equations = (self.equation_editor._last_normalized_text, self.get_modelo())
+
+    def model_definition_issue(self) -> str | None:
+        """Why Process Data must not run with the current model definition (None if it can).
+
+        In Equation editor mode the calculation uses the stoichiometric matrix that the
+        last successful parse of the equations wrote; that matrix must still correspond to
+        the equations on screen. Nothing is converted or accepted implicitly."""
+        if self.model_definition_mode() != "equations" or self.equation_editor is None:
+            return None
+        ed = self.equation_editor
+        text = ed.get_text()
+        if not text:
+            return ("Model definition: the Equation editor is empty. Enter the equations, or select "
+                    "Stoichiometric matrix to use the matrix.")
+        from hmfit_gui_qt.widgets.equation_editor import normalize_equilibria_text
+
+        norm = normalize_equilibria_text(ed.editor.toPlainText())
+        if ed._last_solver_inputs is None or norm != ed._last_normalized_text:
+            return ("Model definition: the equations on screen have not been parsed successfully yet "
+                    f"({ed.lbl_status.text()}). Correct them, or select Stoichiometric matrix.")
+        applied = self._applied_equations
+        if applied is None or applied[0] != norm or applied[1] != self.get_modelo():
+            return ("Model definition: the stoichiometric matrix no longer corresponds to the equations on "
+                    "screen (edited or not applied). Edit the equations again to re-apply them, or select "
+                    "Stoichiometric matrix to use the matrix as shown there.")
+        return None
+
+    def raise_if_model_definition_issue(self) -> None:
+        issue = self.model_definition_issue()
+        if issue:
+            raise ValueError(issue)
 
     def _on_define_model_clicked(self) -> None:
         n_components = int(self.spin_n_components.value())
@@ -1837,7 +1893,7 @@ class ModelOptPlotsWidget(QWidget):
         if self._param_row_count_override is not None:
             use_override = True
             if self._enable_equation_editor and self.radio_mode_equations is not None:
-                use_override = bool(self.radio_mode_equations.isChecked())
+                use_override = self.model_definition_mode() == "equations"
             if use_override:
                 return max(0, int(self._param_row_count_override))
         n_species = int(self.spin_n_species.value())

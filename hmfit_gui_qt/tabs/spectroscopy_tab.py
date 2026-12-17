@@ -802,10 +802,13 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
     def _on_equation_model_parsed(self, solver_inputs_obj: object) -> None:
         if not isinstance(solver_inputs_obj, dict):
             return
+        if self.model_opt_plots.model_definition_mode() != "equations":
+            return      # a hidden editor (e.g. text restored from a config) never rewrites the matrix
         solver_inputs = dict(solver_inputs_obj)
         self._graph_solver_inputs = solver_inputs
         try:
             self._apply_solver_inputs_to_classic_matrix(solver_inputs)
+            self.model_opt_plots.note_equations_applied()
         except Exception as exc:
             self.log.append_text(f"[Graph] Could not apply parsed model: {exc}")
 
@@ -1089,6 +1092,7 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
             "_progress_throttle_ms": 80,
             "_progress_batch_size": 20,
         }
+        config["model_definition_mode"] = self.model_opt_plots.model_definition_mode()
         config["equation_text"] = (
             self.equation_editor.get_text()
             if hasattr(self, "equation_editor") and self.equation_editor is not None
@@ -1096,10 +1100,7 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
         )
         if not config["equation_text"]:
             config["equation_text"] = ""
-        use_equation_mode = bool(
-            self.model_opt_plots.radio_mode_equations is not None
-            and self.model_opt_plots.radio_mode_equations.isChecked()
-        )
+        use_equation_mode = self.model_opt_plots.model_definition_mode() == "equations"
         graph_payload = self._graph_solver_inputs if isinstance(self._graph_solver_inputs, dict) else {}
         if graph_payload and use_equation_mode:
             component_names = list(graph_payload.get("components") or [])
@@ -1184,6 +1185,7 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
             return
         try:
             self.model_opt_plots.validate_parameter_table()
+            self.model_opt_plots.raise_if_model_definition_issue()
             config = self._collect_config()
         except Exception as exc:
             self.log.append_text(f"ERROR: {exc}")
@@ -1555,6 +1557,7 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
                 self.equation_editor.set_text(equation_text)
             else:
                 self.equation_editor.clear()
+        self.model_opt_plots.set_model_definition_mode(str(config.get("model_definition_mode") or "matrix"))
 
         if "show_stability_diagnostics" in config:
             self.chk_show_diag.setChecked(bool(config["show_stability_diagnostics"]))

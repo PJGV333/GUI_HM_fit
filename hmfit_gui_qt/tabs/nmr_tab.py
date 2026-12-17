@@ -524,6 +524,8 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
     def _on_equation_model_parsed(self, solver_inputs_obj: object) -> None:
         if not isinstance(solver_inputs_obj, dict):
             return
+        if self.model_opt_plots.model_definition_mode() != "equations":
+            return      # a hidden editor (e.g. text restored from a config) never rewrites the matrix
         solver_inputs = dict(solver_inputs_obj)
         try:
             solver_inputs = self._reorder_solver_inputs_to_ui(solver_inputs)
@@ -532,6 +534,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
         self._graph_solver_inputs = solver_inputs
         try:
             self._apply_solver_inputs_to_classic_matrix(solver_inputs)
+            self.model_opt_plots.note_equations_applied()
             self._pending_graph_preview = True
             self._trigger_forward_preview_from_graph()
         except Exception as exc:
@@ -794,6 +797,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
             "multi_start_parallel": False,
             "multi_start_max_workers": None,
         }
+        config["model_definition_mode"] = self.model_opt_plots.model_definition_mode()
         config["equation_text"] = (
             self.equation_editor.get_text()
             if hasattr(self, "equation_editor") and self.equation_editor is not None
@@ -899,6 +903,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
             return
         try:
             self.model_opt_plots.validate_parameter_table()
+            self.model_opt_plots.raise_if_model_definition_issue()
             config = self._collect_config()
             self._preflight_nmr_shapes(config)
             self._inject_stoichiometry_map(config, debug=True)
@@ -1115,6 +1120,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
                 self.equation_editor.set_text(equation_text)
             else:
                 self.equation_editor.clear()
+        self.model_opt_plots.set_model_definition_mode(str(config.get("model_definition_mode") or "matrix"))
 
         if "show_stability_diagnostics" in config:
             self.chk_show_diag.setChecked(bool(config["show_stability_diagnostics"]))
