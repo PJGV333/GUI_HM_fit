@@ -302,7 +302,9 @@ def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weight
         rms_start = float(model.objective(np.asarray(k_start, dtype=float)))
         C = np.asarray(solver.concentraciones(k_final)[0], dtype=float)
         n_obs = int(np.count_nonzero(mask & np.isfinite(dq)))
-        dof = n_obs - int(dq.shape[1]) * int(C.shape[1]) - int((~fixed).sum())
+        # Linear parameters: the estimable limiting shifts (effective rank per signal), not
+        # n_signals x n_species - species outside a signal's stoichiometry have no column.
+        dof = n_obs - model.linear_parameter_count(C) - int((~fixed).sum())
         point_check = assess_point(model, k_final, bounds, fixed, dof=dof,
                                    names=[f"K{i + 1}" for i in range(k_final.size)])
         rms_final = float(model.objective(k_final))
