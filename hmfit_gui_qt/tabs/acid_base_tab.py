@@ -3823,12 +3823,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         if not self._last_result:
             QMessageBox.information(self, "No results", "Run a fit first.")
             return
-        path, selected_filter = QFileDialog.getSaveFileName(
-            self,
-            "Save acid-base results",
-            self._default_results_name(),
-            "Excel (*.xlsx);;CSV (*.csv)",
-        )
+        path, selected_filter = self._ask_results_save_path("Save acid-base results", ("CSV (*.csv)",))
         if not path:
             return
         try:

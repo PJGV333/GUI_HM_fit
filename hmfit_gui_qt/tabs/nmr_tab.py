@@ -1244,7 +1244,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
             QMessageBox.information(self, "No results", "Run 'Process Data' first.")
             return
 
-        path, _ = QFileDialog.getSaveFileName(self, "Save results", self._default_results_name(), "Excel (*.xlsx)")
+        path, _ = self._ask_results_save_path()
         if not path:
             return
         try:

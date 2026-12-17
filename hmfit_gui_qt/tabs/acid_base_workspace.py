@@ -2197,7 +2197,7 @@ class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
     def _on_save_results(self) -> None:
         if not self._last_result:
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Save results", self._default_results_name(), "Excel (*.xlsx)")
+        path, _ = self._ask_results_save_path()
         if not path:
             return
         try:
@@ -2229,7 +2229,8 @@ class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
             from hmfit_core.reporting.xlsx_report import write_report_workbook
 
             info = write_report_workbook(path, kwargs["record"], legacy=legacy,
-                                         project_config=kwargs.get("project_config"), inputs=kwargs.get("inputs"))
+                                         project_config=kwargs.get("project_config"), inputs=kwargs.get("inputs"),
+                                         export_mode=kwargs.get("export_mode", "required"))
             self._report_saved(path, info)
             return
         write_results_xlsx(path, constants=constants, statistics=self._last_result.get("statistics") or {},

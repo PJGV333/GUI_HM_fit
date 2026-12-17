@@ -1913,9 +1913,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         if not self._last_result:
             QMessageBox.information(self, "Save results", "Run a fit first.")
             return
-        path, _ = QFileDialog.getSaveFileName(
-            self, "Save results", self._default_results_name(), "Excel (*.xlsx)"
-        )
+        path, _ = self._ask_results_save_path()
         if not path:
             return
         try:

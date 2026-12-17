@@ -50,7 +50,35 @@ class ResultsWorkspaceMixin:
         rec = self._results_record()
         if rec is None:
             return {}
-        return {"record": rec, "project_config": rec.project_config, "inputs": rec.inputs}
+        return {"record": rec, "project_config": rec.project_config, "inputs": rec.inputs,
+                "export_mode": getattr(self, "_results_export_mode", "required")}
+
+    def _ask_results_save_path(self, title: str = "Save results", extra_filters: tuple[str, ...] = ()) -> tuple[str, str]:
+        """Save results dialog. When the source workbook has worksheets the calculation does
+        not use, the file type offers the two export modes (required data only is the default);
+        the choice is kept in ``_results_export_mode``. Returns (path, selected filter)."""
+        from PySide6.QtWidgets import QFileDialog
+
+        from hmfit_core.reporting.project import export_choices
+
+        filters = ["Excel (*.xlsx)"]
+        rec = self._results_record()
+        all_filter = ""
+        if rec is not None and rec.project_config is not None:
+            try:
+                ch = export_choices(rec.project_config, rec.inputs)
+            except Exception:
+                ch = {"differs": False}
+            if ch.get("differs"):
+                names = ch["required"]
+                shown = ", ".join(names[:6]) + (", …" if len(names) > 6 else "")
+                all_filter = f"Excel, all source worksheets: {ch['total']} of {ch['total']} (*.xlsx)"
+                filters = [f"Excel, required data only (recommended): {ch['n_required']} of {ch['total']} source "
+                           f"worksheets - {shown} (*.xlsx)", all_filter]
+        path, selected = QFileDialog.getSaveFileName(self, title, self._default_results_name(),
+                                                     ";;".join(filters + list(extra_filters)))
+        self._results_export_mode = "all" if (all_filter and selected == all_filter) else "required"
+        return path, selected or ""
 
     def _default_results_name(self) -> str:
         rec = self._results_record()
