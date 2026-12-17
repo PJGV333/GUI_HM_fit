@@ -351,6 +351,8 @@ class FlowLayout(QLayout):
         super().__init__(parent)
         self._items: list = []
         self._h, self._v = spacing, line_spacing
+        self._width: int | None = None        # width of the last geometry
+        self._wrapped_h = 0                   # height the items take at that width
         self.setContentsMargins(0, 0, 0, 0)
 
     def addItem(self, item) -> None:  # noqa: N802 (Qt API)
@@ -381,7 +383,13 @@ class FlowLayout(QLayout):
 
     def setGeometry(self, rect: QRect) -> None:  # noqa: N802 (Qt API)
         super().setGeometry(rect)
-        self._do_layout(rect, apply=True)
+        height = self._do_layout(rect, apply=True)
+        self._width = rect.width()
+        if height != self._wrapped_h:
+            # The minimum height follows the lines actually used (see minimumSize); ask the
+            # parent layout to account for it once this pass is over.
+            self._wrapped_h = height
+            QTimer.singleShot(0, self, self.invalidate)
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt API)
         w = h = 0
@@ -397,7 +405,13 @@ class FlowLayout(QLayout):
         for item in self._visible():
             size = size.expandedTo(item.minimumSize())
         m = self.contentsMargins()
-        return size + QSize(m.left() + m.right(), m.top() + m.bottom())
+        size += QSize(m.left() + m.right(), m.top() + m.bottom())
+        # Wrapped onto several lines, the row needs them all: parent layouts (which ignore
+        # height-for-width inside scroll areas and splitters) must not take them from the
+        # controls below.
+        if self._width is not None and self._width > 0:
+            size.setHeight(max(size.height(), self.heightForWidth(self._width)))
+        return size
 
     def _visible(self):
         return [i for i in self._items if not (i.widget() is not None and i.widget().isHidden())]

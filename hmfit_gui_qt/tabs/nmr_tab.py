@@ -374,6 +374,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
             item = self._columns_layout.takeAt(0)
             w = item.widget()
             if w is not None:
+                w.hide()          # out of the layout now; never drawn over the new rows
                 w.deleteLater()
         self.model_opt_plots.set_available_conc_columns([])
 
