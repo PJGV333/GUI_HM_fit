@@ -79,7 +79,10 @@ class EquationEditorWidget(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
-        self.editor = QtWidgets.QPlainTextEdit(self)
+        from hmfit_gui_qt.widgets.adaptive_panels import LinesEdit
+
+        # Several whole lines always visible (more when there is room) for multi-equilibrium models.
+        self.editor = LinesEdit(self, min_lines=6, pref_lines=10)
         self.editor.setPlaceholderText(example_placeholder([]))
         font = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont)
         self.editor.setFont(font)

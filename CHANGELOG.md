@@ -11,6 +11,14 @@ All notable user-visible changes. Versions follow the GitHub releases
   classic Acid–Base and Kinetics. *Restore layout* returns it to automatic sizing.
   Short lists fit their contents and long lists scroll. Parameter tables reserve
   space for up to six rows and have a resizable editor with OK/Cancel.
+- **Model tab working area** (NMR, Spectroscopy): the stoichiometric matrix always shows
+  whole rows (all of a small matrix, at least six of a larger one, up to ten when there is
+  room); its columns share the panel width and scroll horizontally beyond six components.
+  On short screens the input column scrolls instead of shrinking the matrix. *Expand* opens
+  the matrix (coefficients and species selection) or the equations in a larger, resizable
+  editor with OK/Cancel; nothing else changes and no fit is run. The equation editor shows
+  at least six lines. The input/settings divider has a visible grip and remembers a manual
+  share per settings tab (Model, Optimization, ...).
 - **Results workspace** under the plot of every module: *Results* (outcome, parameter table
   with Fixed / N/A instead of zero or missing errors, separated statistics, copy as
   tab-separated full-precision values, adjustable decimals, Full report, Save results),
@@ -199,6 +207,13 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- Model tab nearly unusable on short or high-DPI screens: the matrix showed a fraction of
+  one row and the *Number of Components* / *additional species* boxes were clipped. The
+  settings tabs received only their minimum height while the data section took its
+  natural height, and wrapped labels and wrapping rows took their extra lines from the
+  controls below them. Same cause fixed in Optimization, Kinetics *Parameters* and the
+  *Errors* tab of every module. *Model definition* options are aligned (one row, or one per
+  line in a narrow panel).
 - Model definition (NMR, Spectroscopy): *Stoichiometric matrix* and *Equation editor* could both
   stay checked. The responsive layout had moved the first button into a wrapper widget, so
   Qt's automatic exclusivity (per parent) no longer covered the pair. Each pair is now an

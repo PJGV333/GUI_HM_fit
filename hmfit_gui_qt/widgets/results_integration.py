@@ -163,6 +163,9 @@ def wire_module(tab: QWidget) -> None:
     scroll = getattr(tab, "_left_scroll", None)
     if scroll is not None and scroll.widget() is not None:
         relax_combos(scroll.widget())
+        from hmfit_gui_qt.widgets.adaptive_panels import pin_wrapped_labels
+
+        pin_wrapped_labels(scroll.widget())
         for tabs in scroll.widget().findChildren(QTabWidget):
             fit_hidden_pages(tabs)
     if ws is not None and hasattr(ws, "attach_error_output"):

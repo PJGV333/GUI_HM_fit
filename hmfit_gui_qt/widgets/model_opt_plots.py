@@ -6,7 +6,9 @@ from typing import Any, Iterable
 import numpy as np
 
 from PySide6.QtCore import QItemSelectionModel, QSignalBlocker, Qt, Signal
-from hmfit_gui_qt.widgets.adaptive_panels import ParameterTable
+from hmfit_gui_qt.widgets.adaptive_panels import (
+    ChoiceRow, CurrentPageStack, EquationsEditorDialog, MatrixTable, ParameterTable, expand_tool_button,
+)
 from PySide6.QtWidgets import (
     QButtonGroup,
     QAbstractItemView,
@@ -29,7 +31,6 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QSizePolicy,
     QSpinBox,
-    QStackedWidget,
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
@@ -339,13 +340,10 @@ class ModelOptPlotsWidget(QWidget):
         model_layout = QVBoxLayout(model_tab)
 
         if self._enable_equation_editor:
-            mode_row = QHBoxLayout()
-            mode_row.addWidget(QLabel("Model definition", model_tab))
             self.radio_mode_matrix = QRadioButton("Stoichiometric matrix", model_tab)
             self.radio_mode_equations = QRadioButton("Equation editor", model_tab)
             # Explicit group: Qt's automatic exclusivity only covers buttons with the same
-            # parent, and the wrapping row below reparents the first button (with its label)
-            # into its own container, which left both modes checkable at once.
+            # parent; the group keeps the two modes exclusive whatever their container.
             self._model_mode_group = QButtonGroup(self)
             self._model_mode_group.setExclusive(True)
             self._model_mode_group.addButton(self.radio_mode_matrix, self.MODE_IDS["matrix"])
@@ -354,13 +352,11 @@ class ModelOptPlotsWidget(QWidget):
             # only the activation of the new mode updates the UI (not the release of the old one)
             self._model_mode_group.idToggled.connect(
                 lambda _id, checked: self._sync_model_mode_ui() if checked else None)
-            mode_row.addWidget(self.radio_mode_matrix)
-            mode_row.addWidget(self.radio_mode_equations)
-            mode_row.addStretch(1)
-            model_layout.addLayout(mode_row)
-            from hmfit_gui_qt.widgets.layout_utils import row_to_flow
-
-            row_to_flow(model_layout, mode_row)
+            # Title on its own line; both options aligned on one row, or one per line when the
+            # panel is narrow. Its height is part of its minimum (nothing below is squeezed).
+            self.model_mode_row = ChoiceRow("Model definition",
+                                            [self.radio_mode_matrix, self.radio_mode_equations], model_tab)
+            model_layout.addWidget(self.model_mode_row)
         else:
             self.radio_mode_matrix = None
             self.radio_mode_equations = None
@@ -373,7 +369,7 @@ class ModelOptPlotsWidget(QWidget):
         self._pending_solver_inputs: dict | None = None
         self.component_assignment = None
 
-        self.model_definition_stack = QStackedWidget(model_tab)
+        self.model_definition_stack = CurrentPageStack(model_tab)
         model_layout.addWidget(self.model_definition_stack, 1)
 
         matrix_page = QWidget(self.model_definition_stack)
@@ -386,12 +382,16 @@ class ModelOptPlotsWidget(QWidget):
         matrix_layout.addWidget(self.btn_define_model)
 
         dims_grid = QGridLayout()
+        dims_grid.setColumnStretch(2, 1)     # labels and fields aligned; the fields keep their natural size
         self.spin_n_components = QSpinBox(matrix_page)
         self.spin_n_components.setRange(0, 999)
         self.spin_n_components.setValue(0)
         self.spin_n_species = QSpinBox(matrix_page)
         self.spin_n_species.setRange(0, 999)
         self.spin_n_species.setValue(0)
+        for spin in (self.spin_n_components, self.spin_n_species):
+            spin.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+            spin.setMinimumWidth(spin.fontMetrics().horizontalAdvance("0000") + spin.sizeHint().width())
         dims_grid.addWidget(QLabel("Number of Components"), 0, 0)
         dims_grid.addWidget(self.spin_n_components, 0, 1)
         lbl_n_species = QLabel("Number of additional species", matrix_page)
@@ -404,14 +404,21 @@ class ModelOptPlotsWidget(QWidget):
 
         self.lbl_species_selection = QLabel(self.SPECIES_SELECTION_LABELS["spectroscopy"], matrix_page)
         self.lbl_species_selection.setWordWrap(True)
-        matrix_layout.addWidget(self.lbl_species_selection, 0)
+        species_row = QHBoxLayout()
+        species_row.addWidget(self.lbl_species_selection, 1)
+        matrix_layout.addLayout(species_row)
 
-        self.model_table = QTableWidget(matrix_page)
+        # Height follows the rows (whole rows, header and scroll bars included); columns
+        # share the width. The minimum lives in the scrollable input column, not the window.
+        self.model_table = MatrixTable(matrix_page)
         self.model_table.setColumnCount(0)
         self.model_table.setRowCount(0)
         self.model_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.model_table.setSelectionMode(QAbstractItemView.SelectionMode.MultiSelection)
         self.model_table.setAlternatingRowColors(True)
+        self.btn_expand_matrix = self.model_table.expand_button("Edit stoichiometric matrix",
+                                                                self.lbl_species_selection)
+        species_row.addWidget(self.btn_expand_matrix, 0, Qt.AlignmentFlag.AlignBottom)
         matrix_layout.addWidget(self.model_table, 1)
         self.model_definition_stack.addWidget(matrix_page)
 
@@ -425,8 +432,14 @@ class ModelOptPlotsWidget(QWidget):
                 equations_page,
             )
             equations_hint.setWordWrap(True)
-            equations_layout.addWidget(equations_hint)
+            hint_row = QHBoxLayout()
+            hint_row.addWidget(equations_hint, 1)
+            equations_layout.addLayout(hint_row)
             self.equation_editor = EquationEditorWidget(equations_page)
+            self.btn_expand_equations = expand_tool_button(
+                equations_page, "Edit the equations in a larger window", "Expand equation editor",
+                self._open_equations_dialog)
+            hint_row.addWidget(self.btn_expand_equations, 0, Qt.AlignmentFlag.AlignBottom)
             equations_layout.addWidget(self.equation_editor, 1)
             self.component_assignment = ComponentAssignmentWidget(equations_page)
             self.component_assignment.confirmed.connect(self._on_component_assignment_applied)
@@ -1947,6 +1960,13 @@ class ModelOptPlotsWidget(QWidget):
         if issue:
             raise ValueError(issue)
 
+    def _open_equations_dialog(self) -> None:
+        if self.equation_editor is None:
+            return
+        dialog = EquationsEditorDialog(self.equation_editor.editor, self.equation_editor.lbl_status.text())
+        dialog.exec()
+        dialog.deleteLater()
+
     def _on_define_model_clicked(self) -> None:
         n_components = int(self.spin_n_components.value())
         n_species = int(self.spin_n_species.value())
@@ -1984,7 +2004,7 @@ class ModelOptPlotsWidget(QWidget):
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 self.model_table.setItem(row, col, item)
 
-        self.model_table.resizeColumnsToContents()
+        self.model_table.balance_columns()
         self._sync_param_row_count_from_model()
 
     def get_modelo(self) -> list[list[float]]:
