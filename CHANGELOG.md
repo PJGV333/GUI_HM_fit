@@ -111,6 +111,13 @@ All notable user-visible changes. Versions follow the GitHub releases
   Details: `docs/BOOTSTRAP_STRATEGIES.md` §6.
 
 ### Changed
+- XLSX reports: the historical sheets `Constants`, `Report`, `Scientific_status`,
+  `Optimization_validation` and `Stats` are consolidated into Parameters, Statistics,
+  Diagnostics and Optimization after a field-by-field audit (see
+  docs/XLSX_REPORT_FORMAT.md, *Consolidated sheets*). Statistics gains a `Core name`
+  column; Diagnostics a technical core validation record. Acid–base species carry Sp IDs
+  with their chemical names (`Sp2 (HL)`) and protonation numbers. The kinetics Model sheet
+  states the elementary-step (mass-action) assumption.
 - The window no longer grows wider than the screen after a fit, and a divider moved by the
   user is no longer pushed back; the left panel can be narrowed (status chips, Errors grid,
   pre-processing rows and action buttons wrap). The plot is laid out once a resize ends.
@@ -188,6 +195,19 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- Model definition (NMR, Spectroscopy): *Stoichiometric matrix* and *Equation editor* could both
+  stay checked. The responsive layout had moved the first button into a wrapper widget, so
+  Qt's automatic exclusivity (per parent) no longer covered the pair. Each pair is now an
+  explicit exclusive button group with one source of truth for the mode. The mode on screen
+  is the mode computed, saved in the configuration and restored. In equation mode, Process
+  Data refuses equations that are empty, not parsed or no longer the ones applied to the
+  matrix, instead of silently using a hidden matrix. A hidden editor no longer rewrites the
+  matrix.
+- Acid–base: the page shown and the model processed now read the same mode. In equation
+  mode, empty equations, or equations edited after *Apply equations*, are refused instead of
+  silently using the hidden tables.
+- XLSX reports, acid–base: species no longer lost when their name begins with "ph" or
+  "volume" (PhOH, PhO⁻, PhNH₂); the species come from the model structure.
 - XLSX reports:
   * The historical numeric `Model` sheet (spectroscopy, NMR) no longer prevents the common
     Model sheet from being written; kinetics keeps its model sheet as `Legacy_Model`.

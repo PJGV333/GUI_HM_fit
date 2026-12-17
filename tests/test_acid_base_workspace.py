@@ -257,9 +257,20 @@ def test_titration_recovers_generating_pka_and_reopens(ws, qapp, tmp_path):
     in_memory = relabelled["error_pka_table"].set_index("Core parameter")
     raw = r["export_data"]["error_pka_table"].set_index("Parameter")
     assert (in_memory.loc[raw.index, "Estimate"].to_numpy() == raw["Estimate"].to_numpy()).all()   # bit-identical
-    report = "\n".join(map(str, pd.read_excel(xlsx, sheet_name="Report", header=1)["text"].fillna("")))
+    # the text report (Console; formerly also the Report sheet) in workspace labels
+    report = _t
     assert report.index("pKa₁ (H₂L ⇌ HL⁻ + H⁺) =") < report.index("pKa₂ (HL⁻ ⇌ L²⁻ + H⁺) =")
     assert "pKa₁ (H₂L ⇌ HL⁻ + H⁺)" in report and "pKa1 (" not in report and "most basic site" not in report
+    # the workbook carries it in Parameters (Report sheet consolidated): same labels, order and equilibria
+    par = pd.read_excel(xlsx, sheet_name="Parameters")
+    par = par[par["Parameter ID"].astype(str).str.startswith("pKa")]
+    assert par["Parameter ID"].tolist() == ["pKa₁", "pKa₂"] and par["Core name"].tolist() == ["pKa2", "pKa1"]
+    assert par["Equilibrium / reaction"].str.startswith("H₂L ⇌ HL⁻ + H⁺").tolist() == [True, False]
+    assert par["Equilibrium / reaction"].str.startswith("HL⁻ ⇌ L²⁻ + H⁺").tolist() == [False, True]
+    assert par["Refined value"].tolist() == pka["Estimate"].tolist()
+    book = pd.read_excel(xlsx, sheet_name=None, header=None)
+    front = " ".join(str(v) for n in ("Summary", "Parameters", "Model") for v in book[n].to_numpy().ravel())
+    assert "most basic site" not in front and "Report" not in book
     conv = " ".join(map(str, pd.read_excel(xlsx, sheet_name="pKa_convention", header=1)["note"].fillna("")))
     assert "pKa₁ = core pKa2 = log β₂ − log β₁" in conv and "protonation step" in conv
     cov = pd.read_excel(xlsx, sheet_name="Covariance", header=1, index_col=0)

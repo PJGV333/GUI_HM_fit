@@ -445,13 +445,19 @@ def acid_base_parameters(config: dict[str, Any], result: dict[str, Any]) -> list
         j = names_ctx.index(name) if name in names_ctx else None
         lo, hi = _bound_pair(bounds_ctx[j]) if j is not None and j < len(bounds_ctx) else (None, None)
         is_pka = name.lower().startswith("pka")
+        core = str(r.get("core_parameter") or "")
         rows.append(_parameter_row(
-            id=name, name=name, reaction=eq.get(name, ""), species="",
+            id=name, name=name, reaction=eq.get(name, ""), species="", core_name=core if core != name else "",
             parameterization="pKa (deprotonation, HM Fit convention)" if is_pka else "",
             units=_ab_unit(name), initial=initial[i] if is_pka and i < len(initial) else None, lower=lo, upper=hi,
             fixed=fixed, value=v, se=s, rel_se_pct=None,
             uncertainty_method="" if s is None else "Linearized covariance (Jacobian)",
             status=_status_of(fixed, False), value_kind="log" if (is_pka or "log" in name.lower()) else "generic"))
+    # the order in which the run lists its constants (the acid-base workspace lists pKa₁, pKa₂...
+    # after relabelling); rows not listed keep their place
+    listed = [str(c.get("parameter")) for c in result.get("constants") or [] if isinstance(c, dict)]
+    if rows and all(r["id"] in listed for r in rows):
+        rows.sort(key=lambda r: listed.index(r["id"]))
     for r in ed.get("log_beta_table") or []:
         if not isinstance(r, dict):
             continue
@@ -459,6 +465,15 @@ def acid_base_parameters(config: dict[str, Any], result: dict[str, Any]) -> list
             id=str(r.get("parameter")), name=str(r.get("parameter")), parameterization="log10 β (cumulative, derived)",
             units="log10 units", value=as_float(r.get("value")), status="Derived", derived=True,
             uncertainty_method="see Uncertainty (propagated) when an error analysis was run"))
+    have = {str(r["id"]) for r in rows}
+    for m in ed.get("medium_parameters") or []:       # e.g. a fixed apparent pKw
+        if not isinstance(m, dict) or str(m.get("parameter")) in have:
+            continue
+        fixed = bool(m.get("fixed"))
+        rows.append(_parameter_row(
+            id=str(m.get("parameter")), name=str(m.get("parameter")), parameterization="medium parameter",
+            units="pK units", value=as_float(m.get("value")), fixed=fixed, status=_status_of(fixed, False),
+            notes=str(m.get("description") or "")))
     return rows
 
 
@@ -509,8 +524,10 @@ def kinetics_parameters(config: dict[str, Any], result: dict[str, Any]) -> list[
 
 
 # --------------------------------------------------------------------------- statistics
-def _stat(name: str, value: Any, unit: str = "", kind: str = "main", description: str = "") -> dict[str, Any]:
-    return {"name": name, "value": value, "unit": unit, "kind": kind, "description": description}
+def _stat(name: str, value: Any, unit: str = "", kind: str = "main", description: str = "",
+          core: str = "") -> dict[str, Any]:
+    """``core``: the name the core uses for this statistic (kept for traceability)."""
+    return {"name": name, "value": value, "unit": unit, "kind": kind, "description": description, "core": core}
 
 
 def _count_finite(value: Any) -> int | None:
@@ -529,14 +546,20 @@ def statistics_rows(module: str, config: dict[str, Any], result: dict[str, Any])
     dof = ((validation.get("assessments") or {}).get("local_optimality") or {}).get("residual_dof")
     if module == "spectroscopy":
         unit = "absorbance (a.u.)"
-        rows += [_stat("RMS (unweighted residuals)", st.get("RMS"), unit),
-                 _stat("MAE (unweighted residuals)", st.get("MAE"), unit),
-                 _stat("RSS (unweighted)", st.get("SSE"), f"{unit}²"),
-                 _stat("LOF", st.get("lof"), "%", description="Lack of fit, 100·RSS/Σy²")]
+        rows += [_stat("RMS (unweighted residuals)", st.get("RMS"), unit, core="RMS"),
+                 _stat("MAE (unweighted residuals)", st.get("MAE"), unit, core="MAE"),
+                 _stat("RSS (unweighted)", st.get("SSE"), f"{unit}²", core="SSE"),
+                 _stat("LOF", st.get("lof"), "%", description="Lack of fit, 100·RSS/Σy²", core="lof")]
         if as_float(st.get("RMS_weighted_fit")) is not None and st.get("RMS_weighted_fit") != st.get("RMS"):
             rows.append(_stat("RMS (weighted objective)", st.get("RMS_weighted_fit"), unit, "secondary",
                               "Residuals multiplied by the per-wavelength weights"))
-        rows.append(_stat("Reduced variance s²", st.get("covfit"), f"{unit}²", "secondary"))
+        if as_float(st.get("RMS_analytic_unconstrained_weighted")) is not None:
+            rows.append(_stat("RMS (unconstrained analytic projection, weighted)",
+                              st.get("RMS_analytic_unconstrained_weighted"), unit, "technical",
+                              "Weighted residuals with the absorptivities re-projected by unconstrained least "
+                              "squares at the final constants (reference for the epsilon constraint)",
+                              core="RMS_analytic_unconstrained_weighted"))
+        rows.append(_stat("Reduced variance s²", st.get("covfit"), f"{unit}²", "secondary", core="covfit"))
         rows.append(_stat("Number of observations", _count_finite(ed.get("Y")), "", "secondary",
                           "Absorbance values fitted (wavelengths × spectra)"))
         rows.append(_stat("Spectra", _count_finite(np.asarray(ed.get("C_T") or [[np.nan]], float)[:, 0])
@@ -549,31 +572,46 @@ def statistics_rows(module: str, config: dict[str, Any], result: dict[str, Any])
         if st.get("dif_en_ct") is not None:
             rows.append(_stat("Legacy C-sum indicator", st.get("dif_en_ct"), "%", "technical",
                               "max over points of 100 − 100·Σ_species C / max(C_T,1): not a mass balance "
-                              "(see Mass balance in Diagnostics)"))
+                              "(see Mass balance in Diagnostics)", core="dif_en_ct"))
     elif module == "nmr":
         unit = "ppm"
         table = {str(k): v for k, v in (ed.get("stats_table") or [])}
         n_obs = _count_finite(ed.get("Chemical_Shifts"))
-        rows += [_stat("RMS (unweighted residuals)", table.get("RMS"), unit),
-                 _stat("MAE (unweighted residuals)", table.get("Error absoluto medio"), unit)]
+        rows += [_stat("RMS (unweighted residuals)", table.get("RMS"), unit, core="RMS"),
+                 _stat("MAE (unweighted residuals)", table.get("Error absoluto medio"), unit,
+                       core="Error absoluto medio")]
         uss = ed.get("unweighted_ssq")
         if as_float(uss) is not None:
             rows.append(_stat("RSS (unweighted)", uss, f"{unit}²"))
         wss = ed.get("weighted_ssq_fit")
         if as_float(wss) is not None and str(ed.get("weights_mode") or "unit") != "unit":
             rows.append(_stat("RSS (weighted objective)", wss, "", "secondary", "With the final per-signal weights"))
-        rows.append(_stat("LOF", table.get("LOF"), "%", description="Lack of fit, 100·RSS/Σ(y−ȳ)²"))
-        rows.append(_stat("Reduced variance s²", table.get("covfit"), f"{unit}²", "secondary"))
+        rows.append(_stat("LOF", table.get("LOF"), "%", description="Lack of fit, 100·RSS/Σ(y−ȳ)²", core="LOF"))
+        rows.append(_stat("Reduced variance s²", table.get("covfit"), f"{unit}²", "secondary", core="covfit"))
         rows.append(_stat("Number of observations", n_obs, "", "secondary", "Observed shifts (missing values excluded)"))
         rows.append(_stat("Spectra (titration points)", len(ed.get("Chemical_Shifts") or []) or None, "", "secondary"))
         if dof is not None:
             rows.append(_stat("Degrees of freedom", dof, "", "secondary",
                               "Observations minus estimable limiting shifts and free constants"))
-        rows.append(_stat("Weights", str(ed.get("weights_mode") or result.get("weights_mode") or "unit"), "", "secondary"))
+        rows.append(_stat("Weights", str(ed.get("weights_mode") or result.get("weights_mode") or "unit"), "", "secondary",
+                          core="weights_mode" if "weights_mode" in table else ""))
         if "Diferencia en C total (%)" in table:
             rows.append(_stat("Legacy C-sum indicator", table.get("Diferencia en C total (%)"), "%", "technical",
                               "max over points of 100 − 100·Σ_species C / max(C_T,1): not a mass balance "
-                              "(see Mass balance in Diagnostics)"))
+                              "(see Mass balance in Diagnostics)", core="Diferencia en C total (%)"))
+        # the rest of the core's statistics table (settings are in the Optimization sheet)
+        named = {r["core"] for r in rows if r.get("core")} | {"optimizer", "algorithm", "irls_cycles"}
+        for key, value in table.items():
+            if key in named:
+                continue
+            if key.startswith("weight "):
+                rows.append(_stat(f"Final weight, signal {key[len('weight '):]}", value, "", "technical",
+                                  "Weight of this signal in the final fit (1 = unit weights)", core=key))
+            elif key == "objective_evaluations":
+                rows.append(_stat("Objective evaluations", value, "", "technical",
+                                  "Evaluations of the objective by the optimizer", core=key))
+            else:
+                rows.append(_stat(key, value, "", "technical", core=key))
     elif module == "acid_base":
         kind = str(st.get("analysis_kind") or ed.get("analysis_kind") or "")
         unit = str(st.get("RMS_unit") or {"potentiometry": "pH", "nmr": "ppm", "uvvis": "absorbance (a.u.)",
@@ -836,6 +874,13 @@ def diagnostics_rows(module: str, config: dict[str, Any], result: dict[str, Any]
     if isinstance(io, dict) and io:
         rows.append(_diag(S[7], "Spectral linear subproblem (absorptivities)", map_status(io.get("status")),
                           _human(io.get("reason")), data=io))
+    neg = ed.get("negative_absorptivities") or result.get("negative_absorptivities")
+    if isinstance(neg, dict) and "any_negative" in neg:
+        # informative, never a validity verdict (see negative_absorptivity_report)
+        rows.append(_diag(S[7], "Negative absorptivities (informative)",
+                          WARNING if neg.get("any_negative") else PASSED,
+                          str(neg.get("note") or "No channel with a negative absorptivity beyond rounding."),
+                          data=neg))
     if module == "kinetics":
         rows.append(_diag(S[7], "ODE integration", NOT_ASSESSED,
                           "Integrator failures stop the fit with an error; no per-step report is kept."))

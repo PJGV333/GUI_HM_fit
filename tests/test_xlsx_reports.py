@@ -214,6 +214,29 @@ def _sheets(path):
         wb.close()
 
 
+def _assert_consolidated(path):
+    """Consolidated historical sheets are gone (not hidden), no sheet is empty, every link of
+    the Summary index resolves and the index lists every sheet."""
+    import openpyxl
+
+    from hmfit_core.reporting.xlsx_report import CONSOLIDATED_SHEETS
+
+    wb = openpyxl.load_workbook(path)
+    try:
+        names = wb.sheetnames
+        assert not set(CONSOLIDATED_SHEETS) & set(names)
+        assert all(wb[n].sheet_state == "visible" for n in names if n != "HMFit_Project")
+        empty = [n for n in names if not any(v is not None for row in wb[n].iter_rows(values_only=True) for v in row)]
+        assert not empty, empty
+        links = [c.hyperlink.location or c.hyperlink.target for row in wb["Summary"].iter_rows() for c in row
+                 if c.hyperlink is not None]
+        targets = {l.split("!")[0].strip("#'") for l in links}
+        assert targets <= set(names) and set(names) - {"Summary"} <= targets
+    finally:
+        wb.close()
+    return names
+
+
 def _rows(path, sheet):
     import openpyxl
 
@@ -274,7 +297,11 @@ def test_nmr_report_both_modes_and_reproducibility(nmr_run, tmp_path):
     # statistics headers and scales
     kcal = _rows(req, "K_calculated")[1]
     assert kcal[:3] == ["Parameter ID", "Refined value (log10 β)", "Relative SE of linear constant (%)"]
-    assert "Error (%)" not in str(_rows(req, "K_calculated")) and "0" not in [str(c) for c in _rows(req, "Stats")[1]]
+    assert "Error (%)" not in str(_rows(req, "K_calculated"))
+    stats = _rows(req, "Statistics")
+    assert "0" not in [str(c) for c in stats[0]] and stats[0][-1] == "Core name"
+    core = {r[-1]: r for r in stats[1:] if r and r[-1]}           # every core statistic kept, by its core name
+    assert {"RMS", "Error absoluto medio", "LOF", "covfit", "objective_evaluations", "weight NH-2"} <= set(core)
     shifts = _rows(req, "Chemical_Shifts")
     assert shifts[1][:4] == ["Point", "NH-2", "NH-1", "Me"] and shifts[2][1] is None   # missing stays missing
     # Summary index: every hyperlink points to a sheet of the workbook
@@ -285,6 +312,20 @@ def test_nmr_report_both_modes_and_reproducibility(nmr_run, tmp_path):
              if c.hyperlink is not None]
     wb.close()
     assert links and all(l.split("!")[0].strip("#'") in names for l in links)
+    _assert_consolidated(req)
+    _assert_consolidated(full)
+    # Scientific_status / Optimization_validation: every field in the Diagnostics core record
+    from hmfit_core.optimization.validation import validation_rows
+    from hmfit_core.utils.scientific_status import status_rows
+
+    diag = [r for r in _rows(req, "Diagnostics") if r and r[0] in ("Scientific status", "Optimization validation")]
+    got = {(r[0], r[1]) for r in diag}
+    ed = rec.result["export_data"]
+    want = {("Scientific status", str(k)) for k, _v in status_rows(ed["scientific_status"])}
+    want |= {("Optimization validation", str(k)) for k, _v in validation_rows(ed["optimization_validation"])}
+    assert want == got
+    assert ["Optimization validation", "validation_status", ed["optimization_validation"]["validation_status"]] \
+        in [list(r[:3]) for r in diag]
     # the embedded project: 2 worksheets, identity of the original file kept
     payload = P.read_project_sheet(req)
     f = payload["inputs"]["files"][0]
@@ -439,6 +480,8 @@ def test_spectroscopy_report_both_modes(qapp, tmp_path, monkeypatch):
     assert ["Species ID", "C1", "C2"] in flat
     assert _rows(req, "Selected_species")[1][0] == "Point"
     assert "Legacy_Model" not in _sheets(req)
+    _assert_consolidated(req)
+    _assert_consolidated(full)
 
 
 def test_acid_base_and_kinetics_inline_data_record_the_mode(qapp, tmp_path, monkeypatch):
@@ -467,6 +510,27 @@ def test_acid_base_and_kinetics_inline_data_record_the_mode(qapp, tmp_path, monk
     assert pka and all(r["Scale of refined value"] == "pKa" for r in pka)
     beta = [r for r in rows if str(r["Parameter ID"]).startswith("log_beta")]
     assert beta and all(r["Status"] == "Derived" and r["SE (refined scale)"] is None for r in beta)
+    _assert_consolidated(out)
+    # chemical names kept, mapped to Sp IDs from the model structure (protonation number)
+    flat = [[c for c in r if c is not None] for r in _rows(out, "Model")]
+    i = flat.index(["Species ID", "Chemical name", "Component", "Protonation number", "Charge",
+                    "Associated parameters"])
+    species = []
+    for r in flat[i + 1:]:
+        if not r or not str(r[0]).startswith("Sp"):
+            break
+        species.append(r)
+    assert [r[0] for r in species] == [f"Sp{k}" for k in range(1, len(species) + 1)] and len(species) >= 2
+    assert [r[3] for r in species] == list(range(len(species)))              # engine order: H0, H1, ...
+    names = [r[1] for r in species]
+    head = [c for c in _rows(out, "Species_vs_pH")[1] if c is not None]
+    assert head[1:] == [f"Sp{k} ({n})" for k, n in enumerate(names, start=1)]
+    # every pKa is linked to its acid species and keeps the chemical equilibrium
+    for r in pka:
+        sid = r["Species ID"]
+        assert sid and f"[{sid} ⇌ " in r["Equilibrium / reaction"] and "⇌" in r["Equilibrium / reaction"].split("[")[0]
+    # the core's numbering of the relabelled pKa is kept (old Constants sheet: core_parameter)
+    assert sorted(r["Core name"] for r in pka) == sorted(f"pKa{k}" for k in range(1, len(pka) + 1))
 
 
 def test_kinetics_report_model_sheet(qapp, tmp_path, monkeypatch):
@@ -498,3 +562,59 @@ def test_kinetics_report_model_sheet(qapp, tmp_path, monkeypatch):
     assert [r["Reaction ID"] for r in rows] == ["Rxn1", "Rxn2"]
     assert rows[0]["Equilibrium / reaction"] == "Sp1 → Sp2"
     assert P.read_project_sheet(out)["export"]["mode"] == "required"
+    _assert_consolidated(out)
+    text = " ".join(str(c) for r in _rows(out, "Model") for c in r if c is not None)
+    assert "elementary" in text and "not an experimental demonstration" in text
+
+
+# ---------------------------------------------------------------------- acid-base identity
+def _ab_record(export_data, constants=()):
+    params = [_p(c["id"], reaction=c.get("reaction", ""), parameterization=c.get("type", "")) for c in constants]
+    return _record(module="acid_base", parameters=params, result={"export_data": export_data})
+
+
+def test_acid_base_species_with_ph_like_names_are_kept():
+    """Regression: a prefix filter on "ph" dropped PhOH, PhO-, PhNH2 from the species."""
+    dist = {"pH": [1.0, 2.0], "PhO-": [0.1, 0.2], "PhOH": [0.9, 0.8], "PhNH2": [0.0, 0.0], "volume_mL": [0, 1]}
+    ident = build_identity(_ab_record({"species_vs_pH": dist}))                     # older result: columns only
+    assert [(s["id"], s["name"]) for s in ident.species] == [("Sp1", "PhO-"), ("Sp2", "PhOH"), ("Sp3", "PhNH2")]
+    assert any("protonation numbers are not stated" in n for n in ident.notes)
+
+
+def test_acid_base_species_from_the_model_structure_and_links():
+    table = [{"component": "PhOH", "name": "PhO⁻", "charge": -1, "protons": 0},
+             {"component": "PhOH", "name": "PhOH", "charge": 0, "protons": 1}]
+    rec = _ab_record({"species_table": table, "species_vs_pH": {"pH": [7.0], "PhO⁻": [0.5], "PhOH": [0.5]}},
+                     [{"id": "pKa₁", "reaction": "PhOH ⇌ PhO⁻ + H⁺", "type": "pKa"}, {"id": "log_beta1"}])
+    ident = build_identity(rec)
+    assert [(s["id"], s["name"], s["protons"], s["charge"]) for s in ident.species] == [
+        ("Sp1", "PhO⁻", 0, -1), ("Sp2", "PhOH", 1, 0)]
+    assert ident.parameters["pKa₁"]["species"] == "Sp2"
+    assert ident.parameters["pKa₁"]["equilibrium"] == "PhOH ⇌ PhO⁻ + H⁺ [Sp2 ⇌ Sp1 + H⁺]"
+    assert ident.parameters["log_beta1"]["equilibrium"] == "PhO⁻ + H⁺ ⇌ PhOH [Sp1 + H⁺ ⇌ Sp2]"
+    assert ident.species[1]["parameter"] == "pKa₁, log_beta1"
+
+
+def test_acid_base_ambiguous_names_are_not_linked():
+    table = [{"component": "A", "name": "L", "charge": 0, "protons": 0},
+             {"component": "A", "name": "HL", "charge": 1, "protons": 1},
+             {"component": "B", "name": "L", "charge": 0, "protons": 0},
+             {"component": "B", "name": "HL", "charge": 1, "protons": 1}]
+    rec = _ab_record({"species_table": table}, [{"id": "pKa1", "reaction": "HL ⇌ L + H⁺"}, {"id": "log_beta1"}])
+    ident = build_identity(rec)
+    assert [s["id"] for s in ident.species] == ["Sp1", "Sp2", "Sp3", "Sp4"]       # no renumbering, no merging
+    assert "species" not in ident.parameters["pKa1"] and "species" not in ident.parameters["log_beta1"]
+
+
+# ---------------------------------------------------------------------- kinetics fidelity
+def test_kinetics_mass_action_elementary_assumption_and_shared_constant():
+    text = "species: A, B, C, D\nA + B <-> C ; k1, km1\nA -> D ; k3\nB -> D ; k3\n"
+    ident = build_identity(_record(module="kinetics", config={"mechanism_text": text},
+                                   parameters=[_p("k1"), _p("km1"), _p("k3")]))
+    assert "elementary" in ident.convention and "not an experimental demonstration" in ident.convention_text
+    rx = {r["id"]: r for r in ident.reactions}
+    assert rx["Rxn1"]["rate_law"] == "r = k1 · [Sp1] · [Sp2]"                   # forward
+    assert rx["Rxn2"]["rate_law"] == "r = km1 · [Sp3]"                          # reverse, its own constant
+    assert rx["Rxn1"]["net"] == [-1, -1, 1, 0] and rx["Rxn2"]["net"] == [1, 1, -1, 0]   # signs: products +
+    assert ident.parameters["k1"]["reaction"] == "Rxn1" and ident.parameters["km1"]["reaction"] == "Rxn2"
+    assert ident.parameters["k3"]["reaction"] == "Rxn3, Rxn4"                    # shared, both listed

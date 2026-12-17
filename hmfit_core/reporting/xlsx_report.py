@@ -55,6 +55,17 @@ LEGACY_DUPLICATES = {
     "spectroscopy": {"Model"},      # numeric components x species matrix -> Model, stoichiometric matrix
     "nmr": {"Model"},
 }
+# Historical sheets consolidated into the general sheets (every module): their fields were
+# audited one by one and each is in the destination below, so the report no longer carries
+# them. The core writer without a RunRecord (write_results_xlsx(record=None)) still writes them.
+CONSOLIDATED_SHEETS = {
+    "Constants": "Parameters (refined value, SE, relative SE of K, fixed/free status)",
+    "Report": "Summary, Parameters, Statistics, Diagnostics and Optimization (the text report of the core)",
+    "Scientific_status": "Diagnostics (checks, and every field in the core validation record)",
+    "Optimization_validation": "Diagnostics (checks, and every field in the core validation record) and "
+                               "Optimization",
+    "Stats": "Statistics (with the core's names in the Core name column)",
+}
 
 SHEET_DESCRIPTIONS = {
     "Summary": "This page: run, model, outcome, main results, export mode and the index of sheets.",
@@ -68,15 +79,11 @@ SHEET_DESCRIPTIONS = {
     "Optimization": "Optimizer and settings requested, and what the run reported.",
     "Run_Info": "Run identifier, versions, export mode, input files and hashes.",
     "HMFit_Project": "Internal: everything needed to repeat the calculation (do not edit).",
-    "Constants": "Fitted constants as returned by the core (historical sheet).",
-    "Report": "Text report of the core (historical sheet).",
     "Legacy_Statistics": "Statistics as written by earlier HM Fit versions (core names).",
     "Legacy_Summary": "Kinetics summary as written by earlier HM Fit versions.",
     "Legacy_Parameters": "Parameter sheet as written by earlier HM Fit versions.",
     "Legacy_Diagnostics": "Diagnostics as written by earlier HM Fit versions.",
     "Legacy_Model": "Model and settings as written by earlier HM Fit versions.",
-    "Scientific_status": "Independent scientific status (historical sheet).",
-    "Optimization_validation": "Optimization validation fields (historical sheet).",
     "Inner_Optimality": "Spectral inner subproblem optimality (historical sheet).",
     "Selected_species": "Concentrations of the observed species (M); columns are species IDs.",
     "All_species": "Concentrations of all species (M); columns are species IDs.",
@@ -96,7 +103,6 @@ SHEET_DESCRIPTIONS = {
     "Coefficients": "Limiting chemical shifts of the observed species (ppm); rows are species IDs.",
     "K_calculated": "Refined constants (log10 scale) and relative SE of the linear constant (historical sheet).",
     "Init_guess_K": "Initial values of the constants (log10 scale; historical sheet).",
-    "Stats": "Statistics table of the core, core names (historical sheet).",
     "Fit_summary": "Acid–base fit summary (historical sheet).",
     "pKa": "pKa values with uncertainties.",
     "log_beta": "Cumulative log10 β values.",
@@ -279,6 +285,8 @@ def _scale(record: RunRecord, p: dict[str, Any], ident: ModelIdentity) -> str:
             return "pKa"
         if "log" in name or "β" in name or "beta" in name:
             return "log10 β"
+        if "pkw" in name:
+            return "pKw"
         return "linear"
     return "linear"
 
@@ -309,6 +317,16 @@ def parameter_table(record: RunRecord, ident: ModelIdentity | None = None) -> tu
             p.get("ci_low"), p.get("ci_high"), p.get("ci_level"), p.get("units"), p.get("lower"), p.get("upper"),
             status, bound, "" if fixed else (p.get("uncertainty_method") or ""),
         ])
+    if any(p.get("core_name") for p in record.parameters):      # names relabelled for display
+        header = header + ["Core name"]
+        kinds = kinds + ["text"]
+        for row, p in zip(rows, record.parameters):
+            row.append(p.get("core_name") or None)
+    if any(p.get("notes") for p in record.parameters):
+        header = header + ["Notes"]
+        kinds = kinds + ["text"]
+        for row, p in zip(rows, record.parameters):
+            row.append(p.get("notes") or None)
     return header, rows, kinds
 
 
@@ -368,20 +386,21 @@ def _ws_statistics(wb, record: RunRecord) -> None:
     for s in record.statistics:
         v = s["value"]
         rows.append([s["name"], v, s.get("unit", ""), _weighting_of(s["name"]), s.get("kind", ""),
-                     s.get("description", "") or defs.get(s["name"]) or "As computed by the core for this run"])
+                     s.get("description", "") or defs.get(s["name"]) or "As computed by the core for this run",
+                     s.get("core") or None])
         kinds_col.append("count" if isinstance(v, int) and not isinstance(v, bool) else "generic")
     if not rows:
         ws.append(["No statistics were computed for this calculation."])
         return
-    _write_table(ws, ["Statistic", "Value", "Unit", "Weighting", "Level", "Definition"], rows,
-                 kinds=["text", "generic", "text", "text", "text", "text"], widths=[34, 16, 20, 13, 11, 80],
-                 wrap_cols=(6,))
+    _write_table(ws, ["Statistic", "Value", "Unit", "Weighting", "Level", "Definition", "Core name"], rows,
+                 kinds=["text", "generic", "text", "text", "text", "text", "text"],
+                 widths=[34, 16, 20, 13, 11, 80, 26], wrap_cols=(6,))
     for i, k in enumerate(kinds_col, start=2):     # integer counts shown as integers
         if k == "count":
             ws.cell(row=i, column=2).number_format = "0"
     ws.cell(row=len(rows) + 3, column=1,
-            value="RMS, RSS and s² are distinct statistics; the core's own names are kept in the historical "
-                  "statistics sheet.").font = _styles()["muted"]
+            value="RMS, RSS and s² are distinct statistics. Core name: the name the calculation core uses "
+                  "(empty when the statistic is computed for this report).").font = _styles()["muted"]
 
 
 # --------------------------------------------------------------------------- Model
@@ -397,7 +416,9 @@ def _ws_model(wb, record: RunRecord, ident: ModelIdentity) -> None:
     kind = {"equilibrium": "Chemical equilibrium (mass balance)", "kinetics": "Kinetic mechanism (ODE)",
             "acid_base": "Acid–base protonation model", "none": "Not available"}.get(ident.kind, ident.kind)
     info = [("Model type", kind), ("Module", record.module_title), ("Technique", record.technique),
-            ("Components", len(ident.components) if ident.kind == "equilibrium" else "none defined by the model"),
+            ("Components", len(ident.components) if ident.kind == "equilibrium" else
+             (", ".join(dict.fromkeys(sp.get("component") for sp in ident.species if sp.get("component")))
+              or "none defined by the model")),
             ("Species", len(ident.species)), ("Reactions", len(ident.reactions) if ident.kind == "kinetics" else
                                               "—"),
             ("Parameters", len([p for p in record.parameters if not p.get("derived")])),
@@ -441,6 +462,11 @@ def _ws_model(wb, record: RunRecord, ident: ModelIdentity) -> None:
                      s["parameter_type"], s["status"]] for s in ident.species]
             header = ["Species ID", "Species name", "Composition", "Role", obs_title, "Associated parameter",
                       "Parameter type", "Status"]
+        elif ident.kind == "acid_base":
+            rows = [[s["id"], s["name"], s.get("component") or "", s.get("protons"), s.get("charge"),
+                     s["parameter"]] for s in ident.species]
+            header = ["Species ID", "Chemical name", "Component", "Protonation number", "Charge",
+                      "Associated parameters"]
         else:
             rows = [[s["id"], s["name"], s["role"]] for s in ident.species]
             header = ["Species ID", "Species name", "Role"]
@@ -449,8 +475,9 @@ def _ws_model(wb, record: RunRecord, ident: ModelIdentity) -> None:
     params = {str(p.get("id")): p for p in record.parameters}
     if ident.kind == "kinetics" and ident.reactions:
         r = _section(ws, r, "Reactions and rate laws",
-                     "Orders are those of the rate law of the run (mass action), not a property assumed from "
-                     "stoichiometry in general.")
+                     "Each step is modelled as elementary under mass action (the only rate law of HM Fit's kinetic "
+                     "model): the orders follow from the step as written. A global stoichiometry alone does not "
+                     "determine a rate law; these orders are a modelling assumption, not a measured property.")
         rows = []
         for x in ident.reactions:
             p = params.get(x["k_name"]) or {}
@@ -639,6 +666,43 @@ def _ws_diagnostics(wb, record: RunRecord) -> None:
                  wrap_cols=(4,))
     for i, d in enumerate(rows, start=2):
         ws.cell(row=i, column=3).fill = st["fill"]("solid", fgColor=STATUS_FILLS.get(d["status"], "FFFFFF"))
+    record_rows = core_record_rows(record)
+    if record_rows:
+        r = len(rows) + 3
+        ws.cell(row=r, column=1, value="Core validation record (technical)").font = st["h2"]
+        ws.cell(row=r + 1, column=1,
+                value="Every field of the scientific status and of the optimization validation, as returned by the "
+                      "calculation core (machine-readable codes). The checks above are derived from it."
+                ).font = st["muted"]
+        r += 2
+        for c, h in enumerate(["Record", "Field", "Value"], start=1):
+            ws.cell(row=r, column=c, value=h).font = st["header"]
+        for rec, key, value in record_rows:
+            r += 1
+            ws.cell(row=r, column=1, value=rec)
+            ws.cell(row=r, column=2, value=key)
+            cell = ws.cell(row=r, column=3, value=_cell_value(value))
+            if isinstance(value, float):
+                cell.number_format = "General"
+
+
+def core_record_rows(record: RunRecord) -> list[tuple[str, str, Any]]:
+    """(record, field, value) of the core's scientific status and optimization validation."""
+    res = record.result or {}
+    ed = res.get("export_data") or {}
+    out: list[tuple[str, str, Any]] = []
+    status = res.get("scientific_status") or ed.get("scientific_status")
+    if isinstance(status, dict) and "scientific_status" in status:
+        from hmfit_core.utils.scientific_status import status_rows
+
+        out += [("Scientific status", str(k), v) for k, v in status_rows(status)]
+    val = res.get("optimization_validation") or ed.get("optimization_validation")
+    if isinstance(val, dict) and "validation_status" in val:
+        from hmfit_core.optimization.validation import validation_rows
+
+        out += [("Optimization validation", str(k), v if not isinstance(v, (list, dict)) else str(v))
+                for k, v in validation_rows(val)]
+    return out
 
 
 OPTIMIZATION_KEYS = (
@@ -992,7 +1056,7 @@ def write_report_workbook(path: str | Path, record: RunRecord, *,
             if legacy is not None:
                 legacy(writer)
             wb = writer.book
-            for name in LEGACY_DUPLICATES.get(record.module, ()):
+            for name in set(LEGACY_DUPLICATES.get(record.module, ())) | set(CONSOLIDATED_SHEETS):
                 if name in wb.sheetnames:
                     del wb[name]
             for old, new in LEGACY_RENAMES.items():
@@ -1001,6 +1065,8 @@ def write_report_workbook(path: str | Path, record: RunRecord, *,
             if "Sheet" in wb.sheetnames and len(wb.sheetnames) > 1 and wb["Sheet"].max_row <= 1:
                 del wb["Sheet"]
             _label_constant_scale(wb, ident)
+            if record.module == "acid_base":
+                _label_species_columns(wb, ident)
             legacy_names = list(wb.sheetnames)
             for name in legacy_names:
                 try:
@@ -1098,6 +1164,22 @@ def _label_constant_scale(wb, ident: ModelIdentity) -> None:
             for c in row:
                 if isinstance(c.value, str) and "(see Model)" in c.value:
                     c.value = c.value.replace("log10 K or log10 β (see Model)", symbol)
+
+
+def _label_species_columns(wb, ident: ModelIdentity) -> None:
+    """Acid–base distributions: species columns read "Sp2 (HL)" (the chemical name kept)."""
+    from .identity import _AB_AXIS_COLUMNS, species_header
+
+    for name in ("Species_vs_pH", "Species_vs_Volume"):
+        if name not in wb.sheetnames:
+            continue
+        ws = wb[name]
+        row = 2 if _has_title_row(ws) else 1
+        names = {sp["name"] for sp in ident.species}
+        cells = [c for c in ws[row] if isinstance(c.value, str) and c.value not in _AB_AXIS_COLUMNS
+                 and c.value in names]                       # axis columns (pH, pD, volume...) untouched
+        for k, c in enumerate(cells):
+            c.value = species_header(ident, c.value, k)
 
 
 def _has_title_row(ws) -> bool:
