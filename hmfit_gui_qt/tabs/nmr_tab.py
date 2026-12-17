@@ -36,6 +36,7 @@ from hmfit_gui_qt.plots.plot_controller import PlotController
 from hmfit_gui_qt.widgets.channel_spec import ChannelSpecWidget
 from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
+from hmfit_gui_qt.widgets.results_integration import ResultsWorkspaceMixin
 from hmfit_gui_qt.widgets.model_opt_plots import ModelOptPlotsState, ModelOptPlotsWidget
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
@@ -56,7 +57,8 @@ def _list_excel_columns(file_path: str, sheet_name: str) -> list[str]:
     return [str(c) for c in df.columns]
 
 
-class NMRTab(SuggestInitialValuesMixin, QWidget):
+class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
+    RESULTS_MODULE = "nmr"
     pka_requested = Signal(dict)   # 'Determine pKa with these data' (handled by the main window)
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -232,6 +234,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
 
         self.diagnostics = DiagnosticsPanel(right_split)
         right_split.addWidget(self.diagnostics)
+        self._setup_results_workspace()
         for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
             setattr(self, attr, getattr(self.diagnostics, attr))
 
@@ -911,7 +914,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
         self.canvas_main.clear()
         # Results of the previous configuration must not stay on screen.
         self.model_opt_plots.set_errors_context(None)
-        self.diagnostics.set_running_status("NMR", self._run_summary(config))
+        self.diagnostics.set_running_status("NMR", self._run_summary(config), config=config)
         if self._preview_worker is not None:
             self._preview_worker.request_cancel()
 
@@ -950,15 +953,11 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
         shifts = plot_sources.get("nmr_shifts_fit") or {}
         signal_opts = shifts.get("signalOptions") or []
         x_vals = shifts.get("x") or []
-        self.log.append_text(
-            f"NMR result received. signals={len(signal_opts)}, points={len(x_vals)}"
-        )
+        self.log.diagnostic(f"[UI] NMR result received. signals={len(signal_opts)}, points={len(x_vals)}")
         if not signal_opts:
             self.log.append_text("NMR plot warning: no signals found for plot sources.")
 
-        results_text = result.get("results_text") or ""
-        if results_text:
-            self.log.result(str(results_text).rstrip())
+        # The full report is in Results / Full report; the Console keeps the chronology.
         self.diagnostics.finish_run(result)
 
         self._update_errors_context_from_result(result)
@@ -996,8 +995,11 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
             QMessageBox.critical(self, "Export error", str(exc))
 
     def _on_import_clicked(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Import config", "", "JSON (*.json)")
+        path = self._ask_config_or_results_path()
         if not path:
+            return
+        if str(path).lower().endswith((".xlsx", ".xlsm")):
+            self._import_config_or_results(path)
             return
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -1169,7 +1171,7 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
         self._reset_plot_state()
         self.log.clear()
         self.chk_show_diag.setChecked(False)
-        self.diagnostics.clear_result_status()
+        self.diagnostics.reset_records()
         self._last_result = None
         self._last_config = None
         self._last_fit_context = None
@@ -1242,17 +1244,18 @@ class NMRTab(SuggestInitialValuesMixin, QWidget):
             QMessageBox.information(self, "No results", "Run 'Process Data' first.")
             return
 
-        path, _ = QFileDialog.getSaveFileName(self, "Save results", "hmfit_results.xlsx", "Excel (*.xlsx)")
+        path, _ = QFileDialog.getSaveFileName(self, "Save results", self._default_results_name(), "Excel (*.xlsx)")
         if not path:
             return
         try:
-            write_results_xlsx(
+            info = write_results_xlsx(
                 path,
                 constants=self._last_result.get("constants") or [],
                 statistics=self._last_result.get("statistics") or {},
                 results_text=str(self._last_result.get("results_text") or ""),
                 export_data=self._last_result.get("export_data") or {},
+                **self._results_export_kwargs(),
             )
-            self.log.append_text(f"Results saved to {path}")
+            self._report_saved(path, info)
         except Exception as exc:
             QMessageBox.critical(self, "Save error", str(exc))

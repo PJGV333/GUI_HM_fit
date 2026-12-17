@@ -62,6 +62,7 @@ from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget
 from hmfit_gui_qt.style.theme import set_text_kind
 from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel, format_stability
+from hmfit_gui_qt.widgets.results_integration import ResultsWorkspaceMixin
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.workers.fit_worker import FitWorker
 
@@ -206,7 +207,8 @@ def _guess_data_type(columns: list[str]) -> str | None:
     return "spectroscopy"
 
 
-class AcidBaseTab(QWidget):
+class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
+    RESULTS_MODULE = "acid_base"
     COMPONENT_COLUMNS = [
         "Role",
         "Component name",
@@ -1006,6 +1008,9 @@ class AcidBaseTab(QWidget):
         # No "Show stability diagnostics" toggle: the acid-base report always includes them.
         self.diagnostics = DiagnosticsPanel(right_split, stability_toggle=False)
         right_split.addWidget(self.diagnostics)
+        self._setup_results_workspace()
+        # Initial values live in several tables here (pKa, calibration, totals): not offered.
+        self.diagnostics.set_use_fitted_handler(None)
         for attr in ("chk_autoscroll", "chk_show_diag", "lbl_stability_light", "btn_clear_log", "log"):
             setattr(self, attr, getattr(self.diagnostics, attr))
 
@@ -3593,7 +3598,7 @@ class AcidBaseTab(QWidget):
             self.errors_panel.set_errors_context(None)
         self.canvas_main.clear()
         self._update_plot_nav()
-        self.diagnostics.set_running_status("Acid-base / Potentiometry", self._run_summary(config))
+        self.diagnostics.set_running_status("Acid-base / Potentiometry", self._run_summary(config), config=config)
 
         self._worker = FitWorker(run_acid_base_fit, config=config, parent=self)
         self._thread = self._worker.thread()
@@ -3619,9 +3624,7 @@ class AcidBaseTab(QWidget):
         if not isinstance(result, dict):
             return
         self._last_result = result
-        text = str(result.get("results_text") or "")
-        if text:
-            self.log.result(text.rstrip())
+        # The full report is in Results / Full report; the Console keeps the chronology.
         export_data = result.get("export_data") if isinstance(result.get("export_data"), dict) else {}
         self.diagnostics.show_result_status(result, indicator=export_data.get("stability_indicator"))
         self.diagnostics.finish_run(result)
@@ -3690,7 +3693,8 @@ class AcidBaseTab(QWidget):
             return
         summary = str(output.get("summary") or "").strip()
         if summary:
-            self.log.result("Error analysis\n" + summary)
+            self.log.info("Error analysis completed; see Results > Full report (Uncertainty) for the summary.")
+            self.log.diagnostic("Error analysis\n" + summary)
         if not isinstance(self._last_result, dict):
             return
         export_data = self._last_result.setdefault("export_data", {})
@@ -3822,7 +3826,7 @@ class AcidBaseTab(QWidget):
         path, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Save acid-base results",
-            "acid_base_results.xlsx",
+            self._default_results_name(),
             "Excel (*.xlsx);;CSV (*.csv)",
         )
         if not path:
@@ -3833,13 +3837,16 @@ class AcidBaseTab(QWidget):
                 table = export_data.get("experimental_vs_calculated") or export_data.get("species_vs_pH") or {}
                 pd.DataFrame(table).to_csv(path, index=False)
             else:
-                write_results_xlsx(
+                info = write_results_xlsx(
                     path,
                     constants=self._last_result.get("constants") or [],
                     statistics=self._last_result.get("statistics") or {},
                     results_text=str(self._last_result.get("results_text") or ""),
                     export_data=self._last_result.get("export_data") or {},
+                    **self._results_export_kwargs(),
                 )
+                self._report_saved(path, info)
+                return
             self.log.append_text(f"Results saved to {path}")
         except Exception as exc:
             QMessageBox.critical(self, "Save error", str(exc))
@@ -3870,8 +3877,11 @@ class AcidBaseTab(QWidget):
             QMessageBox.critical(self, "Export error", str(exc))
 
     def _on_import_config_clicked(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Import config", "", "JSON (*.json)")
+        path = self._ask_config_or_results_path()
         if not path:
+            return
+        if str(path).lower().endswith((".xlsx", ".xlsm")):
+            self._import_config_or_results(path)
             return
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -4143,6 +4153,6 @@ class AcidBaseTab(QWidget):
             self.errors_panel.set_errors_context(None)
         self.canvas_main.show_message("Import a CSV or Excel file to begin")
         self.log.clear()
-        self.diagnostics.clear_result_status()
+        self.diagnostics.reset_records()
         self._set_running(False)
         self.log.append_text("Acid-base tab reset to the default monoprotic template.")

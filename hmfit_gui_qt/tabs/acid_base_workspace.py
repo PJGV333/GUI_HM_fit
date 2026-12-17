@@ -74,6 +74,7 @@ from hmfit_gui_qt.style.theme import current_tokens, follow_theme, set_role, set
 from hmfit_gui_qt.widgets.known_ph_data import KnownPHDataPanel
 from hmfit_gui_qt.widgets.layout_utils import setup_left_panel
 from hmfit_gui_qt.widgets.module_panels import ActionsBar, DiagnosticsPanel
+from hmfit_gui_qt.widgets.results_integration import ResultsWorkspaceMixin
 from hmfit_gui_qt.widgets.mpl_canvas import MplCanvas, NavigationToolbar
 from hmfit_gui_qt.widgets.workflow import (
     ATTENTION,
@@ -137,7 +138,8 @@ def _esc(text: Any) -> str:
     return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-class AcidBaseWorkspace(QWidget):
+class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
+    RESULTS_MODULE = "acid_base"
     """The 'Acid–base · pKa & speciation' module."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -348,17 +350,20 @@ class AcidBaseWorkspace(QWidget):
         nav.addWidget(self.btn_export_png)
         pl.addLayout(nav)
         pl.addWidget(self.canvas_main, 1)
-        self.bottom_tabs = QTabWidget(right)
-        self.bottom_tabs.setDocumentMode(True)
-        self.bottom_tabs.addTab(self._build_result_panel(), "Result")
-        self.bottom_tabs.addTab(self._build_signals_panel(), "Signals")
-        self.diagnostics = DiagnosticsPanel(self.bottom_tabs)
-        self.diagnostics.lbl_title.setVisible(False)
+        # Results | Signals | Diagnostics | Console (shared workspace). The pKa table of
+        # this module (pKa₁ = first deprotonation, values entered when nothing is fitted)
+        # is the parameter table here; the workspace adds status, statistics, checks,
+        # full report and the reproducible workbook.
+        self.diagnostics = DiagnosticsPanel(right, stability_toggle=False)
         self.log = self.diagnostics.log
-        self.log.setMinimumHeight(60)
-        self.bottom_tabs.addTab(self.diagnostics, "Console")
+        self.bottom_tabs = self.diagnostics.tabs
+        self._setup_results_workspace(extra_widget=self._build_result_panel(),
+                                      result_adapter=self._relabelled_result)
+        self.diagnostics.set_parameter_table_visible(False)
+        self.diagnostics.set_use_fitted_handler(None)  # "Use fitted pKa as starting values" is in the panel
+        self.bottom_tabs.insertTab(1, self._build_signals_panel(), "Signals")
         right.addWidget(plot_panel)
-        right.addWidget(self.bottom_tabs)
+        right.addWidget(self.diagnostics)
         right.setStretchFactor(0, 3)
         right.setStretchFactor(1, 2)
         self._right_split = right
@@ -1386,7 +1391,7 @@ class AcidBaseWorkspace(QWidget):
         elif key == "parameters":
             self.sections.setCurrentIndex(2)
         elif key == "results":
-            self.bottom_tabs.setCurrentIndex(0)
+            self.diagnostics.show_tab("results")
             self.show_view("species" if self._is_sim() else ("fit" if self._last_result else "data"))
         if key in ("conditions", "chemistry", "parameters"):
             self._left_scroll.ensureWidgetVisible(self.sections)
@@ -1991,7 +1996,7 @@ class AcidBaseWorkspace(QWidget):
                        ("Equilibria", self._species_short()),
                        ("Fitted", ", ".join(self._fitted_names()))]
             title = "Acid–base titration"
-        self.diagnostics.set_running_status(title, summary)
+        self.diagnostics.set_running_status(title, summary, config=cfg)
         self._worker = FitWorker(run_acid_base_fit, config=cfg, parent=self)
         self._thread = self._worker
         self._worker.progress.connect(lambda m: self.log.stream(str(m)), Qt.ConnectionType.QueuedConnection)
@@ -2050,19 +2055,18 @@ class AcidBaseWorkspace(QWidget):
         text = relabel_text(str(result.get("results_text") or ""), self.project.chemistry,
                             chem.core_to_steps([c.get("value") for c in result.get("constants") or []
                                                 if str(c.get("parameter", "")).startswith("pKa")]) or None)
-        if text:
-            self.log.result(text.rstrip())
+        # The full report (relabelled) is in Results / Full report; the Console keeps the chronology.
         self.diagnostics.show_result_status(result, indicator=(result.get("export_data") or {}).get("stability_indicator"))
         self.diagnostics.finish_run(result)
         rec = self.project.constants
         rows = chem.constant_rows(self.project.chemistry.name, self.project.chemistry.base_charge, rec.pka_steps)
-        self.log.result("In deprotonation order: " + "; ".join(
+        self.log.info("In deprotonation order: " + "; ".join(
             f"{r.label} ({r.reaction}) = {r.pka:.4f}" + (f" ± {se:.2g}" if se is not None else "")
             for r, se in zip(rows, rec.se_steps)))
         self._is_running = False
         self._refresh_all()
         self.show_view("fit")
-        self.bottom_tabs.setCurrentIndex(0)
+        self.diagnostics.show_tab("results")
         if self._is_known():
             self._check_core_agreement(result)
 
@@ -2119,9 +2123,15 @@ class AcidBaseWorkspace(QWidget):
         self.log.info(f"Project saved: {path}")
 
     def _on_open_project(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Open project", "", "Acid-base project or configuration (*.json)")
-        if path:
-            self.open_project(path)
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Open project", "", "Acid-base project, configuration or HM Fit results (*.json *.xlsx);;"
+            "Acid-base project or configuration (*.json);;HM Fit results (*.xlsx)")
+        if not path:
+            return
+        if str(path).lower().endswith((".xlsx", ".xlsm")):
+            self._import_config_or_results(path)
+            return
+        self.open_project(path)
 
     def open_project(self, path: str) -> bool:
         import json
@@ -2187,7 +2197,7 @@ class AcidBaseWorkspace(QWidget):
     def _on_save_results(self) -> None:
         if not self._last_result:
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Save results", "acid_base_results.xlsx", "Excel (*.xlsx)")
+        path, _ = QFileDialog.getSaveFileName(self, "Save results", self._default_results_name(), "Excel (*.xlsx)")
         if not path:
             return
         try:
@@ -2208,6 +2218,20 @@ class AcidBaseWorkspace(QWidget):
             from hmfit_gui_qt.acid_base.report import known_ph_tables
 
             export_data, extra, text = known_ph_tables(self._last_result, self.project.chemistry, m, export_data, text)
+        kwargs = self._results_export_kwargs()
+        if kwargs:
+            def legacy(writer):
+                write_results_xlsx(None, constants=constants, statistics=self._last_result.get("statistics") or {},
+                                   results_text=text, export_data=export_data, writer=writer)
+                for name, frame in (extra or {}).items():
+                    frame.to_excel(writer, sheet_name=name[:31], index=False)
+
+            from hmfit_core.reporting.xlsx_report import write_report_workbook
+
+            info = write_report_workbook(path, kwargs["record"], legacy=legacy,
+                                         project_config=kwargs.get("project_config"), inputs=kwargs.get("inputs"))
+            self._report_saved(path, info)
+            return
         write_results_xlsx(path, constants=constants, statistics=self._last_result.get("statistics") or {},
                            results_text=text, export_data=export_data)
         if extra:
@@ -2215,6 +2239,24 @@ class AcidBaseWorkspace(QWidget):
                 for name, frame in extra.items():
                     frame.to_excel(xw, sheet_name=name[:31], index=False)
         self.log.info(f"Results saved to {path}")
+
+    # ---- results workspace -----------------------------------------------------------
+    def _relabelled_result(self, result: dict[str, Any]) -> dict[str, Any]:
+        """The core result in the workspace's names (pKa₁ = first deprotonation)."""
+        from hmfit_gui_qt.acid_base.report import relabel_export
+
+        constants, export_data, text = relabel_export(result, self.project.chemistry)
+        return {**result, "constants": constants, "export_data": export_data, "results_text": text}
+
+    def _results_project_snapshot(self, _runtime_config: dict[str, Any]) -> dict[str, Any]:
+        """The whole project (data inline: titration volumes/responses or signals at known
+        pH); the run configuration sent to the core is the record's configuration."""
+        self._read_ui_into_project()
+        from hmfit_core.reporting.project import strip_local_paths
+
+        project = strip_local_paths(self.project.to_dict())
+        return {"project_config": project, "inputs": {"files": [], "missing": []},
+                "record_config": dict(_runtime_config or {})}
 
     # =================================================================== classic editor
     def open_classic_editor(self, config: dict[str, Any] | None = None) -> None:
@@ -2254,7 +2296,7 @@ class AcidBaseWorkspace(QWidget):
         self._sheets = []
         self._last_result = None
         self._result_stale = False
-        self.diagnostics.clear_result_status()
+        self.diagnostics.reset_records()
         self.log.clear()
         self._push_project_to_ui()
         self._update_data_summary()
