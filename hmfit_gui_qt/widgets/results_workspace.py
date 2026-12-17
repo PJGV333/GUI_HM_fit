@@ -28,6 +28,8 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut, QTextDocument
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QFrame,
+    QScrollArea,
     QApplication,
     QCheckBox,
     QDialog,
@@ -448,8 +450,16 @@ class ResultsWorkspace(QWidget):
         if summary_widget is not None:
             summary_widget.setParent(page)
             self.extra_holder.addWidget(summary_widget, 1)
-        self.tabs.addTab(page, "Results")
-        self.results_page = page
+        # The page scrolls vertically when the area under the plot is short: its parts are
+        # never drawn over each other.
+        scroll = QScrollArea(self.tabs)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setWidget(page)
+        self.tabs.addTab(scroll, "Results")
+        self.results_page = scroll
+        self._results_inner = page
 
         # ---------------- Diagnostics
         dpage = QWidget(self.tabs)
@@ -577,7 +587,7 @@ class ResultsWorkspace(QWidget):
         self._result_adapter = result_adapter
         self._on_save = on_save
         if extra_widget is not None:
-            extra_widget.setParent(self.results_page)
+            extra_widget.setParent(self._results_inner)
             self.extra_holder.addWidget(extra_widget, 1)
         self._refresh_actions()
 
@@ -856,6 +866,11 @@ class ResultsWorkspace(QWidget):
             self.model.set_rows(columns_for(record.module), record.parameters)
             self.model.set_precision(self.spin_decimals.value())
             self.table.resizeColumnsToContents()
+            rows = self.model.rowCount()
+            if rows:
+                h = (self.table.horizontalHeader().height() + sum(self.table.rowHeight(i) for i in range(min(rows, 6)))
+                     + 2 * self.table.frameWidth() + 2)
+                self.table.setMinimumHeight(min(h, 200))
         self._fill_stats(record if ok else None)
         self._fill_warnings(record)
         self._fill_diagnostics(record)
@@ -872,7 +887,12 @@ class ResultsWorkspace(QWidget):
 
         def fmt(s):
             v = s["value"]
-            text = format_number(v, "generic", 5) if not isinstance(v, str) else v
+            if isinstance(v, str):
+                text = v
+            elif isinstance(v, (int, float)) and float(v).is_integer() and abs(v) < 1e9:
+                text = str(int(v))                       # counts: 58, not 58.000
+            else:
+                text = format_number(v, "generic", 5)
             unit = f" {s['unit']}" if s.get("unit") else ""
             return f"{s['name']}: {text}{unit}"
 
