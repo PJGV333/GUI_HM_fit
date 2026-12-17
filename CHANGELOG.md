@@ -22,6 +22,30 @@ All notable user-visible changes. Versions follow the GitHub releases
   accepts these workbooks: validated before anything changes, original settings restored,
   stored results shown until Process Data recomputes them. See `docs/XLSX_REPORT_FORMAT.md`
   and `docs/PROJECT_REPRODUCIBILITY.md`.
+- **XLSX reports**:
+  * **Identifiers:** universal IDs C1.. (components), Sp1.. (species of the full model,
+    never renumbered in subsets) and Rxn1.. (kinetic reactions), one mechanism for all
+    modules (`hmfit_core/reporting/identity.py`). The user's names are kept as metadata and
+    nothing is invented.
+  * **Model sheet:** a new sheet in every module with model information, components,
+    stoichiometric matrix with its orientation, species, equilibria/reactions and
+    parameters, NMR signal parents, and the constraints used.
+  * **Sheet order:** Summary, Parameters, Statistics, Model, Uncertainty,
+    Covariance/Correlation, Diagnostics, Optimization, Run_Info, `Exp_*`, then the module
+    sheets.
+  * **Parameters:** scale stated (log10 β / log10 K / pKa / linear) and Species/Reaction
+    IDs; a fixed parameter has no SE.
+  * **Statistics:** definitions verified against the run's numbers.
+  * **Run_Info:** export mode and the original-file, embedded-data, configuration, results
+    and project hashes.
+  * **Export modes:** two modes, chosen in *Save results* as the file type: *Required data
+    only (recommended)* embeds and shows only the worksheets the calculation reads (resolved
+    from the configuration); *All source worksheets* embeds every worksheet as cell values.
+  * **Integrity check:** `compare_visible_inputs` also detects deleted sheets and
+    added/removed rows and columns, and ignores cosmetic changes.
+  * **Source check:** the report says when the source file changed after the run.
+  * **Compatibility:** schema 1 with additive fields only; older projects are still read.
+  See `docs/XLSX_REPORT_FORMAT.md` and `docs/PROJECT_REPRODUCIBILITY.md`.
 - Maximize plot / Maximize results / Restore layout; splitter proportions remembered per
   module (QSettings), kept by Reset Calculation. See `docs/RESPONSIVE_GUI.md`.
 - Uncertainty analyses are attached to the run they were computed for (run id).
@@ -164,6 +188,13 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- XLSX reports:
+  * The historical numeric `Model` sheet (spectroscopy, NMR) no longer prevents the common
+    Model sheet from being written; kinetics keeps its model sheet as `Legacy_Model`.
+  * `K_calculated` / `Init_guess_K` now state their log10 scale; `Constants` → `Refined value
+    (log10 β)` and `Error (%)` → `Relative SE of linear constant (%)`.
+  * Species, component and point columns use Sp/C IDs and a `Point` column from 1 instead of
+    0-based pandas indices.
 - NMR optimization validation: the residual degrees of freedom count only the estimable
   limiting shifts (structurally absent signal/species pairs are no longer subtracted); the
   linearized screening SE of case B is now 0.1117 (dof 51) instead of 0.1151 (dof 48). The

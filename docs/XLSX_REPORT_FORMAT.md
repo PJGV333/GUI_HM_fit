@@ -6,84 +6,129 @@
 
 It is written by `hmfit_core/reporting/xlsx_report.py::write_report_workbook`, atomically: a
 temporary file is renamed into place, so a failed export never leaves a half-written file.
+The source of truth is the structured run record (`RunRecord`) and the snapshot taken when the
+run started, never console text, formatted GUI strings or the current GUI state. Nothing is
+refitted, no uncertainty analysis is rerun and no plot is regenerated during the export.
+
+## Universal identifiers
+
+`hmfit_core/reporting/identity.py` translates model indices into identifiers when a report is
+written. NumPy indexing inside the core is untouched. It is the only identity mechanism; all
+four modules use it.
+
+| Identifier | Meaning | Order |
+|---|---|---|
+| `C1..Cn` | components (independent, mass-balance) | columns of the model = concentration columns of the data |
+| `Sp1..Spm` | species of the full model | rows of the model (the core's convention: free components first, then the complexes); kinetics: the species of the mechanism |
+| `Rxn1..Rxnr` | elementary reactions (kinetics) | the core's expansion; a reversible reaction gives a forward and a reverse entry |
+
+* **Names:** the user's names (concentration column headers, mechanism species, NMR signals)
+  are kept as metadata next to the IDs. No formula, charge or protonation state is invented.
+  A complex has no name unless the model gives one, and its *Composition* is written
+  formally, e.g. `C1 + C2`.
+* **Subsets are never renumbered:** observed or absorbing species keep the IDs of the full
+  model (`Sp2, Sp4, Sp5`).
+* **Kinetics** has no components unless the model defines them; none are invented.
+* **Constants and species:** the equilibrium core assigns its constants to the complexes in
+  model order. With *Free* this is β of the species; with *Step by step* it is the stepwise K,
+  with log β the cumulative sum; with *Non-cooperative* it is one K1. When the number of
+  constants does not match, the association is reported as not stated rather than guessed.
+* **Equilibria** are written only when unambiguous:
+  * `C1 + C2 ⇌ Sp3` for β;
+  * `Sp4 + C2 ⇌ Sp5` for a stepwise K whose composition difference is non-negative;
+  * nothing (and a note) otherwise, e.g. for negative coefficients.
+* **β is never converted to K.**
 
 ## Sheet order
 
-| Sheet | Contents |
+| # | Sheet | Contents |
+|---|---|---|
+| 1 | **Summary** | HM Fit version, run ID, date, technique, source file, calculation, model (counts and convention), points, valid observations, refined parameters, optimizer, weighting, status, outcome, export mode; warnings; compact parameter table (ID, species/reaction ID, scale, value, SE, relative SE, status, units); main statistics; reproducibility and the worksheets embedded; hyperlinked index of every sheet. Merged cells only for prose. |
+| 2 | **Parameters** | Parameter ID, Species ID, Reaction ID, equilibrium/reaction, name, parameter type, *scale of refined value* (log10 β, log10 K, pKa, linear), initial value, refined value, linear value, log10 value, SE (refined scale), SE of the linear value, relative SE of the linear value (%), CI lower/upper/level, units, bounds, status (Free / Fixed / Linked / Derived), bound state (At bound), uncertainty method. A fixed parameter has no SE: the cell is empty, never 0. |
+| 3 | **Statistics** | Only the statistics the run computed: statistic, value, unit, weighting (weighted / unweighted), level, definition. RMS and s² definitions are stated only when the run's own numbers satisfy them, e.g. RMS = √(RSS/N), s² = RSS/ν. |
+| 4 | **Model** | Model information (type, module, technique, counts, convention, units); component definitions (C ID, name); stoichiometric matrix with its orientation (species × components, or reactions × species for kinetics, exact values, negatives and non-integers kept); species definitions (ID, name, composition, role, observed, associated parameter, type, status); kinetics: reactions, rate laws and orders of the run; equilibria and parameters; NMR signals (Signal / Parent component ID / Parent component name); model constraints actually used. |
+| 5 | **Uncertainty** | Origin, scale and conditions of the SE in Parameters (analytic linearized; conditional on the selected minimum and, with IRLS, on the final weights), then the analysis attached to the run if any (method, replicates requested/accepted/failed, seed, resampling, strategy, results), labelled as a separate analysis. |
+| 6 | **Covariance** / **Correlation** | Square matrices labelled by parameter ID, with their origin; the largest \|correlation\|. |
+| 7 | **Diagnostics** | Section, check, status (Passed / Warning / Failed / Not assessed / Not applicable, written as text and also filled), details. |
+| 8 | **Optimization** | `Requested` settings of the configuration and what the run reported (`As run`: optimizer, weights, IRLS cycles, message, iterations, success...). |
+| 9 | **Run_Info** | Run, software (HM Fit version, project schema version, Python, NumPy, SciPy, pandas, openpyxl, matplotlib, platform), export (mode and its scope), input (source file, worksheets in the source / used / embedded / not embedded, source check), hashes (see `docs/PROJECT_REPRODUCIBILITY.md`). No private paths. |
+| 10 | **Exp_<sheet>** | The experimental worksheets embedded, as read at run time. |
+| 11 | Module sheets | The historical sheets of the module (see below). |
+| 12 | **HMFit_Project** | The project block (`docs/PROJECT_REPRODUCIBILITY.md`). |
+
+Style:
+* headers bold on a light fill, first row frozen;
+* readable widths and wrapped text;
+* explicit units;
+* full float64 precision in the cells; only the display is rounded: log10 K `0.0000`,
+  SE `0.0000`, K `0.00`, relative SE `0.00`, RMS `0.000000`, s² `0.00E+00`. Small nonzero
+  values never display as 0;
+* no pandas index;
+* no merged cells in tables;
+* no JSON in the human sheets.
+
+## Export modes
+
+The mode is chosen in the *Save results* dialog, as the file type. The choice is offered only
+when the source workbook has worksheets the calculation does not use.
+
+| Mode | Visible `Exp_*` sheets and embedded data |
 |---|---|
-| **Summary** (first) | Title, run information, outcome, warnings, main parameters, main statistics, reproducibility statement, and a hyperlinked index of every sheet. Merged cells are used only for prose. |
-| **Parameters** | One row per parameter: Parameter ID, chemical species, reaction, parameter name, units, parameterization, initial value, lower/upper bound, fixed/free, final value, standard error, relative SE (%), linear value (K/β or k) and its SE, confidence interval and level, uncertainty method, parameter status (Free/Fixed/At bound/Derived). |
-| **Statistics** | Statistic, value, unit, level (main/secondary/technical), description; also the raw `core:` values. |
-| **Diagnostics** | Section, check, status, details (the ten sections of the workspace), with status fills that never stand alone (the status is also written as text). |
-| **Uncertainty** | "Not performed" or the attached analysis: method, B, seed, strategy and the parameter rows. Bootstrap tables are added as `Unc_*` sheets. |
-| **Covariance** / **Correlation** | Square matrices labelled by parameter name, when available (not merged). |
-| **Optimization** | Optimizer, algorithm, strategy, multi-start, tolerances, weights, evaluations, timings. |
-| **Model** | Stoichiometric matrix / mechanism / chemistry (when the module has no model sheet of its own). |
-| **Run_Info** | Run id, module, technique, outcome, start time, elapsed time, data, results source (computed / stored), reproducibility, input files with their SHA-256 (original bytes and embedded cells), software versions (HM Fit, Python, NumPy, SciPy, pandas, openpyxl, matplotlib) and platform. |
-| **Exp_<sheet>** | Visible copies of the experimental input sheets (Spectroscopy and NMR). Informative only: the embedded data in `HMFit_Project` are what is fitted. |
-| Module sheets | The historical sheets, unchanged. Where a name is reused, the old sheet is renamed `Legacy_Summary`, `Legacy_Parameters`, `Legacy_Statistics` or `Legacy_Diagnostics`. |
-| **HMFit_Project** (last) | The project block, described below. |
+| **Required data only (recommended)**, the default | Only the worksheets the calculation reads, e.g. `C_RG`, `D_RG` (2 of 13). |
+| **All source worksheets** | Every worksheet of the source workbook, as cell values. Formats, formulas, charts and other objects are not copied: this is not an exact copy of the original file, whose SHA-256 identifies it. |
 
-How the sheets named in the requirements map to the existing ones:
+The dialog shows, for example:
 
-| Requested | Spectroscopy | NMR | Acid–base | Kinetics |
-|---|---|---|---|---|
-| Experimental_Data | `Exp_*`, `Y_observed`, `Y_raw` | `Exp_*`, `Chemical_Shifts` | `Experimental_vs_Calc` | `RawData` |
-| Processed_Data | `Y_corrected`, `Baseline`, `Weights` | `Signal_Weights` | — | `FitData` |
-| Calculated_Data | `Y_calculated` | `Calculated_Chemical_Shifts` | `Experimental_vs_Calc` | `FitData`, `Absorbance_Profiles` |
-| Residuals | `Residuals` | `Shift_Residuals` | `Residuals` | `FitData` |
-| Species | `All_species`, `Selected_species` | `All_species`, `Selected_species` | `Species_vs_pH`, `Species_vs_Volume` | `Concentrations_Ct` |
+    Excel, required data only (recommended): 2 of 13 source worksheets - C_RG, D_RG (*.xlsx)
+    Excel, all source worksheets: 13 of 13 (*.xlsx)
 
-Numbers are stored as numbers. Display formats do not round the stored values.
+Dependencies are resolved from the effective configuration, never from sheet names
+(`project.required_sheets`). Every dict that names an input file (`file_path`, `source_path`...)
+contributes the sheet keys next to it (`*_sheet`, `sheet_name`, `*_sheets`):
+* several files and several dicts per file are combined;
+* CSV/TXT inputs are always embedded whole;
+* inline data (acid–base workspace, kinetics) have no source worksheets, so both modes give the
+  same workbook.
+
+The resolution is conservative. Every worksheet is kept, and the reason is written in Run_Info,
+when:
+* a file is used without a sheet key;
+* a named sheet is not in the file.
+
+## Historical sheets
+
+| Historical sheet | Now |
+|---|---|
+| `Model` (spectroscopy, NMR: numeric components × species matrix with headers 0/1/2) | Removed: its content is the stoichiometric matrix of the new **Model** sheet. The old sheet used to *block* the common Model generator. |
+| `Model` (kinetics: species, reactions, method, bounds...) | Kept as `Legacy_Model` (settings not elsewhere). |
+| `Summary`, `Parameters`, `Statistics`, `Diagnostics` | Renamed `Legacy_*` when the module writes them. |
+| `Covariance`, `Correlation` written by a module when the common one is also written | Renamed `Legacy_*`. |
+| `K_calculated`, `Init_guess_K` | Columns `Parameter ID`, `Refined value (log10 β)` (or `log10 K`, `log10 K1`, the scale of the run's model), `Relative SE of linear constant (%)`; `Initial value (log10 …)`. The old headers `Constants` and `Error (%)` are gone; a fixed constant has no relative SE. |
+| `Selected_species`, `All_species`, `Tot_con_comp`, `Coefficients` | `Point` column from 1 instead of a 0-based pandas index; species columns `Sp*`, component columns `C*`; Coefficients rows are species IDs. |
+| `Chemical_Shifts`, `Calculated_Chemical_Shifts` | `Point` column; signal names exactly as in the data; missing observations empty. |
+| `Stats` | Columns `Core statistic` and `Value (as returned by the core)`; the core's names are kept. |
+
+The remaining historical duplicates are kept for compatibility, because some still carry
+information the general sheets do not:
+* `Constants` and `Report` beside Parameters and Summary;
+* `Scientific_status` and `Optimization_validation` beside Diagnostics and Optimization;
+* `Stats` and `Legacy_Statistics` beside Statistics.
+
+Recommended later migration (not done here): fold the exclusive fields of these sheets into the
+general sheets, then drop them.
 
 ## Technique contents
 
 | Module | Specific contents |
 |---|---|
-| Spectroscopy | Spectra (raw, corrected, calculated), baseline, weights, molar absorptivities (by species and by group), the ε-solver mode, inner optimality. |
-| NMR | Observed / calculated shifts, residual per signal, signal weights, limiting shifts (Coefficients), estimable limiting-shift count in the residual dof. |
-| Acid–base | pKa (pKa₁ = first deprotonation) and log β with the core identifiers, the derived constants, the pKa convention, species vs pH and vs volume, the calibration (E₀, slope) and fitted concentrations when present. |
-| Kinetics | Every run (name, temperature, channels), k with units and log10 k, Arrhenius parameters when fitted, C(t), absorptivity and absorbance profiles, equivalent solutions and convergence warnings in Diagnostics. |
+| Spectroscopy | Spectra (raw, corrected, calculated) indexed by wavelength (nm), baseline, weights, molar absorptivities (by species and by group, negatives kept), the ε-solver mode, inner optimality. |
+| NMR | Observed and calculated shifts, residual per signal, signal weights with the parent component ID, limiting shifts (Coefficients), estimable limiting-shift count in the residual dof. |
+| Acid–base | pKa (pKa₁ = first deprotonation) and log β, with the equilibria as the core defines them; derived constants; pKa convention; species vs pH and vs volume; calibration (E₀, slope) and fitted concentrations when present. pKa and log β are distinct scales. |
+| Kinetics | Species Sp, reactions Rxn with their net stoichiometry (products +, reactants −), rate laws and orders of the run (mass action), k with units derived from the rate laws, Arrhenius/Eyring parameters linked to their reaction, every run (name, temperature, channels), C(t), absorptivity and absorbance profiles. |
 
-## HMFit_Project
-
-```
-format                           hmfit.project
-hmfit_project_schema_version     1
-hmfit_version / run_id / module
-encoding                         json | zlib+base64 (above ~2 MB)
-chunks                           N
-payload_sha256                   SHA-256 of the encoded payload
-note                             do not edit
-chunk  data
-1      HMF1:<≤ 30 000 characters>
-...
-```
-
-* **Chunks and encoding:**
-  * Every chunk starts with `HMF1:`, so Excel never reads it as a formula.
-  * Chunks stay under the 32 767-character cell limit.
-  * JSON floats are written with `repr` and round-trip exactly. NaN and ±inf are tagged.
-* **The payload** (`build_payload`) contains:
-  * the format, schema version, HM Fit version, run id, module, technique and dates;
-  * `config`: the module configuration, with input paths replaced by `hmfit-embedded:<name>`
-    tokens;
-  * `inputs`: the embedded files and the names of any files that were missing;
-  * `stored_results`: the RunRecord;
-  * the software versions and the seed mechanism.
-* **`integrity`:** SHA-256 of canonical JSON (sorted keys, no whitespace) for the config, the
-  model, the inputs and the stored results, plus per-file source and embedded hashes. These
-  hashes **detect accidental modification**. They are not a cryptographic proof of
-  authenticity (anyone can recompute them).
-* **Embedded files:**
-  * Workbooks keep the cell values of every sheet.
-  * CSV and text files are kept as text; anything else as base64.
-* **Never stored:** executable content, pickles, macros, or absolute paths needed to
-  reproduce the fit. File names are kept for information.
-
-The four example workbooks were generated from simulated data and from the literature case
-B. They are kept with the local review material, not in the repository:
-* `example_spectroscopy_simulated.xlsx`
-* `example_nmr_literature_caseB.xlsx`
-* `example_acid_base_simulated_titration.xlsx`
-* `example_kinetics_simulated_two_runs.xlsx`
+The example workbooks are kept locally (`~/HMFit_report_examples/`), not in the repository:
+* `NMR_example.xlsx`, `NMR_example_required_data_only.xlsx` and
+  `NMR_example_all_source_worksheets.xlsx`: Roelens 2009 case B, sheets `C_RG`/`D_RG`;
+* `Spectroscopy_example.xlsx`;
+* `AcidBase_example.xlsx`;
+* `Kinetics_example.xlsx`.
