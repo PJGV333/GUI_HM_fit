@@ -7,6 +7,24 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- **Results workspace** under the plot of every module: *Results* (outcome, parameter table
+  with Fixed / N/A instead of zero or missing errors, separated statistics, copy as
+  tab-separated full-precision values, adjustable decimals, Full report, Save results),
+  *Diagnostics* (ten sections, Passed / Warning / Failed / Not assessed / Not applicable in
+  words) and *Console* (technical and iteration lines filtered, never deleted). A failed run
+  never shows the previous results as its own. See `docs/RESULTS_WORKSPACE.md`.
+- **Full report** on demand, built from the stored run (no refit), with search, copy and
+  TXT / self-contained HTML export.
+- **Reproducible results workbook**: *Save results* adds Summary (first), Parameters,
+  Statistics, Diagnostics, Uncertainty, Covariance/Correlation, Optimization, Model, Run_Info
+  and the `HMFit_Project` block (schema 1, embedded inputs, SHA-256 integrity, no absolute
+  paths, no executable content); historical sheets are kept. Import Config / Open project
+  accepts these workbooks: validated before anything changes, original settings restored,
+  stored results shown until Process Data recomputes them. See `docs/XLSX_REPORT_FORMAT.md`
+  and `docs/PROJECT_REPRODUCIBILITY.md`.
+- Maximize plot / Maximize results / Restore layout; splitter proportions remembered per
+  module (QSettings), kept by Reset Calculation. See `docs/RESPONSIVE_GUI.md`.
+- Uncertainty analyses are attached to the run they were computed for (run id).
 - Spectroscopy and NMR: optimizer `trf` (SciPy bounded trust-region-reflective least
   squares) with the analytic variable-projection Jacobian of HM Fit's residual (default
   for new Spectroscopy projects, see *Changed*); existing projects are unchanged. Evidence:
@@ -69,6 +87,16 @@ All notable user-visible changes. Versions follow the GitHub releases
   Details: `docs/BOOTSTRAP_STRATEGIES.md` §6.
 
 ### Changed
+- The window no longer grows wider than the screen after a fit, and a divider moved by the
+  user is no longer pushed back; the left panel can be narrowed (status chips, Errors grid,
+  pre-processing rows and action buttons wrap). The plot is laid out once a resize ends.
+- The console no longer repeats the full report; a run ends with a one-line summary.
+  Technical lines ([DEBUG], preflight, stoichiometry maps, timings) are hidden by default.
+- NMR log: unit-weight fits are labelled "Optimization (unit weights)" instead of
+  "IRLS Cycle 1/5"; the Nelder–Mead polish is labelled as a local optimality check.
+- The legacy "Diferencia en C total" (`dif_en_ct`) is no longer shown as a summary statistic:
+  it compares concentration sums with the largest first-component total and is not a mass
+  balance; it remains as a technical indicator with an explanation.
 - **New NMR projects use TRF** with local refinement. Saved NMR projects keep their
   optimizer; Powell is used when the project does not name one.
 - Bootstrap refits no longer inherit hidden iteration caps from the dialog:
@@ -136,6 +164,10 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- NMR optimization validation: the residual degrees of freedom count only the estimable
+  limiting shifts (structurally absent signal/species pairs are no longer subtracted); the
+  linearized screening SE of case B is now 0.1117 (dof 51) instead of 0.1151 (dof 48). The
+  reported standard errors were already correct.
 - NMR and UV-Vis analytic standard errors with `Step by step` or `Non-cooperative`
   model settings were computed for the cumulative log β and shown under the stepwise
   or non-cooperative labels (1:2 NMR example: SE(log K2) 0.224 reported instead of
