@@ -509,7 +509,19 @@ def write_kinetics_results_xlsx(
     *,
     result: dict[str, Any],
     config: dict[str, Any] | None = None,
-) -> None:
+    record: Any = None,
+    project_config: dict[str, Any] | None = None,
+    writer: Any = None,
+) -> Any:
+    """Historical kinetics sheets; with a ``RunRecord`` the full report and project
+    (hmfit_core.reporting.xlsx_report): Summary/Parameters/Diagnostics then become the
+    general sheets and the historical ones are kept as Legacy_Summary/... ."""
+    if record is not None and writer is None:
+        from hmfit_core.reporting.xlsx_report import write_report_workbook
+
+        return write_report_workbook(path, record, project_config=project_config, inputs={"files": [], "missing": []},
+                                     legacy=lambda w: write_kinetics_results_xlsx(path, result=result, config=config,
+                                                                                  writer=w))
     sheets: list[tuple[str, pd.DataFrame]] = [
         ("Summary", build_summary_df(result)),
         ("Parameters", build_parameters_df(result)),
@@ -521,6 +533,13 @@ def write_kinetics_results_xlsx(
         ("Absorbance_Profiles", build_absorbance_df(result)),
         ("Diagnostics", build_diagnostics_df(result)),
     ]
+    if writer is not None:
+        for sheet_name, df in sheets:
+            out_df = df if isinstance(df, pd.DataFrame) else _not_available_df()
+            if out_df.empty:
+                out_df = _not_available_df()
+            out_df.to_excel(writer, sheet_name=sheet_name, index=False)
+        return None
     with pd.ExcelWriter(path, engine="openpyxl") as writer:
         for sheet_name, df in sheets:
             out_df = df if isinstance(df, pd.DataFrame) else _not_available_df()

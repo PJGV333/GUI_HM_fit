@@ -7,6 +7,19 @@ import pandas as pd
 import numpy as np
 
 
+from contextlib import contextmanager
+
+
+@contextmanager
+def _writer_context(output_path, writer=None):
+    """A new ExcelWriter for ``output_path``, or ``writer`` itself (left open)."""
+    if writer is not None:
+        yield writer
+        return
+    with pd.ExcelWriter(output_path, engine="openpyxl") as new_writer:
+        yield new_writer
+
+
 def write_results_xlsx(
     output_path: str | Path,
     *,
@@ -14,12 +27,27 @@ def write_results_xlsx(
     statistics: dict | None = None,
     results_text: str = "",
     export_data: dict | None = None,
-) -> None:
+    record: Any = None,
+    project_config: dict | None = None,
+    inputs: dict | None = None,
+    writer: Any = None,
+) -> Any:
     """
     Write an XLSX file with results.
 
-    This is a local version of the results exporter.
+    Without ``record`` this writes the historical technique sheets only (unchanged).
+    With a ``RunRecord`` the workbook becomes the full report: Summary, Parameters,
+    Statistics, Diagnostics, ... plus these sheets and, when ``project_config`` is given,
+    the reproducible ``HMFit_Project`` sheet (see hmfit_core.reporting.xlsx_report).
+    ``writer`` lets the historical sheets be written into an open pandas ExcelWriter.
     """
+    if record is not None and writer is None:
+        from .reporting.xlsx_report import write_report_workbook
+
+        return write_report_workbook(
+            output_path, record, project_config=project_config, inputs=inputs,
+            legacy=lambda w: write_results_xlsx(output_path, constants=constants, statistics=statistics,
+                                                results_text=results_text, export_data=export_data, writer=w))
     from .processors import nmr_processor
     from openpyxl.styles import Font
 
@@ -27,7 +55,7 @@ def write_results_xlsx(
     statistics = statistics or {}
     export_data = export_data or {}
 
-    output_path = Path(output_path)
+    output_path = Path(output_path) if output_path is not None else None
 
     def as_dataframe(_name: str, data: Any, *, allow_none: bool = True) -> Optional[pd.DataFrame]:
         if data is None:
@@ -88,7 +116,7 @@ def write_results_xlsx(
         "Init_guess_K": "Initial guesses for equilibrium constants",
     }
 
-    with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
+    with _writer_context(output_path, writer) as writer:
         # --- Common sheets ---
         if constants:
             df_constants = pd.DataFrame(constants)
