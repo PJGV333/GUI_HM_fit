@@ -260,9 +260,13 @@ def _kinetics_identity(record) -> ModelIdentity:
                               "observed": "", "parameter": "", "parameter_type": "", "status": ""})
     ident.orientation = ("Rows: reactions (Rxn IDs); columns: species (Sp IDs); entry = net stoichiometric "
                          "coefficient (products positive, reactants negative).")
-    ident.convention = "mass action"
-    ident.convention_text = ("Mass-action rate laws: r = k · Π [reactant]^order, with each order equal to the "
-                             "reactant's stoichiometric coefficient in that elementary reaction.")
+    ident.convention = "mass action (each step treated as elementary)"
+    ident.convention_text = ("Every step of the mechanism is modelled as an elementary reaction obeying the law of "
+                             "mass action: r = k · Π [reactant]^ν, where ν is the reactant's stoichiometric "
+                             "coefficient in that step (fixed-concentration species included). This is the "
+                             "assumption of the kinetic model in HM Fit, which supports no other rate law; it is "
+                             "not an experimental demonstration that the steps are elementary. A reversible step "
+                             "is two reactions, forward and reverse, each with its own constant.")
 
     def side(d: dict[str, int]) -> str:
         return " + ".join((f"{_num(n)} {sid[s]}" if n != 1 else sid[s]) for s, n in d.items()) or "∅"
@@ -282,7 +286,12 @@ def _kinetics_identity(record) -> ModelIdentity:
             "net": [net[s] for s in names],
         })
         eq = ident.reactions[-1]["equation"]
-        ident.parameters.setdefault(r.k_name, {"reaction": rid, "type": "rate constant", "equilibrium": eq})
+        if r.k_name in ident.parameters:       # one constant shared by several steps (same order)
+            link = ident.parameters[r.k_name]
+            link["reaction"] += f", {rid}"
+            link["equilibrium"] += f"; {eq}"
+        else:
+            ident.parameters[r.k_name] = {"reaction": rid, "type": "rate constant", "equilibrium": eq}
         temp = (getattr(mech, "temp_models", None) or {}).get(r.k_name)
         if temp is not None:       # Arrhenius / Eyring parameters of this rate constant
             for role, pname in (getattr(temp, "params", None) or {}).items():
@@ -292,30 +301,87 @@ def _kinetics_identity(record) -> ModelIdentity:
 
 
 # --------------------------------------------------------------------------- acid-base
-def _acid_base_identity(record) -> ModelIdentity:
-    ident = ModelIdentity(module="acid_base", kind="acid_base")
-    ed = (record.result or {}).get("export_data") or {}
+# Columns of the core's distribution tables that are not species (exact names only).
+_AB_AXIS_COLUMNS = {"pH", "volume_mL"}
+_SUB = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+_SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻"
+
+
+def _plain_species(text: str) -> str:
+    """Species name without typographic subscripts and charge superscripts (H₂L⁻ -> H2L)."""
+    t = str(text).strip().translate(_SUB)
+    return "".join(ch for ch in t if ch not in _SUPERSCRIPTS).strip()
+
+
+def _acid_base_species_rows(ed: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
+    table = ed.get("species_table")
+    if isinstance(table, list) and table and all(isinstance(r, dict) and "name" in r for r in table):
+        return [dict(r) for r in table], "structure"
     dist = ed.get("species_vs_pH")
     names: list[str] = []
     if isinstance(dist, dict):
         names = [str(k) for k in dist]
     elif isinstance(dist, list) and dist and isinstance(dist[0], dict):
         names = [str(k) for k in dist[0]]
-    skip = {"ph", "volume", "v", "point", "index", "titrant_volume", "volume_ml"}
-    names = [n for n in names if n.strip().lower() not in skip and not n.lower().startswith(("ph", "volume"))]
-    for i, n in enumerate(names):
-        ident.species.append({"id": species_id(i), "name": n, "coeffs": None, "composition": "", "role": "",
-                              "observed": "", "parameter": "", "parameter_type": "", "status": ""})
+    return [{"name": n} for n in names if n not in _AB_AXIS_COLUMNS], "columns"
+
+
+def _acid_base_identity(record) -> ModelIdentity:
+    ident = ModelIdentity(module="acid_base", kind="acid_base")
+    ed = (record.result or {}).get("export_data") or {}
+    rows, source = _acid_base_species_rows(ed)
+    for i, r in enumerate(rows):
+        ident.species.append({"id": species_id(i), "name": str(r.get("name") or ""), "coeffs": None,
+                              "composition": "", "component": str(r.get("component") or ""),
+                              "protons": r.get("protons"), "charge": r.get("charge"),
+                              "role": "", "observed": "", "parameter": "", "parameter_type": "", "status": ""})
+    if source == "columns" and rows:
+        ident.notes.append("Species listed from the distribution table of the run (older result without the "
+                           "species structure); protonation numbers are not stated.")
     cfg = record.config or {}
     ident.convention = "pKa (deprotonation)"
     ident.convention_text = str(cfg.get("pka_convention") or "pKa_i = -log10 Ka_i of the i-th deprotonation "
                                 "(HM Fit convention); log10 β are cumulative protonation constants")
+    # species by plain name (only names that occur once can be linked)
+    by_name: dict[str, list[dict[str, Any]]] = {}
+    for sp in ident.species:
+        by_name.setdefault(_plain_species(sp["name"]), []).append(sp)
+    components = {sp["component"] for sp in ident.species}
     for p in record.parameters:
-        ident.parameters[str(p.get("id"))] = {"equilibrium": p.get("reaction") or "",
-                                              "type": p.get("parameterization") or ""}
-    if not names:
+        pid = str(p.get("id"))
+        link = {"equilibrium": p.get("reaction") or "", "type": p.get("parameterization") or ""}
+        eq = str(p.get("reaction") or "")
+        if "⇌" in eq and "+" in eq.split("⇌", 1)[1]:
+            acid = _plain_species(eq.split("⇌", 1)[0])
+            base = _plain_species(eq.split("⇌", 1)[1].split("+", 1)[0])
+            a, b = by_name.get(acid) or [], by_name.get(base) or []
+            if len(a) == 1 and len(b) == 1 and (a[0]["protons"] is None or b[0]["protons"] is None
+                                                or a[0]["protons"] - b[0]["protons"] == 1):
+                link.update(species=a[0]["id"], equilibrium=f"{eq} [{a[0]['id']} ⇌ {b[0]['id']} + H⁺]")
+                a[0]["parameter"] = ", ".join(x for x in (a[0]["parameter"], pid) if x)
+        elif str(p.get("name") or "").lower().startswith("log_beta") and len(components) == 1:
+            digits = "".join(ch for ch in str(p.get("name")) if ch.isdigit())
+            n = int(digits) if digits else None
+            target = [sp for sp in ident.species if sp["protons"] == n] if n is not None else []
+            base = [sp for sp in ident.species if sp["protons"] == 0]
+            if len(target) == 1 and len(base) == 1:
+                h = f"{'' if n == 1 else f'{n} '}H⁺"
+                link.update(species=target[0]["id"],
+                            equilibrium=f"{base[0]['name']} + {h} ⇌ {target[0]['name']} "
+                                        f"[{base[0]['id']} + {h} ⇌ {target[0]['id']}]")
+                target[0]["parameter"] = ", ".join(x for x in (target[0]["parameter"], pid) if x)
+        ident.parameters[pid] = link
+    if not rows:
         ident.notes.append("Species of the protonation model are not listed by the core for this run.")
     return ident
+
+
+def species_header(ident: ModelIdentity, name: str, position: int | None = None) -> str:
+    """Readable column header "Sp2 (HL)" for a species column of the run."""
+    if position is not None and 0 <= position < len(ident.species) and ident.species[position]["name"] == name:
+        return f"{ident.species[position]['id']} ({name})"
+    hits = [sp for sp in ident.species if sp["name"] == name]
+    return f"{hits[0]['id']} ({name})" if len(hits) == 1 else name
 
 
 def build_identity(record) -> ModelIdentity:
@@ -334,4 +400,4 @@ def build_identity(record) -> ModelIdentity:
     return ModelIdentity(module=record.module, kind="none")
 
 
-__all__ = ["ModelIdentity", "build_identity", "component_id", "species_id", "reaction_id", "composition_text"]
+__all__ = ["ModelIdentity", "build_identity", "species_header", "component_id", "species_id", "reaction_id", "composition_text"]
