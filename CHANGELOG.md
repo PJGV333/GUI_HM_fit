@@ -7,6 +7,10 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- The input/settings divider can be dragged vertically in NMR, Spectroscopy,
+  classic Acid–Base and Kinetics. *Restore layout* returns it to automatic sizing.
+  Short lists fit their contents and long lists scroll. Parameter tables reserve
+  space for up to six rows and have a resizable editor with OK/Cancel.
 - **Results workspace** under the plot of every module: *Results* (outcome, parameter table
   with Fixed / N/A instead of zero or missing errors, separated statistics, copy as
   tab-separated full-precision values, adjustable decimals, Full report, Save results),

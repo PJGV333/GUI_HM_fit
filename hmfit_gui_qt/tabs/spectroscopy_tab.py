@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QThread, QTimer, Qt, Signal, Slot
+from hmfit_gui_qt.widgets.adaptive_panels import InputSplitter, RowsScrollArea, ChannelList
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -223,9 +224,8 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
         self._channels_custom_box = QWidget(self._data_group)
         channels_custom_layout = QVBoxLayout(self._channels_custom_box)
         channels_custom_layout.setContentsMargins(0, 0, 0, 0)
-        self.list_channels = QListWidget(self._channels_custom_box)
+        self.list_channels = ChannelList(self._channels_custom_box)
         self.list_channels.itemChanged.connect(self._on_channels_selection_changed)
-        self.list_channels.setMinimumHeight(120)
         channels_custom_layout.addWidget(self.list_channels, 1)
         ch_btns = QHBoxLayout()
         self.btn_channels_all = QPushButton("Select all", self._channels_custom_box)
@@ -240,13 +240,12 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
 
         # Column names (concentration columns)
         data_layout.addWidget(QLabel("Column names", self._data_group))
-        self._columns_scroll = QScrollArea(self._data_group)
+        self._columns_scroll = RowsScrollArea(self._data_group)
         self._columns_scroll.setWidgetResizable(True)
         self._columns_widget = QWidget(self._columns_scroll)
         self._columns_layout = QVBoxLayout(self._columns_widget)
         self._columns_layout.setContentsMargins(0, 0, 0, 0)
         self._columns_scroll.setWidget(self._columns_widget)
-        self._columns_scroll.setMinimumHeight(90)
         data_layout.addWidget(self._columns_scroll)
 
         # EFA
@@ -359,7 +358,6 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
         self.edit_alpha_smooth.setToolTip("Smooths ε(λ) by penalising curvature (2nd derivative).")
         self._update_preprocess_controls()
 
-        left_layout.addWidget(self._data_group)
 
         # Sub-tabs: Model / Optimization / Plots
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
@@ -371,7 +369,8 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
             self.model_opt_plots.component_assignment_confirmed.connect(self._on_component_assignment_confirmed)
-        left_layout.addWidget(self.model_opt_plots, 1)
+        self._input_split = InputSplitter(self._data_group, self.model_opt_plots)
+        left_layout.addWidget(self._input_split, 1)
 
         # Main actions (shared component: same order and states in every module)
         self.actions_bar = ActionsBar(left_container, extra=[("btn_render_graphs", "Render graphs")])

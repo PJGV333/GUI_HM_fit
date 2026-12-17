@@ -27,6 +27,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from PySide6.QtCore import Qt, QThread, QTimer, Slot
+from hmfit_gui_qt.widgets.adaptive_panels import ParameterTable
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QButtonGroup,
@@ -625,8 +626,11 @@ class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
         intro = QLabel("Choose what the fit adjusts. Everything else is used exactly as entered.")
         intro.setWordWrap(True)
         set_text_kind(intro, "muted")
-        v.addWidget(intro)
-        self.table_params = QTableWidget(0, 5, page)
+        heading = QHBoxLayout()
+        heading.addWidget(intro, 1)
+        v.addLayout(heading)
+        self.table_params = ParameterTable(0, 5, page)
+        heading.addWidget(self.table_params.expand_button("acid"))
         self.table_params.setHorizontalHeaderLabels(["Fit", "Parameter", "Starting value", "Min", "Max"])
         hh = self.table_params.horizontalHeader()
         hh.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
@@ -1208,8 +1212,7 @@ class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
                     item.setToolTip("Edit it in the Equilibria tab.")
                 tb.setItem(i, j, item)
         tb.blockSignals(False)
-        h = tb.horizontalHeader().height() + sum(tb.rowHeight(i) for i in range(tb.rowCount())) + 4
-        tb.setFixedHeight(max(h, 60))
+        tb.updateGeometry()
         t = self.project.titrations[0] if self.project.titrations else None
         notes = []
         if self._is_known():

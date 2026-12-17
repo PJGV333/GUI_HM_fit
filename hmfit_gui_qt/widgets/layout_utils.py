@@ -664,6 +664,9 @@ class ModuleLayout(QObject):
         s.remove(f"{SETTINGS_PREFIX}/{self.key}")
         self.maximized = None
         self._saved_sizes = None
+        input_split = getattr(self._tab, "_input_split", None)
+        if input_split is not None:
+            input_split.restore_default()
         fitter = getattr(self._tab, "_left_panel_fitter", None)
         if fitter is not None:
             fitter.user_width = None

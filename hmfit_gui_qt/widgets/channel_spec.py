@@ -171,6 +171,7 @@ def resolve_channels(
 
 
 from PySide6.QtCore import Qt, Signal
+from hmfit_gui_qt.widgets.adaptive_panels import RowsScrollArea
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -178,7 +179,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QLabel,
-    QScrollArea,
 )
 
 class ChannelItem(QWidget):
@@ -260,7 +260,7 @@ class ChannelSpecWidget(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         
-        self.scroll = QScrollArea()
+        self.scroll = RowsScrollArea()
         self.scroll.setWidgetResizable(True)
         self.container = QWidget()
         self.container_layout = QVBoxLayout(self.container)

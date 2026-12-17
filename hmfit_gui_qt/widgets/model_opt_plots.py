@@ -6,6 +6,7 @@ from typing import Any, Iterable
 import numpy as np
 
 from PySide6.QtCore import QItemSelectionModel, QSignalBlocker, Qt, Signal
+from hmfit_gui_qt.widgets.adaptive_panels import ParameterTable
 from PySide6.QtWidgets import (
     QButtonGroup,
     QAbstractItemView,
@@ -528,7 +529,9 @@ class ModelOptPlotsWidget(QWidget):
         self._sync_strategy_ui()
 
         params_header = QHBoxLayout()
-        params_header.addWidget(QLabel("Parameters (Initial Estimates)"), 1)
+        params_label = QLabel("Parameters (Initial Estimates)")
+        params_label.setWordWrap(True)
+        params_header.addWidget(params_label, 1)
         self.btn_suggest = QPushButton("Suggest initial values", opt_tab)
         self.btn_suggest.setToolTip(
             "Compute a guided starting point from the model and the total concentrations (no fit is run). "
@@ -539,9 +542,11 @@ class ModelOptPlotsWidget(QWidget):
         params_header.addWidget(self.btn_suggest, 0)
         opt_layout.addLayout(params_header)
 
-        self.params_table = QTableWidget(opt_tab)
+        self.params_table = ParameterTable(opt_tab)
+        params_header.addWidget(self.params_table.expand_button("binding"))
         self.params_table.setColumnCount(5)
         self.params_table.setHorizontalHeaderLabels(["Parameter", "Value", "Min", "Max", "Fixed"])
+        self.params_table.configure_columns()
         self.params_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.params_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.params_table.setAlternatingRowColors(True)
@@ -2141,7 +2146,7 @@ class ModelOptPlotsWidget(QWidget):
             if it is not None:
                 it.setText(f"K{row + 1}")
 
-        self.params_table.resizeColumnsToContents()
+        self.params_table.configure_columns()
 
     def _append_param_row(self) -> None:
         row = self.params_table.rowCount()

@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 
 from PySide6.QtCore import QThread, Qt, Signal, Slot
+from hmfit_gui_qt.widgets.adaptive_panels import InputSplitter, RowsScrollArea
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -150,19 +151,17 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
 
         # Column names (concentration columns)
         data_layout.addWidget(QLabel("Column names / Components", self._data_group))
-        self._columns_scroll = QScrollArea(self._data_group)
+        self._columns_scroll = RowsScrollArea(self._data_group)
         self._columns_scroll.setWidgetResizable(True)
         self._columns_widget = QWidget(self._columns_scroll)
         self._columns_layout = QVBoxLayout(self._columns_widget)
         self._columns_layout.setContentsMargins(0, 0, 0, 0)
         self._columns_scroll.setWidget(self._columns_widget)
-        self._columns_scroll.setMinimumHeight(100)
         data_layout.addWidget(self._columns_scroll)
 
         # Signals selector
         data_layout.addWidget(QLabel("Chemical Shifts (Signals) & Parent Assignment", self._data_group))
         self.channel_spec_widget = ChannelSpecWidget(self._data_group)
-        self.channel_spec_widget.setMinimumHeight(180)
         data_layout.addWidget(self.channel_spec_widget, 1)
         sig_btns = QHBoxLayout()
         self.btn_signals_all = QPushButton("Select all", self._data_group)
@@ -182,7 +181,6 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
         self.combo_weights.setCurrentIndex(self.combo_weights.findData("unit"))
         weights_row.addWidget(self.combo_weights)
         data_layout.addLayout(weights_row)
-        left_layout.addWidget(self._data_group)
 
         # Model-definition area inside Model tab: matrix or equations.
         self.model_opt_plots = ModelOptPlotsWidget(left_container, enable_equation_editor=True)
@@ -198,7 +196,8 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
         if self.equation_editor is not None:
             self.equation_editor.model_parsed.connect(self._on_equation_model_parsed)
             self.model_opt_plots.component_assignment_confirmed.connect(self._on_component_assignment_confirmed)
-        left_layout.addWidget(self.model_opt_plots, 1)
+        self._input_split = InputSplitter(self._data_group, self.model_opt_plots)
+        left_layout.addWidget(self._input_split, 1)
 
         # Main actions (shared component: same order and states in every module)
         self.actions_bar = ActionsBar(left_container)

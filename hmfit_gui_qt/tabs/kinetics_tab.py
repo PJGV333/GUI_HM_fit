@@ -11,6 +11,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QItemSelectionModel, QSize, QThread, QTimer, Qt, Slot
 from PySide6.QtGui import QColor, QKeySequence, QShortcut
+from hmfit_gui_qt.widgets.adaptive_panels import InputSplitter
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -294,10 +295,9 @@ class KineticsTab(ResultsWorkspaceMixin, QWidget):
         self.lbl_conditions_title.setProperty("hmfitRole", "subTitle")
         data_layout.addWidget(self.lbl_conditions_title)
         data_layout.addWidget(mop.conditions_box)
-        left_layout.addWidget(self._data_group)
 
-        left_layout.addWidget(mop)
-        left_layout.addStretch(1)
+        self._input_split = InputSplitter(self._data_group, mop)
+        left_layout.addWidget(self._input_split, 1)
         # The sub-tabs take the size of the page on show, not of the largest page.
         mop.tabs.currentChanged.connect(self._fit_subtab_size)
         self._fit_subtab_size(mop.tabs.currentIndex())

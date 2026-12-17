@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from PySide6.QtCore import QItemSelectionModel, QSignalBlocker, QThread, Qt, Slot
+from hmfit_gui_qt.widgets.adaptive_panels import InputSplitter, ParameterTable
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QButtonGroup,
@@ -305,7 +306,8 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self._build_optimization_tab()
         self._build_plots_tab()
         self._build_errors_tab()
-        left_layout.addWidget(self.model_opt_tabs, 1)
+        self._input_split = InputSplitter(self._data_group, self.model_opt_tabs)
+        left_layout.addWidget(self._input_split, 1)
 
         self._build_actions_row(left_container, left_layout)
         self._build_right_panel()
@@ -442,7 +444,6 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         generic_layout.addWidget(self.preview_text, 1)
         self._data_import_stack.addWidget(generic_page)
 
-        layout.addWidget(self._data_group)
 
     def _build_model_tab(self) -> None:
         tab = QWidget(self.model_opt_tabs)
@@ -804,11 +805,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         tab = QWidget(self.model_opt_tabs)
         layout = QVBoxLayout(tab)
 
-        self.parameters_table = QTableWidget(0, len(self.PARAM_COLUMNS), tab)
+        self.parameters_table = ParameterTable(0, len(self.PARAM_COLUMNS), tab)
         self.parameters_table.setHorizontalHeaderLabels(self.PARAM_COLUMNS)
         self.parameters_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.parameters_table.horizontalHeader().setStretchLastSection(True)
-        self.parameters_table.setMinimumHeight(220)
         self.parameters_table.itemChanged.connect(self._on_parameter_table_item_changed)
         self.parameters_table.setToolTip(
             "pKw is accepted for all acid-base datasets, but it only affects "
@@ -918,6 +918,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self.btn_refresh_params = QPushButton("Refresh parameter table", tab)
         self.btn_refresh_params.clicked.connect(self._refresh_parameter_table)
         params_header.addWidget(self.btn_refresh_params)
+        params_header.addWidget(self.parameters_table.expand_button("classic"))
         layout.addLayout(params_header)
         layout.addWidget(self.parameters_table, 1)
         # The fit report is written to Diagnostics / Log, as in the other modules.
