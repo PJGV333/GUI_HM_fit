@@ -283,6 +283,9 @@ class ModelOptPlotsWidget(QWidget):
             mode_row.addWidget(self.radio_mode_equations)
             mode_row.addStretch(1)
             model_layout.addLayout(mode_row)
+            from hmfit_gui_qt.widgets.layout_utils import row_to_flow
+
+            row_to_flow(model_layout, mode_row)
         else:
             self.radio_mode_matrix = None
             self.radio_mode_equations = None
@@ -327,13 +330,13 @@ class ModelOptPlotsWidget(QWidget):
             equations_page = QWidget(self.model_definition_stack)
             equations_layout = QVBoxLayout(equations_page)
             equations_layout.setContentsMargins(0, 0, 0, 0)
-            equations_layout.addWidget(
-                QLabel(
-                    "Define the model with equations. "
-                    "The matrix is updated when the model is validated.",
-                    equations_page,
-                )
+            equations_hint = QLabel(
+                "Define the model with equations. "
+                "The matrix is updated when the model is validated.",
+                equations_page,
             )
+            equations_hint.setWordWrap(True)
+            equations_layout.addWidget(equations_hint)
             self.equation_editor = EquationEditorWidget(equations_page)
             equations_layout.addWidget(self.equation_editor, 1)
             self.model_definition_stack.addWidget(equations_page)
