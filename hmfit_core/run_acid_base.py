@@ -35,6 +35,7 @@ from hmfit_core.acid_base_errors import compute_errors_acid_base_from_context
 from hmfit_core.acid_base_model_utils import (
     acid_base_model_from_simple_config,
     acid_base_system_from_model,
+    parse_model_integer,
     serializable_model_definition_from_system,
 )
 from hmfit_core.potentiometry import (
@@ -165,7 +166,10 @@ def _build_system(cfg: Mapping[str, Any]):
 
     pka = _parse_float_list(cfg.get("pka_initial") or cfg.get("initial_pka"), default=[5.0])
     concentration = float(cfg.get("analyte_concentration", cfg.get("concentration", 1.0e-3)) or 1.0e-3)
-    base_charge = int(cfg.get("base_charge", -1) or -1)
+    # as written (an explicit 0 stays 0); -1 only when absent; a fraction or text is an error
+    base_charge = parse_model_integer(cfg.get("base_charge"), field="base charge",
+                                      row=cfg.get("component_name") or "L", allow_empty=True)
+    base_charge = -1 if base_charge is None else int(base_charge)
     return make_simple_acid_base_system(
         name=str(cfg.get("component_name") or "L"),
         analytical_concentration=concentration,

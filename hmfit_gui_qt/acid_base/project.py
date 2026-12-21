@@ -28,6 +28,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Sequence
 
+from hmfit_core.acid_base_model_utils import parse_model_integer
 from hmfit_gui_qt.acid_base.chemistry import core_to_steps, steps_to_core, template
 
 SCHEMA = "hmfit.acid_base_project"
@@ -378,6 +379,8 @@ class AcidBaseProject:
         if data.get("schema") != SCHEMA:
             raise ValueError("Not an HM fit acid-base project.")
         chem = Chemistry(**_known(Chemistry, data.get("chemistry") or {}))
+        # an integer as saved (2 or 2.0); a fraction or text is an error, never truncated
+        chem.base_charge = int(parse_model_integer(chem.base_charge, field="base charge", row=chem.name))
         chem.normalise()
         titrations = []
         for t in data.get("titrations") or []:
@@ -484,7 +487,7 @@ def from_legacy_config(cfg: dict[str, Any]) -> AcidBaseProject | None:
             bounds_core.append([float(b.get("min", -5.0)), float(b.get("max", 25.0))])
         else:
             bounds_core.append([float(b[0]), float(b[1])])
-    chem = Chemistry(name=str(cfg.get("component_name") or "L"), base_charge=int(cfg.get("base_charge", -1) or -1),
+    chem = Chemistry(name=str(cfg.get("component_name") or "L"), base_charge=_config_base_charge(cfg),
                      pka_steps=steps, fit_steps=list(reversed(fit_core)) or [True] * n,
                      bounds_steps=list(reversed(bounds_core)) or [[-5.0, 25.0]] * n, template="custom")
     chem.normalise()
@@ -577,3 +580,11 @@ __all__ = [
     "Chemistry", "Medium", "Calibration", "Titration", "KnownPHMeasurement", "Simulation",
     "ConstantsRecord", "AcidBaseProject", "fitted_record", "from_legacy_config",
 ]
+
+
+def _config_base_charge(cfg: dict[str, Any]) -> int:
+    """The analyte charge of a configuration: as written (an explicit 0 stays 0); -1 only when
+    the key is absent or blank; a fraction or text is an error."""
+    value = parse_model_integer(cfg.get("base_charge"), field="base charge", row=cfg.get("component_name") or "L",
+                                allow_empty=True)
+    return -1 if value is None else int(value)

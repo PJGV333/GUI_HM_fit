@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import math
+import numbers
 from typing import Any, Mapping, Sequence
 import re
 
@@ -30,13 +32,98 @@ def _safe_float(value: Any, default: float | None = None) -> float | None:
         return default
 
 
+class StoichiometryValueError(ValueError):
+    """An integer of the acid-base model (stoichiometric coefficient, h_count, charge) that is
+    not an integer. ``field`` names the quantity, ``row``/``column`` locate it (labels as the
+    user sees them, or None), ``value`` is the text received and ``reason`` one of
+    ``empty``, ``fractional``, ``non_finite``, ``not_a_number``."""
+
+    def __init__(self, message: str, *, field: str, value: Any, reason: str,
+                 row: Any = None, column: Any = None, row_index: int | None = None,
+                 column_index: int | None = None):
+        super().__init__(message)
+        self.field = field
+        self.value = value
+        self.reason = reason
+        self.row = row
+        self.column = column
+        self.row_index = row_index
+        self.column_index = column_index
+
+
+_EMPTY = object()
+
+
+def _integer_or_reason(value: Any) -> tuple[Any, str | None]:
+    """(int, None) for an integer value; (_EMPTY, 'empty') for a blank one; (None, reason)."""
+    if value is None:
+        return _EMPTY, "empty"
+    if isinstance(value, bool):
+        return None, "not_a_number"
+    if isinstance(value, numbers.Integral):
+        return int(value), None
+    if isinstance(value, numbers.Real):
+        f = float(value)
+        if not math.isfinite(f):
+            return None, "non_finite"
+        if not f.is_integer():
+            return None, "fractional"
+        return int(f), None
+    if isinstance(value, str):
+        text = value.strip().replace("\u2212", "-")
+        if not text:
+            return _EMPTY, "empty"
+        try:
+            f = float(text)
+        except ValueError:
+            return None, "not_a_number"
+        if not math.isfinite(f):
+            return None, "non_finite"
+        if not f.is_integer():
+            return None, "fractional"
+        return int(f), None
+    return None, "not_a_number"
+
+
+_REASON_TEXT = {
+    "empty": "is empty (enter 0 explicitly if it does not take part)",
+    "fractional": "is not an integer",
+    "non_finite": "is not a finite number",
+    "not_a_number": "is not a number",
+}
+
+
+def _location_text(field: str, row: Any, column: Any) -> str:
+    if row is not None and column is not None:
+        return f"{field} (species {row}, component {column})"
+    if row is not None:
+        return f"{field} of {row}"
+    return field
+
+
+def parse_model_integer(value: Any, *, field: str, row: Any = None, column: Any = None,
+                        row_index: int | None = None, column_index: int | None = None,
+                        allow_empty: bool = False) -> int | None:
+    """An integer of the model, exactly: 2, 2.0, "2", "2.0", "-1" are accepted; 1.5, "abc",
+    NaN, inf, True are rejected with :class:`StoichiometryValueError` (never truncated,
+    rounded or replaced by 0). A blank value returns None when ``allow_empty`` (the caller
+    then derives it, as for an omitted key), else it is rejected: a blank cell is not 0."""
+    out, reason = _integer_or_reason(value)
+    if reason is None:
+        return int(out)
+    if reason == "empty" and allow_empty:
+        return None
+    shown = "" if value is None else str(value)
+    message = f"{_location_text(field, row, column)}: {shown!r} {_REASON_TEXT[reason]}."
+    raise StoichiometryValueError(message, field=field, value=shown, reason=reason, row=row,
+                                  column=column, row_index=row_index, column_index=column_index)
+
+
 def _safe_int(value: Any, default: int | None = None) -> int | None:
-    if value in (None, ""):
-        return default
-    try:
-        return int(float(value))
-    except Exception:
-        return default
+    """Integer of a value the code itself produced (already validated); blank -> default.
+    Raises :class:`StoichiometryValueError` for anything that is not an integer."""
+    out = parse_model_integer(value, field="integer", allow_empty=True)
+    return default if out is None else out
 
 
 def normalize_constant_mode(mode: Any) -> str:
@@ -498,7 +585,8 @@ def _legacy_model_to_canonical(model_def: Mapping[str, Any]) -> dict[str, Any]:
                 "name": name,
                 "role": _normalize_component_role(comp, fallback="analyte" if idx == 0 else "spectator"),
                 "analytical_concentration": _safe_float(comp.get("analytical_concentration"), 0.0),
-                "charge": int(_safe_int(comp.get("base_charge"), 0) or 0),
+                "charge": int(parse_model_integer(comp.get("base_charge"), field="charge", row=name,
+                                                  row_index=idx, allow_empty=True) or 0),
                 "is_proton": False,
                 "is_titrant": str(comp.get("role") or "").strip().lower() == "titrant",
                 "is_background": str(comp.get("role") or "").strip().lower() in {"background", "spectator"},
@@ -528,8 +616,10 @@ def _legacy_model_to_canonical(model_def: Mapping[str, Any]) -> dict[str, Any]:
         species.append(
             {
                 "name": str(sp.get("name") or "").strip(),
-                "charge": _safe_int(sp.get("charge"), 0),
-                "h_count": int(_safe_int(sp.get("h_count"), 0) or 0),
+                "charge": int(parse_model_integer(sp.get("charge"), field="charge", row=sp.get("name"),
+                                                  allow_empty=True) or 0),
+                "h_count": int(parse_model_integer(sp.get("h_count"), field="h_count", row=sp.get("name"),
+                                                   allow_empty=True) or 0),
                 "include": bool(sp.get("include", True)),
                 "observable": True,
                 "fixed": bool(sp.get("fixed", False)),
@@ -578,6 +668,49 @@ def acid_base_model_from_simple_config(
         analytical_concentration=float(analytical_concentration),
     )
     return model
+
+
+def _component_charge(comp: Mapping[str, Any], name: str, idx: int, default: int) -> int:
+    key = "charge" if "charge" in comp else "base_charge"
+    value = parse_model_integer(comp.get(key), field="charge", row=name or f"component {idx + 1}",
+                                row_index=idx, allow_empty=True)
+    return default if value is None else value
+
+
+def _strict_matrix(raw: Mapping[str, Any], components_in: Sequence[Mapping[str, Any]],
+                   components: Sequence[Mapping[str, Any]], species_in: Sequence[Mapping[str, Any]]) -> list[list[int]]:
+    """The stoichiometric matrix (components x species) as given, every entry an exact integer.
+
+    No matrix given: zeros (the matrix is then built from parent_component / h_count). A given
+    matrix must have one row per component listed (the implicit proton added here may be
+    absent) and one entry per species in every row; a blank entry, a fraction, NaN, inf or
+    text is an error that names species, component and value (never truncated or read as 0).
+    """
+    matrix_in = list(raw.get("stoichiometric_matrix") or [])
+    n_species = len(species_in)
+    matrix: list[list[int]] = [[0 for _ in range(n_species)] for _ in range(len(components))]
+    if not matrix_in:
+        return matrix
+    species_labels = [str(sp.get("name") or f"species {j + 1}").strip() for j, sp in enumerate(species_in)]
+    component_labels = [str(comp.get("name") or f"component {i + 1}") for i, comp in enumerate(components)]
+    if len(matrix_in) not in (len(components_in), len(components)):
+        raise StoichiometryValueError(
+            f"Stoichiometric matrix: {len(matrix_in)} component rows for {len(components_in)} components.",
+            field="stoichiometric coefficient", value=len(matrix_in), reason="shape")
+    for row_idx, row in enumerate(matrix_in):
+        values = list(row) if isinstance(row, (list, tuple)) else (
+            list(row.tolist()) if hasattr(row, "tolist") else None)
+        if values is None or len(values) != n_species:
+            got = "no list" if values is None else f"{len(values)} entries"
+            raise StoichiometryValueError(
+                f"Stoichiometric matrix: component {component_labels[row_idx]} has {got} for {n_species} species.",
+                field="stoichiometric coefficient", value=got, reason="shape", column=component_labels[row_idx],
+                column_index=row_idx)
+        for col_idx, value in enumerate(values):
+            matrix[row_idx][col_idx] = int(parse_model_integer(
+                value, field="stoichiometric coefficient", row=species_labels[col_idx],
+                column=component_labels[row_idx], row_index=col_idx, column_index=row_idx))
+    return matrix
 
 
 def canonicalize_acid_base_model(
@@ -653,7 +786,7 @@ def canonicalize_acid_base_model(
                 "name": name,
                 "role": "proton" if is_proton else role,
                 "analytical_concentration": _safe_float(comp.get("analytical_concentration"), None),
-                "charge": int(_safe_int(comp.get("charge", comp.get("base_charge")), 1 if is_proton else 0) or 0),
+                "charge": _component_charge(comp, name, idx, 1 if is_proton else 0),
                 "is_proton": bool(is_proton),
                 "is_titrant": bool(comp.get("is_titrant", False)) or role == "titrant",
                 "is_background": bool(comp.get("is_background", False)) or role in {"background", "spectator"},
@@ -680,12 +813,7 @@ def canonicalize_acid_base_model(
         (idx for idx, comp in enumerate(components) if bool(comp.get("is_proton"))),
         None,
     )
-    matrix_in = list(raw.get("stoichiometric_matrix") or [])
-    matrix: list[list[int]] = [[0 for _ in range(len(species_in))] for _ in range(len(component_names))]
-    for row_idx in range(min(len(matrix), len(matrix_in))):
-        row_values = list(matrix_in[row_idx] or [])
-        for col_idx in range(min(len(species_in), len(row_values))):
-            matrix[row_idx][col_idx] = int(_safe_int(row_values[col_idx], 0) or 0)
+    matrix = _strict_matrix(raw, components_in, components, species_in)
 
     primary_name = _primary_component_name({"components": components})
     comp_lookup = {str(comp["name"]): dict(comp) for comp in components}
@@ -706,13 +834,16 @@ def canonicalize_acid_base_model(
                     break
         if not parent:
             parent = primary_name
-        h_count = _safe_int(sp.get("h_count"), None)
+        sp_label = str(sp.get("name") or f"species {idx + 1}").strip()
+        h_count = parse_model_integer(sp.get("h_count"), field="h_count", row=sp_label, row_index=idx,
+                                      allow_empty=True)
         if h_count is None and proton_row is not None and idx < len(matrix[proton_row]):
             h_count = int(matrix[proton_row][idx])
         h_count = int(h_count or 0)
         if not name:
             name = _default_species_name(parent, h_count)
-        charge = _safe_int(sp.get("charge"), None)
+        charge = parse_model_integer(sp.get("charge"), field="charge", row=sp_label, row_index=idx,
+                                     allow_empty=True)
         if charge is None:
             base_charge = int(_safe_int(comp_lookup.get(parent, {}).get("charge"), 0) or 0)
             if proton_row is not None:
@@ -729,6 +860,7 @@ def canonicalize_acid_base_model(
                     log_beta = float(default_log_beta[h_count - 1])
         species.append(
             {
+                "_input_column": idx,
                 "name": name,
                 "charge": int(charge),
                 "h_count": h_count,
@@ -767,6 +899,9 @@ def canonicalize_acid_base_model(
         return canonicalize_acid_base_model(template)
 
     species.sort(key=lambda row: (str(row.get("parent_component") or ""), int(row.get("h_count") or 0), str(row.get("name") or "")))
+    # the matrix columns follow the species (they were read in input order)
+    order = [int(sp.pop("_input_column")) for sp in species]
+    matrix = [[row[j] for j in order] for row in matrix]
     species_names = [str(sp["name"]) for sp in species]
     if not any(any(value != 0 for value in row) for row in matrix):
         matrix = _build_matrix(component_names, species)

@@ -50,12 +50,14 @@ from hmfit_core.run_acid_base import graph_png
 from hmfit_core.acid_base import inverted_pka_warning, log_beta_to_pka, pka_to_log_beta
 from hmfit_core.acid_base_errors import compute_errors_acid_base_from_context
 from hmfit_core.acid_base_model_utils import (
+    StoichiometryValueError,
     acid_base_constant_blocks,
     acid_base_model_from_equations,
     build_acid_base_template,
     canonicalize_acid_base_model,
     normalize_constant_mode,
     parameter_rows_from_model,
+    parse_model_integer,
     proton_component_name,
     validate_acid_base_model,
 )
@@ -108,6 +110,68 @@ def _table_text(table: QTableWidget, row: int, col: int, default: str = "") -> s
 
 def _set_table_text(table: QTableWidget, row: int, col: int, value: Any) -> None:
     table.setItem(row, col, QTableWidgetItem(str(value)))
+
+
+def _cell_int(table: QTableWidget, row: int, col: int, *, field: str, row_label: Any,
+              col_label: Any = None, allow_empty: bool = False) -> int | None:
+    """The integer typed in a cell, exactly (2, 2.0, -1): a fraction, text, NaN or inf raises
+    StoichiometryValueError carrying the table and cell, so the tab can point at it. A blank
+    cell raises unless ``allow_empty`` (then None: the value is derived, as documented)."""
+    item = table.item(row, col)
+    text = "" if item is None else str(item.text())
+    try:
+        return parse_model_integer(text, field=field, row=row_label, column=col_label, row_index=row,
+                                   column_index=col, allow_empty=allow_empty)
+    except StoichiometryValueError as exc:
+        exc.table = table
+        exc.cell = (row, col)
+        raise
+
+
+def _mark_cell(table: QTableWidget, row: int, col: int, message: str | None) -> None:
+    """Error tint and tooltip on a cell (``message``), or back to the normal look (None)."""
+    from PySide6.QtGui import QBrush, QColor
+
+    from hmfit_gui_qt.style.theme import current_tokens
+
+    item = table.item(row, col)
+    if item is None:
+        if message is None:
+            return
+        item = QTableWidgetItem("")
+        table.setItem(row, col, item)
+    blocker = QSignalBlocker(table)
+    if message is None:
+        if item.data(Qt.ItemDataRole.UserRole + 41):
+            item.setBackground(QBrush())
+            item.setToolTip("")
+            item.setData(Qt.ItemDataRole.UserRole + 41, None)
+    else:
+        item.setBackground(QBrush(QColor(current_tokens().error_bg)))
+        item.setToolTip(message)
+        item.setData(Qt.ItemDataRole.UserRole + 41, True)
+    del blocker
+
+
+def _mark_integer_cells(table: QTableWidget, columns: dict[int, tuple[str, bool]],
+                        row_label=None, col_label=None) -> list[str]:
+    """Check every cell of ``columns`` ({col: (field, allow_empty)}; all columns when the dict
+    has the key -1) and tint the invalid ones. Returns the messages."""
+    messages: list[str] = []
+    cols = range(table.columnCount()) if -1 in columns else sorted(columns)
+    for row in range(table.rowCount()):
+        for col in cols:
+            field, allow_empty = columns.get(col, columns.get(-1))
+            try:
+                _cell_int(table, row, col, field=field,
+                          row_label=row_label(row) if row_label else row + 1,
+                          col_label=col_label(col) if col_label else None, allow_empty=allow_empty)
+            except StoichiometryValueError as exc:
+                messages.append(str(exc))
+                _mark_cell(table, row, col, str(exc))
+            else:
+                _mark_cell(table, row, col, None)
+    return messages
 
 
 def _volume_unit_factor_to_mL(unit: str) -> float:
@@ -1263,12 +1327,15 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             include_widget = self.table_basic_species.cellWidget(row, 3)
             observable_widget = self.table_basic_species.cellWidget(row, 4)
             fixed_widget = self.table_basic_species.cellWidget(row, 5)
-            h_count = int(float(_table_text(self.table_basic_species, row, 1, "0")))
+            label = _table_text(self.table_basic_species, row, 0, f"row {row + 1}")
+            h_count = int(_cell_int(self.table_basic_species, row, 1, field="h_count", row_label=label))
+            charge = _cell_int(self.table_basic_species, row, 2, field="charge", row_label=label, allow_empty=True)
             rows.append(
                 {
                     "name": _table_text(self.table_basic_species, row, 0, self._default_species_name(h_count)),
                     "h_count": h_count,
-                    "charge": int(float(_table_text(self.table_basic_species, row, 2, str(int(self.spin_base_charge.value()) + h_count)))),
+                    # a blank charge is derived from the base charge, as when the table fills it
+                    "charge": int(self.spin_base_charge.value()) + h_count if charge is None else int(charge),
                     "include": True if not isinstance(include_widget, QCheckBox) else include_widget.isChecked(),
                     "observable": True if not isinstance(observable_widget, QCheckBox) else observable_widget.isChecked(),
                     "fixed": False if not isinstance(fixed_widget, QCheckBox) else fixed_widget.isChecked(),
@@ -1320,7 +1387,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self.table_basic_species.blockSignals(True)
         try:
             for row in range(self.table_basic_species.rowCount()):
-                h_count = int(float(_table_text(self.table_basic_species, row, 1, "0")))
+                try:
+                    h_count = int(_cell_int(self.table_basic_species, row, 1, field="h_count", row_label=row + 1))
+                except StoichiometryValueError:
+                    continue            # the invalid h_count stays marked; its charge is not derived
                 _set_table_text(self.table_basic_species, row, 2, int(value) + h_count)
         finally:
             self.table_basic_species.blockSignals(False)
@@ -1329,16 +1399,21 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_basic_species_item_changed(self, item: QTableWidgetItem) -> None:
         if self._updating_basic_fields or self._updating_tables:
             return
-        if item.column() == 1:
+        if item.column() in (1, 2):
+            label = _table_text(self.table_basic_species, item.row(), 0, f"row {item.row() + 1}")
             try:
-                h_count = int(float(item.text()))
-            except Exception:
-                item.setToolTip("h_count must be an integer greater than or equal to 0.")
+                value = _cell_int(self.table_basic_species, item.row(), item.column(),
+                                  field="h_count" if item.column() == 1 else "charge", row_label=label,
+                                  allow_empty=item.column() == 2)
+            except StoichiometryValueError as exc:
+                _mark_cell(self.table_basic_species, item.row(), item.column(), str(exc))
                 return
-            if h_count < 0:
-                item.setToolTip("h_count must be greater than or equal to 0.")
+            if item.column() == 1 and value < 0:
+                _mark_cell(self.table_basic_species, item.row(), 1, "h_count must be greater than or equal to 0.")
                 return
-            item.setText(str(h_count))
+            _mark_cell(self.table_basic_species, item.row(), item.column(), None)
+        if item.column() == 1:
+            h_count = int(value)
             _set_table_text(self.table_basic_species, item.row(), 2, int(self.spin_base_charge.value()) + h_count)
             if not _table_text(self.table_basic_species, item.row(), 0, ""):
                 _set_table_text(self.table_basic_species, item.row(), 0, self._default_species_name(h_count))
@@ -1488,7 +1563,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _refresh_basic_matrix(self) -> None:
         if not hasattr(self, "basic_matrix_table"):
             return
-        rows = self._basic_species_rows() if hasattr(self, "table_basic_species") else []
+        try:
+            rows = self._basic_species_rows() if hasattr(self, "table_basic_species") else []
+        except StoichiometryValueError:
+            return              # the invalid cell is marked; the preview keeps its last valid state
         self.basic_matrix_table.setVisible(bool(rows) and bool(self.btn_show_matrix.isChecked()))
         self.basic_matrix_table.setRowCount(len(rows))
         self.basic_matrix_table.setColumnCount(2)
@@ -2082,6 +2160,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_component_table_changed(self) -> None:
         if self._updating_tables:
             return
+        self._mark_integer_tables()
         self._sync_component_role_flags()
         self._sync_matrix_headers()
         self._sync_basic_fields_from_model()
@@ -2090,6 +2169,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_species_table_changed(self) -> None:
         if self._updating_tables:
             return
+        self._mark_integer_tables()
         self._sync_matrix_headers()
         self._sync_basic_fields_from_model()
         self._refresh_parameter_table()
@@ -2097,6 +2177,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_stoich_table_changed(self) -> None:
         if self._updating_tables:
             return
+        self._mark_integer_tables()
         self._sync_basic_fields_from_model()
         self._refresh_parameter_table()
 
@@ -2124,7 +2205,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             return
         component_names = self._component_names_for_matrix_headers()
         species_names = self._species_names_for_matrix_headers()
-        previous = self._stoich_matrix_rows()
+        previous = self._stoich_matrix_texts()
         self.stoich_table.blockSignals(True)
         self.stoich_table.setRowCount(len(species_names))
         self.stoich_table.setColumnCount(len(component_names))
@@ -2245,7 +2326,8 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
                     "name": name,
                     "role": output_role,
                     "analytical_concentration": _optional_float(_table_text(self.components_table, row, 2, "")),
-                    "charge": int(float(_table_text(self.components_table, row, 3, "1" if is_proton else "0"))),
+                    "charge": (1 if is_proton and not _table_text(self.components_table, row, 3, "") else
+                               _cell_int(self.components_table, row, 3, field="charge", row_label=name)),
                     "is_proton": is_proton,
                     "is_titrant": is_titrant,
                     "is_background": is_background,
@@ -2291,8 +2373,11 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             rows.append(
                 {
                     "name": _table_text(self.species_table, row, 0, ""),
-                    "charge": _optional_float(_table_text(self.species_table, row, 1, "")),
-                    "h_count": int(float(_table_text(self.species_table, row, 2, "0"))),
+                    "charge": _cell_int(self.species_table, row, 1, field="charge",
+                                        row_label=_table_text(self.species_table, row, 0, f"row {row + 1}"),
+                                        allow_empty=True),
+                    "h_count": _cell_int(self.species_table, row, 2, field="h_count",
+                                         row_label=_table_text(self.species_table, row, 0, f"row {row + 1}")),
                     "include": True if not isinstance(include_widget, QCheckBox) else include_widget.isChecked(),
                     "observable": observable,
                     "fixed": False if not isinstance(fixed_widget, QCheckBox) else fixed_widget.isChecked(),
@@ -2303,13 +2388,53 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         return rows
 
     def _stoich_matrix_rows(self) -> list[list[int]]:
+        """The matrix (components x species) as typed: every cell an exact integer. A blank,
+        fractional, non-finite or text cell raises StoichiometryValueError naming species,
+        component and value (it is never truncated or read as 0)."""
         n_components = self.stoich_table.columnCount()
         n_species = self.stoich_table.rowCount()
         matrix: list[list[int]] = [[0 for _ in range(n_species)] for _ in range(n_components)]
         for species_row in range(n_species):
             for comp_col in range(n_components):
-                matrix[comp_col][species_row] = int(float(_table_text(self.stoich_table, species_row, comp_col, "0")))
+                matrix[comp_col][species_row] = int(_cell_int(
+                    self.stoich_table, species_row, comp_col, field="stoichiometric coefficient",
+                    row_label=self._stoich_header(species_row, vertical=True),
+                    col_label=self._stoich_header(comp_col, vertical=False)))
         return matrix
+
+    def _stoich_header(self, index: int, *, vertical: bool) -> str:
+        item = (self.stoich_table.verticalHeaderItem(index) if vertical
+                else self.stoich_table.horizontalHeaderItem(index))
+        return str(item.text()) if item is not None else str(index + 1)
+
+    def _stoich_matrix_texts(self) -> list[list[str]]:
+        """The matrix cells as typed (components x species), for re-laying the table out."""
+        return [[(self.stoich_table.item(r, c).text() if self.stoich_table.item(r, c) is not None else "")
+                 for r in range(self.stoich_table.rowCount())] for c in range(self.stoich_table.columnCount())]
+
+    def _mark_integer_tables(self) -> list[str]:
+        """Tint every model cell that is not an integer (matrix, species, components); the
+        messages, in table order. Empty when all are valid."""
+        messages: list[str] = []
+        if self._advanced_visible():
+            if hasattr(self, "stoich_table"):
+                messages += _mark_integer_cells(
+                    self.stoich_table, {-1: ("stoichiometric coefficient", False)},
+                    row_label=lambda r: self._stoich_header(r, vertical=True),
+                    col_label=lambda c: self._stoich_header(c, vertical=False))
+            if hasattr(self, "species_table") and not self._free_custom_model_selected():
+                messages += _mark_integer_cells(
+                    self.species_table, {1: ("charge", True), 2: ("h_count", False)},
+                    row_label=lambda r: _table_text(self.species_table, r, 0, f"row {r + 1}"))
+            if hasattr(self, "components_table"):
+                messages += _mark_integer_cells(
+                    self.components_table, {3: ("charge", True)},
+                    row_label=lambda r: _table_text(self.components_table, r, 1, f"row {r + 1}"))
+        elif hasattr(self, "table_basic_species"):
+            messages += _mark_integer_cells(
+                self.table_basic_species, {1: ("h_count", False), 2: ("charge", True)},
+                row_label=lambda r: _table_text(self.table_basic_species, r, 0, f"row {r + 1}"))
+        return messages
 
     def _set_stoich_matrix_rows(self, matrix: list[list[Any]]) -> None:
         was_updating = self._updating_tables
@@ -2942,11 +3067,13 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         errors: list[str] = []
         rows: list[dict[str, Any]] = []
         for row in range(self.table_basic_species.rowCount()):
+            label = _table_text(self.table_basic_species, row, 0, f"row {row + 1}")
             try:
-                h_count = int(float(_table_text(self.table_basic_species, row, 1, "")))
-                charge = int(float(_table_text(self.table_basic_species, row, 2, "")))
-            except Exception:
-                errors.append("Each acid-base species needs numeric h_count and charge values.")
+                h_count = int(_cell_int(self.table_basic_species, row, 1, field="h_count", row_label=label))
+                charge = int(_cell_int(self.table_basic_species, row, 2, field="charge", row_label=label))
+            except StoichiometryValueError as exc:
+                _mark_cell(self.table_basic_species, *exc.cell, str(exc))
+                errors.append(str(exc))
                 continue
             if h_count < 0:
                 errors.append("h_count must be an integer greater than or equal to 0.")
@@ -3623,6 +3750,11 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             issue = self._model_definition_issue()
             if issue:
                 raise ValueError(issue)
+            integer_issues = self._mark_integer_tables()
+            if integer_issues:
+                raise StoichiometryValueError(
+                    "The model has values that are not integers; correct the highlighted cells:\n"
+                    + "\n".join(integer_issues), field="model", value="", reason="cells")
             config = self._collect_config()
         except Exception as exc:
             self.log.append_text(f"ERROR: {exc}")
