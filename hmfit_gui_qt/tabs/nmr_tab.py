@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 
 import json
-import re
 from pathlib import Path
 from typing import Any
 
@@ -170,6 +169,8 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
         self.btn_signals_none = QPushButton("Select none", self._data_group)
         self.btn_signals_none.clicked.connect(lambda: self.channel_spec_widget.set_all_checked(False))
         sig_btns.addWidget(self.btn_signals_none)
+        # same row as Select all / none: no extra height in the adaptive input panel
+        sig_btns.addWidget(self.channel_spec_widget.assign_all_combo)
         sig_btns.addStretch(1)
         data_layout.addLayout(sig_btns)
 
@@ -665,7 +666,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
         selected_signals = self._selected_signals()
         if not selected_signals:
             raise ValueError("Select at least one signal in 'Chemical Shifts (Signals)'.")
-            
+
         signal_names = [s["col_name"] for s in selected_signals]
 
         state = self.model_opt_plots.collect_state()
@@ -780,54 +781,32 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
             )
 
     def _inject_stoichiometry_map(self, config: dict[str, Any], *, debug: bool = True) -> None:
-        model_mat = np.array(config.get("modelo") or [])
-        comp_names = config.get("column_names") or []
-        sig_data = config.get("signal_data") or []
+        """Stoichiometry map (species x signals) from the explicit parent of each selected
+        signal: column s = model column of its parent component. A missing, unknown or
+        retired parent raises NMRAssignmentError (no automatic assignment exists)."""
+        from hmfit_core.nmr_assignment import build_stoichiometry_map, signal_parents_from_data
 
-        def _norm(text: str) -> str:
-            return re.sub(r"\s+", " ", str(text or "").strip()).lower()
-
-        comp_names_norm = [_norm(x) for x in comp_names]
-        comp_to_idx = {name: i for i, name in enumerate(comp_names_norm)}
-
-        if model_mat.size <= 0 or not sig_data:
-            return
-
-        stoich_cols = []
-        for sig in sig_data:
-            parent_raw = sig.get("parent", "Auto (1:1)")
-            parent_norm = _norm(parent_raw)
-            parent_idx = None
-            if parent_norm.startswith("auto"):
-                parent_idx = None
-            elif parent_norm == "mezcla":
-                parent_idx = None
-            else:
-                parent_idx = comp_to_idx.get(parent_norm)
-
-            if parent_idx is not None:
-                sig_stoich = model_mat[:, parent_idx]
-            else:
-                sig_stoich = np.ones(model_mat.shape[0])
-
-            stoich_cols.append(sig_stoich)
-            if debug:
-                self.log.append_text(
-                    f"[DEBUG] signal={sig.get('col_name')} parent='{parent_raw}' -> parent_idx={parent_idx}"
-                )
-
-        stoich_map = np.array(stoich_cols).T.tolist()
-        config["stoichiometry_map"] = stoich_map
+        signal_names = [str(s) for s in config.get("signal_names") or []]
+        comp_names = [str(c) for c in config.get("column_names") or []]
+        parents = signal_parents_from_data(signal_names, config.get("signal_data"))
+        S = build_stoichiometry_map(config.get("modelo") or [], comp_names, signal_names, parents)
+        config["stoichiometry_map"] = S.tolist()
         if debug:
-            self.log.append_text(
-                f"Stoichiometry map generated ({len(stoich_map)}x{len(stoich_map[0])})."
-            )
+            for name, parent in zip(signal_names, parents):
+                self.log.diagnostic(f"[NMR] signal {name} -> parent {parent}")
+            self.log.append_text(f"Stoichiometry map from the signal assignments ({S.shape[0]}x{S.shape[1]}).")
+
+    def _validate_signal_assignments(self) -> None:
+        """Every checked signal needs an explicit parent component; the pending selectors are
+        highlighted and Process Data is refused (no worker, no optimizer)."""
+        self.channel_spec_widget.validate_assignments()
 
     def _on_process_clicked(self) -> None:
         if self._worker is not None:
             QMessageBox.warning(self, "Busy", "A fit is already running. Cancel it first.")
             return
         try:
+            self._validate_signal_assignments()
             self.model_opt_plots.validate_parameter_table()
             self.model_opt_plots.raise_if_model_definition_issue()
             config = self._collect_config()
@@ -1003,13 +982,20 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
                 missing.append(f"Missing concentration columns: {missing_cols}")
         self._on_conc_columns_toggled()
 
-        # Restore signals
+        # Restore signals and their explicit parents. Missing, retired (automatic options)
+        # or no-longer-valid parents stay at "Select component…"; nothing is converted.
         wanted_sigs = config.get("signal_data")
         if wanted_sigs and isinstance(wanted_sigs, list) and isinstance(wanted_sigs[0], dict):
-            self.channel_spec_widget.set_selected_data(wanted_sigs)
+            unresolved = self.channel_spec_widget.set_selected_data(wanted_sigs)
         else:
             wanted_names = config.get("signal_names") or []
             self.channel_spec_widget.set_selected_channels(wanted_names)
+            unresolved = self.channel_spec_widget.pending_signals()
+        if unresolved:
+            missing.append(
+                "These NMR signals have no valid parent component in this configuration and were "
+                "left as 'Select component…': " + ", ".join(unresolved) + ". Assign them before "
+                "running the calculation again (stored results, if any, are not changed).")
 
         # Restore Model/Optimization
         modelo = config.get("modelo") or []
