@@ -708,6 +708,40 @@ def _diag(section: str, check: str, status: str, details: str = "", technical: b
             "details": details, "technical": bool(technical), "data": data}
 
 
+def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) -> list[dict[str, Any]]:
+    """Decisions that shape the fit and must be visible: the multi-start seeds (requested,
+    used, origin), the species each kinetic NMR integral follows, and the components of a
+    known-pH acid-base fit (docs/SCIENTIFIC_DEVELOPMENT_GUIDE.md, explicit decisions)."""
+    S = DIAGNOSTIC_SECTIONS
+    rows: list[dict[str, Any]] = []
+    ms = ed.get("multistart") or result.get("multistart")
+    if module in ("nmr", "spectroscopy") and isinstance(ms, dict):
+        seeds = ", ".join(str(s) for s in ms.get("seeds_used") or [])
+        det = (f"{ms.get('runs')} run(s); seeds used: {seeds} ({ms.get('seed_source')}"
+               + ("; recorded, reused on replay" if ms.get("seed_source") == "generated" else "") + ")"
+               + (f"; repeated: {ms.get('duplicate_seeds')}" if ms.get("duplicate_seeds") else "")
+               + f"; strategy: {ms.get('strategy')}; {ms.get('selection')}")
+        rows.append(_diag(S[6], "Multi-start seeds", WARNING if ms.get("duplicate_seeds") else PASSED, det, data=ms))
+    for rec in result.get("signal_assignments") or []:
+        det = "; ".join(f"{r['signal']}: {r['description']} [{', '.join(r['species_ids'])}]"
+                        for r in rec.get("signals") or [])
+        rows.append(_diag(S[4], f"NMR integral species ({rec.get('dataset')})", PASSED,
+                          det + ". " + str(rec.get("observation_model") or ""), data=rec))
+    lay = ed.get("known_ph_layout")
+    if module == "acid_base" and isinstance(lay, dict):
+        held = ", ".join(f"{h['component']} ({h['component_id']}) pKa {h['pKa']}" for h in lay.get("held_components") or [])
+        if lay.get("kind") == "nmr":
+            what = "; ".join(f"{s['signal']}: {s['component']} ({s['component_id']})" for s in lay.get("signals") or [])
+        else:
+            what = "absorbing: " + ", ".join(f"{s['species']} ({s['component']})" for s in lay.get("absorbing_species") or [])
+        det = (f"fitted: {lay.get('fitted_component')} ({lay.get('fitted_component_id')}); held at model values: "
+               f"{held or 'none'}; {what}; design rank {lay.get('design_rank')} of {lay.get('design_columns')}"
+               + (f". {lay['identifiability_note']}" if lay.get("identifiability_note") else ""))
+        rows.append(_diag(S[4], "Known-pH components", WARNING if lay.get("identifiability_note") else PASSED,
+                          det, data=lay))
+    return rows
+
+
 def diagnostics_rows(module: str, config: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
     ed = result.get("export_data") or {}
     sci = result.get("scientific_status") or ed.get("scientific_status") or {}
@@ -921,6 +955,7 @@ def diagnostics_rows(module: str, config: dict[str, Any], result: dict[str, Any]
                 det.append(f"{label} {result.get(key)}")
     rows.append(_diag(S[9], "Evaluations and time", NOT_APPLICABLE if det else NOT_ASSESSED, "; ".join(det),
                       data={"timings": t, "optimizer_result": opt}))
+    rows += _assumption_rows(module, result, ed)
     return rows
 
 

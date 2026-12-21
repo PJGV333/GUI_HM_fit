@@ -207,6 +207,22 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Explicit scientific decisions** (`docs/SCIENTIFIC_DEVELOPMENT_GUIDE.md`):
+  - Acid–base model integers (stoichiometric coefficients, h_count, charges) are read exactly:
+    fractions, NaN, inf, text and blank matrix cells are errors located by species, component
+    and value (the cell is highlighted and Process Data does not start); they were truncated
+    or read as 0. Matrix columns now follow the species when these are sorted; a charge of 0
+    is no longer turned into -1.
+  - Multi-start (NMR, Spectroscopy): explicit seeds are used exactly or rejected (they were
+    silently dropped when invalid or mismatched); generated seeds are recorded and reused on
+    replay; the result no longer depends on the number of workers or completion order. The
+    field accepts `10`, `1-10`, `3, 7, 11` and `seed 7`.
+  - Kinetics, NMR integrals: each integral follows only the species assigned to it (one
+    species, several with independent coefficients, or a known ratio with one scale factor);
+    unassigned integrals block the fit. Previously every species contributed to every integral.
+  - Acid–base at known pH with several components: NMR signals have an explicit parent
+    component and UV-Vis is Beer–Lambert over the absorbing species of every component; the
+    fitted component is the analyte, never component 0 by default.
 - **NMR: explicit parent component of every signal** (scientific correction). The retired
   *Auto (1:1)* option (and *Mezcla*) gave each signal a stoichiometry column of ones, so
   species without the observed nucleus contributed a limiting shift: extra linear
