@@ -312,6 +312,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self._worker: FitWorker | None = None
         self._thread: QThread | None = None
         self._file_path = ""
+        self._nmr_signal_components: dict[str, str] = {}
         self._current_data_frame: pd.DataFrame | None = None
         self._potentiometry_warning_messages: list[str] = []
         self._last_result: dict[str, Any] | None = None
@@ -397,6 +398,12 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             "nuclei such as H1, H2: NMR) and can be changed here."
         )
         form.addRow(self.lbl_data_type, self.combo_data_type)
+        # NMR at known pH with several acid-base components: the component of each signal
+        self.btn_signal_components = QPushButton("Signal components...", self._data_group)
+        self.btn_signal_components.setToolTip("Choose the acid-base component that carries each NMR signal.")
+        self.btn_signal_components.clicked.connect(self._on_signal_components_clicked)
+        self.btn_signal_components.setVisible(False)
+        form.addRow("", self.btn_signal_components)
         # Always visible: it used to be hidden, which left the spectroscopy-vs-pH and
         # NMR-vs-pH analyses unreachable from the interface (only a saved config selected them).
 
@@ -2135,7 +2142,65 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         for row in rows:
             self.custom_titrant_table.removeRow(row)
 
+    def _nmr_signal_columns(self) -> list[str]:
+        """The signal columns of the data file (every column but pH), as the core reads them."""
+        from hmfit_core.run_acid_base import _csv_column, _read_table
+
+        if not self._file_path:
+            return []
+        df = _read_table(self._file_path, str(self.combo_sheet.currentData() or "") or None)
+        ph_col = _csv_column(df, ["pH", "ph"])
+        return [str(c) for c in df.columns if str(c) != ph_col]
+
+    def _model_components(self, model: dict[str, Any] | None = None) -> list[str]:
+        model = model if model is not None else self._current_model_from_ui()
+        return [str(c.get("name")) for c in list(model.get("components") or [])
+                if not bool(c.get("is_proton")) and str(c.get("name") or "").strip()]
+
+    def _on_signal_components_clicked(self) -> None:
+        from hmfit_gui_qt.widgets.acid_base_signal_components import SignalComponentsDialog
+
+        try:
+            signals = self._nmr_signal_columns()
+            components = self._model_components()
+        except Exception as exc:
+            QMessageBox.warning(self, "Signal components", str(exc))
+            return
+        if not signals:
+            QMessageBox.information(self, "Signal components", "Choose the data file first.")
+            return
+        dialog = SignalComponentsDialog(signals, components, self._nmr_signal_components, self)
+        if dialog.exec():
+            self._nmr_signal_components = dialog.assignments()
+
+    def _known_ph_assignment(self, cfg: dict[str, Any], model: dict[str, Any], analysis_kind: str) -> None:
+        """Record in the run configuration what each known-pH observable follows: the parent
+        component of every NMR signal (explicit; automatic and logged only when one component
+        is eligible) and the absorbing species of UV-Vis (the observable species of the model)."""
+        from hmfit_gui_qt.widgets.acid_base_signal_components import pending_signals
+
+        components = self._model_components(model)
+        if analysis_kind == "nmr":
+            signals = self._nmr_signal_columns()
+            if len(components) == 1:
+                cfg["signal_components"] = {s: components[0] for s in signals}
+                cfg["signal_component_source"] = "only eligible component"
+                self.log.append_text(f"NMR signals assigned to {components[0]} (the only acid-base component).")
+                return
+            pending = pending_signals(signals, self._nmr_signal_components, components)
+            if pending:
+                raise ValueError("Assign a parent component to the following NMR signals before fitting: "
+                                 f"{', '.join(pending)}. Use Signal components....")
+            cfg["signal_components"] = {s: self._nmr_signal_components[s] for s in signals}
+            cfg["signal_component_source"] = "explicit"
+        elif analysis_kind == "spectroscopy":
+            species = [dict(sp) for sp in list(model.get("species") or []) if bool(dict(sp).get("include", True))]
+            cfg["absorbing_species"] = [str(sp.get("name")) for sp in species
+                                        if bool(sp.get("observable", True)) and not bool(sp.get("non_observable", False))]
+
     def _on_data_type_changed(self) -> None:
+        if hasattr(self, "btn_signal_components"):
+            self.btn_signal_components.setVisible(str(self.combo_data_type.currentData() or "") == "nmr")
         is_pot = str(self.combo_data_type.currentData() or "") == "potentiometry"
         self.titration_group.setVisible(is_pot and self._advanced_visible())
         if hasattr(self, "_data_import_stack"):
@@ -3241,7 +3306,8 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             "component_name": str(analyte.get("name") or "L"),
             "pka_initial": ", ".join(str(v) for v in first_pka) if first_pka else "5.0",
             "analyte_concentration": float(analyte.get("analytical_concentration", 0.0) or 0.0),
-            "base_charge": int(analyte.get("charge", -1) or -1),
+            # as defined (an explicit 0 stays 0; -1 only when the component has no charge)
+            "base_charge": -1 if analyte.get("charge") in (None, "") else int(analyte.get("charge")),
             "initial_volume": float(self.spin_initial_volume.value()),
             "titrant_concentration": float(self.spin_titrant_conc.value()),
             "titrant_type": titrant_type,
@@ -3287,6 +3353,8 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         if titrant_type == "custom":
             cfg["titrant_concentrations"] = titrant_concentrations
             cfg["titrant_strong_charge"] = custom_strong_charge
+        if analysis_kind in ("nmr", "spectroscopy"):
+            self._known_ph_assignment(cfg, model, analysis_kind)
         # figures are drawn when a page is first shown or exported (docs/LAZY_PLOTTING.md)
         cfg["defer_graphs"] = True
         return cfg
@@ -4072,6 +4140,11 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def load_config(self, config: dict[str, Any]) -> None:
         if self._worker is not None:
             raise RuntimeError("Cancel the running fit before importing config.")
+        # NMR signal components as stored (a configuration without them leaves the signals
+        # unassigned: Process Data names them)
+        stored = config.get("signal_components")
+        self._nmr_signal_components = ({str(k): str(v) for k, v in stored.items() if v}
+                                       if isinstance(stored, dict) else {})
         file_path = str(config.get("file_path") or "")
         if file_path and Path(file_path).exists():
             self._set_file_path(file_path)

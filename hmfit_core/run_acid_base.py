@@ -194,11 +194,14 @@ def _build_system_from_model(model_def: Mapping[str, Any], cfg: Mapping[str, Any
 
 
 def _initial_pka_from_config(cfg: Mapping[str, Any], system: AcidBaseSystem) -> list[float]:
+    # the analyte's pKa (component_name), not component 0, when the system has several
+    names = [str(c.name) for c in system.components]
+    ci = names.index(str(cfg.get("component_name"))) if str(cfg.get("component_name")) in names else 0
     raw = cfg.get("pka_initial") or cfg.get("initial_pka")
     if raw not in (None, ""):
-        return _parse_float_list(raw, default=system_pka_values(system))
+        return _parse_float_list(raw, default=system_pka_values(system, component_index=ci))
     try:
-        return system_pka_values(system)
+        return system_pka_values(system, component_index=ci)
     except Exception:
         return [5.0]
 
@@ -1017,6 +1020,32 @@ def _known_ph_data(cfg: Mapping[str, Any], *, what: str) -> tuple[np.ndarray, np
     return pH, signal, [str(c) for c in value_cols]
 
 
+def _known_ph_layout_options(cfg: Mapping[str, Any], system, kind: str, labels: Sequence[str]) -> dict[str, Any]:
+    """Options of a known-pH fit with several acid-base components: the component whose pKa
+    are fitted (the analyte, ``component_name``), the component of each NMR signal
+    (``signal_components``: list or {signal: component}) and the absorbing species of UV-Vis
+    (``absorbing_species``; default: the observable species of the model). One component:
+    nothing to choose (the historical path)."""
+    if len(system.components) <= 1:
+        return {}
+    names = [str(c.name) for c in system.components]
+    analyte = str(cfg.get("component_name") or "")
+    if analyte not in names:
+        raise ValueError(f"Known pH with several components ({', '.join(names)}): name the component whose "
+                         "pKa are fitted.")
+    opts: dict[str, Any] = {"fitted_component": analyte}
+    if kind == "nmr":
+        opts["signal_components"] = cfg.get("signal_components")
+    else:
+        absorbing = cfg.get("absorbing_species")
+        if absorbing is None and isinstance(cfg.get("acid_base_model"), Mapping):
+            species = [dict(sp) for sp in cfg["acid_base_model"].get("species") or [] if dict(sp).get("include", True)]
+            absorbing = [str(sp.get("name")) for sp in species
+                         if bool(sp.get("observable", True)) and not bool(sp.get("non_observable", False))]
+        opts["absorbing_species"] = absorbing
+    return opts
+
+
 def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
     pH, signal, value_cols = _known_ph_data(cfg, what="Spectroscopy")
     if signal.shape[1] == 1:
@@ -1029,6 +1058,7 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
         wavelengths = None
     dataset = SpectroscopicAcidBaseDataset(pH=pH, signal=signal, wavelengths=wavelengths)
     system = _build_system(cfg)
+    layout = _known_ph_layout_options(cfg, system, "spectroscopy", value_cols)
     initial_pka = _initial_pka_from_config(cfg, system)
     _warn_inverted_initial_pka(initial_pka, system, log)
     log("Fitting spectroscopic acid-base data...")
@@ -1045,10 +1075,13 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
             "baseline": bool(cfg.get("baseline", False)),
             "fixed_mask": fixed_pka,
             "bounds": pka_bounds,
+            **layout,
         },
     )
-    fitted_system = clone_system_with_pka(system, result.fitted_pka)
-    pred = predict_spectroscopy_acid_base(dataset, fitted_system, {"baseline": bool(cfg.get("baseline", False))})
+    ci = _layout_component_index(system, layout)
+    fitted_system = clone_system_with_pka(system, result.fitted_pka, component_index=ci)
+    pred = predict_spectroscopy_acid_base(dataset, fitted_system, {"baseline": bool(cfg.get("baseline", False)),
+                                                                   **layout})
     residuals = np.asarray(dataset.signal, dtype=float) - np.asarray(pred["calculated"], dtype=float)
     dist_ph = simulate_species_vs_pH(fitted_system)
     specs: dict[str, Any] = {}
@@ -1073,6 +1106,8 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
         ).to_dict(orient="list"),
         "pure_signals": np.asarray(pred["coefficients"], dtype=float).tolist(),
     }
+    if result.known_ph_layout:
+        export_data["known_ph_layout"] = result.known_ph_layout
     errors_context = _build_errors_context(
         cfg=cfg,
         system=system,
@@ -1084,7 +1119,7 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
             "signal_calculated": np.asarray(pred["calculated"], dtype=float).tolist(),
             "wavelengths": None if dataset.wavelengths is None else np.asarray(dataset.wavelengths, dtype=float).tolist(),
         },
-        fit_options={"baseline": bool(cfg.get("baseline", False))},
+        fit_options={"baseline": bool(cfg.get("baseline", False)), **layout, **_layout_index_option(system, layout)},
     )
     error_output = None
     try:
@@ -1105,10 +1140,22 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
     )
 
 
+def _layout_component_index(system, layout: Mapping[str, Any]) -> int:
+    if not layout:
+        return 0
+    return [str(c.name) for c in system.components].index(str(layout["fitted_component"]))
+
+
+def _layout_index_option(system, layout: Mapping[str, Any]) -> dict[str, Any]:
+    """component_index for the parameter mapping of the error analysis (several components)."""
+    return {"component_index": _layout_component_index(system, layout)} if layout else {}
+
+
 def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
     pH, shifts, shift_cols = _known_ph_data(cfg, what="NMR")
     dataset = NMRAcidBaseDataset(pH=pH, shifts=shifts, nuclei_labels=[str(c) for c in shift_cols])
     system = _build_system(cfg)
+    layout = _known_ph_layout_options(cfg, system, "nmr", shift_cols)
     initial_pka = _initial_pka_from_config(cfg, system)
     _warn_inverted_initial_pka(initial_pka, system, log)
     log("Fitting fast-exchange 1H NMR acid-base data...")
@@ -1118,10 +1165,11 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
     )
     result = fit_nmr_acid_base(
         dataset, system, initial_pka=initial_pka,
-        fit_options={"fixed_mask": fixed_pka, "bounds": pka_bounds},
+        fit_options={"fixed_mask": fixed_pka, "bounds": pka_bounds, **layout},
     )
-    fitted_system = clone_system_with_pka(system, result.fitted_pka)
-    pred = predict_nmr_acid_base(dataset, fitted_system)
+    ci = _layout_component_index(system, layout)
+    fitted_system = clone_system_with_pka(system, result.fitted_pka, component_index=ci)
+    pred = predict_nmr_acid_base(dataset, fitted_system, dict(layout))
     residuals = np.asarray(dataset.shifts, dtype=float) - np.asarray(pred["calculated"], dtype=float)
     dist_ph = simulate_species_vs_pH(fitted_system)
     specs: dict[str, Any] = {}
@@ -1146,6 +1194,8 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
         ).to_dict(orient="list"),
         "limiting_shifts": np.asarray(pred["coefficients"], dtype=float).tolist(),
     }
+    if result.known_ph_layout:
+        export_data["known_ph_layout"] = result.known_ph_layout
     errors_context = _build_errors_context(
         cfg=cfg,
         system=system,
@@ -1157,7 +1207,7 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
             "shifts_calculated": np.asarray(pred["calculated"], dtype=float).tolist(),
             "nuclei_labels": [str(value) for value in dataset.nuclei_labels],
         },
-        fit_options={},
+        fit_options={**layout, **_layout_index_option(system, layout)},
     )
     error_output = None
     try:
