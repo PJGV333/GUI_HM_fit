@@ -80,6 +80,7 @@ def test_nmr_regression_minimal_xlsx():
             model_settings="Free",
             non_absorbent_species=[],
             k_fixed=[True],
+            signal_parents=["H (M)"],
         )
 
         assert result.get("success") is True, result.get("error")

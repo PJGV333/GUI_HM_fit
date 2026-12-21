@@ -80,6 +80,7 @@ def test_core_wrapper_matches_backend_direct_nmr():
             model_settings="Free",
             non_absorbent_species=[],
             k_fixed=[True],
+            signal_parents=["H (M)"],
         )
         assert direct.get("success") is True, direct.get("error")
 
@@ -103,6 +104,7 @@ def test_core_wrapper_matches_backend_direct_nmr():
             "optimizer": "powell",
             "model_settings": "Free",
             "non_abs_species": [],
+            "signal_parents": ["H (M)"],
         }
         via_core = run_nmr(gui_cfg)
         assert via_core.get("success") is True, via_core.get("error")

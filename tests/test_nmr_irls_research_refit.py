@@ -178,7 +178,7 @@ def test_memory_refit_12_two_free_with_missing_signals_and_seeded_starts(tmp_pat
            'algorithm':'Newton-Raphson', 'model_settings':'Free', 'optimizer':'powell',
            'initial_k':[3.4,6.2], 'bounds':[(2.,5.),(5.,8.)], 'k_fixed':[False,False],
            'weights_mode':'irls', 'weights_schema_version':1, 'multi_start_runs':2,
-           'multi_start_seeds':[23,24]}
+           'multi_start_seeds':[23,24], 'signal_parents':['H','H']}
     baseline = run_nmr_fit(cfg, progress_cb=lambda _:None)
     memory = run_nmr_fit(cfg, progress_cb=lambda _:None, data_frames=(shifts,conc))
     replica = IRLSRefitter(cfg, (shifts,conc)).refit(data)

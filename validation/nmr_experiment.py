@@ -71,7 +71,8 @@ def run_replicate(seed: int, scen: dict) -> dict:
     out = process_nmr_data(
         str(path), "S", "S", ["H", "G"], ["s1", "s2"], "H", "G", MODEL,
         [float(scen.get("k0", 2.5))], [{"min": lo, "max": hi}],
-        "Newton-Raphson", "powell", "Free", [1], k_fixed=None)
+        "Newton-Raphson", "powell", "Free", [1], k_fixed=None,
+        signal_parents=["H", "H"])
     ed = out["export_data"]
     return {"seed": int(seed), "theta": float(ed["k"][0]),
             "se": float(ed["SE_log10K"][0]),

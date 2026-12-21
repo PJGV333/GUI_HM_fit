@@ -44,7 +44,19 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
         else:
             k_bounds.append({"min": None, "max": None})
 
-    stoich_map = cfg.get("stoichiometry_map") or cfg.get("stoichiometry")
+    from hmfit_core.nmr_assignment import (
+        resolve_nmr_stoichiometry, signal_assignment_table, signal_parents_from_data)
+
+    # Explicit parent assignment of every signal (or an explicit map); raises
+    # NMRAssignmentError otherwise - no automatic assignment exists.
+    stoich_map, assignment_source = resolve_nmr_stoichiometry(cfg)
+    signal_names = [str(s) for s in cfg.get("signal_names") or []]
+    if cfg.get("signal_parents") is not None:
+        parents = [str(p or "") for p in cfg.get("signal_parents") or []]
+    elif assignment_source == "signal_data":
+        parents = signal_parents_from_data(signal_names, cfg.get("signal_data"))
+    else:
+        parents = None
     if progress_cb is not None:
         progress_cb(f"[DEBUG] stoichiometry_map present? {stoich_map is not None}")
         if stoich_map is not None:
@@ -67,7 +79,7 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
             except Exception as exc:
                 progress_cb(f"[DEBUG] stoichiometry_map raw shape=<error: {exc}>")
 
-    return process_nmr_data(
+    result = process_nmr_data(
         file_path=str(cfg["file_path"]) if data_frames is None else str(cfg.get("file_path") or ""),
         spectra_sheet=str(cfg["nmr_sheet"]),
         conc_sheet=str(cfg["conc_sheet"]),
@@ -96,3 +108,12 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
         optimization_strategy=str(cfg.get("optimization_strategy") or "local"),
         strategy_options=dict(cfg.get("strategy_options") or {}),
     )
+    ed = result.get("export_data") if isinstance(result, dict) else None
+    if isinstance(ed, dict):
+        # Traceability: the assignment and the full map (before excluding species) of this run.
+        ed["signal_assignment_source"] = assignment_source
+        ed["signal_parents"] = list(parents) if parents is not None else []
+        ed["stoichiometry_map_full"] = [list(r) for r in stoich_map]
+        ed["signal_assignment"] = signal_assignment_table(
+            signal_names, [str(c) for c in cfg.get("column_names") or []], stoich_map, parents)
+    return result

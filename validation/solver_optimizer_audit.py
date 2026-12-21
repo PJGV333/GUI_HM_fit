@@ -1766,7 +1766,7 @@ def t_nmr(task):
                                        [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]], [x0], [{"min": lo, "max": hi}],
                                        "Newton-Raphson", task["opt"], "Free", [1], k_fixed=None,
                                        multi_start_runs=1, multi_start_seeds=[seed] if seed is not None else None,
-                                       weights_mode="unit")
+                                       weights_mode="unit", signal_parents=["H", "H"])
         except Exception as exc:
             return {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:300]}", "x0": x0}
     ed = out.get("export_data") or {}

@@ -271,6 +271,7 @@ def test_nmr_parallel_multistart_selects_best(monkeypatch):
         multi_start_seeds=[11, 22, 33],
         multi_start_parallel=True,
         multi_start_max_workers=2,
+        signal_parents=["H"],
     )
 
     assert out.get("success") is True, out

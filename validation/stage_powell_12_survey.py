@@ -15,7 +15,8 @@ import json
 import numpy as np
 from scipy import optimize
 
-from hmfit_core.processors.nmr_processor import build_D_cols, project_coeffs_block_onp_frac
+from hmfit_core.nmr_assignment import build_stoichiometry_map
+from hmfit_core.processors.nmr_processor import project_coeffs_block_onp_frac
 from hmfit_core.solvers import NewtonRaphson
 
 MODEL = [[1, 0], [0, 1], [1, 1], [1, 2]]
@@ -29,7 +30,6 @@ DESIGNS = {
 
 
 def objective(k, guest, shifts, seed, sd=0.002):
-    import pandas as pd
 
     h = np.full(guest.size, 1e-3)
     totals = np.column_stack([h, guest])
@@ -37,13 +37,15 @@ def objective(k, guest, shifts, seed, sd=0.002):
     species = solver.concentraciones(np.asarray(k, float))[1]
     clean = np.column_stack([(species[:, [0, 2, 3]] / h[:, None]) @ np.asarray(s) for s in shifts])
     data = clean + np.random.default_rng(seed).normal(0, sd, clean.shape)
-    d_cols, _ = build_D_cols(pd.DataFrame(totals, columns=["H", "G"]), ["H", "G"],
-                             [f"s{i}" for i in range(len(shifts))], default_idx=0)
+    names = [f"s{i}" for i in range(len(shifts))]
+    # production objective: explicit map (every signal on H), observed species only (nas=[1])
+    stoich = np.delete(build_stoichiometry_map(MODEL, ["H", "G"], names, ["H"] * len(names)), [1], axis=0)
+    d_cols = np.where(np.isfinite(totals).all(axis=1)[:, None], 1.0, np.nan) * np.ones((1, len(names)))
     mask = np.isfinite(data) & np.isfinite(d_cols)
 
     def f(theta):
         c = solver.concentraciones(np.asarray(theta, float))[0]
-        cal = project_coeffs_block_onp_frac(data, c, d_cols, mask, stoichiometry=None, rcond=1e-10, ridge=1e-8)
+        cal = project_coeffs_block_onp_frac(data, c, d_cols, mask, stoichiometry=stoich, rcond=1e-10, ridge=1e-8)
         valid = mask & np.isfinite(cal)
         return float(np.sqrt(np.mean((data - cal)[valid] ** 2)))
 

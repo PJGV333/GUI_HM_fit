@@ -118,7 +118,8 @@ def run(repeats):
                    'column_names': ['H', 'G'], 'signal_names': ['s1', 's2'],
                    'receptor_label': 'H', 'guest_label': 'G', 'modelo': model,
                    'non_abs_species': [1], 'algorithm': 'Newton-Raphson', 'model_settings': 'Free',
-                   'initial_k': start, 'bounds': [{'min': 0., 'max': 8.} for _ in start], 'k_fixed': fixed}
+                   'initial_k': start, 'bounds': [{'min': 0., 'max': 8.} for _ in start], 'k_fixed': fixed,
+                   'signal_parents': ['H', 'H']}
             results['phase1/nmr-' + name] = _measure('NMR', cfg, repeats)
         for seed, tail in ((1, 0.), (2, 0.), (3, .0015)):
             path = root / 'golden.xlsx'

@@ -297,11 +297,14 @@ def nmr_case(rng, sigma=2e-3):
     dq = (C_abs / Htot[:, None]) @ delta + rng.normal(size=(Htot.size, 3)) * (sigma / np.sqrt(w))[None, :]
     D = np.repeat(Htot[:, None], 3, axis=1)
     mask = np.ones_like(dq, bool)
-    m = NMRResidualModel(solver=solver, dq=dq, d_cols=D, mask=mask, weights_per_signal=w)
+    # explicit map: the three signals belong to the host (row 0 of M = coefficient of H per
+    # species); free G carries no host nucleus and gets no limiting shift
+    S = np.repeat(np.asarray(model["M"], float)[0][:, None], 3, axis=1)
+    m = NMRResidualModel(solver=solver, dq=dq, d_cols=D, mask=mask, weights_per_signal=w, stoichiometry=S)
     box = [(-1.0, 9.0), (-1.0, 18.0)]
     lo, hi = V.box_arrays(box)
     guided = np.clip(guided_parameters(model["M"], T), lo, hi)
-    dof = int(mask.sum()) - 3 * n_cols - 2
+    dof = int(mask.sum()) - 3 * int(np.count_nonzero(S[:, 0])) - 2
     return dict(model=m, box=box, fixed=np.zeros(2, bool), dof=dof, theta_true=lb, guided=guided)
 
 

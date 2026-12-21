@@ -59,10 +59,7 @@ class NMRRefit:
             from scipy import optimize
             from scipy.optimize import differential_evolution, dual_annealing, basinhopping
 
-            from hmfit_core.processors.nmr_processor import (
-                build_D_cols,
-                project_coeffs_block_onp_frac,
-            )
+            from hmfit_core.processors.nmr_processor import project_coeffs_block_onp_frac
             from hmfit_core.processors.spectroscopy_processor import _build_bounds_list
             from hmfit_core.solvers import NewtonRaphson, LevenbergMarquardt
 
@@ -89,10 +86,14 @@ class NMRRefit:
             if stoich_raw is not None:
                 try:
                     stoichiometry = np.asarray(stoich_raw, dtype=float)
-                    if stoichiometry.size == 0:
-                        stoichiometry = None
-                except Exception:
+                except (TypeError, ValueError):
                     stoichiometry = None
+            if stoichiometry is None or stoichiometry.ndim != 2 or stoichiometry.size == 0:
+                # never refit with a guessed parent: the fit's explicit map is required
+                return np.asarray(theta0, dtype=float), False, {
+                    "error": "The fit context has no explicit per-signal stoichiometry map; "
+                             "reassign the NMR signals and run the fit again.",
+                    "failure_reason": "missing_signal_assignment"}
 
             if algorithm == "Newton-Raphson":
                 res = NewtonRaphson(C_T, modelo, nas, model_settings)
@@ -103,9 +104,10 @@ class NMRRefit:
 
             D_cols = ctx.get("D_cols")
             if D_cols is None or len(np.asarray(D_cols).shape) == 0:
-                if not column_names or not signal_names:
-                    return np.asarray(theta0, dtype=float), False, {"error": "Missing D_cols and signal metadata."}
-                D_cols, _ = build_D_cols(C_T, column_names, signal_names, default_idx=0)
+                # unused by the projector with an explicit map; marks the finite points only
+                n_sig = int(stoichiometry.shape[1])
+                finite_rows = np.isfinite(C_T).all(axis=1) if C_T.ndim == 2 else np.zeros(0, bool)
+                D_cols = np.where(finite_rows[:, None], 1.0, np.nan) * np.ones((1, n_sig))
             D_cols = np.asarray(D_cols, dtype=float)
 
             mask = ctx.get("mask")

@@ -23,7 +23,8 @@ def _cfg(book, **kw):
                  "signal_names": ["sig (H)"], "receptor_label": "H (M)", "guest_label": "G (M)",
                  "modelo": [[1, 0], [0, 1], [1, 1]], "initial_k": [1.0], "bounds": [(0.0, 10.0)],
                  "algorithm": "Newton-Raphson", "optimizer": "trf", "model_settings": "Free",
-                 "non_abs_species": [], "render_graphs": False}, **kw)
+                 "non_abs_species": [], "render_graphs": False,
+                 "signal_parents": ["H (M)"]}, **kw)
 
 
 @pytest.mark.parametrize("strategy,opts", [("multistart", {"n_starts": 5}), ("multistart", {"start_kind": "sobol"}),

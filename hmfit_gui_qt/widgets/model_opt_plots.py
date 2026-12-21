@@ -932,7 +932,6 @@ class ModelOptPlotsWidget(QWidget):
             percent_error_log10K,
             t_quantile,
         )
-        from hmfit_core.processors.nmr_processor import build_D_cols
 
         opts = dict(options or {})
         method = str(opts.get("method") or "analytic")
@@ -1164,9 +1163,14 @@ class ModelOptPlotsWidget(QWidget):
             if not signal_names:
                 raise ValueError("Missing signal names for NMR errors.")
 
+            if stoichiometry is None or stoichiometry.ndim != 2:
+                raise ValueError("This NMR result has no explicit per-signal stoichiometry map; "
+                                 "reassign the signals and run the fit again to compute errors.")
             D_cols = ctx.get("D_cols")
             if D_cols is None:
-                D_cols, _ = build_D_cols(C_T, column_names, signal_names, default_idx=0)
+                # unused with an explicit map (denominator C @ S_j); marks the finite points
+                finite_rows = np.isfinite(np.asarray(C_T, dtype=float)).all(axis=1)
+                D_cols = np.where(finite_rows[:, None], 1.0, np.nan) * np.ones((1, dq.shape[1]))
 
             mask = ctx.get("mask")
             if mask is None:

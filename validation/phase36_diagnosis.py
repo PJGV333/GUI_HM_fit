@@ -112,10 +112,10 @@ def _nmr(cfg, old):
     model = np.asarray(ed['modelo'], float).T
     nas = ed['non_absorbent_species']
     solver = nmr._build_nmr_solver('Newton-Raphson', ct, model, nas, cfg.get('model_settings', 'Free'))
-    D, _ = nmr.build_D_cols(ct, ed['column_names'], ed['signal_names'], default_idx=0)
+    # explicit map of the fit (always present); D only marks the points with finite totals
+    D = np.where(np.isfinite(ct).all(axis=1)[:, None], 1.0, np.nan) * np.ones((1, dq.shape[1]))
     mask = np.isfinite(dq) & np.isfinite(D)
     stoich = np.asarray(ed['stoichiometry_map'], float)
-    if not stoich.size: stoich = None
     w = np.asarray(ed['weights_used_for_fit'], float)
     fixed = np.asarray(ed['fixed_mask'], bool)
     free = np.flatnonzero(~fixed)
@@ -163,7 +163,7 @@ def main():
                        'column_names':['H','G'], 'signal_names':['s1','s2'], 'receptor_label':'H',
                        'guest_label':'G', 'modelo':model, 'non_abs_species':[1],
                        'algorithm':'Newton-Raphson', 'model_settings':'Free', 'initial_k':[2.5],
-                       'bounds':[{'min':0., 'max':8.}]}
+                       'bounds':[{'min':0., 'max':8.}], 'signal_parents':['H', 'H']}
                 result = _nmr(cfg, starts)
             elif key == 'phase1/spectro-noiseless':
                 path = root/'spec.xlsx'; model = [[1,0],[0,1],[1,1]]

@@ -45,7 +45,8 @@ def run():
                            'non_abs_species':ctx['non_abs_species'], 'algorithm':'Newton-Raphson',
                            'model_settings':'Free', 'optimizer':'powell', 'initial_k':[3.4, 6.5],
                            'bounds':[(0., 10.), (0., 10.)], 'k_fixed':[False, True],
-                           'weights_mode':'irls', 'weights_schema_version':1, 'multi_start_runs':1}
+                           'weights_mode':'irls', 'weights_schema_version':1, 'multi_start_runs':1,
+                           'signal_parents':['H','H']}
                     row = {'scenario':scenario, 'seed':seed, 'sigma':sigma, 'truth':truth.tolist(),
                            'replicates_requested':4, 'bootstrap_seed':20261201+index}
                     with contextlib.redirect_stdout(io.StringIO()):

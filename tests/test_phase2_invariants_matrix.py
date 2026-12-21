@@ -117,7 +117,8 @@ def _nmr_case(config):
         "technique": "nmr", "weights_mode": "unit", "k_hat": k.tolist(), "C_T": C_T.tolist(), "dq": dq.tolist(),
         "dq_fit": dq_true.tolist(), "y_fit_hat": dq_true.tolist(), "column_names": ["H", "G"],
         "signal_names": ["s1", "s2"], "non_abs_species": nas, "fixed_mask": fixed,
-        "stoichiometry_map": [], "modelo_solver": M.tolist(), "algorithm": "Newton-Raphson",
+        # explicit map: both signals on H, restricted to the observed species (as the fit exports it)
+        "stoichiometry_map": np.delete(np.column_stack([M[0], M[0]]), nas, axis=0).tolist(), "modelo_solver": M.tolist(), "algorithm": "Newton-Raphson",
         "model_settings": "Free", "optimizer": "powell", "bounds": [(-2.0, 12.0)] * k.size,
         "param_names": [f"K{i + 1}" for i in range(k.size)], "D_cols": D_cols,
     }
