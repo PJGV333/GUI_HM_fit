@@ -18,6 +18,16 @@ other components keep the constants of the model (reported as held). The linear 
 are estimated by ordinary or weighted least squares per channel, exactly as in the single
 component path (no automatic NNLS or penalty). Residual and analytic Jacobian follow
 :class:`hmfit_core.acid_base.AcidBaseLinearModel` (Golub-Pereyra per group of channels).
+
+Structural rank deficiency. The fractions of every component sum to 1, so when all species of
+two components absorb (or one component and a baseline), the columns of the design are
+linearly dependent for every pH: the constant vector is represented twice. The design is
+then replaced by a basis of the same column space (one constant column; the h = 0 column of
+each complete component removed, since alpha_c0 = 1 - sum_k alpha_ck). Residual, fitted
+values and pKa are identical; the Jacobian is analytic (no rank-deficient projection); the
+individual responses that are not identifiable are reported as NaN, with the identifiable
+combinations (differences within a component, sum of the constant terms). See
+``identifiability`` for the linear and nonlinear (pKa) assessment and its criteria.
 """
 from __future__ import annotations
 
@@ -156,10 +166,11 @@ class MultiComponentKnownPHModel:
             self.blocks = [(np.arange(Y.shape[1]), resolve_absorbing_species(system, opts.get("absorbing_species")))]
         self.labels = labels
         self.n_params = self.base_log_beta[self.fitted].size
+        self.bases = [self._basis(pairs) for _cols, pairs in self.blocks]
         self.groups = []
-        for cols, pairs in self.blocks:
-            n_cols = len(pairs) + (1 if self.baseline else 0)
-            self.groups.append(linear_column_groups(Y[:, cols], self.weights[:, cols], np.ones(Y.shape[0], bool), n_cols))
+        for (cols, _pairs), basis in zip(self.blocks, self.bases):
+            self.groups.append(linear_column_groups(Y[:, cols], self.weights[:, cols], np.ones(Y.shape[0], bool),
+                                                    len(basis["columns"])))
         self.stats = {"residual_evaluations": 0, "jacobian_evaluations": 0, "analytic_jacobians": 0,
                       "fd_jacobians": 0, "fallback_reasons": {}}
         self.row_reduction = {"active": False, "reason": "several acid-base components"}
@@ -173,12 +184,44 @@ class MultiComponentKnownPHModel:
             F.append(distribution_fractions_from_pH(self.pH, list(np.asarray(lb, dtype=float))))
         return F
 
+    def _basis(self, pairs) -> dict[str, Any]:
+        """Columns of a basis of span{alpha_ck (pairs), baseline}: ("one",) or (c, k)."""
+        sizes = {c: self.base_log_beta[c].size + 1 for c, _k in pairs}
+        complete = sorted(c for c in sizes if {k for cc, k in pairs if cc == c} == set(range(sizes[c])))
+        n_ones = len(complete) + (1 if self.baseline else 0)
+        columns: list[tuple] = [("one",)] if n_ones else []
+        columns += [(c, k) for c, k in pairs if not (c in complete and k == 0)]
+        return {"columns": columns, "complete": complete, "n_ones": n_ones,
+                "structural_deficiency": max(0, n_ones - 1), "n_species_columns": len(pairs) + (1 if self.baseline else 0)}
+
     def _design(self, F, pairs) -> np.ndarray:
+        m = self.pH.size
+        return np.column_stack([np.ones(m) if col == ("one",) else F[col[0]][:, col[1]]
+                                for col in self._design_columns(pairs)])
+
+    def _species_design(self, F, pairs) -> np.ndarray:
+        """The design with one column per species (+ baseline), as written in the model."""
         X = np.column_stack([F[c][:, k] for c, k in pairs])
         return np.column_stack([X, np.ones(X.shape[0])]) if self.baseline else X
 
+    def _species_coefficients(self, basis, pairs, G) -> np.ndarray:
+        """Responses per species (+ baseline row) from the basis coefficients G; NaN where a
+        response is not identifiable on its own (the constant represented more than once)."""
+        cols = basis["columns"]
+        pos = {col: i for i, col in enumerate(cols)}
+        E = np.full((len(pairs) + (1 if self.baseline else 0), G.shape[1]), np.nan)
+        gamma = G[pos[("one",)]] if ("one",) in pos else None
+        for r, (c, k) in enumerate(pairs):
+            if c not in basis["complete"]:
+                E[r] = G[pos[(c, k)]]
+            elif basis["n_ones"] == 1:                     # this component carries the constant alone
+                E[r] = gamma if k == 0 else gamma + G[pos[(c, k)]]
+        if self.baseline and basis["n_ones"] == 1 and not basis["complete"]:
+            E[-1] = gamma
+        return E
+
     def _d_design(self, F, pairs) -> np.ndarray:
-        """params x points x columns; nonzero only in the columns of the fitted component."""
+        """params x points x basis columns; nonzero only in the columns of the fitted component."""
         n = self.n_params
         Ff = F[self.fitted]
         ln10 = np.log(10.0)
@@ -187,11 +230,18 @@ class MultiComponentKnownPHModel:
         D[idx, :, idx + 1] += ln10 * Ff[:, 1:].T
         T = np.tril(np.ones((n, n)))                                       # log beta = T pKa
         dF = np.tensordot(T.T, D, axes=(1, 0))                             # p x m x (n+1)
-        out = np.zeros((n, self.pH.size, len(pairs) + (1 if self.baseline else 0)))
-        for j, (c, k) in enumerate(pairs):
-            if c == self.fitted:
-                out[:, :, j] = dF[:, :, k]
+        columns = self._design_columns(pairs)
+        out = np.zeros((n, self.pH.size, len(columns)))
+        for j, col in enumerate(columns):
+            if col != ("one",) and col[0] == self.fitted:
+                out[:, :, j] = dF[:, :, col[1]]
         return out
+
+    def _design_columns(self, pairs):
+        for (_cols, bp), basis in zip(self.blocks, self.bases):
+            if bp is pairs:
+                return basis["columns"]
+        return self._basis(pairs)["columns"]
 
     # --------------------------------------------------------------- residual
     def _residual_matrix(self, theta):
@@ -199,16 +249,16 @@ class MultiComponentKnownPHModel:
         R = np.full(self.Y.shape, np.nan)
         calc = np.full(self.Y.shape, np.nan)
         coeffs = []
-        for (cols, pairs), groups in zip(self.blocks, self.groups):
+        for (cols, pairs), groups, basis in zip(self.blocks, self.groups, self.bases):
             X = self._design(F, pairs)
-            E = np.full((X.shape[1], cols.size), np.nan)
+            G = np.full((X.shape[1], cols.size), np.nan)
             for gcols, rows, w in groups:
                 Xw = X[rows] * w[:, None]
                 Yw = self.Y[np.ix_(rows, cols[gcols])] * w[:, None]
-                E[:, gcols] = np.linalg.lstsq(Xw, Yw, rcond=1e-12)[0]
-            solved = ~np.all(np.isnan(E), axis=0)
-            calc[:, cols[solved]] = X @ E[:, solved]
-            coeffs.append((cols, pairs, E))
+                G[:, gcols] = np.linalg.lstsq(Xw, Yw, rcond=1e-12)[0]
+            solved = ~np.all(np.isnan(G), axis=0)
+            calc[:, cols[solved]] = X @ G[:, solved]
+            coeffs.append((cols, pairs, self._species_coefficients(basis, pairs, G)))
         R = (self.Y - calc) / self.weights
         return R, calc, coeffs, F
 
@@ -287,13 +337,12 @@ class MultiComponentKnownPHModel:
             "assignment_source": self.assignment_source,
             "baseline": self.baseline,
         }
-        designs = [self._design(self.fractions(theta), pairs) for _cols, pairs in self.blocks]
-        rec["design_columns"] = int(sum(X.shape[1] for X in designs))
-        rec["design_rank"] = int(sum(np.linalg.matrix_rank(X) for X in designs))
-        if rec["design_rank"] < rec["design_columns"]:
-            rec["identifiability_note"] = (
-                "The species responses are not all separately identifiable (the fractions of each component "
-                "sum to 1): only the estimable combinations are determined; the pKa are unaffected.")
+        ident = self.identifiability(theta)
+        rec["design_columns"] = ident["linear"]["species_columns"]
+        rec["design_rank"] = ident["linear"]["rank"]
+        rec["identifiability"] = ident
+        if ident["notes"]:
+            rec["identifiability_note"] = " ".join(ident["notes"])
         if self.kind == "nmr":
             rec["signals"] = [{"signal": self.labels[j], "component": names[c], "component_id": f"C{c + 1}"}
                               for j, c in enumerate(self.channel_component)]
@@ -301,6 +350,174 @@ class MultiComponentKnownPHModel:
             sp = [(c, component_species_names(self.system.components[c])[k]) for c, k in self.blocks[0][1]]
             rec["absorbing_species"] = [{"species": s, "component": names[c]} for c, s in sp]
         return rec
+
+
+# Numerical criteria (documented in docs/SCIENTIFIC_DEVELOPMENT_GUIDE.md):
+#  rank:        singular values above max(m, n) * eps * s_max (the LAPACK / numpy.matrix_rank
+#               default), on column-scaled matrices so that units do not decide;
+#  conditioning: cond > eps**-1/2 (~6.7e7) of a column-scaled design or Jacobian: the normal
+#               matrix X^T X or J^T J then has cond > 1/eps, i.e. no correct digit is left
+#               in a covariance built from it.
+ILL_CONDITIONED = float(np.finfo(float).eps) ** -0.5
+
+
+def _scaled_svd(M: np.ndarray) -> tuple[np.ndarray, int, float, np.ndarray]:
+    M = np.asarray(M, dtype=float)
+    norms = np.linalg.norm(M, axis=0)
+    zero = norms <= 0.0
+    Ms = M / np.where(zero, 1.0, norms)[None, :]
+    sv = np.linalg.svd(Ms, compute_uv=False) if M.size else np.zeros(0)
+    tol = max(M.shape) * np.finfo(float).eps * (sv[0] if sv.size else 0.0)
+    rank = int(np.count_nonzero(sv > tol)) if sv.size else 0
+    cond = float(sv[0] / sv[rank - 1]) if rank else float("inf")
+    return sv, rank, cond, zero
+
+
+def _identifiability(self, theta) -> dict[str, Any]:
+    """Linear (species responses) and nonlinear (pKa) identifiability at ``theta``.
+
+    linear: per block, the species design (as written) and its basis: structural rank
+    deficiency (the constant represented n_ones times, for every pH), numerical rank and
+    condition of the column-scaled, weighted basis design; the species whose response is not
+    identifiable on its own. nonlinear: column-scaled SVD of the reduced (variable projection)
+    Jacobian of the pKa; a zero column or a numerical null space means not identifiable (the
+    error analysis then gives NaN); cond > eps**-1/2 means ill-conditioned.
+    """
+    theta = np.asarray(theta, dtype=float).reshape(-1)
+    F = self.fractions(theta)
+    names = component_names(self.system)
+    blocks, notes = [], []
+    total_cols = total_rank = 0
+    for (cols, pairs), basis in zip(self.blocks, self.bases):
+        X = self._design(F, pairs) / self.weights[:, [int(cols[0])]]      # weighted (first channel's sigma)
+        sv, rank, cond, zero = _scaled_svd(X)
+        sp_names = [component_species_names(self.system.components[c])[k] for c, k in pairs]
+        not_ident = [sp_names[r] for r, (c, _k) in enumerate(pairs)
+                     if c in basis["complete"] and basis["n_ones"] > 1]
+        b = {"columns": [n for n in sp_names] + (["baseline"] if self.baseline else []),
+             "species_columns": basis["n_species_columns"], "basis_columns": len(basis["columns"]),
+             "structural_deficiency": basis["structural_deficiency"],
+             "numerical_rank": rank, "condition": cond, "singular_values": [float(v) for v in sv],
+             "numerically_rank_deficient": rank < len(basis["columns"]),
+             "ill_conditioned": bool(rank and cond > ILL_CONDITIONED),
+             "not_identifiable_species": not_ident}
+        if self.kind == "nmr":
+            b["component"] = names[pairs[0][0]]
+        blocks.append(b)
+        total_cols += basis["n_species_columns"]
+        total_rank += rank
+        if basis["structural_deficiency"]:
+            comps = ", ".join(names[c] for c in basis["complete"]) + (" and the baseline" if self.baseline else "")
+            notes.append(
+                f"Structural rank deficiency {basis['structural_deficiency']}: the fractions of {comps} each sum to 1 "
+                f"at every pH, so the responses of {', '.join(not_ident)} are not identifiable on their own "
+                "(reported NaN); differences within each component and the sum of the constant terms are.")
+        if b["numerically_rank_deficient"]:
+            notes.append(f"The design has numerical rank {rank} < {len(basis['columns'])} beyond the structural "
+                         "deficiency (species that barely change over the pH range): some responses are not "
+                         "determined by these data.")
+        elif b["ill_conditioned"]:
+            notes.append(f"The design is ill-conditioned (cond {cond:.3g} > {ILL_CONDITIONED:.3g}).")
+    J = self.jacobian(theta)
+    sv, rank, cond, zero = _scaled_svd(J)
+    pnames = [f"pKa{j + 1}" for j in range(self.n_params)]
+    # numerically flat: moving the constant across the whole pH range changes the weighted
+    # fitted values by less than sqrt(eps) of the weighted data (projection round-off level)
+    Yw = self.Y / self.weights
+    y_norm = float(np.linalg.norm(Yw[np.isfinite(Yw)]))
+    span = float(np.nanmax(self.pH) - np.nanmin(self.pH))
+    flat = np.linalg.norm(J, axis=0) * span <= np.sqrt(np.finfo(float).eps) * y_norm
+    zero = zero | flat
+    nonlin = {"parameters": pnames, "jacobian_rank": rank, "condition": cond,
+              "singular_values": [float(v) for v in sv],
+              "zero_columns": [pnames[j] for j in np.flatnonzero(zero)],
+              "rank_deficient": rank < self.n_params,
+              "ill_conditioned": bool(rank and cond > ILL_CONDITIONED)}
+    if nonlin["zero_columns"]:
+        notes.append(f"{', '.join(nonlin['zero_columns'])} of {names[self.fitted]} do not change the fitted "
+                     "values (none of its species is observed by a channel that depends on them): not identifiable.")
+    elif nonlin["rank_deficient"]:
+        notes.append(f"The pKa of {names[self.fitted]} are not all identifiable (reduced Jacobian rank {rank} "
+                     f"< {self.n_params}).")
+    elif nonlin["ill_conditioned"]:
+        notes.append(f"The pKa of {names[self.fitted]} are ill-conditioned (cond {cond:.3g} of the scaled reduced "
+                     "Jacobian).")
+    return {"linear": {"blocks": blocks, "species_columns": total_cols, "rank": total_rank},
+            "nonlinear": nonlin, "notes": notes, "criteria": {
+                "rank": "singular values > max(m, n) * eps * s_max of the column-scaled matrix",
+                "ill_conditioned": f"condition > eps**-1/2 = {ILL_CONDITIONED:.3g}"}}
+
+
+def _location_scan(self, theta, s2: float, threshold: float, *, n: int = 60) -> list[dict[str, Any]]:
+    """Likelihood-ratio closure of each pKa: SSE along the constant (others at ``theta``) from
+    the estimate down to min(pH, estimate) - 3 and up to max(pH, estimate) + 3. A side is
+    closed when (SSE - SSE_min) / s2 reaches ``threshold`` (t^2(0.975, dof), the square of the
+    t quantile of the linearized interval). An open side: the data do not exclude any value
+    beyond the estimate on that side; the constant is not located and its linearized
+    uncertainty is not meaningful. With several constants this conditional scan is
+    optimistic (narrower than the profile), so an open side is conclusive, a closed one
+    is not a proof of identifiability."""
+    theta = np.asarray(theta, dtype=float).reshape(-1)
+    r0 = self.residual(theta)
+    sse0 = float(r0 @ r0)
+    lo_pH, hi_pH = float(np.nanmin(self.pH)), float(np.nanmax(self.pH))
+    out = []
+    for j in range(theta.size):
+        rec = {"parameter": f"pKa{j + 1}", "closed_low": False, "closed_high": False}
+        for side, end in (("low", min(lo_pH, theta[j]) - 3.0), ("high", max(hi_pH, theta[j]) + 3.0)):
+            for x in np.linspace(theta[j], end, n + 1)[1:]:
+                t = theta.copy()
+                t[j] = x
+                r = self.residual(t)
+                if (float(r @ r) - sse0) / s2 >= threshold:
+                    rec[f"closed_{side}"] = True
+                    rec[f"bound_{side}"] = float(x)
+                    break
+        out.append(rec)
+    return out
+
+
+def _titration_test(self, theta) -> dict[str, Any]:
+    """Nested F test: does the fit need the pH dependence of the fitted component?
+
+    H0 drops every design column of the fitted component (its response becomes part of the
+    constant term), which removes the pKa; H1 is the fitted model. F = ((SSE0 - SSE1) / q) /
+    (SSE1 / dof1) with q = the linear columns removed x their channels + the pKa. Under H0 the
+    pKa are not defined (a nuisance parameter only under the alternative), so the F reference
+    is approximate; it is used one way only: not significant at 5 % means these data show no
+    titration of the component and its pKa are not located."""
+    from scipy.stats import f as f_dist
+
+    theta = np.asarray(theta, dtype=float).reshape(-1)
+    F = self.fractions(theta)
+    r1 = self.residual(theta)
+    sse1 = float(r1 @ r1)
+    sse0 = 0.0
+    q = theta.size
+    n_lin1 = self.n_linear(theta)
+    for (cols, pairs), groups in zip(self.blocks, self.groups):
+        columns = self._design_columns(pairs)
+        keep = [j for j, col in enumerate(columns) if col == ("one",) or col[0] != self.fitted]
+        X = self._design(F, pairs)
+        for gcols, rows, w in groups:
+            Yw = self.Y[np.ix_(rows, cols[gcols])] * w[:, None]
+            X0 = X[np.ix_(rows, keep)] * w[:, None] if keep else np.zeros((rows.size, 0))
+            R0 = Yw - (X0 @ np.linalg.lstsq(X0, Yw, rcond=None)[0] if X0.shape[1] else 0.0)
+            sse0 += float(np.sum(R0 ** 2))
+            q += (len(columns) - len(keep)) * gcols.size
+    n = r1.size
+    dof1 = n - theta.size - n_lin1
+    if dof1 <= 0 or sse1 <= 0 or q <= 0:
+        return {"F": None, "p_value": None, "significant": None, "q": q, "dof": dof1}
+    stat = ((sse0 - sse1) / q) / (sse1 / dof1)
+    pval = float(f_dist.sf(stat, q, dof1))
+    return {"F": float(stat), "p_value": pval, "significant": bool(pval < 0.05), "q": int(q), "dof": int(dof1),
+            "sse_without_component": sse0, "sse": sse1}
+
+
+MultiComponentKnownPHModel.titration_test = _titration_test
+MultiComponentKnownPHModel.identifiability = _identifiability
+MultiComponentKnownPHModel.location_scan = _location_scan
 
 
 __all__ = ["AcidBaseAssignmentError", "MultiComponentKnownPHModel", "resolve_fitted_component",

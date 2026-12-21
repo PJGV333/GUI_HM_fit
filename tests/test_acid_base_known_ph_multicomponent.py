@@ -153,3 +153,84 @@ def test_runner_and_classic_tab_record_the_assignment(tmp_path, monkeypatch):
         assert cfg["signal_component_source"] == "only eligible component"
     finally:
         tab.deleteLater()
+
+
+# ---------------------------------------------------------------- identifiability
+def _errors_of(cfg):
+    from hmfit_core.acid_base_errors import compute_errors_acid_base_from_context
+    from hmfit_core.run_acid_base import run_acid_base
+
+    out = run_acid_base(cfg, progress_cb=lambda _m: None)
+    ed = out["export_data"]
+    errs = compute_errors_acid_base_from_context(ed["errors_context"])
+    return ed, errs, float(ed["error_pka_table"]["SE"].iloc[0])
+
+
+def _uv_cfg(signal, **extra):
+    cfg = {"data_type": "spectroscopy", "acid_base_model": MODEL, "component_name": "A", "pka_initial": "5.0",
+           "known_pH": PH.tolist(), "signal_matrix": np.asarray(signal).tolist(),
+           "channel_labels": [f"w{j}" for j in range(np.asarray(signal).shape[1])], "defer_graphs": True}
+    cfg.update(extra)
+    return cfg
+
+
+def test_structural_rank_deficiency_is_reparameterized_not_hidden():
+    system, _, uv = _data()
+    m = MultiComponentKnownPHModel(uv, system, {"fitted_component": "A"}, kind="spectroscopy")
+    ident = m.identifiability(np.array([4.5]))
+    block = ident["linear"]["blocks"][0]
+    # four species columns, constant represented twice -> deficiency 1, basis of 3 full-rank columns
+    assert (block["species_columns"], block["structural_deficiency"], block["basis_columns"]) == (4, 1, 3)
+    assert block["numerical_rank"] == 3 and not block["numerically_rank_deficient"]
+    assert block["not_identifiable_species"] == ["A", "HA", "B", "HB"]
+    assert m.n_linear(np.array([4.5])) == 3 * uv.signal.shape[1]           # dof uses the effective rank
+    # the Jacobian is analytic now (no rank-deficient projection) and equals finite differences
+    x = np.array([4.8])
+    J = m.jacobian(x)
+    h = 1e-6
+    Jfd = ((m.residual(x + h) - m.residual(x - h)) / (2 * h))[:, None]
+    assert m.stats["fd_jacobians"] == 0 and np.allclose(J, Jfd, rtol=1e-6, atol=1e-9 * np.abs(Jfd).max())
+    # non-identifiable individual responses are NaN, never a minimum-norm guess
+    from hmfit_core.acid_base import predict_spectroscopy_acid_base
+    pred = predict_spectroscopy_acid_base(uv, system, {"fitted_component": "A"})
+    assert np.all(np.isnan(pred["coefficients"]))
+    # one complete component (B's species not absorbing): A's responses are identifiable
+    pred = predict_spectroscopy_acid_base(uv, system, {"fitted_component": "A", "absorbing_species": ["A", "HA"]})
+    assert np.all(np.isfinite(pred["coefficients"][:2]))
+
+
+def test_identifiable_case_reports_consistent_dof_and_finite_se():
+    rng = np.random.default_rng(11)
+    _system, _, uv = _data()
+    ed, errs, se = _errors_of(_uv_cfg(uv.signal + rng.normal(0, 1e-3, uv.signal.shape)))
+    n_obs = uv.signal.size
+    assert errs["dof"] == n_obs - 1 - 3 * uv.signal.shape[1]              # rank 3 per channel, not 4
+    assert 1e-4 < se < 1e-2
+    ident = errs["core_metrics"]["identifiability"]
+    assert len(ident["practical"]["not_located"]) == 0 and ident["practical"]["titration_test"]["significant"]
+
+
+@pytest.mark.parametrize("case", ["one spectrum", "not absorbing", "outside range"])
+def test_non_identifiable_pka_has_no_finite_uncertainty(case):
+    rng = np.random.default_rng(5)
+    system = acid_base_system_from_model(MODEL)
+    FA = distribution_fractions_from_pH(PH, component_log_beta(system.components[0]))
+    FB = distribution_fractions_from_pH(PH, component_log_beta(system.components[1]))
+    eps_b = np.array([[0.5, 0.0], [0.0, 0.7]])
+    extra = {}
+    if case == "one spectrum":                                          # A's species share one spectrum
+        Y = FA @ np.array([[1.0, 0.2], [1.0, 0.2]]) + FB @ eps_b
+    elif case == "not absorbing":
+        Y = FB @ eps_b
+        extra["absorbing_species"] = ["B", "HB"]
+    else:                                                               # pKa of A = 13, data to pH 11
+        model = {**MODEL, "species": [dict(s) for s in MODEL["species"]]}
+        model["species"][1]["log_beta"] = 13.0
+        sysA = acid_base_system_from_model(model)
+        Y = distribution_fractions_from_pH(PH, component_log_beta(sysA.components[0])) @ np.array(
+            [[1.0, 0.2], [0.1, 0.9]]) + FB @ eps_b
+        extra["acid_base_model"] = model
+        extra["pka_initial"] = "12.0"
+    ed, errs, se = _errors_of(_uv_cfg(Y + rng.normal(0, 1e-3, Y.shape), **extra))
+    assert not np.isfinite(se)
+    assert len(errs["core_metrics"]["identifiability"]["practical"]["not_located"]) == 1

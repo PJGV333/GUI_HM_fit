@@ -1144,6 +1144,7 @@ def _build_acid_base_output(
             "correlation_matrix": np.asarray(sample_corr, dtype=float),
             "stability_diag": stability_diag,
             "notes": notes,
+            "identifiability": raw.get("identifiability"),
             "pka_table": pka_df,
             "log_beta_table": log_beta_df,
             "derived_constants_table": linear_df,
@@ -1485,8 +1486,80 @@ def compute_errors_acid_base_from_context(
         progress_cb=progress_cb,
         cancel_cb=cancel_cb,
     )
+    raw = _multicomponent_identifiability(ctx, raw)
     raw, ctx = _expand_with_fixed_constants(raw, ctx)
     return _build_acid_base_output(raw, ctx, method, opts)
+
+
+def _multicomponent_identifiability(ctx: Mapping[str, Any], raw: dict[str, Any]) -> dict[str, Any]:
+    """Known pH with several components: the identifiability report of the model and the
+    practical criterion for the pKa. A pKa whose linearized 95 % interval is wider than the pH
+    range of the data is not located by them (its fractions are flat over the measured range,
+    and the quadratic approximation behind the interval does not hold there): its uncertainty
+    is reported NaN with a note, never a finite value that looks reliable."""
+    kind = str(ctx.get("analysis_kind") or "").strip().lower()
+    if kind not in ("spectroscopy", "nmr"):
+        return raw
+    system = _system_from_context(ctx)
+    if len(system.components) <= 1:
+        return raw
+    from hmfit_core.acid_base_multicomponent import MultiComponentKnownPHModel
+    from hmfit_core.utils.errors import t_quantile
+
+    obj, fit_options = (_spectroscopy_objects if kind == "spectroscopy" else _nmr_objects)(ctx)
+    model = MultiComponentKnownPHModel(obj, system, fit_options, kind=kind)
+    theta = np.asarray(raw["theta_hat"], dtype=float)
+    ident = model.identifiability(theta)
+    pH = np.asarray(obj.pH, dtype=float)
+    span = float(np.nanmax(pH) - np.nanmin(pH)) if pH.size else float("nan")
+    raw = dict(raw)
+    se = np.asarray(raw.get("se"), dtype=float).copy()
+    nonid = np.asarray(raw.get("nonidentifiable"), dtype=bool).copy()
+    cov = np.asarray(raw.get("covariance_matrix"), dtype=float).copy()
+    corr = np.asarray(raw.get("correlation_matrix"), dtype=float).copy()
+    notes = list(raw.get("notes") or [])
+    tq = t_quantile(raw.get("dof"))
+    s2 = float(raw.get("s2") or np.nan)
+    fixed = _normalize_fixed_mask(ctx.get("fixed_mask"), theta.size)
+    flat = set(ident["nonlinear"].get("zero_columns") or [])
+    scan = model.location_scan(theta, s2, tq ** 2) if np.isfinite(s2) and s2 > 0 else []
+    open_sides = {r["parameter"]: [side for side in ("low", "high") if not r[f"closed_{side}"]] for r in scan}
+    titration = model.titration_test(theta)
+    practical, reasons = [], {}
+    for j, name in enumerate(raw.get("param_names") or []):
+        if fixed[j] or (not np.isfinite(se[j]) and str(name) not in flat):
+            continue
+        why = None
+        if str(name) in flat:
+            why = "the fitted values do not depend on it"
+        elif titration.get("significant") is False:
+            why = (f"the data show no significant titration of the component (F test p = "
+                   f"{titration['p_value']:.3g})")
+        elif open_sides.get(str(name)):
+            why = (f"the likelihood-ratio interval is open on the {' and '.join(open_sides[str(name)])} side "
+                   "(no value there raises the SSE significantly)")
+        elif se[j] > 0 and np.isfinite(span) and tq * se[j] > span:
+            why = f"its linearized 95 % interval is wider than the pH range of the data ({span:.3g})"
+        if why:
+            reasons[str(name)] = why
+            practical.append(str(name))
+            nonid[j] = True
+            corr[j, :] = np.nan
+            corr[:, j] = np.nan
+            se[j] = np.nan
+            cov[j, :] = np.nan
+            cov[:, j] = np.nan
+    for name in practical:
+        notes.append(f"{name} is not located by these data ({reasons[name]}): its uncertainty is not reported.")
+    ident["practical"] = {"titration_test": titration,
+                          "criteria": ["fitted values independent of the constant (see nonlinear.zero_columns)",
+                                       "nested F test of the pH dependence of the fitted component: p >= 0.05",
+                                       "likelihood-ratio scan: (SSE - SSE_min) / s2 < t(0.975, dof)^2 on one side",
+                                       "t(0.975, dof) * SE > pH range of the data"],
+                          "pH_range": span, "scan": scan, "not_located": practical, "reasons": reasons}
+    raw.update(se=se, nonidentifiable=nonid, covariance_matrix=cov, correlation_matrix=corr, notes=notes + list(ident["notes"]),
+               identifiability=ident)
+    return raw
 
 
 __all__ = [

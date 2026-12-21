@@ -1,0 +1,734 @@
+{
+ "pH": [
+  2.0,
+  11.0,
+  31
+ ],
+ "cases": [
+  {
+   "case": "UV separated pKa, distinct spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.0,
+   "reps": 1,
+   "mean_pKa": 4.5,
+   "bias": 0.0,
+   "sd_pKa": null,
+   "median_SE": 3.606768566479856e-16,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 1.0,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.495750286933171
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.6860502244560874e-09,
+    "max_abs_J": 0.35722869296777837,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV separated pKa, distinct spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.001,
+   "reps": 60,
+   "mean_pKa": 4.499971359160529,
+   "bias": -2.8640839470739365e-05,
+   "sd_pKa": 0.0009031892636437009,
+   "median_SE": 0.0009506647743744602,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.9333333333333333,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.495939892733476
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.6860502244560874e-09,
+    "max_abs_J": 0.35722869296777837,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV separated pKa, distinct spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.01,
+   "reps": 60,
+   "mean_pKa": 4.499703690439607,
+   "bias": -0.00029630956039294887,
+   "sd_pKa": 0.009031030444184908,
+   "median_SE": 0.00947212359798316,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.9333333333333333,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.497631494031337
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.6860502244560874e-09,
+    "max_abs_J": 0.35722869296777837,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV separated pKa, correlated spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.0,
+   "reps": 1,
+   "mean_pKa": 4.5,
+   "bias": 0.0,
+   "sd_pKa": null,
+   "median_SE": 2.274994600627559e-16,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 1.0,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.495750286933171
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.7421042525624574e-09,
+    "max_abs_J": 0.35722869296777815,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV separated pKa, correlated spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.001,
+   "reps": 60,
+   "mean_pKa": 4.500187243479331,
+   "bias": 0.00018724347933130048,
+   "sd_pKa": 0.0009887897511399514,
+   "median_SE": 0.0009521515273911608,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.9666666666666667,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.496672970237485
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    0.9999999999999999
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.7421042525624574e-09,
+    "max_abs_J": 0.35722869296777815,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV close pKa, distinct spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 4.8,
+   "noise": 0.0,
+   "reps": 1,
+   "mean_pKa": 4.5,
+   "bias": 0.0,
+   "sd_pKa": null,
+   "median_SE": 1.5238047808764453e-15,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 1.0,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    22.919054916475723
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0000000000000002
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.488077079628005e-08,
+    "max_abs_J": 0.05784236613120436,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV close pKa, distinct spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 4.8,
+   "noise": 0.001,
+   "reps": 60,
+   "mean_pKa": 4.499123762938913,
+   "bias": -0.0008762370610870818,
+   "sd_pKa": 0.004805526502417504,
+   "median_SE": 0.00536241882071112,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.9833333333333333,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    23.193858410226973
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    0.9999999999999998
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.488077079628005e-08,
+    "max_abs_J": 0.05784236613120436,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV close pKa, distinct spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 4.8,
+   "noise": 0.01,
+   "reps": 60,
+   "mean_pKa": 4.492256171532367,
+   "bias": -0.007743828467632774,
+   "sd_pKa": 0.046167111708896695,
+   "median_SE": 0.05307396389336938,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 1.0,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    25.832824508764123
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    0.9999999999999999
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.488077079628005e-08,
+    "max_abs_J": 0.05784236613120436,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV close pKa, correlated spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 4.8,
+   "noise": 0.0,
+   "reps": 1,
+   "mean_pKa": 4.5,
+   "bias": 0.0,
+   "sd_pKa": null,
+   "median_SE": 1.3108908717985265e-15,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 1.0,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    22.919054916475723
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.130767610424606e-08,
+    "max_abs_J": 0.05784236613120529,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV close pKa, correlated spectra",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 4.8,
+   "noise": 0.001,
+   "reps": 60,
+   "mean_pKa": 4.500160569780386,
+   "bias": 0.0001605697803856998,
+   "sd_pKa": 0.005162875473511324,
+   "median_SE": 0.005403133880013412,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.9833333333333333,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    22.62813978082163
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    0.9999999999999999
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.130767610424606e-08,
+    "max_abs_J": 0.05784236613120529,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV A species with one spectrum (no pH information on A)",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.0,
+   "reps": 1,
+   "mean_pKa": 5.0,
+   "bias": 0.5,
+   "sd_pKa": null,
+   "median_SE": null,
+   "SE_reported_fraction": 0.0,
+   "coverage95": null,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.821868357332774
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are.",
+    "pKa1 of A do not change the fitted values (none of its species is observed by a channel that depends on them): not identifiable."
+   ],
+   "not_located_fraction": 1.0,
+   "jacobian_check": {
+    "max_rel_diff": 0.0027997101240504335,
+    "max_abs_J": 4.250565959838754e-16,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV A species with one spectrum (no pH information on A)",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.001,
+   "reps": 30,
+   "mean_pKa": 4.53646927461111,
+   "bias": 0.03646927461111016,
+   "sd_pKa": 2.8103137635712154,
+   "median_SE": null,
+   "SE_reported_fraction": 0.0,
+   "coverage95": null,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    6.257196509291144
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 1.0,
+   "jacobian_check": {
+    "max_rel_diff": 0.0027997101240504335,
+    "max_abs_J": 4.250565959838754e-16,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV A does not absorb",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.001,
+   "reps": 1,
+   "mean_pKa": 5.0,
+   "bias": 0.5,
+   "sd_pKa": null,
+   "median_SE": null,
+   "SE_reported_fraction": 0.0,
+   "coverage95": null,
+   "dof": 115,
+   "n_linear": 8,
+   "design_rank": 2,
+   "design_columns": 2,
+   "structural_deficiency": [
+    0
+   ],
+   "design_condition": [
+    3.4319586710977643
+   ],
+   "jacobian_condition": Infinity,
+   "jacobian_singular_values": [
+    0.0
+   ],
+   "notes": [
+    "pKa1 of A do not change the fitted values (none of its species is observed by a channel that depends on them): not identifiable."
+   ],
+   "not_located_fraction": 1.0,
+   "jacobian_check": {
+    "max_rel_diff": 0.0,
+    "max_abs_J": 0.0,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV pKa of A outside the pH range (13)",
+   "kind": "spectroscopy",
+   "true_pKa_A": 13.0,
+   "pKa_B": 8.0,
+   "noise": 0.001,
+   "reps": 30,
+   "mean_pKa": 15.91551456244341,
+   "bias": 2.915514562443409,
+   "sd_pKa": 3.0629851514812825,
+   "median_SE": null,
+   "SE_reported_fraction": 0.0,
+   "coverage95": null,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    13238316122.391771
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are.",
+    "The design is ill-conditioned (cond 1.32e+10 > 6.71e+07).",
+    "pKa1 of A do not change the fitted values (none of its species is observed by a channel that depends on them): not identifiable."
+   ],
+   "not_located_fraction": 1.0,
+   "jacobian_check": {
+    "max_rel_diff": 3.971310097778757e-05,
+    "max_abs_J": 6.468624323180621e-05,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV concentrations constant",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.001,
+   "reps": 30,
+   "mean_pKa": 4.499942433861864,
+   "bias": -5.756613813634459e-05,
+   "sd_pKa": 0.0008445324216162666,
+   "median_SE": 0.0009741271658865725,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.9666666666666667,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.495051610989517
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0000000000000002
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.6860502244560874e-09,
+    "max_abs_J": 0.35722869296777837,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV concentrations proportional dilution (uncorrected)",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.001,
+   "reps": 30,
+   "mean_pKa": 4.43761514932845,
+   "bias": -0.06238485067154986,
+   "sd_pKa": 0.0009311337574904626,
+   "median_SE": 0.016413473217229583,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.0,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.462328313562242
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 2.4761036770213636e-09,
+    "max_abs_J": 0.3152889370404482,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "UV concentrations non-proportional (B varies)",
+   "kind": "spectroscopy",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.001,
+   "reps": 30,
+   "mean_pKa": 4.499099306298449,
+   "bias": -0.0009006937015509919,
+   "sd_pKa": 0.0009298884638115928,
+   "median_SE": 0.034726884557026536,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 1.0,
+   "dof": 111,
+   "n_linear": 12,
+   "design_rank": 3,
+   "design_columns": 4,
+   "structural_deficiency": [
+    1
+   ],
+   "design_condition": [
+    4.494329221660059
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    0.9999999999999999
+   ],
+   "notes": [
+    "Structural rank deficiency 1: the fractions of A, B each sum to 1 at every pH, so the responses of A, HA, B, HB are not identifiable on their own (reported NaN); differences within each component and the sum of the constant terms are."
+   ],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 1.3590244955593596e-09,
+    "max_abs_J": 0.34887997234780466,
+    "analytic": true
+   },
+   "n_obs": 124
+  },
+  {
+   "case": "NMR separated pKa",
+   "kind": "nmr",
+   "true_pKa_A": 4.5,
+   "pKa_B": 8.0,
+   "noise": 0.002,
+   "reps": 30,
+   "mean_pKa": 4.499877549707118,
+   "bias": -0.00012245029288227016,
+   "sd_pKa": 0.00362233472699935,
+   "median_SE": 0.0033967618111769684,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.9666666666666667,
+   "dof": 86,
+   "n_linear": 6,
+   "design_rank": 4,
+   "design_columns": 4,
+   "structural_deficiency": [
+    0,
+    0
+   ],
+   "design_condition": [
+    1.9504033814302741,
+    3.4319586710977643
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    0.9999999999999999
+   ],
+   "notes": [],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 4.555486392737914e-09,
+    "max_abs_J": 0.26354437055761865,
+    "analytic": true
+   },
+   "n_obs": 93
+  },
+  {
+   "case": "NMR close pKa",
+   "kind": "nmr",
+   "true_pKa_A": 4.5,
+   "pKa_B": 4.8,
+   "noise": 0.002,
+   "reps": 30,
+   "mean_pKa": 4.499549244205168,
+   "bias": -0.0004507557948318919,
+   "sd_pKa": 0.003962770029068906,
+   "median_SE": 0.003494193393964297,
+   "SE_reported_fraction": 1.0,
+   "coverage95": 0.9333333333333333,
+   "dof": 86,
+   "n_linear": 6,
+   "design_rank": 4,
+   "design_columns": 4,
+   "structural_deficiency": [
+    0,
+    0
+   ],
+   "design_condition": [
+    1.9503925676554876,
+    2.031383556278735
+   ],
+   "jacobian_condition": 1.0,
+   "jacobian_singular_values": [
+    1.0000000000000002
+   ],
+   "notes": [],
+   "not_located_fraction": 0.0,
+   "jacobian_check": {
+    "max_rel_diff": 4.555486392737914e-09,
+    "max_abs_J": 0.26354437055761865,
+    "analytic": true
+   },
+   "n_obs": 93
+  }
+ ]
+}
