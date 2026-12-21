@@ -291,8 +291,10 @@ def test_nmr_report_both_modes_and_reproducibility(nmr_run, tmp_path):
     flat = [[c for c in r if c is not None] for r in model]
     i = flat.index(["Species ID", "C1", "C2"])
     assert flat[i + 1:i + 4] == [["Sp1", 1, 0], ["Sp2", 0, 1], ["Sp3", 1, 1]]
-    j = flat.index(["Signal", "Parent component ID", "Parent component name"])
-    assert flat[j + 1:j + 4] == [["NH-2", "C1", "R"], ["NH-1", "C1", "R"], ["Me", "C2", "G"]]
+    j = flat.index(["Signal", "Parent component ID", "Parent component name", "Contributing species (coefficient)"])
+    # from the run's snapshot: explicit parent and the effective map (species that contain the parent)
+    assert flat[j + 1:j + 4] == [["NH-2", "C1", "R", "Sp1, Sp3"], ["NH-1", "C1", "R", "Sp1, Sp3"],
+                                 ["Me", "C2", "G", "Sp2, Sp3"]]
     assert ["C1", "R"] in flat and ["C2", "G"] in flat
     # statistics headers and scales
     kcal = _rows(req, "K_calculated")[1]

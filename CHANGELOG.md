@@ -207,6 +207,23 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **NMR: explicit parent component of every signal** (scientific correction). The retired
+  *Auto (1:1)* option (and *Mezcla*) gave each signal a stoichiometry column of ones, so
+  species without the observed nucleus contributed a limiting shift: extra linear
+  parameters, lower residuals and biased constants (Soloviev & Hunter 2024, Fig. 3b/3c:
+  K1 = 327.04 instead of 293.10; K1 = 292.28, β12 = 6113 instead of 328.37, 34763.57).
+  Each selector now starts at *Select component…*, lists only the real component names
+  and never picks one; *Assign all to…* assigns every checked signal at once. *Process
+  Data* is refused, naming the checked signals without a parent and highlighting their
+  selectors (unchecked signals are ignored). The signal is calculated as
+  δ_s = Σ ν_ij c_i δ_is / Σ ν_ij c_i with ν_ij the coefficient of its parent j. The core
+  (`run_nmr_fit`, `process_nmr_data`), bootstrap refits, the Errors tab and the export no
+  longer guess a parent from the signal name or fall back to a column of ones: a missing,
+  unknown or retired assignment, or a map of the wrong shape, is an explicit error.
+  Saved configurations keep valid explicit parents; *Auto (1:1)*, *Mezcla* and missing
+  parents are left at *Select component…* with a message (no conversion, the stored map is
+  not reused); stored results open unchanged. The *Model* sheet lists, per signal, the
+  parent C ID and name and the contributing species (Sp IDs) from the run's own snapshot.
 - Model tab nearly unusable on short or high-DPI screens: the matrix showed a fraction of
   one row and the *Number of Components* / *additional species* boxes were clipped. The
   settings tabs received only their minimum height while the data section took its

@@ -203,18 +203,31 @@ def _equilibrium_identity(record) -> ModelIdentity:
     elif params:
         ident.notes.append(f"{len(params)} constants for {n_complex} complexes: the association of constants with "
                            "species is not stated (not inferred).")
-    # NMR signals and their parent components
-    for sd in cfg.get("signal_data") or []:
-        if not isinstance(sd, dict):
+    # NMR signals and their parent components: from the run's own snapshot when it has one
+    # (signal_assignment, written by the core with the map actually used)
+    for row in ed.get("signal_assignment") or []:
+        if not isinstance(row, dict):
             continue
-        parent = str(sd.get("parent") or "")
-        j = labels.index(parent) if parent in labels else None
-        ident.signals.append({"name": str(sd.get("col_name") or ""),
-                              "parent_id": comp_ids[j] if j is not None else "",
-                              "parent_name": parent if j is not None else (parent or "")})
+        ident.signals.append({"name": str(row.get("signal") or ""),
+                              "parent_id": str(row.get("parent_id") or ""),
+                              "parent_name": str(row.get("parent_name") or ""),
+                              "contributing": ", ".join(str(x) for x in row.get("contributing_species") or [])})
+    if not ident.signals:
+        from hmfit_core.nmr_assignment import is_retired_label
+        for sd in cfg.get("signal_data") or []:
+            if not isinstance(sd, dict):
+                continue
+            parent = str(sd.get("parent") or "")
+            j = labels.index(parent) if parent in labels else None
+            if j is None and parent and is_retired_label(parent):
+                parent = f"{parent} (retired automatic assignment; reassign before recalculating)"
+            ident.signals.append({"name": str(sd.get("col_name") or ""),
+                                  "parent_id": comp_ids[j] if j is not None else "",
+                                  "parent_name": parent if j is not None else (parent or ""),
+                                  "contributing": ""})
     if not ident.signals and record.module == "nmr":
         for name in cfg.get("signal_names") or ed.get("signal_names") or []:
-            ident.signals.append({"name": str(name), "parent_id": "", "parent_name": ""})
+            ident.signals.append({"name": str(name), "parent_id": "", "parent_name": "", "contributing": ""})
     return ident
 
 

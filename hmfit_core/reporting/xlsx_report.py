@@ -520,11 +520,15 @@ def _ws_model(wb, record: RunRecord, ident: ModelIdentity) -> None:
                          wrap_cols=(3,)) + 1
     # NMR signals
     if ident.signals:
-        r = _section(ws, r, "Signals", "Signal names exactly as in the data; parent = the component whose total "
-                                       "concentration normalises the signal.")
-        r = _write_table(ws, ["Signal", "Parent component ID", "Parent component name"],
-                         [[s["name"], s["parent_id"], s["parent_name"]] for s in ident.signals], start_row=r,
-                         filters=False, freeze=False, widths=[18, 22, 26]) + 1
+        r = _section(ws, r, "Signals", "Signal names exactly as in the data; parent = the component that carries "
+                                       "the observed nucleus, assigned explicitly. Contributing species = the "
+                                       "effective stoichiometry map of the run: delta_s = sum_i(nu_ij c_i delta_is) / "
+                                       "sum_i(nu_ij c_i), with nu_ij the coefficient of the parent in each species.")
+        r = _write_table(ws, ["Signal", "Parent component ID", "Parent component name",
+                              "Contributing species (coefficient)"],
+                         [[s["name"], s["parent_id"], s["parent_name"], s.get("contributing", "")]
+                          for s in ident.signals], start_row=r,
+                         filters=False, freeze=False, widths=[18, 22, 26, 34]) + 1
     # 6. Constraints actually used
     r = _section(ws, r, "Model constraints")
     rows = _constraints(record, ident, cfg)
