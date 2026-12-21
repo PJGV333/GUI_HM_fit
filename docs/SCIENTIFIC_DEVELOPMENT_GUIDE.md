@@ -58,3 +58,98 @@ species, cell, seed) and, in the interface, by a highlighted control that blocks
 Results saved before these changes remain viewable as stored; a configuration whose
 decisions are now ambiguous (an NMR signal without a parent, an integral without species)
 opens with those decisions pending and the run is blocked until they are made.
+
+## Model integers and names (acid–base)
+
+- `h_count` has three states, all recorded per species (`h_count_source`):
+  - *explicit*: the value given, 0 included. If the matrix carries a proton row that disagrees, the model is rejected and the error names the species.
+  - *matrix*: no value given; the proton row of a given stoichiometric matrix provides it. This is the free custom matrix mode, which used to send 0 for every species.
+  - *not applicable*: the model has no proton component.
+
+  With a proton component and neither a value nor a proton row, `h_count` is unknown. That is an error, never 0.
+- Custom species names are kept through normalisation and export/import. Previously a missing `species_names` key replaced them with names derived from the component. The default names of the classic editor follow the analyte (HB, H2B), as in the core.
+
+## Kinetics: number of linear coefficients
+
+The degrees of freedom are `n_obs − p_free − n_linear`. If `n_linear` cannot be determined (for example, non-finite concentrations at the solution), the residual variance, covariance and uncertainties are reported as unavailable with a note. The fit used to take `n_linear = 0`, which overstated dof and understated every uncertainty.
+
+## Kinetics: NMR observation models
+
+| Technique | Model | Linear coefficients |
+|---|---|---|
+| `nmr_integrals` | I_s(t) = Σ_i a_si c_i(t) over the species assigned to integral s; a_si = 0 for the others; no baseline | one per assigned species, or one scale per integral with a known ratio |
+| `nmr_full` (time × ppm) | D(t, ppm) = Σ_i c_i(t) A_i(ppm) over every species, as for UV-Vis spectra (slow exchange; each species has its own spectrum and any species may contribute at any point) | species × points (rank of C) |
+
+A "parent component" per ppm point has no role in the full-spectrum model, and the fit never applied one. The import wizard therefore does not ask for it. A parent stored by an earlier version is kept as a label and reported in Diagnostics ("labels only, not used by the fit").
+
+**Response factors.** They are estimated by (weighted) least squares, without sign constraints; NNLS applies only when the user selects it. A negative factor for an integral is not physical and is reported in Diagnostics (Warning) with the integral and species. It appears when the assignment omits a species that contributes, or attributes the integral to species whose concentrations are linear combinations of the true one. Example: the decay of A assigned to {B, C}, with A = A0 − B − C, gives negative factors in 10 of 10 replicates (`validation/results/kinetics_nmr_integral_modes.json`). A baseline offset, phasing or integration-window errors have the same effect.
+
+**When a known ratio is a ratio of nuclei.** A ratio r_B : r_C imposed on one integral equals the ratio of contributing nuclei only when the following hold:
+- quantitative acquisition (relaxation delay ≥ 5 T1 of the slowest nucleus, or T1-corrected), uniform excitation over the window, no saturation transfer or NOE differences between species;
+- slow exchange on the NMR timescale, so each species keeps its own signal;
+- the same integration window and baseline treatment for all contributing signals, with no overlap from species outside the assignment.
+
+The fit does not assume any of these. It holds the ratio the user gives. Otherwise, use independent responses.
+
+**Synthetic check** (A → B → C, k1 = 0.04, k2 = 0.01, noise 0.02, 40 replicates):
+
+| Mode | n_linear | dof | coverage 95 % (k1, k2) | SD / median SE (k1) | analytic vs FD Jacobian |
+|---|---|---|---|---|---|
+| exclusive | 3 | 238 | 0.95, 0.95 | 2.5e-4 / 2.6e-4 | 4e-8 |
+| shared, independent | 4 | 237 | 0.93, 0.93 | 2.5e-4 / 2.5e-4 | 9e-8 |
+| shared, known ratio | 3 | 238 | 0.93, 0.95 | 1.9e-4 / 1.7e-4 | 8e-8 |
+
+## Acid–base at known pH with several components: identifiability
+
+The analysis distinguishes four properties.
+
+**1. Linear identifiability (species responses).** The fractions of each component sum to 1 at every pH. When all species of two components absorb, or one component and a baseline, the constant vector is represented more than once. The design then has a structural rank deficiency of (number of such representations − 1) at every pH. The design is replaced by a basis of the same column space: one constant column, and the h = 0 column of each complete component removed (α_c0 = 1 − Σ_k α_ck). As a result:
+- residuals, fitted values and pKa are identical;
+- the reduced Jacobian is analytic;
+- the individual responses that are not identifiable are reported as NaN, never as a minimum-norm guess;
+- the differences within a component and the sum of the constant terms are identifiable.
+
+**2. Numerical rank and conditioning.** Singular values of the column-scaled, weighted design (and of the reduced Jacobian) above max(m, n)·eps·s_max count toward the rank; this is the LAPACK and `numpy.matrix_rank` criterion. A condition number above eps^−1/2 ≈ 6.7e7 is reported as ill-conditioned: the normal matrix then has cond > 1/eps, and a covariance built from it keeps no correct digit.
+
+**3. Nonlinear identifiability (pKa).** A constant is reported *not located*, with uncertainty NaN and a note, when any of the following holds:
+- *Flat.* Moving it across the whole pH range changes the weighted fitted values by less than √eps of the weighted data.
+- *No titration.* The nested F test of the component's pH dependence is not significant (p ≥ 0.05). H0 removes every column of the component and its pKa. The reference distribution is approximate (the pKa exist only under H1), so the test is used one way only.
+- *Open interval.* The likelihood-ratio scan, (SSE − SSE_min)/s² along the constant with the others fixed, does not reach t²(0.975, dof) on one side within the pH range ± 3. With several constants this conditional scan is optimistic, so an open side is conclusive but a closed one is not proof.
+- *Wide interval.* t(0.975, dof)·SE exceeds the pH range of the data.
+
+**4. Counts.** n_linear is the rank of each channel's design, and dof = n_obs − p_free − n_linear.
+
+Synthetic study (`validation/acid_base_multicomponent_identifiability.py`, results in `validation/results/acid_base_multicomponent_identifiability.json`). pH 2–11, 31 points; 4 UV channels or 3 NMR signals; fitted A (pKa 4.5), held B (8.0 separated, 4.8 close):
+
+| Case | noise | reps | bias | SD | median SE | coverage 95 % | not located | rank/columns | n_linear / dof | J vs FD |
+|---|---|---|---|---|---|---|---|---|---|---|
+| UV separated, distinct spectra | 1e-3 | 60 | −2.9e-5 | 9.0e-4 | 9.5e-4 | 0.93 | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV separated, distinct spectra | 1e-2 | 60 | −3.0e-4 | 9.0e-3 | 9.5e-3 | 0.93 | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV separated, correlated spectra (r > 0.999) | 1e-3 | 60 | +1.9e-4 | 9.9e-4 | 9.5e-4 | 0.97 | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV close, distinct spectra | 1e-3 | 60 | −8.8e-4 | 4.8e-3 | 5.4e-3 | 0.98 | 0 | 3/4 | 12 / 111 | 1e-8 |
+| UV close, distinct spectra | 1e-2 | 60 | −7.7e-3 | 4.6e-2 | 5.3e-2 | 1.00 | 0 | 3/4 | 12 / 111 | 1e-8 |
+| UV close, correlated spectra | 1e-3 | 60 | +1.6e-4 | 5.2e-3 | 5.4e-3 | 0.98 | 0 | 3/4 | 12 / 111 | 1e-8 |
+| UV, A's species share one spectrum | 0 / 1e-3 | 1 / 30 | — | 2.8 | — | — | 1.00 | 3/4 | 12 / 111 | round-off |
+| UV, A does not absorb | 1e-3 | 1 | — | — | — | — | 1.00 | 2/2 | 8 / 115 | 0 |
+| UV, pKa of A = 13 (outside the data) | 1e-3 | 30 | +2.9 | 3.1 | — | — | 1.00 | 3/4 | 12 / 111 | 4e-5 |
+| UV, constant concentrations | 1e-3 | 30 | −5.8e-5 | 8.4e-4 | 9.7e-4 | 0.97 | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV, common dilution 1 → 0.7, uncorrected | 1e-3 | 30 | −6.2e-2 | 9.3e-4 | 1.6e-2 | 0.00 | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV, B's concentration 0.5 → 1.5 (non-proportional) | 1e-3 | 30 | −9.0e-4 | 9.3e-4 | 3.5e-2 | 1.00 | 0 | 3/4 | 12 / 111 | 1e-9 |
+| NMR separated | 2e-3 | 30 | −1.2e-4 | 3.6e-3 | 3.4e-3 | 0.97 | 0 | 4/4 | 6 / 86 | 5e-9 |
+| NMR close | 2e-3 | 30 | −4.5e-4 | 4.0e-3 | 3.5e-3 | 0.93 | 0 | 4/4 | 6 / 86 | 5e-9 |
+
+Notes on the study:
+- **Known-pH model assumption.** The model assumes a constant analytical concentration of each component over the series. Uncorrected dilution or a varying concentration is a model error, not an identifiability issue, and the uncertainty does not cover it (coverage 0 for dilution). It shows as a lack of fit: residual lag-1 autocorrelation 0.79 and 0.82 against −0.07, and a reduced χ² 280 and 1270 times the noise variance. Correct the signals for dilution before fitting.
+- **Close pKa and correlated spectra of the held component.** These do not prevent locating the fitted pKa, because only one component's constants are refined. The SE grows about 5× when the pKa are 0.3 units apart.
+- **J vs FD.** The analytic reduced Jacobian agrees with central differences to 1e-8 relative in identifiable cases. In the flat cases both are at round-off (analytic 4e-16, FD 3e-10).
+
+## Multi-start selection (NMR, Spectroscopy, Kinetics)
+
+- **Valid runs.** Only runs that finished, with a finite objective and every parameter finite, can be selected.
+- **Order.** Runs are taken in index order, so completion order and the number of workers do not matter.
+- **Replacement.** A later run replaces the current best only when its objective is lower by more than 1e-9 relative. Differences at round-off level (another platform, BLAS or summation order) leave the lowest run index; equal parameters across platforms are therefore expected to tolerance, not bit for bit.
+- **No valid run.**
+  - Spectroscopy: an error. It previously continued from the unoptimised starting values.
+  - NMR: the user's start is run again in the main process (same start, same optimizer: an equivalent fallback), recorded as `fallback` and accepted only if valid.
+- **Start records.** A run with non-finite parameters is recorded as `invalid_result`, not `completed`.
+- **Replay.** Generated seeds are stored with the run and in the project; replaying a saved configuration uses them exactly.

@@ -223,6 +223,22 @@ All notable user-visible changes. Versions follow the GitHub releases
   - Acid–base at known pH with several components: NMR signals have an explicit parent
     component and UV-Vis is Beer–Lambert over the absorbing species of every component; the
     fitted component is the analyte, never component 0 by default.
+  - Acid–base at known pH with several components, identifiability: a structurally rank
+    deficient design is replaced by a basis of the same column space (same fit, analytic
+    Jacobian); responses that are not identifiable on their own are NaN; a pKa that the data
+    do not locate (flat, no significant titration, open likelihood-ratio interval, interval
+    wider than the pH range) has no reported uncertainty. Synthetic study in the scientific
+    development guide.
+  - Acid–base model: custom species names are kept by normalisation and export/import;
+    h_count is explicit, read from the proton row of the matrix, or not applicable, and an
+    unknown h_count is an error (the free custom matrix sent 0 for every species).
+  - Kinetics: a failure to count the linear coefficients leaves dof and uncertainties
+    undefined (it returned 0); full NMR spectra no longer ask for a parent per ppm point,
+    which the full-spectrum model never used; negative response factors of NMR integrals
+    are reported.
+  - Multi-start: only valid runs (finite objective and parameters) are selected; round-off
+    ties go to the lowest run index; Spectroscopy with no valid run is an error instead of
+    continuing from the starting values.
 - **NMR: explicit parent component of every signal** (scientific correction). The retired
   *Auto (1:1)* option (and *Mezcla*) gave each signal a stoichiometry column of ones, so
   species without the observed nucleus contributed a limiting shift: extra linear
