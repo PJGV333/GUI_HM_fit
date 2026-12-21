@@ -959,6 +959,12 @@ def process_nmr_data(
                             return False
                     return True
 
+                def _returned_objective(opt_res):
+                    """The objective of the returned point: as reported by the optimizer, or
+                    evaluated there when the result does not carry it (same function)."""
+                    fun = getattr(opt_res, "fun", None)
+                    return float(f_m(np.asarray(opt_res.x, dtype=float)) if fun is None else fun)
+
                 def _run_optimizer(start_free, seed):
                     if optimizer == "trf":
                         r_trf = _nmr_trf(solver=res, dq=dq, d_cols=D_cols, mask=mask, stoich_mat=stoich_mat,
@@ -1179,8 +1185,8 @@ def process_nmr_data(
                             try:
                                 opt_res = _run_optimizer(start_free, seed)
                                 try:
-                                    fval = float(opt_res.fun)
                                     current_full = pack(opt_res.x)
+                                    fval = _returned_objective(opt_res)
                                 except Exception:
                                     fval = np.inf
                                     current_full = None
@@ -1224,10 +1230,14 @@ def process_nmr_data(
                                               f"{type(fb_exc).__name__}: {fb_exc}")
                             raise
                         _fb_full = pack(opt_res.x)
-                        _fb_valid = _ms_valid(getattr(opt_res, "fun", np.nan), _fb_full)
+                        try:
+                            _fb_fun = _returned_objective(opt_res)
+                        except Exception:
+                            _fb_fun = np.nan
+                        _fb_valid = _ms_valid(_fb_fun, _fb_full)
                         _record_start("fallback", _fb_seed, "completed" if _fb_valid else "invalid_result",
                                       getattr(opt_res, "success", False),
-                                      getattr(opt_res, "message", ""), getattr(opt_res, "fun", None))
+                                      getattr(opt_res, "message", ""), _fb_fun)
                         objective_eval_count_total += int(iter_state.get("cnt", 0))
                         if not _fb_valid:
                             # never continue from a non-finite objective or parameters
