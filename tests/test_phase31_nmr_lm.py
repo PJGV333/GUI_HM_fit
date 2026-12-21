@@ -25,7 +25,7 @@ def _fit(tmp_path, monkeypatch, bounds, *, optimizer='powell', fixed=None, paral
                                 model, [2.8], bounds, 'Newton-Raphson', optimizer, 'Free', [1],
                                 k_fixed=fixed, multi_start_runs=2 if parallel else 1,
                                 multi_start_parallel=parallel, multi_start_seeds=[1, 2] if parallel else None,
-                                weights_mode=weights_mode)
+                                weights_mode=weights_mode, signal_parents=['H', 'H'])
 
 
 

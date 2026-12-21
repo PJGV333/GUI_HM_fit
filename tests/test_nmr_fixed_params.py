@@ -106,6 +106,7 @@ class TestNmrFixedParams(unittest.TestCase):
                 model_settings="Free",
                 non_absorbent_species=list(nas or []),
                 k_fixed=fixed_list,
+                signal_parents=["G", "G", "G"],
             )
 
     def test_fixed_list_keeps_constant(self):

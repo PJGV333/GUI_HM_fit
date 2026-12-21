@@ -59,7 +59,10 @@ class NMRResidualModel:
     # ------------------------------------------------------------------
     def _signal_design(self, C, j, dC=None):
         """(rows, F, dF or None) for signal j; dC is params x points x species."""
-        if self.S is not None and self.S.shape == (C.shape[1], self.dq.shape[1]):
+        if self.S is not None:
+            if self.S.shape != (C.shape[1], self.dq.shape[1]):
+                raise ValueError(f"Stoichiometry map shape {self.S.shape} does not match "
+                                 f"({C.shape[1]} species x {self.dq.shape[1]} signals).")
             s = self.S[:, j]
             D = C @ s
             valid_D = np.abs(D) > 1e-12

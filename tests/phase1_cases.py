@@ -91,6 +91,7 @@ def nmr_case(name, k_true, k0, bounds, fixed=None, noise=2e-3, seed=4, model=Non
     out = _quiet(
         process_nmr_data, path, "S", "S", ["H", "G"], ["s1", "s2"], "H", "G", model,
         list(k0), bounds, "Newton-Raphson", "powell", "Free", [1], k_fixed=fixed,
+        signal_parents=["H", "H"],
     )
     ed = out["export_data"]
     return {

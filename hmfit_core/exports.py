@@ -50,7 +50,6 @@ def write_results_xlsx(
             output_path, record, project_config=project_config, inputs=inputs, export_mode=export_mode,
             legacy=lambda w: write_results_xlsx(output_path, constants=constants, statistics=statistics,
                                                 results_text=results_text, export_data=export_data, writer=w))
-    from .processors import nmr_processor
     from openpyxl.styles import Font
 
     constants = constants or []
@@ -289,21 +288,12 @@ def write_results_xlsx(
                 try:
                     dq_arr = np.asarray(export_data.get("Chemical_Shifts"), dtype=float)
                     C_arr = np.asarray(export_data.get("C"), dtype=float)
-                    C_T_arr = np.asarray(export_data.get("C_T"), dtype=float)
-
-                    C_T_df = (
-                        pd.DataFrame(C_T_arr, columns=column_names) if column_names else pd.DataFrame(C_T_arr)
-                    )
-                    D_cols, _ = nmr_processor.build_D_cols(
-                        C_T_df, column_names, signal_names, default_idx=0
-                    )
 
                     coef_mat = np.full((C_arr.shape[1], dq_arr.shape[1]), np.nan, dtype=float)
                     Xbase = np.asarray(C_arr, float)
                     finite_rows = np.isfinite(Xbase).all(axis=1)
                     nonzero_rows = np.linalg.norm(Xbase, axis=1) > 0.0
                     goodX = finite_rows & nonzero_rows
-                    mask = np.isfinite(dq_arr) & np.isfinite(D_cols) & (np.abs(D_cols) > 0)
                     # Same fractions as the fit (project_coeffs_block_onp_frac): with a
                     # per-signal stoichiometry map the signal is normalised by the total of
                     # its own reagent, D = C @ S_j, and each species weighted by S_j.
@@ -327,14 +317,7 @@ def write_results_xlsx(
                             coef_vec = np.where(S_j > 0, coef_vec, np.nan)
                             coef_mat[:, j] = coef_vec
                             continue
-                        D = D_cols[:, j]
-                        mj = mask[:, j] & goodX & np.isfinite(D) & (np.abs(D) > 0)
-                        if int(mj.sum()) < 2:
-                            continue
-                        Xj = Xbase[mj, :] / D[mj][:, None]
-                        y = dq_arr[mj, j]
-                        coef_vec, *_ = np.linalg.lstsq(Xj, y, rcond=1e-10)
-                        coef_mat[:, j] = coef_vec
+                        # no explicit map: the coefficients are left empty (no parent is guessed)
 
                     coef = pd.DataFrame(coef_mat)
                 except Exception:

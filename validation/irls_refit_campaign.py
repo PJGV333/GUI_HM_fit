@@ -118,7 +118,7 @@ def fit_config(cell: dict[str, Any], mode: str) -> dict[str, Any]:
             "algorithm": "Newton-Raphson", "model_settings": "Free", "optimizer": "powell",
             "initial_k": (truth + cell["start_offset"]).tolist(), "bounds": [tuple(cell["bounds"])] * truth.size,
             "k_fixed": [False] * truth.size, "weights_mode": mode, "weights_schema_version": 1,
-            "multi_start_runs": 1}
+            "multi_start_runs": 1, "signal_parents": ["H"] * len(names)}
 
 
 # ------------------------------------------------------------------------ fits

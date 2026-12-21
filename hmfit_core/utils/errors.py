@@ -901,9 +901,10 @@ def compute_errors_nmr_varpro(
                     if nas_idx:
                         S = _onp.delete(S, nas_idx, axis=0)
                 if S.shape != (n_abs, nP):
-                    S = None
-        except Exception:
-            S = None
+                    raise ValueError(f"Stoichiometry map shape {S.shape} does not match "
+                                     f"({n_abs} species x {nP} signals).")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid stoichiometry map for the NMR errors: {exc}") from exc
 
     # Precompute dC_all_abs (m × n_abs × p)
     dC_all_abs = _build_dC_all(Co, Ms, nas, param_idx)

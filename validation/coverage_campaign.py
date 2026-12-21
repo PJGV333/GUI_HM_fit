@@ -315,6 +315,7 @@ def _nmr_data(cell, rng, workdir):
         "algorithm": "Newton-Raphson", "optimizer": "powell", "model_settings": "Free",
         "non_abs_species": [1], "multi_start_runs": 1,
         "weights_mode": cell["weights_mode"], "weights_schema_version": 1,
+        "signal_parents": ["H", "H"],   # both signals observe the host (explicit, never assumed)
     }
     return cfg, k_true
 

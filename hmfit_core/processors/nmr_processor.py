@@ -110,7 +110,10 @@ def pinv_cs(A, rcond=1e-12):
 
 def build_D_cols(CT, conc_colnames, signal_colnames, default_idx=0):
     """
-    Builds the D_cols matrix which maps signals to their parent species concentration column.
+    Low-level research helper: guesses each signal's parent column from its name.
+
+    Not used by any fitting, error or export path: the fit requires an explicit
+    per-signal stoichiometry map (hmfit_core.nmr_assignment).
     """
     # Normalize CT to ndarray and align names
     if isinstance(CT, pd.DataFrame):
@@ -155,12 +158,11 @@ def project_coeffs_block_onp_frac(dq_block, C_block, D_cols, mask_block, stoichi
     dq_calc = np.full_like(dq_block, np.nan, dtype=float)
     S = None
     if stoichiometry is not None:
-        try:
-            S = np.asarray(stoichiometry, dtype=float)
-            if S.shape[0] != C_block.shape[1] or S.shape[1] != nP:
-                S = None
-        except Exception:
-            S = None
+        # an explicit map that does not fit is an error, never silently dropped
+        S = np.asarray(stoichiometry, dtype=float)
+        if S.ndim != 2 or S.shape[0] != C_block.shape[1] or S.shape[1] != nP:
+            raise ValueError(f"Stoichiometry map shape {S.shape} does not match "
+                             f"({C_block.shape[1]} species x {nP} signals).")
     for j in range(nP):
         if S is not None:
             S_j = S[:, j]
@@ -615,6 +617,7 @@ def process_nmr_data(
     render_graphs: bool = True,
     optimization_strategy: str = "local",
     strategy_options: Optional[Dict[str, Any]] = None,
+    signal_parents: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """
     Main entry point for processing NMR titration data and fitting binding constants.
@@ -652,7 +655,13 @@ def process_nmr_data(
     k_fixed : Optional[List[bool]]
         Mask for binding constants that should be fixed during optimization.
     stoichiometry_map : Optional[List[List[float]]]
-        Custom stoichiometry matrix per signal (overrides default mapping).
+        Explicit stoichiometry map, species x signals: column s holds the coefficients
+        nu_ij of the parent component j of signal s in every species i. Required unless
+        ``signal_parents`` is given; there is no default mapping.
+    signal_parents : Optional[List[str]]
+        Parent component (one of ``column_names``) of each signal; the map is then the
+        model column of that component. A missing or unknown parent raises
+        :class:`hmfit_core.nmr_assignment.NMRAssignmentError`.
     show_stability_diagnostics : bool
         If True, include full stability diagnostics in the output.
     multi_start_runs : int
@@ -666,7 +675,19 @@ def process_nmr_data(
         A JSON-serializable dictionary containing fit results, figures, and statistics.
     """
     from hmfit_core.api import _reject_retired_optimizer
+    from hmfit_core.nmr_assignment import (
+        NMRAssignmentError, build_stoichiometry_map, check_stoichiometry_map, missing_assignment_message)
     _reject_retired_optimizer({"optimizer": optimizer})
+    # The parent component of every signal is explicit: an assignment or an explicit map.
+    if signal_parents is not None:
+        built = build_stoichiometry_map(model_matrix, list(column_names), list(signal_names),
+                                        list(signal_parents))
+        if stoichiometry_map is not None and not np.array_equal(
+                np.asarray(stoichiometry_map, dtype=float), built):
+            raise NMRAssignmentError("stoichiometry_map and signal_parents disagree.")
+        stoichiometry_map = built.tolist()
+    if stoichiometry_map is None or np.asarray(stoichiometry_map, dtype=object).size == 0:
+        raise NMRAssignmentError(missing_assignment_message(signal_names), list(signal_names))
     weights_mode = str(weights_mode).strip().lower()
     if weights_mode not in {"irls", "unit"}:
         raise ValueError("weights_mode must be 'irls' or 'unit'")
@@ -764,7 +785,10 @@ def process_nmr_data(
             H = C_T[:, 0]
         nc = len(C_T)
         n_comp = C_T.shape[1]
-        D_cols, parent_idx = build_D_cols(C_T_df, column_names, signal_names, default_idx=0)
+        # The per-signal denominator is C @ S_j (explicit map); D_cols only marks the points
+        # whose total concentrations are all finite (no parent is guessed from names).
+        finite_rows = np.isfinite(C_T).all(axis=1)
+        D_cols = np.where(finite_rows[:, None], 1.0, np.nan) * np.ones((1, dq.shape[1]))
         mask = mask & np.isfinite(D_cols)
         modelo = np.array(model_matrix).T
         nas = non_absorbent_species
@@ -785,46 +809,33 @@ def process_nmr_data(
             if free_idx.size:
                 k_full[free_idx] = np.asarray(theta_free, dtype=float).ravel()
             return k_full
-        stoich_mat = None
-        if stoichiometry_map is not None:
-            try:
-                stoich_mat = np.asarray(stoichiometry_map, dtype=float)
-                n_signals = dq.shape[1]
-                n_species_full = modelo.shape[1]
-                nas_idx = sorted({int(x) for x in (nas or []) if isinstance(x, (int, np.integer)) or str(x).lstrip("-").isdigit()})
-                nas_idx = [i for i in nas_idx if 0 <= i < n_species_full]
-                n_species_eff = n_species_full - len(nas_idx)
-                if stoich_mat.shape == (n_species_full, n_signals):
-                    pass
-                elif stoich_mat.shape == (n_signals, n_species_full):
-                    stoich_mat = stoich_mat.T
-                elif stoich_mat.shape == (n_species_eff, n_signals):
-                    pass
-                elif stoich_mat.shape == (n_signals, n_species_eff):
-                    stoich_mat = stoich_mat.T
-                else:
-                    log_progress(
-                        f"Warning: Stoichiometry shape {stoich_mat.shape} incompatible. Expected ({n_species_full}, {n_signals}). Ignoring."
-                    )
-                    stoich_mat = None
-                if stoich_mat is not None and nas_idx and stoich_mat.shape[0] == n_species_full:
-                    stoich_mat = np.delete(stoich_mat, nas_idx, axis=0)
-                    if show_stability_diagnostics:
-                        log_progress(
-                            "[DEBUG] stoich_mat filtered for non_absorbent_species="
-                            f"{nas_idx} -> shape={stoich_mat.shape}"
-                        )
-            except Exception as e:
-                if _is_fit_cancelled(e):
-                    raise
-                log_progress(f"Warning: Error reading stoichiometry: {e}")
-                stoich_mat = None
-        if stoich_mat is None:
-            log_progress("[DEBUG] stoich_mat=None -> using default mode (no per-signal stoichiometry).")
+        n_signals = dq.shape[1]
+        n_species_full = modelo.shape[1]
+        nas_idx = sorted({int(x) for x in (nas or []) if isinstance(x, (int, np.integer)) or str(x).lstrip("-").isdigit()})
+        nas_idx = [i for i in nas_idx if 0 <= i < n_species_full]
+        n_species_eff = n_species_full - len(nas_idx)
+        raw_shape = np.shape(stoichiometry_map)
+        if nas_idx and raw_shape in ((n_species_eff, n_signals), (n_signals, n_species_eff)) \
+                and n_species_eff != n_species_full:
+            # already restricted to the observed (non-excluded) species
+            stoich_mat = check_stoichiometry_map(stoichiometry_map, n_species_eff, n_signals)
         else:
-            log_progress(f"[DEBUG] stoich_mat OK shape={stoich_mat.shape}")
-            sig = [tuple(np.unique(stoich_mat[:, i]).tolist()) for i in range(min(stoich_mat.shape[1], 8))]
-            log_progress(f"[DEBUG] stoich_mat unique values per signal (first 8 cols): {sig}")
+            stoich_mat = check_stoichiometry_map(stoichiometry_map, n_species_full, n_signals)
+            if nas_idx:
+                stoich_mat = np.delete(stoich_mat, nas_idx, axis=0)
+                if show_stability_diagnostics:
+                    log_progress(
+                        "[DEBUG] stoich_mat filtered for non_absorbent_species="
+                        f"{nas_idx} -> shape={stoich_mat.shape}"
+                    )
+        if not all(np.any(stoich_mat[:, c] > 0) for c in range(stoich_mat.shape[1])):
+            raise NMRAssignmentError("After excluding the non-observed species, a signal has no "
+                                     "contributing species: check the exclusions and the assignments.")
+        log_progress(f"[DEBUG] stoich_mat OK shape={stoich_mat.shape}")
+        sig = [tuple(np.unique(stoich_mat[:, i]).tolist()) for i in range(min(stoich_mat.shape[1], 8))]
+        log_progress(f"[DEBUG] stoich_mat unique values per signal (first 8 cols): {sig}")
+    except NMRAssignmentError:
+        raise
     except Exception as e:
         if _is_fit_cancelled(e):
             raise
@@ -832,8 +843,7 @@ def process_nmr_data(
     stage_times["parse_s"] = time.perf_counter() - t_parse_start
     log_progress("Iniciando procesamiento NMR…")
     log_progress(f"Optimizer: {optimizer} | Algorithm: {algorithm}")
-    if stoich_mat is not None:
-        log_progress("Using Stoichiometry-based signal calculation.")
+    log_progress("Using the explicit per-signal stoichiometry map.")
     # 3. Initialize Algorithm
     t_solver_start = time.perf_counter()
     try:
