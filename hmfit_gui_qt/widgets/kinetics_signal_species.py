@@ -110,7 +110,7 @@ class SignalSpeciesDialog(QDialog):
             self.table.setCellWidget(row, self.COL_MODE, mode)
             self.mode_combos.append(mode)
             edit = QLineEdit(self.table)
-            edit.setPlaceholderText("3:6")
+            edit.setPlaceholderText("")
             self.table.setCellWidget(row, self.COL_RATIO, edit)
             self.ratio_edits.append(edit)
             row_checks = []
@@ -172,6 +172,7 @@ class SignalSpeciesDialog(QDialog):
         self.mode_combos[row].setEnabled(several)
         ratio = several and self.mode_combos[row].currentData() == "ratio"
         self.ratio_edits[row].setEnabled(ratio)
+        self.ratio_edits[row].setPlaceholderText("3:6" if ratio else "")  # an example, only where it applies
         pending = data is None
         t = current_tokens()
         self.species_combos[row].setStyleSheet(
