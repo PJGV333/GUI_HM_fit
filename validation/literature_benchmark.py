@@ -216,7 +216,6 @@ def gui_config(case, xlsx_path: str, conc, shifts, start: str = "offset") -> dic
 def errors_tab_analytic(result, cfg) -> dict[str, Any]:
     """The Errors tab 'analytic' computation (unit weights) at the fitted constants,
     with the arguments of ModelOptPlotsWidget._compute_errors_from_context."""
-    from hmfit_core.processors.nmr_processor import build_D_cols
     from hmfit_core.solvers import NewtonRaphson
     from hmfit_core.utils.errors import compute_errors_nmr_varpro, correlation_from_covariance
 
@@ -228,9 +227,9 @@ def errors_tab_analytic(result, cfg) -> dict[str, Any]:
     fixed_mask = np.asarray(ed["fixed_mask"], dtype=bool)
     stoich = np.asarray(ed["stoichiometry_map"], dtype=float)
     res = NewtonRaphson(C_T, modelo, list(ed.get("non_absorbent_species") or []), "Free")
-    D_cols, _ = build_D_cols(C_T, list(ed["column_names"]), list(ed["signal_names"]), default_idx=0)
-    # As in the processor and Errors tab, denominator validity is determined
-    # per signal by the linear solver (C @ S_j when stoichiometry is present).
+    # As in the Errors tab: the denominator is C @ S_j (explicit map); D_cols only marks
+    # the points whose totals are all finite (no parent guessed from the signal name).
+    D_cols = np.where(np.isfinite(C_T).all(axis=1)[:, None], 1.0, np.nan) * np.ones((1, dq.shape[1]))
     mask = np.isfinite(dq) & np.isfinite(D_cols)
     m = compute_errors_nmr_varpro(
         k_hat, res, dq, D_cols, modelo, [], stoichiometry=stoich, mask=mask, fixed_mask=fixed_mask,
@@ -685,9 +684,9 @@ def unit_weight_model_check(case) -> dict[str, Any]:
 def analytic_errors_at_reference(case) -> dict[str, Any]:
     """DIAGNOSTIC: HM fit's analytic error function (compute_errors_nmr_varpro, unit
     weights) at the PUBLISHED constants, with (a) the Errors-tab mask (parent column
-    guessed from the signal name, |D_cols| > 0) and (b) every observed value. Compares
-    SE and correlations with HypNMR's SD and correlation matrix."""
-    from hmfit_core.processors.nmr_processor import build_D_cols
+    no longer guessed from the signal name: observed values at points with finite totals)
+    and (b) every observed value. Compares SE and correlations with HypNMR's SD and
+    correlation matrix."""
     from hmfit_core.solvers import NewtonRaphson
     from hmfit_core.utils.errors import compute_errors_nmr_varpro, correlation_from_covariance
 
@@ -698,8 +697,8 @@ def analytic_errors_at_reference(case) -> dict[str, Any]:
     k = np.array([s["log_beta"] if s["status"] == "fixed" else case["reference"]["log_beta"][s["name"]]["log_beta"]
                   for s in case["species"]], float)
     res = NewtonRaphson(conc, np.asarray(M, float).T, nas=[], model_sett="Free")
-    Dc, _ = build_D_cols(conc, [f"T_{r}" for r in case["reagents"]], [n["name"] for n in case["nuclei"]])
-    masks = {"errors_tab_mask": np.isfinite(d) & np.isfinite(Dc) & (np.abs(Dc) > 0), "all_observed": np.isfinite(d)}
+    finite_points = np.isfinite(np.asarray(conc, float)).all(axis=1)[:, None]
+    masks = {"errors_tab_mask": np.isfinite(d) & finite_points, "all_observed": np.isfinite(d)}
     out: dict[str, Any] = {}
     cref = case["reference"].get("correlation_x1000")
     for label, mask in masks.items():

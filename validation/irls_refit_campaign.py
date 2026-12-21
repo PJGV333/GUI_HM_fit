@@ -177,21 +177,24 @@ def local_reference(cell, data, est, weights, objective):
     """
     from scipy import optimize
 
-    from hmfit_core.processors.nmr_processor import build_D_cols, project_coeffs_block_onp_frac
+    from hmfit_core.nmr_assignment import build_stoichiometry_map
+    from hmfit_core.processors.nmr_processor import project_coeffs_block_onp_frac
     from hmfit_core.solvers import NewtonRaphson
 
     totals, _ = _clean_data(cell["design"])
     names = [f"s{i + 1}" for i in range(data.shape[1])]
-    shifts, conc = _frames(cell, data)
-    d_cols, _ = build_D_cols(conc, ["H", "G"], names, default_idx=0)
+    model = DESIGNS[cell["design"]]["model"]
+    # same explicit map as the fit (fit_config: every signal on H), observed species only
+    stoich = np.delete(build_stoichiometry_map(model, ["H", "G"], names, ["H"] * len(names)), [1], axis=0)
+    d_cols = np.where(np.isfinite(totals).all(axis=1)[:, None], 1.0, np.nan) * np.ones((1, data.shape[1]))
     mask = np.isfinite(data) & np.isfinite(d_cols)
-    solver = NewtonRaphson(totals, np.asarray(DESIGNS[cell["design"]]["model"], float).T, nas=[1], model_sett="Free")
+    solver = NewtonRaphson(totals, np.asarray(model, float).T, nas=[1], model_sett="Free")
     w = np.asarray(weights, float)[None, :]
 
     def f(theta):
         try:
             c = solver.concentraciones(np.asarray(theta, float))[0]
-            cal = project_coeffs_block_onp_frac(data, c, d_cols, mask, stoichiometry=None, rcond=1e-10, ridge=1e-8)
+            cal = project_coeffs_block_onp_frac(data, c, d_cols, mask, stoichiometry=stoich, rcond=1e-10, ridge=1e-8)
             valid = mask & np.isfinite(cal)
             val = np.sqrt(np.mean(((data - cal) ** 2 * np.broadcast_to(w, data.shape))[valid]))
             return float(val) if np.isfinite(val) else 1e9

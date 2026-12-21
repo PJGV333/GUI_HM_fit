@@ -158,7 +158,8 @@ def run():
             cfg = {'file_path': str(path), 'nmr_sheet': 'S', 'conc_sheet': 'S', 'column_names': ['H', 'G'],
                    'signal_names': ['s1', 's2'], 'receptor_label': 'H', 'guest_label': 'G', 'modelo': model11,
                    'non_abs_species': [1], 'algorithm': 'Newton-Raphson', 'optimizer': 'powell',
-                   'model_settings': 'Free', 'initial_k': theta.tolist(), 'bounds': [{'min': 0., 'max': 8.}]}
+                   'model_settings': 'Free', 'initial_k': theta.tolist(), 'bounds': [{'min': 0., 'max': 8.}],
+                   'signal_parents': ['H', 'H']}
             out = run_nmr_fit(cfg, progress_cb=lambda _: None)
             return out['export_data']['k'], out['optimizer_result']['success'], {}
         results['bootstrap_nmr'] = paired(lambda: _boot(make_nmr, refit_nmr, [2.5]))

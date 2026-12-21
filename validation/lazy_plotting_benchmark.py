@@ -88,7 +88,8 @@ def main(out_path):
         ncfg = {"file_path": str(nbook), "nmr_sheet": "NMR", "conc_sheet": "Conc", "column_names": ["H (M)", "G (M)"],
                 "signal_names": ["sig (H)"], "receptor_label": "H (M)", "guest_label": "G (M)",
                 "modelo": [[1, 0], [0, 1], [1, 1]], "initial_k": [3.0], "bounds": [(0.0, 10.0)],
-                "algorithm": "Newton-Raphson", "optimizer": "powell", "model_settings": "Free", "non_abs_species": []}
+                "algorithm": "Newton-Raphson", "optimizer": "powell", "model_settings": "Free", "non_abs_species": [],
+                "signal_parents": ["H (M)"]}
         with contextlib.redirect_stdout(q):
             run_nmr(dict(ncfg))
             t_e, _ = _med(lambda: run_nmr(dict(ncfg, render_graphs=True)))
