@@ -9,6 +9,7 @@ import numpy as np
 from scipy.optimize import OptimizeResult, least_squares
 
 from ..observation.linear_matrix import effective_rank
+from ..observation.signal_assignment import n_linear_assigned
 from .objective import GlobalKineticsObjective
 
 
@@ -553,6 +554,10 @@ def _count_linear_parameters(objective: GlobalKineticsObjective, x: np.ndarray) 
     try:
         for dataset in objective.datasets:
             C, A, _ = objective.predict_dataset(x, dataset)
+            designs = objective.signal_designs(dataset)
+            if designs is not None:          # NMR integrals: only the assigned coefficients
+                total += n_linear_assigned(np.asarray(C, dtype=float), designs)
+                continue
             rank = effective_rank(np.asarray(C, dtype=float))
             total += rank * int(np.asarray(A).shape[1])
     except Exception:

@@ -167,6 +167,21 @@ def kinetics_jacobian(objective, params, names: Sequence[str] | None = None) -> 
         C, S = concentration_sensitivities(objective, dataset, params_dict, names)
         D = np.asarray(dataset.D, dtype=float)
         W = _dataset_weights(dataset)
+        designs = objective.signal_designs(dataset)
+        if designs is not None:
+            # NMR integrals: each signal is projected on its own design X_j (assigned species,
+            # or their known-ratio combination); dX_j/dtheta follows from dC/dtheta
+            Jc = np.zeros((D.size, S.shape[2]))
+            for j, (cols, ratio) in enumerate(designs):
+                Xj = C[:, cols] if ratio is None else (C[:, cols] @ ratio)[:, None]
+                Sj = S[:, cols, :] if ratio is None else np.einsum("tip,i->tp", S[:, cols, :], ratio)[:, None, :]
+                wj = None if W is None else W[:, 0 if W.shape[1] == 1 else j]
+                Jj = _varpro_jacobian_block(Xj, Sj, D[:, j:j + 1], wj)
+                if Jj is None:
+                    return None, "concentration matrix rank changes near this point"
+                Jc[j::D.shape[1], :] = Jj
+            blocks.append(Jc)
+            continue
         if W is None or W.shape[1] == 1:
             J = _varpro_jacobian_block(C, S, D, None if W is None else W[:, 0])
             if J is None:

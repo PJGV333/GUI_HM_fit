@@ -36,6 +36,10 @@ class KineticsFitDataset(KineticsDataset):
     loader_shift_sheet: str | None = None
     channel_indices: list[int] = field(default_factory=list)
     channel_parents: list[str] = field(default_factory=list)
+    # nmr_integrals: one entry per fitted channel, {"species": [...], "mode": "single" |
+    # "independent" | "ratio", "ratios": [...]} or None while unassigned
+    # (hmfit.kinetics.observation.signal_assignment)
+    signal_assignment: list = field(default_factory=list)
     fit_C: np.ndarray | None = None
     fit_A: np.ndarray | None = None
     fit_D_hat: np.ndarray | None = None

@@ -10,6 +10,7 @@ import numpy as np
 from ..data.dataset import KineticsDataset
 from ..model.kinetics_model import KineticsModel
 from ..observation.linear_matrix import prepare_weights
+from ..observation.signal_assignment import channel_designs, dataset_assignments, solve_assigned
 from .variable_projection import solve_A_ls, solve_A_nnls
 
 
@@ -39,10 +40,7 @@ class GlobalKineticsObjective:
             name = dataset.name or "dataset"
             raise RuntimeError(f"ODE solver failed for {name}: {exc}") from exc
         weights = _dataset_weights(dataset)
-        if self.nnls:
-            A, D_hat = solve_A_nnls(C, dataset.D, weights=weights)
-        else:
-            A, D_hat = solve_A_ls(C, dataset.D, weights=weights)
+        A, D_hat = self._solve_linear(C, dataset, weights)
         return C, A, D_hat
 
     def residuals(self, params: Mapping[str, float] | np.ndarray) -> np.ndarray:
@@ -61,10 +59,7 @@ class GlobalKineticsObjective:
                 name = dataset.name or "dataset"
                 raise RuntimeError(f"ODE solver failed for {name}: {exc}") from exc
             weights = _dataset_weights(dataset)
-            if self.nnls:
-                A, D_hat = solve_A_nnls(C, dataset.D, weights=weights)
-            else:
-                A, D_hat = solve_A_ls(C, dataset.D, weights=weights)
+            A, D_hat = self._solve_linear(C, dataset, weights)
             resid = dataset.D - D_hat
 
             if weights is not None:
@@ -76,6 +71,25 @@ class GlobalKineticsObjective:
             return np.array([], dtype=float)
 
         return np.concatenate(residuals)
+
+    def _solve_linear(self, C: np.ndarray, dataset: KineticsDataset, weights):
+        """The linear coefficients of one data set. NMR integrals: each signal only over the
+        species assigned to it (docs in hmfit.kinetics.observation.signal_assignment); every
+        other technique: the full ``D = C A`` fit, as before."""
+        designs = self.signal_designs(dataset)
+        if designs is not None:
+            return solve_assigned(C, dataset.D, designs, weights=weights, nonneg=self.nnls)
+        if self.nnls:
+            return solve_A_nnls(C, dataset.D, weights=weights)
+        return solve_A_ls(C, dataset.D, weights=weights)
+
+    def signal_designs(self, dataset: KineticsDataset):
+        """Per-signal designs of an ``nmr_integrals`` data set (None for other techniques).
+        Raises SignalAssignmentError naming the signals without an explicit assignment."""
+        if str(getattr(dataset, "technique", "") or "") != "nmr_integrals":
+            return None
+        species = list(self.model.dynamic_species)
+        return channel_designs(dataset_assignments(dataset, species), species)
 
     def _coerce_params(self, params: Mapping[str, float] | np.ndarray) -> dict[str, float]:
         if isinstance(params, Mapping):
