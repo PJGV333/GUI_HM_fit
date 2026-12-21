@@ -37,7 +37,9 @@ from ..solvers import NewtonRaphson, LevenbergMarquardt  # type: ignore
 from ..utils.errors import compute_errors_nmr_varpro  # type: ignore
 from ..utils.scientific_status import build_scientific_status, solver_balance_inputs, status_text
 from ..optimization.validation import validation_text
+from ..optimization.multistart_seeds import improves as _ms_improves
 from ..optimization.multistart_seeds import multistart_record, resolve_multistart_seeds
+from ..optimization.multistart_seeds import valid_run as _ms_valid
 
 from .spectroscopy_processor import (
     format_results_table,
@@ -1120,7 +1122,9 @@ def process_nmr_data(
                                     _rms = float(run_result.get("run_rms", np.inf))
                                     _record_start(
                                         ms_iter, payload_seeds.get(ms_iter),
-                                        ("completed" if np.isfinite(_rms) else "invalid_result") if _ok else "exception",
+                                        ("completed" if run_result.get("run_full") is not None
+                                         and _ms_valid(_rms, run_result.get("run_full")) else "invalid_result")
+                                        if _ok else "exception",
                                         _ok and bool(run_result.get("success", False)),
                                         run_result.get("message", "") if _ok else run_result.get("error", ""),
                                         _rms,
@@ -1136,7 +1140,7 @@ def process_nmr_data(
                                             if run_full is not None
                                             else None
                                         )
-                                        if np.isfinite(fval) and current_full is not None and fval < best_rms_val:
+                                        if current_full is not None and _ms_improves(fval, current_full, best_rms_val):
                                             best_rms_val = fval
                                             best_full_params = current_full
                                             optimizer_summary = {"success": bool(run_result.get("success", False)),
@@ -1182,12 +1186,13 @@ def process_nmr_data(
                                     current_full = None
                                 _record_start(
                                     ms_iter, seed,
-                                    "completed" if np.isfinite(fval) and current_full is not None else "invalid_result",
+                                    "completed" if current_full is not None and _ms_valid(fval, current_full)
+                                    else "invalid_result",
                                     getattr(opt_res, "success", False),
                                     getattr(opt_res, "message", ""),
                                     fval,
                                 )
-                                if np.isfinite(fval) and fval < best_rms_val:
+                                if current_full is not None and _ms_improves(fval, current_full, best_rms_val):
                                     best_rms_val = fval
                                     best_full_params = current_full
                                     optimizer_summary = {"success": bool(getattr(opt_res, "success", False)),
@@ -1218,10 +1223,17 @@ def process_nmr_data(
                                 _record_start("fallback", _fb_seed, "exception", False,
                                               f"{type(fb_exc).__name__}: {fb_exc}")
                             raise
-                        _record_start("fallback", _fb_seed, "completed", getattr(opt_res, "success", False),
+                        _fb_full = pack(opt_res.x)
+                        _fb_valid = _ms_valid(getattr(opt_res, "fun", np.nan), _fb_full)
+                        _record_start("fallback", _fb_seed, "completed" if _fb_valid else "invalid_result",
+                                      getattr(opt_res, "success", False),
                                       getattr(opt_res, "message", ""), getattr(opt_res, "fun", None))
                         objective_eval_count_total += int(iter_state.get("cnt", 0))
-                        k_opt_full = pack(opt_res.x)
+                        if not _fb_valid:
+                            # never continue from a non-finite objective or parameters
+                            raise RuntimeError("No optimization run produced a valid solution (finite objective "
+                                               "and parameters); see the start records.")
+                        k_opt_full = _fb_full
                         optimizer_summary = {"success": bool(getattr(opt_res, "success", False)),
                                              "message": str(getattr(opt_res, "message", "")),
                                              "nit": getattr(opt_res, "nit", None)}

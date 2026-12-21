@@ -2287,6 +2287,7 @@ def process_spectroscopy_data(
     strategy_options = dict(strategy_options or {})
     # one seed per run, fixed before anything is read or dispatched: explicit seeds are used
     # exactly (invalid ones are an error), missing ones are generated here and recorded
+    from hmfit_core.optimization.multistart_seeds import improves as _ms_improves
     from hmfit_core.optimization.multistart_seeds import multistart_record, resolve_multistart_seeds
 
     ms_info = resolve_multistart_seeds(multi_start_runs, multi_start_seeds)
@@ -2884,8 +2885,8 @@ def process_spectroscopy_data(
                 log(line)
             run_rms = float(run_result.get("run_rms", float("inf")))
             run_k = onp.asarray(run_result.get("run_k", []), dtype=float).ravel()
-            if onp.isfinite(run_rms) and (run_k.size > 0):
-                if run_rms < best_result["rms"]:
+            if run_k.size > 0:
+                if _ms_improves(run_rms, run_k, best_result["rms"]):
                     best_result["rms"] = run_rms
                     best_result["k"] = run_k.copy()
                     optimizer_summary["success"] = bool(run_result.get("success", True))
@@ -3000,6 +3001,9 @@ def process_spectroscopy_data(
             _consume_run(ms_idx, run_result)
 
     stage_times["optimization_s"] = time.perf_counter() - t_opt_start
+    if start_points and not onp.isfinite(best_result["rms"]):
+        # every run failed or was invalid: never report the starting values as a fit
+        raise RuntimeError("No optimization run produced a valid solution (finite objective and parameters).")
     k = np.ravel(best_result["k"])
     k_solver = expand_solver_params(k, solver_param_transform_arr)
 

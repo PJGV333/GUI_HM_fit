@@ -158,7 +158,7 @@ def multistart_record(info: dict[str, Any], *, strategy: str = "local", parallel
         "strategy": str(strategy or "local"),
         "random_starts_used": bool(local and int(info["runs"]) > 1),
         "parallel": bool(parallel),
-        "selection": "lowest objective; ties to the lowest run index (independent of workers and completion order)",
+        "selection": SELECTION_RULE,
         "start_rule": "run 1 = the initial values; run i > 1 = default_rng(seed_i) inside the bounds",
     }
 
@@ -177,13 +177,49 @@ def apply_config_seed_source(result: Any, cfg: dict[str, Any]) -> Any:
     return result
 
 
+#: A later run replaces the current best only when its objective is lower by more than this
+#: relative amount: differences at round-off level (another platform, BLAS or summation order)
+#: do not change the chosen run, which stays the lowest index among equivalent ones.
+SELECTION_RTOL = 1e-9
+SELECTION_RULE = (
+    "valid runs only (finished, finite objective, finite parameters); lowest objective; a later run "
+    f"replaces the best only when lower by more than {SELECTION_RTOL:g} relative, so round-off ties go to "
+    "the lowest run index (independent of workers, completion order and platform round-off)")
+
+
+def valid_run(value: Any, params: Any) -> bool:
+    """A run that can be selected: finite objective and every parameter finite."""
+    try:
+        v = float(value)
+        p = np.asarray(params, dtype=float).ravel()
+    except (TypeError, ValueError):
+        return False
+    return bool(np.isfinite(v) and p.size > 0 and np.all(np.isfinite(p)))
+
+
+def improves(value: Any, params: Any, best_value: float) -> bool:
+    """True when this run (taken in run order) becomes the best: valid, and lower than the
+    current best by more than SELECTION_RTOL relative (the first valid run always is)."""
+    if not valid_run(value, params):
+        return False
+    if not np.isfinite(best_value):
+        return True
+    return float(value) < float(best_value) - SELECTION_RTOL * abs(float(best_value))
+
+
 def best_run(results: dict[int, tuple[float, Any]]) -> int | None:
-    """Index of the best finished run: lowest finite objective, ties to the lowest index."""
-    finite = [(float(v[0]), int(i)) for i, v in results.items() if v is not None and np.isfinite(v[0])]
-    return min(finite)[1] if finite else None
+    """Index of the best finished run under the selection rule (runs taken in index order);
+    ``results[i] = (objective, parameters)`` or None for a failed run."""
+    best_i, best_v = None, float("inf")
+    for i in sorted(results):
+        v = results[i]
+        if v is not None and improves(v[0], v[1], best_v):
+            best_i, best_v = int(i), float(v[0])
+    return best_i
 
 
 __all__ = [
     "MultiStartSeedError", "parse_seed", "parse_runs", "duplicate_seeds", "generate_seeds",
     "resolve_multistart_seeds", "multistart_record", "apply_config_seed_source", "parse_multistart_text", "format_multistart_text", "best_run",
+    "valid_run", "improves", "SELECTION_RTOL", "SELECTION_RULE",
 ]

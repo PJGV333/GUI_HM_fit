@@ -48,7 +48,7 @@ def test_seed_resolution_exact_validated_and_recorded():
     assert format_multistart_text(3, [4, 5, 6]) == "4-6"
 
 
-def _nmr_mocks(monkeypatch, order):
+def _nmr_mocks(monkeypatch, order, table=None):
     """The parallel NMR path with a fake pool: ``order`` decides which run finishes first."""
     import hmfit_core.processors.nmr_processor as nmr_mod
 
@@ -107,8 +107,11 @@ def _nmr_mocks(monkeypatch, order):
         seed = int(payload["seed"])
         seen_seeds.append(seed)
         # runs 2 and 3 tie at the lowest objective with different constants
-        table = {11: (0.4, [1.1]), 22: (0.1, [2.2]), 33: (0.1, [3.3])}
-        rms, full = table.get(seed, (1.0, [0.0]))
+        runs = table if table is not None else {11: (0.4, [1.1]), 22: (0.1, [2.2]), 33: (0.1, [3.3])}
+        entry = runs.get(seed, (1.0, [0.0]))
+        if entry == "failed":
+            return {"ok": False, "error": "solver exception", "objective_evaluations": 1}
+        rms, full = entry
         return {"ok": True, "error": "", "objective_evaluations": 1, "run_rms": rms, "run_full": full,
                 "success": True, "message": "ok"}
 
@@ -198,3 +201,53 @@ def test_gui_field_records_seeds_and_restores_them(monkeypatch):
         app.processEvents()
     finally:
         w.deleteLater()
+
+
+def test_selection_rule_failed_nonfinite_invalid_ties_and_near_ties():
+    from hmfit_core.optimization.multistart_seeds import SELECTION_RTOL, best_run, improves
+
+    nan, inf = float("nan"), float("inf")
+    # failed (None), NaN / inf objective and non-finite parameters are never selected
+    assert best_run({0: None, 1: (nan, [1.0]), 2: (inf, [1.0]), 3: (0.5, [nan]), 4: (0.7, [2.0])}) == 4
+    assert best_run({0: None, 1: (nan, [1.0])}) is None
+    # exact tie and a round-off tie: the lowest run index
+    assert best_run({0: (0.1, [1.0]), 1: (0.1, [2.0])}) == 0
+    assert best_run({0: (0.1, [1.0]), 1: (0.1 * (1 - 0.1 * SELECTION_RTOL), [2.0])}) == 0
+    # a real improvement wins wherever it is
+    assert best_run({0: (0.1, [1.0]), 1: (0.1 * (1 - 1e-6), [2.0])}) == 1
+    assert improves(0.0, [1.0], inf) and not improves(0.0, [1.0], 0.0)
+
+
+@pytest.mark.parametrize("order,workers", [([0, 1, 2], 2), ([2, 1, 0], 3)])
+def test_nmr_failed_and_invalid_runs_are_skipped(monkeypatch, order, workers):
+    table = {11: "failed", 22: (float("nan"), [9.9]), 33: (0.2, [3.3])}
+    nmr_mod, _ = _nmr_mocks(monkeypatch, order, table)
+    out = _run_nmr(nmr_mod, seeds=[11, 22, 33], workers=workers)
+    assert float(out["export_data"]["k"][0]) == pytest.approx(3.3)
+    records = [r for r in out["export_data"]["irls_diagnostics"]["optimizer_start_records"] if r["cycle"] == 1]
+    assert [r["status"] for r in records] == ["exception", "invalid_result", "completed"]
+
+
+def test_nmr_no_valid_parallel_run_falls_back_to_the_recorded_user_start(monkeypatch):
+    """No valid worker run: the user's start is run again in this process (same start, same
+    optimizer: an equivalent fallback), recorded as such and accepted only if valid."""
+    nmr_mod, _ = _nmr_mocks(monkeypatch, [0, 1, 2], {11: "failed", 22: (float("nan"), [1.0]),
+                                                      33: (0.3, [float("inf")])})
+    out = _run_nmr(nmr_mod, seeds=[11, 22, 33])
+    records = out["export_data"]["irls_diagnostics"]["optimizer_start_records"]
+    cycle1 = [r for r in records if r["cycle"] == 1]
+    assert [r["status"] for r in cycle1] == ["exception", "invalid_result", "invalid_result", "completed"]
+    assert cycle1[-1]["start"] == "fallback" and np.all(np.isfinite(out["export_data"]["k"]))
+
+
+def test_generated_seeds_replay_from_a_saved_configuration(monkeypatch):
+    import json
+
+    nmr_mod, _ = _nmr_mocks(monkeypatch, [0, 1, 2], {})
+    first = _run_nmr(nmr_mod, seeds=None)
+    ms = first["export_data"]["multistart"]
+    saved = json.loads(json.dumps({"multi_start_runs": ms["runs"], "multi_start_seeds": ms["seeds_used"],
+                                   "multi_start_seed_source": "generated"}))
+    again = _run_nmr(nmr_mod, seeds=saved["multi_start_seeds"], runs=saved["multi_start_runs"])
+    assert again["export_data"]["multistart"]["seeds_used"] == ms["seeds_used"]
+    assert np.allclose(again["export_data"]["k"], first["export_data"]["k"], rtol=1e-12, atol=0)
