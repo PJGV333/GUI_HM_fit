@@ -1301,9 +1301,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self._generate_basic_species(n_pka)
 
     def _default_species_name(self, h_count: int) -> str:
-        if h_count <= 0:
-            return str(self.edit_analyte_name.text() or "L").strip() or "L"
-        return f"H{h_count}L" if h_count > 1 else "HL"
+        # the same names as the core (HB, H2B for analyte B): what the table shows is the model
+        from hmfit_core.acid_base_model_utils import _default_species_name
+
+        return _default_species_name(str(self.edit_analyte_name.text() or "L").strip() or "L", int(h_count))
 
     def _insert_basic_species_row(
         self,
@@ -2410,11 +2411,13 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
                 header = self.stoich_table.verticalHeaderItem(row)
                 name = str(header.text() if header is not None else f"sp{row + 1}")
                 non_observable = row in selected_non_observable
+                # h_count and charge are not set here: they follow the matrix (proton row) and
+                # the components, or are not applicable without a proton (never an implicit 0)
                 rows.append(
                     {
                         "name": name,
-                        "charge": 0,
-                        "h_count": 0,
+                        "charge": None,
+                        "h_count": None,
                         "include": True,
                         "observable": not non_observable,
                         "fixed": False,

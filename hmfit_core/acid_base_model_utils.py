@@ -36,7 +36,8 @@ class StoichiometryValueError(ValueError):
     """An integer of the acid-base model (stoichiometric coefficient, h_count, charge) that is
     not an integer. ``field`` names the quantity, ``row``/``column`` locate it (labels as the
     user sees them, or None), ``value`` is the text received and ``reason`` one of
-    ``empty``, ``fractional``, ``non_finite``, ``not_a_number``."""
+    ``empty``, ``fractional``, ``non_finite``, ``not_a_number``, ``shape`` or ``conflict`` (h_count
+    against the proton row of the matrix)."""
 
     def __init__(self, message: str, *, field: str, value: Any, reason: str,
                  row: Any = None, column: Any = None, row_index: int | None = None,
@@ -814,12 +815,19 @@ def canonicalize_acid_base_model(
         None,
     )
     matrix = _strict_matrix(raw, components_in, components, species_in)
+    # the proton row is data only when the matrix was given with it (else it is zeros here)
+    matrix_given = bool(list(raw.get("stoichiometric_matrix") or []))
+    proton_given = proton_row is not None and matrix_given and (
+        len(list(raw.get("stoichiometric_matrix") or [])) == len(components)
+        or any(bool(c.get("is_proton")) for c in components[: len(components_in)]))
+    names_in = list(raw.get("species_names") or [])
 
     primary_name = _primary_component_name({"components": components})
     comp_lookup = {str(comp["name"]): dict(comp) for comp in components}
     species: list[dict[str, Any]] = []
     for idx, sp in enumerate(species_in):
-        name = str(sp.get("name") or raw.get("species_names", [])[idx] if idx < len(list(raw.get("species_names") or [])) else "").strip()
+        # the species' own name first, then species_names (a custom name is never replaced)
+        name = str(sp.get("name") or (names_in[idx] if idx < len(names_in) else "") or "").strip()
         parent = str(
             sp.get("parent_component")
             or sp.get("component")
@@ -837,9 +845,25 @@ def canonicalize_acid_base_model(
         sp_label = str(sp.get("name") or f"species {idx + 1}").strip()
         h_count = parse_model_integer(sp.get("h_count"), field="h_count", row=sp_label, row_index=idx,
                                       allow_empty=True)
-        if h_count is None and proton_row is not None and idx < len(matrix[proton_row]):
-            h_count = int(matrix[proton_row][idx])
-        h_count = int(h_count or 0)
+        # h_count: explicit (0 included), read from the proton row of a given matrix, or not
+        # applicable (no proton component). Unknown is an error, never 0.
+        if h_count is not None:
+            h_source = "explicit"
+            if proton_given and int(matrix[proton_row][idx]) != int(h_count):
+                raise StoichiometryValueError(
+                    f"h_count of {sp_label} is {h_count} but its proton coefficient in the stoichiometric "
+                    f"matrix is {matrix[proton_row][idx]}; make them agree.",
+                    field="h_count", value=h_count, reason="conflict", row=sp_label, row_index=idx)
+        elif proton_given:
+            h_count, h_source = int(matrix[proton_row][idx]), "matrix"
+        elif proton_row is None:
+            h_count, h_source = 0, "not applicable"
+        else:
+            raise StoichiometryValueError(
+                f"h_count of {sp_label} is not given (no h_count and no proton row in the stoichiometric "
+                "matrix): give the number of protons of the species.",
+                field="h_count", value=None, reason="empty", row=sp_label, row_index=idx)
+        h_count = int(h_count)
         if not name:
             name = _default_species_name(parent, h_count)
         charge = parse_model_integer(sp.get("charge"), field="charge", row=sp_label, row_index=idx,
@@ -864,6 +888,7 @@ def canonicalize_acid_base_model(
                 "name": name,
                 "charge": int(charge),
                 "h_count": h_count,
+                "h_count_source": h_source,
                 "include": bool(sp.get("include", True)),
                 "observable": bool(sp.get("observable", not bool(sp.get("non_observable", False)))),
                 "fixed": bool(sp.get("fixed", h_count == 0)),

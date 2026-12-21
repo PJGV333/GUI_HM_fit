@@ -147,3 +147,47 @@ def test_classic_tab_marks_the_cell_and_blocks_process(monkeypatch):
     finally:
         tab.close()
         tab.deleteLater()
+
+
+def test_custom_species_names_survive_normalization_and_round_trip():
+    import json
+
+    from hmfit_core.acid_base_model_utils import canonicalize_acid_base_model as canon
+
+    raw = {"components": [{"name": "L", "charge": -2}],
+           "species": [{"name": "Lig", "h_count": 0}, {"name": "HLig", "h_count": 1, "log_beta": 9.0},
+                       {"name": "H2Lig", "h_count": 2, "log_beta": 13.0}]}
+    once = canon(raw)                                   # no species_names key: names were lost before
+    assert once["species_names"] == ["Lig", "HLig", "H2Lig"]
+    again = canon(json.loads(json.dumps(once)))         # export -> import
+    assert again["species_names"] == once["species_names"]
+    assert [s["name"] for s in again["species"]] == ["Lig", "HLig", "H2Lig"]
+
+
+def test_h_count_explicit_from_matrix_not_applicable_or_unknown():
+    from hmfit_core.acid_base_model_utils import StoichiometryValueError
+    from hmfit_core.acid_base_model_utils import canonicalize_acid_base_model as canon
+
+    comps = [{"name": "L", "charge": -2}, {"name": "H", "is_proton": True}]
+    names = [{"name": "L"}, {"name": "HL", "log_beta": 9.0}, {"name": "H2L", "log_beta": 13.0}]
+    # free custom matrix: h_count and charge follow the proton row (they were sent as 0)
+    m = canon({"components": comps, "stoichiometric_matrix": [[1, 1, 1], [0, 1, 2]],
+               "species": [dict(s, h_count=None, charge=None) for s in names]})
+    assert [(s["h_count"], s["charge"], s["h_count_source"]) for s in m["species"]] == [
+        (0, -2, "matrix"), (1, -1, "matrix"), (2, 0, "matrix")]
+    # an explicit h_count that contradicts the matrix is an error, not silently replaced
+    with pytest.raises(StoichiometryValueError) as info:
+        canon({"components": comps, "stoichiometric_matrix": [[1, 1, 1], [0, 1, 2]],
+               "species": [dict(s, h_count=0) for s in names]})
+    assert info.value.reason == "conflict" and "HL" in str(info.value)
+    # explicit zero stays an explicit zero
+    m = canon({"components": comps[:1], "species": [{"name": "L", "h_count": 0}, {"name": "HL", "h_count": 1,
+                                                                                    "log_beta": 9.0}]})
+    assert [s["h_count_source"] for s in m["species"]] == ["explicit", "explicit"]
+    # unknown (no h_count, no proton row): error naming the species, never 0
+    with pytest.raises(StoichiometryValueError, match="h_count of HL is not given"):
+        canon({"components": comps[:1], "species": [{"name": "L", "h_count": 0}, {"name": "HL", "log_beta": 9.0}]})
+    # no proton component at all: not applicable, recorded as such
+    m = canon({"components": [{"name": "M"}], "species": [{"name": "M"}]}, auto_add_proton=False,
+              infer_proton_from_name=False)
+    assert m["species"][0]["h_count_source"] == "not applicable"
