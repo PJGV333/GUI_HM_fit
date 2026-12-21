@@ -774,7 +774,11 @@ class KineticsModelOptPlotsWidget(QWidget):
                 raise ValueError(f"fixed_mask has {fm.size} entries for {p} parameters.")
         # NOTE: a zero Jacobian column means "not identifiable", never "fixed".
         free_idx = np.where(~fixed_arr)[0]
-        n_linear = int(ctx.get("n_linear") or 0)
+        if ctx.get("n_linear") is None:
+            # the fit could not count its linear coefficients: no dof, no error analysis
+            raise ValueError("The number of linear coefficients of this fit is unknown; degrees of freedom and "
+                             "uncertainties cannot be computed (see the fit notes).")
+        n_linear = int(ctx.get("n_linear"))
         dof_ctx = ctx.get("dof")
         # titration/time point index of each residual (datasets concatenated, rows=time)
         groups = None

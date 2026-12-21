@@ -160,3 +160,74 @@ def test_gui_editor_assigns_and_round_trips(monkeypatch):
     entry = _dataset_to_config(ds, None)
     back = _dataset_from_config(entry, None)
     assert back.signal_assignment == chosen and back.technique == "nmr_integrals"
+
+
+def test_linear_count_failure_is_never_zero(monkeypatch):
+    """A failure to count the linear coefficients leaves dof and uncertainties undefined
+    (it used to return 0: dof overstated, uncertainties understated)."""
+    import hmfit.kinetics.fit.optimizer as opt_mod
+
+    model, ds = _dataset(SINGLE_RATIO, noise=1e-3)
+    obj = GlobalKineticsObjective(model, [ds], param_names=["k1", "k2"])
+
+    def boom(*_a, **_k):
+        raise RuntimeError("design unavailable")
+
+    monkeypatch.setattr(opt_mod, "n_linear_assigned", boom)
+    with pytest.raises(RuntimeError):
+        _count_linear_parameters(obj, np.array([0.04, 0.01]))
+    res = fit_global(obj, {"k1": 0.03, "k2": 0.02}, bounds=(1e-6, 1.0))
+    assert res.result.n_linear is None and res.result.dof is None
+    assert np.all(np.isnan(res.errors))
+    assert any("could not be determined" in n for n in res.notes)
+
+
+def test_wrong_assignment_negative_response_is_reported():
+    from hmfit_core.reporting.run_record import build_run_record
+    from hmfit_gui_qt.tabs.kinetics_tab import _signal_assignment_record
+
+    # the decay of A assigned to B and C: A = A0 - B - C gives negative responses
+    wrong = [{"species": ["B", "C"], "mode": "independent"}, {"species": ["B"], "mode": "single"},
+             {"species": ["B", "C"], "mode": "independent"}]
+    model, ds = _dataset(wrong, noise=2e-3)
+    obj = GlobalKineticsObjective(model, [ds], param_names=["k1", "k2"])
+    res = fit_global(obj, {"k1": 0.03, "k2": 0.02}, bounds=(1e-6, 1.0))
+    C, A, D_hat = obj.predict_dataset(res.params, ds)
+    rec = _signal_assignment_record([ds], ["A", "B", "C"], [{"A": A}])
+    assert rec[0]["negative_responses"] and rec[0]["negative_responses"][0].startswith("I1:")
+    row = next(r for r in build_run_record("kinetics", {}, {"signal_assignments": rec}).diagnostics
+               if r["check"].startswith("NMR integral species"))
+    assert row["status"] == "Warning" and "Negative response factors" in row["details"]
+    # the model is not changed to hide it: least squares, not NNLS
+    assert np.any(A[:, 0] < 0)
+
+
+def test_full_nmr_spectra_have_no_parent_constraint():
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("PySide6.QtWidgets")
+    from PySide6.QtWidgets import QApplication
+
+    from hmfit.kinetics.gui.import_wizard import ImportWizard as KineticsImportWizard
+    from hmfit_core.reporting.run_record import build_run_record
+    from hmfit_gui_qt.tabs.kinetics_tab import _signal_assignment_record
+
+    QApplication.instance() or QApplication([])
+    wiz = KineticsImportWizard()
+    try:
+        spec = wiz._channel_spec_widget
+        spec.set_channels(["7.10", "7.05"])
+        assert not spec.assign_all_combo.isVisibleTo(wiz) and not spec._items[0].combo_parent.isVisibleTo(wiz)
+    finally:
+        wiz.deleteLater()
+    # fitted as D = C A^T over every species; an old stored parent is reported as a label only
+    model, ds = _dataset([None, None, None])
+    full = KineticsFitDataset(t=ds.t, y0=ds.y0, D=ds.D, channel_labels=["7.10", "7.05", "7.00"],
+                              technique="nmr_full", channel_parents=["A", "B", "B"])
+    obj = GlobalKineticsObjective(model, [full], param_names=["k1", "k2"])
+    C, A, _ = obj.predict_dataset(TRUE, full)
+    assert np.allclose(A, np.linalg.lstsq(C, full.D, rcond=1e-10)[0])
+    rec = _signal_assignment_record([full], ["A", "B", "C"])
+    assert "labels only" in rec[0]["observation_model"]
+    row = next(r for r in build_run_record("kinetics", {}, {"signal_assignments": rec}).diagnostics
+               if r["check"].startswith("NMR spectra observation model"))
+    assert row["status"] == "Not applicable"

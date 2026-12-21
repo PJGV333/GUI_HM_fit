@@ -244,6 +244,9 @@ class ImportWizard(QDialog):
         spec_page = QWidget(self._channels_stack)
         spec_layout = QVBoxLayout(spec_page)
         self._channel_spec_widget = ChannelSpecWidget(spec_page)
+        # full NMR spectra: D = C A^T, every species free at every ppm point; no parent
+        # per point is applied by the fit, so none is asked (channel selection only)
+        self._channel_spec_widget.set_parent_selection_visible(False)
         spec_layout.addWidget(self._channel_spec_widget, 1)
         spec_btns = QHBoxLayout()
         btn_spec_all = QPushButton("Select all", spec_page)
@@ -707,8 +710,7 @@ class ImportWizard(QDialog):
                 if name not in label_to_index:
                     continue
                 indices.append(label_to_index[name])
-                parents.append(str(entry.get("parent") or ""))
-            self._selected_channel_parents = parents
+            self._selected_channel_parents = parents          # none: not part of the model
             return indices
 
         indices = []

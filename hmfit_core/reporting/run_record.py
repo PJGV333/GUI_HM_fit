@@ -723,9 +723,17 @@ def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) ->
                + f"; strategy: {ms.get('strategy')}; {ms.get('selection')}")
         rows.append(_diag(S[6], "Multi-start seeds", WARNING if ms.get("duplicate_seeds") else PASSED, det, data=ms))
     for rec in result.get("signal_assignments") or []:
+        if rec.get("technique") == "nmr_full":
+            rows.append(_diag(S[4], f"NMR spectra observation model ({rec.get('dataset')})", NOT_APPLICABLE,
+                              str(rec.get("observation_model") or ""), data=rec))
+            continue
         det = "; ".join(f"{r['signal']}: {r['description']} [{', '.join(r['species_ids'])}]"
                         for r in rec.get("signals") or [])
-        rows.append(_diag(S[4], f"NMR integral species ({rec.get('dataset')})", PASSED,
+        neg = rec.get("negative_responses") or []
+        if neg:
+            det += (". Negative response factors (not physical for an integral; check the assignment, a missing "
+                    "species, a baseline or phasing): " + "; ".join(neg))
+        rows.append(_diag(S[4], f"NMR integral species ({rec.get('dataset')})", WARNING if neg else PASSED,
                           det + ". " + str(rec.get("observation_model") or ""), data=rec))
     lay = ed.get("known_ph_layout")
     if module == "acid_base" and isinstance(lay, dict):

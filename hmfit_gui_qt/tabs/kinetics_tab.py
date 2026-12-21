@@ -1643,7 +1643,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
             "log_params": list(result.get("log_params") or []),
             "refit_fn": result.get("refit_fn"),
             "fixed_mask": list(result.get("fixed_mask") or []),
-            "n_linear": int(result.get("n_linear") or 0),
+            "n_linear": None if result.get("n_linear") is None else int(result.get("n_linear")),
             "dof": result.get("dof"),
             "fit_warnings": [
                 str(w)
@@ -3172,16 +3172,46 @@ def _build_parameter_error_summary(
     return summary, unique_warnings
 
 
-def _signal_assignment_record(datasets, species: list[str]) -> list[dict[str, Any]]:
+def _signal_assignment_record(datasets, species: list[str], fit_results=None) -> list[dict[str, Any]]:
     from hmfit.kinetics.observation.signal_assignment import OBSERVATION_MODEL_TEXT, assignment_table
 
     out = []
     for ds in datasets:
-        if getattr(ds, "technique", "") != "nmr_integrals":
+        technique = getattr(ds, "technique", "")
+        if technique == "nmr_full":
+            # bilinear full-spectrum model; a parent stored by older versions is a label only
+            parents = [str(p) for p in (getattr(ds, "channel_parents", None) or []) if str(p)]
+            out.append({"dataset": str(ds.name), "technique": "nmr_full", "signals": [],
+                        "observation_model": FULL_NMR_MODEL_TEXT + (
+                            f" Stored channel parents ({', '.join(sorted(set(parents)))}) are labels only and "
+                            "are not used by the fit." if parents else "")})
             continue
-        out.append({"dataset": str(ds.name), "observation_model": OBSERVATION_MODEL_TEXT,
-                    "signals": assignment_table(ds, species)})
+        if technique != "nmr_integrals":
+            continue
+        rows = assignment_table(ds, species)
+        rec = {"dataset": str(ds.name), "technique": "nmr_integrals", "observation_model": OBSERVATION_MODEL_TEXT,
+               "signals": rows}
+        fit = (fit_results or [None] * len(datasets))[list(datasets).index(ds)] if fit_results else None
+        A = None if not isinstance(fit, dict) or fit.get("A") is None else np.asarray(fit["A"], dtype=float)
+        if A is not None:
+            # fitted response factors of the assigned species; a negative one is not physical for an
+            # NMR integral (reported, never forced: no NNLS unless the user chose it)
+            negative = []
+            for j, row in enumerate(rows):
+                coef = {sp: float(A[species.index(sp), j]) for sp in row["species"] if sp in species}
+                row["coefficients"] = coef
+                bad = [sp for sp, v in coef.items() if v < 0]
+                if bad:
+                    negative.append(f"{row['signal']}: {', '.join(bad)}")
+            rec["negative_responses"] = negative
+        out.append(rec)
     return out
+
+
+FULL_NMR_MODEL_TEXT = (
+    "Full NMR spectra: D(t, ppm) = sum_i c_i(t) A_i(ppm) over every species (as for UV-Vis spectra): slow "
+    "exchange, each species contributes its own spectrum, any species may contribute at any ppm point; "
+    "no parent per point and no baseline are applied.")
 
 
 def _run_kinetics_fit(
@@ -3332,7 +3362,7 @@ def _run_kinetics_fit(
     jac_arr = np.asarray(jac, dtype=float) if jac is not None else None
     raw_best = best_payload.get("raw_result")
     sigma2 = getattr(raw_best, "sigma2", None)
-    n_linear_fit = int(getattr(raw_best, "n_linear", 0) or 0)
+    n_linear_fit = getattr(raw_best, "n_linear", None)            # None: could not be counted
     free_cols = np.asarray(
         [i for i in range(len(param_names)) if not (i < len(fixed_mask) and fixed_mask[i])], dtype=int
     )
@@ -3486,7 +3516,10 @@ def _run_kinetics_fit(
     if conc_lines:
         results_lines.append("Concentrations used:")
         results_lines.extend(conc_lines)
-    for rec in _signal_assignment_record(datasets, list(model.dynamic_species)):
+    for rec in _signal_assignment_record(datasets, list(model.dynamic_species), fit_results):
+        if rec.get("technique") != "nmr_integrals":
+            results_lines.append(f"{rec['dataset']}: {rec['observation_model']}")
+            continue
         results_lines.append(f"NMR integrals of {rec['dataset']} (no baseline; coefficients refined per signal):")
         results_lines.extend(f"  {row['signal']}: {row['description']} [{', '.join(row['species_ids'])}]"
                              for row in rec["signals"])
@@ -3636,7 +3669,7 @@ def _run_kinetics_fit(
         "fit_results": fit_results,
         "datasets": datasets,
         # NMR integrals: which species each integral follows, as fitted (Sp ids, mode, ratios)
-        "signal_assignments": _signal_assignment_record(datasets, list(model.dynamic_species)),
+        "signal_assignments": _signal_assignment_record(datasets, list(model.dynamic_species), fit_results),
         "stability_indicator": stability_indicator,
         "diagnostics": diagnostics,
         "statistics": stats,
