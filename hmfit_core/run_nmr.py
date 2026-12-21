@@ -31,7 +31,7 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
 
     set_progress_callback(progress_cb, loop=None)
 
-    multi_runs = int(cfg.get("multi_start_runs", 1) or 1)
+    multi_runs = cfg.get("multi_start_runs", 1)  # validated (with the seeds) by the processor
     multi_seeds = cfg.get("multi_start_seeds")
 
     bounds_raw = list(cfg.get("bounds") or [])
@@ -116,4 +116,6 @@ def run_nmr(config: Mapping[str, Any] | Any, progress_cb: ProgressCallback = Non
         ed["stoichiometry_map_full"] = [list(r) for r in stoich_map]
         ed["signal_assignment"] = signal_assignment_table(
             signal_names, [str(c) for c in cfg.get("column_names") or []], stoich_map, parents)
-    return result
+    from hmfit_core.optimization.multistart_seeds import apply_config_seed_source
+
+    return apply_config_seed_source(result, cfg)

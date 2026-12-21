@@ -583,6 +583,7 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
 
         config["optimizer"] = "powell"
         config["multi_start_runs"] = 1
+        config["multi_start_seeds"] = None      # a preview evaluates the initial values only
         fixed_mask = [True] * len(initial_k)
         config["fixed_mask"] = fixed_mask
         config["k_fixed"] = fixed_mask
@@ -732,8 +733,14 @@ class NMRTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget):
         )
         if not config["equation_text"]:
             config["equation_text"] = ""
-        if seeds is not None:
-            config["multi_start_seeds"] = seeds
+        # the seeds are fixed here, before the run, and stored with its configuration: a
+        # replay of the project uses exactly the same starts
+        from hmfit_core.optimization.multistart_seeds import resolve_multistart_seeds
+
+        ms = resolve_multistart_seeds(runs, seeds)
+        config["multi_start_runs"] = ms["runs"]
+        config["multi_start_seeds"] = ms["seeds"]
+        config["multi_start_seed_source"] = ms["seed_source"]
         return config
 
     def _preflight_nmr_shapes(self, config: dict[str, Any]) -> None:

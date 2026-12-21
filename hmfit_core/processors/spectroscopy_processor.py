@@ -2285,6 +2285,13 @@ def process_spectroscopy_data(
         raise ValueError(f"Unknown optimization strategy {optimization_strategy!r}; "
                          f"choose one of {', '.join(_STRATEGIES)}.")
     strategy_options = dict(strategy_options or {})
+    # one seed per run, fixed before anything is read or dispatched: explicit seeds are used
+    # exactly (invalid ones are an error), missing ones are generated here and recorded
+    from hmfit_core.optimization.multistart_seeds import multistart_record, resolve_multistart_seeds
+
+    ms_info = resolve_multistart_seeds(multi_start_runs, multi_start_seeds)
+    if ms_info["duplicates"]:
+        log_progress(f"[MS] repeated seeds {ms_info['duplicates']}: those runs start from the same point.")
     log_lines = []
     t_total_start = time.perf_counter()
     stage_times = {
@@ -2812,19 +2819,14 @@ def process_spectroscopy_data(
                 log_progress(msg)
                 raise ValueError(msg)
 
-    ms_runs = max(int(multi_start_runs), 1)
-    seed_list = None
-    if multi_start_seeds is not None:
-        try:
-            seeds = [int(s) for s in multi_start_seeds]
-        except Exception:
-            seeds = []
-        if seeds and len(seeds) == ms_runs:
-            seed_list = seeds
+    ms_runs = int(ms_info["runs"])
+    seed_list = list(ms_info["seeds"])
+    multistart_info = multistart_record(ms_info, strategy=optimization_strategy,
+                                        parallel=bool(multi_start_parallel and ms_runs > 1))
 
     start_points = []
     for ms_iter in range(ms_runs):
-        seed = seed_list[ms_iter] if seed_list else None
+        seed = seed_list[ms_iter]
         if ms_iter == 0:
             start_k = onp.asarray(k, dtype=float)
         else:
@@ -2912,7 +2914,8 @@ def process_spectroscopy_data(
             k_start=k_user_start, processed_bounds=processed_bounds, fixed_mask=fixed_from_bounds,
             c_t=onp.asarray(C_T, dtype=float), modelo=onp.asarray(modelo, dtype=float),
             model_settings=model_settings, solver_param_transform=solver_param_transform_arr,
-            seed=(seed_list[0] if seed_list else None), consume=lambda r: _consume_run(0, r),
+            seed=(seed_list[0] if ms_info["seed_source"] == "explicit" else None),
+            consume=lambda r: _consume_run(0, r),
         )
         for line in search_result.log:
             log_progress("[strategy] " + line)
@@ -2957,6 +2960,7 @@ def process_spectroscopy_data(
                     for idx, payload in enumerate(payloads)
                 }
                 pending = set(futures.keys())
+                finished_runs = {}
                 while pending:
                     _raise_if_cancelled()
                     done, pending = wait(pending, timeout=0.25, return_when=FIRST_COMPLETED)
@@ -2965,16 +2969,20 @@ def process_spectroscopy_data(
                     for fut in done:
                         ms_idx = futures[fut]
                         try:
-                            run_result = fut.result()
+                            finished_runs[ms_idx] = fut.result()
                         except WeightedLinearSolveError:
                             raise
                         except Exception as run_exc:
-                            run_result = {
+                            finished_runs[ms_idx] = {
                                 "ok": False,
                                 "error": str(run_exc),
                                 "objective_evaluations": 0,
                             }
-                        _consume_run(ms_idx, run_result)
+                        log_progress(f"[MS] run {ms_idx+1}/{ms_runs} finished ({len(finished_runs)}/{ms_runs}).")
+                # results taken in run order, not completion order: the chosen run (lowest
+                # objective, ties to the lowest index) does not depend on the number of workers
+                for ms_idx in sorted(finished_runs):
+                    _consume_run(ms_idx, finished_runs[ms_idx])
         except WeightedLinearSolveError:
             raise
         except Exception as parallel_exc:
@@ -3649,6 +3657,7 @@ def process_spectroscopy_data(
     stage_times["postprocess_s"] = max(0.0, post_elapsed - stage_times["graphs_s"])
     stage_times["total_s"] = time.perf_counter() - t_total_start
     export_data["timings"] = dict(stage_times)
+    export_data["multistart"] = multistart_info
 
     # Format results
     results = {

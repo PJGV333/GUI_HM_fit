@@ -33,10 +33,12 @@ def run_spectroscopy(config: Mapping[str, Any] | Any, progress_cb: ProgressCallb
 
     set_progress_callback(progress_cb, loop=None)
 
-    multi_runs = int(cfg.get("multi_start_runs", 1) or 1)
+    multi_runs = cfg.get("multi_start_runs", 1)  # validated (with the seeds) by the processor
     multi_seeds = cfg.get("multi_start_seeds")
 
-    return process_spectroscopy_data(
+    from hmfit_core.optimization.multistart_seeds import apply_config_seed_source
+
+    result = process_spectroscopy_data(
         file_path=str(cfg["file_path"]),
         spectra_sheet=str(cfg["spectra_sheet"]),
         conc_sheet=str(cfg["conc_sheet"]),
@@ -89,3 +91,4 @@ def run_spectroscopy(config: Mapping[str, Any] | Any, progress_cb: ProgressCallb
         optimization_strategy=str(cfg.get("optimization_strategy") or "local"),
         strategy_options=cfg.get("strategy_options"),
     )
+    return apply_config_seed_source(result, cfg)
