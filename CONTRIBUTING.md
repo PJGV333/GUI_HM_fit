@@ -59,3 +59,7 @@ Simple, precise language: short sentences, one idea in each, an example for each
 ## Releases
 
 The authors decide the version, the tag and the publication. See [docs/manual/RELEASE_CHECKLIST.md](docs/manual/RELEASE_CHECKLIST.md) and [build_all.md](build_all.md). Both editions of the manual are built from the same commit as the program.
+
+## AI-assisted contributions
+
+[OpenAI Codex](https://github.com/codex) assisted with the layout of the initial parameter estimates table and independently checked uncertainty estimates for reconstructed spectra in tutorial 20.
