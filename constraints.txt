@@ -25,3 +25,4 @@ python-dateutil==2.9.0.post0
 scipy==1.17.1
 shiboken6==6.10.2
 six==1.17.0
+PyYAML==6.0.3

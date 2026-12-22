@@ -1,0 +1,162 @@
+{
+ "Parameters": [
+  {
+   "Parameter ID": "K1",
+   "Species ID": "Sp3",
+   "Reaction ID": null,
+   "Equilibrium / reaction": "C1 + C2 ⇌ Sp3",
+   "Parameter name": "K1",
+   "Parameter type": "log10 β (cumulative formation constant)",
+   "Scale of refined value": "log10 β",
+   "Initial value": 4,
+   "Refined value": 4.905900202515726,
+   "Linear value": 80519.33927777028,
+   "log10 value": 4.905900202515726,
+   "SE (refined scale)": 0.01946605723702331,
+   "SE of linear value": 3609.058213678952,
+   "Relative SE of linear value (%)": 4.482225321333874,
+   "CI lower": null,
+   "CI upper": null,
+   "CI level": null,
+   "Units": "log10 units (K in M^-n)",
+   "Lower bound": -2,
+   "Upper bound": 15,
+   "Status": "Free",
+   "Bound state": null,
+   "Uncertainty method": "Linearized covariance (Jacobian), variable projection"
+  }
+ ],
+ "Statistics": [
+  {
+   "Statistic": "RMS (unweighted residuals)",
+   "Value": 0.00877896052652771,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": "unweighted",
+   "Level": "main",
+   "Definition": "√(RSS/N), N = number of observations",
+   "Core name": "RMS"
+  },
+  {
+   "Statistic": "MAE (unweighted residuals)",
+   "Value": 0.006859615122313607,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": "unweighted",
+   "Level": "main",
+   "Definition": "mean |calculated − observed|",
+   "Core name": "MAE"
+  },
+  {
+   "Statistic": "RSS (unweighted)",
+   "Value": 0.001695543254379297,
+   "Unit": "absorbance (a.u.)²",
+   "Weighting": "unweighted",
+   "Level": "main",
+   "Definition": "Σ (calculated − observed)², unweighted residuals",
+   "Core name": "SSE"
+  },
+  {
+   "Statistic": "LOF",
+   "Value": 0.09939631571930482,
+   "Unit": "%",
+   "Weighting": null,
+   "Level": "main",
+   "Definition": "Lack of fit, 100·RSS/Σy²",
+   "Core name": "lof"
+  },
+  {
+   "Statistic": "RMS (unconstrained analytic projection, weighted)",
+   "Value": 0.008778960526527723,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": "weighted",
+   "Level": "technical",
+   "Definition": "Weighted residuals with the absorptivities re-projected by unconstrained least squares at the final constants (reference for the epsilon constraint)",
+   "Core name": "RMS_analytic_unconstrained_weighted"
+  },
+  {
+   "Statistic": "Reduced variance s²",
+   "Value": 9.973783849290012e-05,
+   "Unit": "absorbance (a.u.)²",
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "s² = RSS/ν, ν = degrees of freedom",
+   "Core name": "covfit"
+  },
+  {
+   "Statistic": "Number of observations",
+   "Value": 22,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Absorbance values fitted (wavelengths × spectra)",
+   "Core name": null
+  },
+  {
+   "Statistic": "Spectra",
+   "Value": 11,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Degrees of freedom",
+   "Value": 17,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Observations minus linear (absorptivities) and free nonlinear parameters",
+   "Core name": null
+  },
+  {
+   "Statistic": "EFA eigenvalues used",
+   "Value": 11,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Legacy C-sum indicator",
+   "Value": 12.28,
+   "Unit": "%",
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "max over points of 100 − 100·Σ_species C / max(C_T,1): not a mass balance (see Mass balance in Diagnostics)",
+   "Core name": "dif_en_ct"
+  }
+ ],
+ "sheets": [
+  "Summary",
+  "Parameters",
+  "Statistics",
+  "Model",
+  "Uncertainty",
+  "Correlation",
+  "Diagnostics",
+  "Optimization",
+  "Run_Info",
+  "Exp_C",
+  "Exp_D",
+  "Legacy_Statistics",
+  "Inner_Optimality",
+  "Selected_species",
+  "All_species",
+  "Tot_con_comp",
+  "Molar_Absortivities",
+  "Molar_Absortivities_Species",
+  "Absorptivity_Groups",
+  "Y_observed",
+  "Y_raw",
+  "Y_corrected",
+  "Y_calculated",
+  "Residuals",
+  "Baseline",
+  "Weights",
+  "K_calculated",
+  "Init_guess_K",
+  "HMFit_Project"
+ ],
+ "note": ""
+}

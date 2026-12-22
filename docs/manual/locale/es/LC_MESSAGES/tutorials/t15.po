@@ -1,0 +1,231 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t15.md:2
+msgid "Tutorial 15 · An inadequate chemical model"
+msgstr "Tutorial 15 · Un modelo químico inadecuado"
+
+#: ../../tutorials/t15.md:4
+msgid "**Objective:** recognize a wrong model from its signs, and look for a better one without fooling yourself."
+msgstr "**Objetivo:** reconocer un modelo equivocado por sus señales, y buscar uno mejor sin engañarse."
+
+#: ../../tutorials/t15.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t15.md:8
+msgid "Two cases with real data: a missing complex (tutorials 3 and 4) and a wrong mechanism (tutorial 12)."
+msgstr "Dos casos con datos reales: un complejo que falta (tutoriales 3 y 4) y un mecanismo equivocado (tutorial 12)."
+
+#: ../../tutorials/t15.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t15.md:12
+msgid "**Real data** of those tutorials."
+msgstr "**Datos reales** de esos tutoriales."
+
+#: ../../tutorials/t15.md:14
+#, python-brace-format
+msgid "Files: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`, {download}`T12_anhydride_nmr.csv <../data/tutorials/T12_anhydride_nmr.csv>`."
+msgstr "Archivos: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`, {download}`T12_anhydride_nmr.csv <../data/tutorials/T12_anhydride_nmr.csv>`."
+
+#: ../../tutorials/t15.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t15.md:18
+msgid "Case"
+msgstr "Caso"
+
+#: ../../tutorials/t15.md:18
+msgid "Inadequate model"
+msgstr "Modelo inadecuado"
+
+#: ../../tutorials/t15.md:18
+msgid "Alternative"
+msgstr "Alternativa"
+
+#: ../../tutorials/t15.md:20
+msgid "NMR titration"
+msgstr "Valoración por RMN"
+
+#: ../../tutorials/t15.md:20 ../../tutorials/t15.md:35
+msgid "HG"
+msgstr "HG"
+
+#: ../../tutorials/t15.md:20 ../../tutorials/t15.md:36
+msgid "HG + HG₂"
+msgstr "HG + HG₂"
+
+#: ../../tutorials/t15.md:21
+msgid "hydrolysis"
+msgstr "hidrólisis"
+
+#: ../../tutorials/t15.md:21 ../../tutorials/t15.md:37
+msgid "An → 2 Ac"
+msgstr "An → 2 Ac"
+
+#: ../../tutorials/t15.md:21
+msgid "reversible first step"
+msgstr "primer paso reversible"
+
+#: ../../tutorials/t15.md:23
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t15.md:25
+msgid "The settings, matrices and starting values are those of tutorials 3, 4 and 12. Open the workbooks of your fits with *Import Config*, or repeat them."
+msgstr "La configuración, las matrices y los valores iniciales son los de los tutoriales 3, 4 y 12. Abra los libros de sus ajustes con *Import Config*, o repítalos."
+
+#: ../../tutorials/t15.md:27
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t15.md:29
+msgid "Fit the two models of each case. Write down RSS, degrees of freedom and errors, and compare the residuals."
+msgstr "Ajuste los dos modelos de cada caso. Anote RSS, grados de libertad y errores, y compare los residuos."
+
+#: ../../tutorials/t15.md:31
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t15.md:33
+msgid "RSS"
+msgstr "RSS"
+
+#: ../../tutorials/t15.md:33
+msgid "Parameters"
+msgstr "Parameters"
+
+#: ../../tutorials/t15.md:33
+msgid "Pattern in the residuals"
+msgstr "Pauta en los residuos"
+
+#: ../../tutorials/t15.md:35
+msgid "1.034×10⁻³ ppm²"
+msgstr "1.034×10⁻³ ppm²"
+
+#: ../../tutorials/t15.md:35 ../../tutorials/t15.md:37
+msgid "1"
+msgstr "1"
+
+#: ../../tutorials/t15.md:35
+msgid "wave up to 0.015 ppm"
+msgstr "onda de hasta 0.015 ppm"
+
+#: ../../tutorials/t15.md:36
+msgid "9.59×10⁻⁵ ppm²"
+msgstr "9.59×10⁻⁵ ppm²"
+
+#: ../../tutorials/t15.md:36 ../../tutorials/t15.md:38
+msgid "2"
+msgstr "2"
+
+#: ../../tutorials/t15.md:36
+msgid "none clear"
+msgstr "ninguna clara"
+
+#: ../../tutorials/t15.md:37
+msgid "12.73 mM²"
+msgstr "12.73 mM²"
+
+#: ../../tutorials/t15.md:37
+msgid "neighbouring residuals alike (correlation 0.68)"
+msgstr "residuos vecinos parecidos (correlación 0.68)"
+
+#: ../../tutorials/t15.md:38
+msgid "reversible"
+msgstr "reversible"
+
+#: ../../tutorials/t15.md:38
+msgid "2.09 mM²"
+msgstr "2.09 mM²"
+
+#: ../../tutorials/t15.md:38
+msgid "none (0.02)"
+msgstr "ninguna (0.02)"
+
+#: ../../tutorials/t15.md:40
+msgid "Tutorial 15: the two NMR models"
+msgstr "Tutorial 15: los dos modelos de RMN"
+
+#: ../../tutorials/t15.md:44
+msgid "Tutorial 15: the two NMR models. Below, their residuals."
+msgstr "Tutorial 15: los dos modelos de RMN. Debajo, sus residuos."
+
+#: ../../tutorials/t15.md:47
+msgid "Tutorial 15: the two kinetic models and their residuals"
+msgstr "Tutorial 15: los dos modelos cinéticos y sus residuos"
+
+#: ../../tutorials/t15.md:51
+msgid "Tutorial 15: the two kinetic models and their residuals."
+msgstr "Tutorial 15: los dos modelos cinéticos y sus residuos."
+
+#: ../../tutorials/t15.md:54
+msgid "Uncertainty"
+msgstr "Incertidumbre"
+
+#: ../../tutorials/t15.md:56
+msgid "The standard errors of an inadequate model answer the wrong question: how much the constant of *that* model would vary. They must not be compared to choose a model."
+msgstr "Los errores estándar de un modelo inadecuado responden a la pregunta equivocada: cuánto variaría la constante de *ese* modelo. No deben compararse para elegir un modelo."
+
+#: ../../tutorials/t15.md:58
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t15.md:60
+#, python-format
+msgid "All four fits *converged*. The inadequate models had the *smallest* standard errors: 0.010 against 0.037 in log K, and 2 % against 17 % in $k_1$. A small error is not a sign of a good model. A model that is too rigid can be very sure of a wrong number."
+msgstr "Los cuatro ajustes *convergieron*. Los modelos inadecuados tuvieron los errores estándar *menores*: 0.010 frente a 0.037 en log K, y 2 % frente a 17 % en $k_1$. Un error pequeño no es señal de un buen modelo. Un modelo demasiado rígido puede estar muy seguro de un número equivocado."
+
+#: ../../tutorials/t15.md:62
+msgid "What decided was the pattern of the residuals. What suggested the alternative was chemistry: a second binding site, and a reaction that is known to go back. Many other additions would also have lowered the RSS, or left it equal: with the same objective and at the global minimum, a nested model with more parameters is never worse ([Part X](../10-statistics.md#comparing-models)). So a lower RSS alone proves nothing."
+msgstr "Lo que decidió fue el patrón de los residuos. Lo que sugirió la alternativa fue la química: un segundo sitio de unión, y una reacción que se sabe reversible. Muchos otros añadidos también habrían bajado el RSS, o lo habrían dejado igual: con el mismo objetivo y en el mínimo global, un modelo anidado con más parámetros nunca es peor ([Parte X](../10-statistics.md#comparing-models)). Así que un RSS menor no prueba nada por sí solo."
+
+#: ../../tutorials/t15.md:64
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t15.md:66
+msgid "Judging by the plot of the curve. The four curves look acceptable."
+msgstr "Juzgar por la gráfica de la curva. Las cuatro curvas parecen aceptables."
+
+#: ../../tutorials/t15.md:67
+msgid "Trying ten models and publishing the best without saying so."
+msgstr "Probar diez modelos y publicar el mejor sin decirlo."
+
+#: ../../tutorials/t15.md:68
+msgid "Removing the points that do not fit."
+msgstr "Quitar los puntos que no ajustan."
+
+#: ../../tutorials/t15.md:70
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t15.md:72
+msgid "Add H₂G instead of HG₂ to the NMR model. How does the RSS compare, and is the new constant located? ([Part VI](../06-nmr.md) used the same file with other models.)"
+msgstr "Añada H₂G en lugar de HG₂ al modelo de RMN. ¿Cómo queda el RSS en comparación, y está localizada la constante nueva? (La [Parte VI](../06-nmr.md) usó el mismo archivo con otros modelos.)"
+
+#: ../../tutorials/t15.md:74
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-15)."
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-15)."
+

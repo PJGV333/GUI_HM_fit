@@ -1,0 +1,50 @@
+name: manual web pages (not published)
+
+# Prepared, not active: GitHub Pages is not enabled in this repository, and nothing starts this workflow
+# except a person. To publish, the authors enable Pages (Settings, Pages, source: GitHub Actions) and run
+# it by hand with the box ticked.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the manual on GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  pages:
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Build both editions
+        env:
+          CHROME: google-chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-mono
+          python -m pip install -r docs/manual/requirements-docs.txt numpy pyyaml
+          python docs/manual/tools/build.py html --lang es --strict
+          python docs/manual/tools/build.py html --strict
+          python docs/manual/tools/build.py pdf --lang es
+          python docs/manual/tools/build.py pdf
+          python docs/manual/tools/check_manual.py
+          python docs/manual/tools/check_pdf.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/manual/_build/html
+      - id: deploy
+        uses: actions/deploy-pages@v4

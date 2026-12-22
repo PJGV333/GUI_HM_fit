@@ -8,7 +8,6 @@
 |---|---|---|
 | **Blocker** | The installers have not been built from the current code. Only the PyInstaller stage was tested, on Linux (see *Checked*). The AppImage, the Flatpak and the Windows packages are built in the release workflow | Build them with a manual run on a beta version, install each one on a clean machine and run a fit in each module |
 | **Blocker** | Nobody has used the current interface on Windows by hand. The Windows jobs do not test it | Follow `docs/MANUAL_VALIDATION_PROTOCOL.md` on Windows |
-| **Important** | `hmfit_gui_qt/version.py` says `0.1.0-beta.1`, older than the last release (0.2.0). The release workflow writes the right version in the packages, but a run from source records the wrong one in its workbooks | The authors choose the new number and set it when they prepare the release |
 | **Important** | The packages list the third-party licences but do not carry the full text of each one, which the BSD and MIT licences ask for in binary copies | Collect the texts, for example with `--copy-metadata` in PyInstaller, before the release |
 | **Important** | The source checkout does not record its commit in the results | Consider adding it to `Run_Info` |
 | **Important** | `docs/KNOWN_ISSUES_v0.2.0.md` is an unpublished draft, and 0.2.0 users do not know its defects | Publish it with the release notes |
@@ -18,6 +17,7 @@
 
 ## Fixed in this branch
 
+- `hmfit_gui_qt/version.py` said `0.1.0-beta.1`. The authors chose `0.3.0-beta.1`, and the program, the manual and the installers use it.
 - The packages did not include the text of the licence, which the GPL requires. `LICENSE` and `THIRD_PARTY_LICENSES.md` are now copied into the AppImage, the Flatpak and the Windows builds. This was checked in the PyInstaller stage on Linux only.
 
 ## Checked

@@ -1,0 +1,79 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../quick-start.md:1
+msgid "Quick start"
+msgstr "Inicio rápido"
+
+#: ../../quick-start.md:3
+#, python-brace-format
+msgid "This example takes less than ten minutes. It uses a published ¹H NMR titration of a host H with a guest G {ref}`[1] <ref-soloviev>` and finds the constant of H + G ⇌ HG."
+msgstr "Este ejemplo dura menos de diez minutos. Usa una valoración de RMN ¹H publicada de un anfitrión H con un huésped G {ref}`[1] <ref-soloviev>` y encuentra la constante de H + G ⇌ HG."
+
+#: ../../quick-start.md:5
+#, python-brace-format
+msgid "**Get the file.** Download {download}`T03_nmr_musketeer_H1.xlsx <data/tutorials/T03_nmr_musketeer_H1.xlsx>`. The sheet `C` holds the total concentrations of H and G in mol/L. The sheet `D` holds three chemical shifts in ppm. Each row is one sample."
+msgstr "**Consiga el archivo.** Descargue {download}`T03_nmr_musketeer_H1.xlsx <data/tutorials/T03_nmr_musketeer_H1.xlsx>`. La hoja `C` contiene las concentraciones totales de H y G en mol/L. La hoja `D` contiene tres desplazamientos químicos en ppm. Cada fila es una muestra."
+
+#: ../../quick-start.md:6
+msgid "**Load it.** Start HM Fit, open the *NMR* tab and press *Choose File…*. Set *Concentration Sheet Name* to `C` and *Chemical Shift Sheet Name* to `D`. Tick `H` and `G`."
+msgstr "**Cárguelo.** Abra HM Fit, vaya a la pestaña *NMR* y pulse *Choose File…*. Elija `C` en *Concentration Sheet Name* y `D` en *Chemical Shift Sheet Name*. Marque `H` y `G`."
+
+#: ../../quick-start.md:7
+msgid "**Say what each signal belongs to.** Tick the three signals and choose *Assign all to…* → `H`: the three protons are on the host."
+msgstr "**Diga a qué pertenece cada señal.** Marque las tres señales y elija *Assign all to…* → `H`: los tres protones están en el anfitrión."
+
+#: ../../quick-start.md:8
+msgid "**Write the model.** In the *Model* tab set *Number of Components* to 2 and *Number of additional species* to 1, press *Define Model Dimensions*, and fill the last row with 1 and 1. That row is the complex HG."
+msgstr "**Escriba el modelo.** En la pestaña *Model* ponga 2 en *Number of Components* y 1 en *Number of additional species*, pulse *Define Model Dimensions* y rellene la última fila con 1 y 1. Esa fila es el complejo HG."
+
+#: ../../quick-start.md:9
+msgid "**Give a starting value.** In *Optimization*, write 3 as the value of K1. It is log₁₀ K, not K."
+msgstr "**Dé un valor inicial.** En *Optimization*, escriba 3 como valor de K1. Es log₁₀ K, no K."
+
+#: ../../quick-start.md:10
+msgid "**Press *Process Data*.**"
+msgstr "**Pulse *Process Data*.**"
+
+#: ../../quick-start.md:12
+msgid "HM Fit window after the fit of the quick start"
+msgstr "Ventana de HM Fit después del ajuste del inicio rápido"
+
+#: ../../quick-start.md:16
+msgid "The result of the quick start. The plot shows the measured shifts and the fitted curves; the table below gives the constant. Data: Musketeer example, Fig. 3b."
+msgstr "El resultado del inicio rápido. La gráfica muestra los desplazamientos medidos y las curvas ajustadas; la tabla de abajo da la constante. Datos: ejemplo de Musketeer, Fig. 3b."
+
+#: ../../quick-start.md:19
+msgid "You should read log₁₀ K = 2.4670 with a standard error of 0.0101, that is, K = 293 M⁻¹. The article gives 293 M⁻¹."
+msgstr "Debe leer log₁₀ K = 2.4670 con un error estándar de 0.0101, es decir, K = 293 M⁻¹. El artículo da 293 M⁻¹."
+
+#: ../../quick-start.md:21
+msgid "**Look before you believe.** Use *Next* to see the residuals, and open *Diagnostics*. These residuals are not random: a model with a second complex describes the data better. [Tutorial 4](tutorials/t04.md) follows that lead."
+msgstr "**Mire antes de creer.** Use *Next* para ver los residuos y abra *Diagnostics*. Estos residuos no son aleatorios: un modelo con un segundo complejo describe mejor los datos. El [tutorial 4](tutorials/t04.md) sigue esa pista."
+
+#: ../../quick-start.md:22
+msgid "**Save.** *Save results* writes one Excel workbook with the report, the data and the settings. *Import Config* opens it again later and repeats the calculation, even without the original file."
+msgstr "**Guarde.** *Save results* escribe un libro de Excel con el informe, los datos y la configuración. *Import Config* lo abre más adelante y repite el cálculo, incluso sin el archivo original."
+
+#: ../../quick-start.md:24
+msgid "What to read next: [how to prepare your own data](03-data.md), and the chapter for [spectroscopy](05-spectroscopy.md), [NMR](06-nmr.md), [acid–base](07-acid-base.md) or [kinetics](08-kinetics.md). Inside the program, F1 opens the chapter of the tab on screen."
+msgstr "Qué leer después: [cómo preparar sus propios datos](03-data.md), y el capítulo de [espectroscopía](05-spectroscopy.md), [RMN](06-nmr.md), [ácido–base](07-acid-base.md) o [cinética](08-kinetics.md). Dentro del programa, F1 abre el capítulo de la pestaña visible."
+

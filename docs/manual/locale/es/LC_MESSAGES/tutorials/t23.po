@@ -1,0 +1,257 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.3.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t23.md:2
+msgid "Tutorial 23 · Two published ion-pair systems (without data)"
+msgstr "Tutorial 23 · Dos sistemas publicados de pares iónicos (sin datos)"
+
+#: ../../tutorials/t23.md:4
+msgid "**Objective:** write the model of a real, complicated system, and recognize what HM Fit can and cannot do with it."
+msgstr "**Objetivo:** escribir el modelo de un sistema real y complicado, y reconocer qué puede y qué no puede hacer HM Fit con él."
+
+#: ../../tutorials/t23.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t23.md:8
+#, python-brace-format
+msgid "Roelens and co-workers studied receptors that bind an ion pair {ref}`[4] <ref-roelens2>`. The salt QX (a quaternary ammonium cation Q and an anion X) is partly associated in the solvent used. A receptor R can bind Q, X, or the pair. Three components and several species are needed."
+msgstr "Roelens y colaboradores estudiaron receptores que unen un par iónico {ref}`[4] <ref-roelens2>`. La sal QX (un catión de amonio cuaternario Q y un anión X) está parcialmente asociada en el disolvente usado. Un receptor R puede unir Q, X o el par. Hacen falta tres componentes y varias especies."
+
+#: ../../tutorials/t23.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t23.md:12
+#, python-brace-format
+msgid "**The data belong to the authors and are not distributed with this manual.** They are printed in the supporting information of the article {ref}`[4] <ref-roelens2>`, from which you may copy them for your own use. The comparison described here was made by the authors of HM Fit and is documented in `docs/LITERATURE_BENCHMARK.md`."
+msgstr "**Los datos pertenecen a los autores y no se distribuyen con este manual.** Están impresos en la información suplementaria del artículo {ref}`[4] <ref-roelens2>`, de donde puede copiarlos para su propio uso. La comparación descrita aquí la hicieron los autores de HM Fit y está documentada en `docs/LITERATURE_BENCHMARK.md`."
+
+#: ../../tutorials/t23.md:14
+#, python-brace-format
+msgid "Files: {download}`the empty NMR template <../data/templates/template_nmr.xlsx>`; add a third concentration column."
+msgstr "Archivos: {download}`la plantilla vacía de RMN <../data/templates/template_nmr.xlsx>`; añada una tercera columna de concentración."
+
+#: ../../tutorials/t23.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t23.md:18
+msgid "**Case B.** Receptor B with tetramethylammonium chloride. Components B, Q and X."
+msgstr "**Caso B.** Receptor B con cloruro de tetrametilamonio. Componentes B, Q y X."
+
+#: ../../tutorials/t23.md:20
+msgid "Species"
+msgstr "Especie"
+
+#: ../../tutorials/t23.md:20
+msgid "B"
+msgstr "B"
+
+#: ../../tutorials/t23.md:20
+msgid "Q"
+msgstr "Q"
+
+#: ../../tutorials/t23.md:20
+msgid "X"
+msgstr "X"
+
+#: ../../tutorials/t23.md:20
+msgid "Constant"
+msgstr "Constante"
+
+#: ../../tutorials/t23.md:22
+msgid "B, Q, X"
+msgstr "B, Q, X"
+
+#: ../../tutorials/t23.md:22
+msgid "1 0 0"
+msgstr "1 0 0"
+
+#: ../../tutorials/t23.md:22
+msgid "0 1 0"
+msgstr "0 1 0"
+
+#: ../../tutorials/t23.md:22
+msgid "0 0 1"
+msgstr "0 0 1"
+
+#: ../../tutorials/t23.md:22
+msgid "—"
+msgstr "—"
+
+#: ../../tutorials/t23.md:23
+msgid "QX"
+msgstr "QX"
+
+#: ../../tutorials/t23.md:23 ../../tutorials/t23.md:24
+msgid "0"
+msgstr "0"
+
+#: ../../tutorials/t23.md:23 ../../tutorials/t23.md:24
+#: ../../tutorials/t23.md:25
+msgid "1"
+msgstr "1"
+
+#: ../../tutorials/t23.md:23
+msgid "**fixed**, log β = 4.0897, from a separate dilution experiment"
+msgstr "**fija**, log β = 4.0897, de un experimento de dilución aparte"
+
+#: ../../tutorials/t23.md:24
+msgid "BQ"
+msgstr "BQ"
+
+#: ../../tutorials/t23.md:24 ../../tutorials/t23.md:25
+msgid "refined"
+msgstr "refinada"
+
+#: ../../tutorials/t23.md:25
+msgid "BQX"
+msgstr "BQX"
+
+#: ../../tutorials/t23.md:27
+msgid "One signal, the methyl group of Q, in two titrations: 45 values."
+msgstr "Una señal, el metilo de Q, en dos valoraciones: 45 valores."
+
+#: ../../tutorials/t23.md:29
+msgid "**Case D.** Another receptor. It needs DQX, DQ₂X₂, DQ and DX, with QX and the dimer D₂ fixed."
+msgstr "**Caso D.** Otro receptor. Necesita DQX, DQ₂X₂, DQ y DX, con QX y el dímero D₂ fijos."
+
+#: ../../tutorials/t23.md:31
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t23.md:33
+msgid "Put both titrations one below the other in the same sheets: three concentration columns and one shift column. The balance is solved sample by sample, so different titrations may be mixed."
+msgstr "Ponga ambas valoraciones una debajo de otra en las mismas hojas: tres columnas de concentración y una de desplazamiento. El balance se resuelve muestra a muestra, así que pueden mezclarse valoraciones distintas."
+
+#: ../../tutorials/t23.md:34
+msgid "*NMR*: tick the three components; assign the signal to `Q`; weights *Unit*, as in the original work."
+msgstr "*NMR*: marque los tres componentes; asigne la señal a `Q`; pesos *Unit*, como en el trabajo original."
+
+#: ../../tutorials/t23.md:35
+msgid "*Model*: 3 components, 3 additional species, with the matrix above."
+msgstr "*Model*: 3 componentes, 3 especies adicionales, con la matriz anterior."
+
+#: ../../tutorials/t23.md:36
+msgid "*Optimization*: *Free*. In the row of QX write 4.0897 and tick *Fixed*."
+msgstr "*Optimization*: *Free*. En la fila de QX escriba 4.0897 y marque *Fixed*."
+
+#: ../../tutorials/t23.md:38
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t23.md:40
+msgid "Press *Process Data*, and then use *Multi-start*: the published starting values are not known."
+msgstr "Pulse *Process Data*, y use después *Multi-start*: no se conocen los valores iniciales publicados."
+
+#: ../../tutorials/t23.md:42
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t23.md:44
+msgid "Case B"
+msgstr "Caso B"
+
+#: ../../tutorials/t23.md:44
+msgid "HM Fit"
+msgstr "HM Fit"
+
+#: ../../tutorials/t23.md:44
+msgid "Published (HypNMR)"
+msgstr "Publicado (HypNMR)"
+
+#: ../../tutorials/t23.md:46
+msgid "log β(BQX)"
+msgstr "log β(BQX)"
+
+#: ../../tutorials/t23.md:46
+msgid "4.7668 ± 0.0208"
+msgstr "4.7668 ± 0.0208"
+
+#: ../../tutorials/t23.md:47
+msgid "log β(BQ)"
+msgstr "log β(BQ)"
+
+#: ../../tutorials/t23.md:47
+msgid "1.3733 ± 0.0071"
+msgstr "1.3733 ± 0.0071"
+
+#: ../../tutorials/t23.md:48
+msgid "RMS (ppm)"
+msgstr "RMS (ppm)"
+
+#: ../../tutorials/t23.md:48
+msgid "5.135×10⁻⁴"
+msgstr "5.135×10⁻⁴"
+
+#: ../../tutorials/t23.md:50
+msgid "**Case D cannot be repeated in HM Fit.** The authors fixed six limiting shifts of the complex DQ from another experiment. HM Fit always refines the limiting shifts, and has no way to fix them ([Limitations](../11-interpretation.md#limitations-of-the-program))."
+msgstr "**El caso D no puede repetirse en HM Fit.** Los autores fijaron seis desplazamientos límite del complejo DQ procedentes de otro experimento. HM Fit siempre refina los desplazamientos límite, y no tiene forma de fijarlos ([Limitaciones](../11-interpretation.md#limitations-of-the-program))."
+
+#: ../../tutorials/t23.md:52
+msgid "Uncertainty"
+msgstr "Incertidumbre"
+
+#: ../../tutorials/t23.md:54
+msgid "The errors are conditional on log β(QX) = 4.0897. To see its influence, repeat the fit with the constant moved by its own standard error, 0.005."
+msgstr "Los errores están condicionados a log β(QX) = 4.0897. Para ver su influencia, repita el ajuste con la constante movida en su propio error estándar, 0.005."
+
+#: ../../tutorials/t23.md:56
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t23.md:58
+msgid "Two programs written by different people give the same digits when the *problem* is the same: species, points, weights and fixed constants. It is a strong check of the calculation. It is not a check of the chemistry, because both assume the same species."
+msgstr "Dos programas escritos por personas distintas dan las mismas cifras cuando el *problema* es el mismo: especies, puntos, pesos y constantes fijas. Es una comprobación fuerte del cálculo. No es una comprobación de la química, porque ambos suponen las mismas especies."
+
+#: ../../tutorials/t23.md:60
+msgid "Stepwise values follow as always. For B + QX ⇌ BQX, $\\log K=4.7668-4.0897=0.677$. The receptor holds the *pair* weakly, although log β(BQX) looks large: most of it is the association of Q with X."
+msgstr "Los valores sucesivos se obtienen como siempre. Para B + QX ⇌ BQX, $\\log K=4.7668-4.0897=0.677$. El receptor sujeta el *par* débilmente, aunque log β(BQX) parezca grande: la mayor parte es la asociación de Q con X."
+
+#: ../../tutorials/t23.md:62
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t23.md:64
+msgid "Comparing log β(BQX) with the constant of a 1:1 complex. The units are M⁻² and M⁻¹."
+msgstr "Comparar log β(BQX) con la constante de un complejo 1:1. Las unidades son M⁻² y M⁻¹."
+
+#: ../../tutorials/t23.md:65
+msgid "Refining QX together with the rest when the experiment does not determine it."
+msgstr "Refinar QX junto con lo demás cuando el experimento no la determina."
+
+#: ../../tutorials/t23.md:66
+msgid "Approximating case D by letting the six shifts free and calling the difference a disagreement between programs."
+msgstr "Aproximar el caso D dejando libres los seis desplazamientos y llamar a la diferencia un desacuerdo entre programas."
+
+#: ../../tutorials/t23.md:68
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t23.md:70
+msgid "Calculate the constant of BQ + X ⇌ BQX. Is X bound more strongly by BQ or by free Q?"
+msgstr "Calcule la constante de BQ + X ⇌ BQX. ¿Une X con más fuerza BQ o Q libre?"
+
+#: ../../tutorials/t23.md:72
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-23)."
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-23)."
+

@@ -1,0 +1,135 @@
+{
+ "Parameters": [
+  {
+   "Parameter ID": "k1",
+   "Species ID": null,
+   "Reaction ID": "Rxn1",
+   "Equilibrium / reaction": "Sp1 → Sp2",
+   "Parameter name": "k1",
+   "Parameter type": "log10 scale in the optimizer",
+   "Scale of refined value": "linear",
+   "Initial value": 0.5,
+   "Refined value": 0.4158979074288457,
+   "Linear value": null,
+   "log10 value": -0.3810132647622402,
+   "SE (refined scale)": 0.03522413509375077,
+   "SE of linear value": null,
+   "Relative SE of linear value (%)": 8.469418687752624,
+   "CI lower": 0.3404165065149522,
+   "CI upper": 0.5081159876014862,
+   "CI level": 0.95,
+   "Units": "time unit unspecified⁻¹",
+   "Lower bound": 0,
+   "Upper bound": null,
+   "Status": "Free",
+   "Bound state": null,
+   "Uncertainty method": "Linearized covariance (Jacobian)"
+  }
+ ],
+ "Statistics": [
+  {
+   "Statistic": "RMS (residuals)",
+   "Value": 3.288668416585106,
+   "Unit": "% applied",
+   "Weighting": null,
+   "Level": "main",
+   "Definition": "√(RSS/N), N = number of observations",
+   "Core name": null
+  },
+  {
+   "Statistic": "MAE (residuals)",
+   "Value": 2.942883666017694,
+   "Unit": "% applied",
+   "Weighting": null,
+   "Level": "main",
+   "Definition": "mean |calculated − observed|",
+   "Core name": null
+  },
+  {
+   "Statistic": "RSS (SSQ)",
+   "Value": 97.33805958819951,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "main",
+   "Definition": "Σ (calculated − observed)², unweighted residuals",
+   "Core name": null
+  },
+  {
+   "Statistic": "Reduced variance s²",
+   "Value": 13.9054370840285,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "s² = RSS/ν, ν = degrees of freedom",
+   "Core name": null
+  },
+  {
+   "Statistic": "Number of observations",
+   "Value": 9,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Degrees of freedom",
+   "Value": 7,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Observations minus linear (spectral) and free kinetic parameters",
+   "Core name": null
+  },
+  {
+   "Statistic": "Linear parameters",
+   "Value": 1,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Datasets",
+   "Value": 1,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Residual lag-1 autocorrelation",
+   "Value": 0.2330243372786739,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  }
+ ],
+ "sheets": [
+  "Summary",
+  "Parameters",
+  "Statistics",
+  "Model",
+  "Uncertainty",
+  "Covariance",
+  "Correlation",
+  "Diagnostics",
+  "Optimization",
+  "Run_Info",
+  "Legacy_Summary",
+  "Legacy_Parameters",
+  "Legacy_Model",
+  "RawData",
+  "FitData",
+  "Concentrations_Ct",
+  "Absorptivity_Profiles",
+  "Absorbance_Profiles",
+  "Legacy_Diagnostics",
+  "HMFit_Project"
+ ],
+ "note": ""
+}

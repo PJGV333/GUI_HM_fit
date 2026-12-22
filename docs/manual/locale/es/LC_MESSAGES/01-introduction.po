@@ -1,0 +1,333 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../01-introduction.md:1
+msgid "Part I · Introduction and first steps"
+msgstr "Parte I · Introducción y primeros pasos"
+
+#: ../../01-introduction.md:3
+msgid "What HM Fit is"
+msgstr "Qué es HM Fit"
+
+#: ../../01-introduction.md:5
+msgid "HM Fit is a desktop program that compares a chemical model with measured data and finds the constants of the model that describe the data best. You state the chemistry: which species exist and how they form. The program solves the equilibria or the rate equations, calculates the signal, and adjusts the constants."
+msgstr "HM Fit es un programa de escritorio que compara un modelo químico con datos medidos y encuentra las constantes del modelo que mejor describen los datos. Usted indica la química: qué especies existen y cómo se forman. El programa resuelve los equilibrios o las ecuaciones de velocidad, calcula la señal y ajusta las constantes."
+
+#: ../../01-introduction.md:7
+msgid "Module"
+msgstr "Módulo"
+
+#: ../../01-introduction.md:7
+msgid "Data"
+msgstr "Datos"
+
+#: ../../01-introduction.md:7
+msgid "What it determines"
+msgstr "Qué determina"
+
+#: ../../01-introduction.md:9
+msgid "Spectroscopy"
+msgstr "Espectroscopía"
+
+#: ../../01-introduction.md:9
+msgid "UV-Vis, fluorescence or CD titrations at many wavelengths"
+msgstr "valoraciones por UV-Vis, fluorescencia o DC a muchas longitudes de onda"
+
+#: ../../01-introduction.md:9
+msgid "formation constants, spectrum of each species"
+msgstr "constantes de formación, espectro de cada especie"
+
+#: ../../01-introduction.md:10
+msgid "NMR"
+msgstr "RMN"
+
+#: ../../01-introduction.md:10
+msgid "chemical shifts in fast exchange"
+msgstr "desplazamientos químicos en intercambio rápido"
+
+#: ../../01-introduction.md:10
+msgid "formation constants, limiting shifts"
+msgstr "constantes de formación, desplazamientos límite"
+
+#: ../../01-introduction.md:11
+msgid "Acid–base · pKa & speciation"
+msgstr "Ácido–base · pKa y especiación"
+
+#: ../../01-introduction.md:11
+msgid "potentiometric titrations; spectra or shifts at known pH"
+msgstr "valoraciones potenciométricas; espectros o desplazamientos a pH conocido"
+
+#: ../../01-introduction.md:11
+msgid "pKa values, species distribution"
+msgstr "valores de pKa, distribución de especies"
+
+#: ../../01-introduction.md:12
+msgid "Kinetics"
+msgstr "Cinética"
+
+#: ../../01-introduction.md:12
+msgid "any signal against time"
+msgstr "cualquier señal frente al tiempo"
+
+#: ../../01-introduction.md:12
+msgid "rate constants"
+msgstr "constantes de velocidad"
+
+#: ../../01-introduction.md:14
+msgid "It is free software under the GPL-3.0-or-later licence."
+msgstr "Es software libre con licencia GPL-3.0-or-later."
+
+#: ../../01-introduction.md:16
+msgid "Problems it solves"
+msgstr "Problemas que resuelve"
+
+#: ../../01-introduction.md:18
+msgid "The constant of a 1:1 complex, from any of the techniques above."
+msgstr "La constante de un complejo 1:1, con cualquiera de las técnicas anteriores."
+
+#: ../../01-introduction.md:19
+msgid "Models with several complexes, such as HG and HG₂, or H₂G, or a dimer H₂."
+msgstr "Modelos con varios complejos, como HG y HG₂, o H₂G, o un dímero H₂."
+
+#: ../../01-introduction.md:20
+msgid "Competition between two guests for one host."
+msgstr "Competencia de dos huéspedes por un anfitrión."
+
+#: ../../01-introduction.md:21
+msgid "One or several pKa values, by potentiometry or from spectra or shifts at measured pH."
+msgstr "Uno o varios valores de pKa, por potenciometría o a partir de espectros o desplazamientos a pH medido."
+
+#: ../../01-introduction.md:22
+msgid "Mechanisms made of elementary steps, with several runs sharing the same constants."
+msgstr "Mecanismos formados por pasos elementales, con varios experimentos que comparten las mismas constantes."
+
+#: ../../01-introduction.md:23
+msgid "The question *can these data determine this constant at all?* The program says so when they cannot."
+msgstr "La pregunta *¿pueden estos datos determinar esta constante?* El programa lo dice cuando no pueden."
+
+#: ../../01-introduction.md:25
+msgid "What it does not do"
+msgstr "Qué no hace"
+
+#: ../../01-introduction.md:27
+msgid "It does not choose the model. It can show that a model fails; it cannot prove that a model is true."
+msgstr "No elige el modelo. Puede mostrar que un modelo falla; no puede demostrar que un modelo es cierto."
+
+#: ../../01-introduction.md:28
+msgid "It does not compute activity coefficients. The constants are those of the medium of the experiment."
+msgstr "No calcula coeficientes de actividad. Las constantes son las del medio del experimento."
+
+#: ../../01-introduction.md:29
+msgid "It does not treat intermediate exchange in NMR, nor diffusion, nor open systems in kinetics."
+msgstr "No trata el intercambio intermedio en RMN, ni la difusión, ni los sistemas abiertos en cinética."
+
+#: ../../01-introduction.md:30
+msgid "It does not correct a wrong concentration. A wrong stock gives a wrong constant with a good fit."
+msgstr "No corrige una concentración equivocada. Una disolución madre mal preparada da una constante equivocada con un buen ajuste."
+
+#: ../../01-introduction.md:32
+msgid "The full list is in [Limitations](11-interpretation.md#limitations-of-the-program)."
+msgstr "La lista completa está en [Limitaciones](11-interpretation.md#limitations-of-the-program)."
+
+#: ../../01-introduction.md:34
+msgid "Installation"
+msgstr "Instalación"
+
+#: ../../01-introduction.md:36
+msgid "Requirements"
+msgstr "Requisitos"
+
+#: ../../01-introduction.md:38
+msgid "A 64-bit computer with Windows 10 or later, or a recent Linux desktop, and about 1 GB of free disk space. From source you also need Python 3.11 to 3.14. macOS has not been tested."
+msgstr "Un ordenador de 64 bits con Windows 10 o posterior, o un escritorio Linux reciente, y cerca de 1 GB de disco libre. Desde el código fuente necesita además Python 3.11 a 3.14. No se ha probado en macOS."
+
+#: ../../01-introduction.md:40
+msgid "Windows"
+msgstr "Windows"
+
+#: ../../01-introduction.md:42
+msgid "Two files are offered with each release:"
+msgstr "Cada versión ofrece dos archivos:"
+
+#: ../../01-introduction.md:44
+msgid "the **installer** (`.exe`), which adds a Start-menu entry and can be removed from *Installed apps*;"
+msgstr "el **instalador** (`.exe`), que añade una entrada al menú Inicio y se desinstala desde *Aplicaciones instaladas*;"
+
+#: ../../01-introduction.md:45
+msgid "the **portable** program, one file that runs without installation. It starts more slowly, because it unpacks itself each time."
+msgstr "el programa **portátil**, un solo archivo que funciona sin instalación. Arranca más despacio, porque se descomprime cada vez."
+
+#: ../../01-introduction.md:47
+msgid "Windows may warn that the publisher is unknown, because the files are not signed. Compare the SHA-256 of the file with the one published next to it:"
+msgstr "Windows puede avisar de que el editor es desconocido, porque los archivos no están firmados. Compare el SHA-256 del archivo con el publicado junto a él:"
+
+#: ../../01-introduction.md:53
+msgid "Use the real name of the file you downloaded."
+msgstr "Use el nombre real del archivo que descargó."
+
+#: ../../01-introduction.md:55
+msgid "Linux"
+msgstr "Linux"
+
+#: ../../01-introduction.md:57
+msgid "**AppImage**: make the file executable (`chmod +x HMFit*.AppImage`) and run it."
+msgstr "**AppImage**: haga ejecutable el archivo (`chmod +x HMFit*.AppImage`) y ejecútelo."
+
+#: ../../01-introduction.md:58
+msgid "**Flatpak**: `flatpak install --user ./HMFit.flatpak`, then start it from the menu."
+msgstr "**Flatpak**: `flatpak install --user ./HMFit.flatpak`, y después ábralo desde el menú."
+
+#: ../../01-introduction.md:60
+msgid "From source"
+msgstr "Desde el código fuente"
+
+#: ../../01-introduction.md:71
+msgid "`constraints.txt` pins the versions with which the tests pass. To check the installation run `python examples/run_examples.py`: it makes five short fits and compares them with the true values."
+msgstr "`constraints.txt` fija las versiones con las que pasan las pruebas. Para comprobar la instalación ejecute `python examples/run_examples.py`: hace cinco ajustes cortos y los compara con los valores verdaderos."
+
+#: ../../01-introduction.md:73
+msgid "Working offline"
+msgstr "Trabajar sin conexión"
+
+#: ../../01-introduction.md:75
+msgid "Fitting, opening, saving and this manual need no network. HM Fit makes one kind of connection: it asks the public GitHub page whether a newer version exists. No data and no results are sent."
+msgstr "Ajustar, abrir, guardar y leer este manual no necesita red. HM Fit hace un solo tipo de conexión: pregunta a la página pública de GitHub si hay una versión nueva. No envía datos ni resultados."
+
+#: ../../01-introduction.md:77
+msgid "The window"
+msgstr "La ventana"
+
+#: ../../01-introduction.md:79
+msgid "Main window with five numbered areas"
+msgstr "Ventana principal con cinco zonas numeradas"
+
+#: ../../01-introduction.md:83
+msgid "The window with the Spectroscopy tab open. (1) The four modules. (2) *DATA / INPUT*: file, sheets, signals and their treatment. (3) *Model*, *Optimization*, *Plots* and *Errors*. (4) *Process Data*, which runs the fit. (5) *Results*, *Diagnostics* and *Console*."
+msgstr "La ventana con la pestaña Spectroscopy abierta. (1) Los cuatro módulos. (2) *DATA / INPUT*: archivo, hojas, señales y su tratamiento. (3) *Model*, *Optimization*, *Plots* y *Errors*. (4) *Process Data*, que ejecuta el ajuste. (5) *Results*, *Diagnostics* y *Console*."
+
+#: ../../01-introduction.md:86
+msgid "The order of work is the same in the four modules:"
+msgstr "El orden de trabajo es el mismo en los cuatro módulos:"
+
+#: ../../01-introduction.md:88
+msgid "load the data;"
+msgstr "cargar los datos;"
+
+#: ../../01-introduction.md:89
+msgid "state the model;"
+msgstr "indicar el modelo;"
+
+#: ../../01-introduction.md:90
+msgid "give starting values;"
+msgstr "dar valores iniciales;"
+
+#: ../../01-introduction.md:91
+msgid "*Process Data*;"
+msgstr "*Process Data*;"
+
+#: ../../01-introduction.md:92
+msgid "look at the plot, the residuals and *Diagnostics*;"
+msgstr "mirar la gráfica, los residuos y *Diagnostics*;"
+
+#: ../../01-introduction.md:93
+msgid "save."
+msgstr "guardar."
+
+#: ../../01-introduction.md:95
+msgid "A button that is grey says why when the pointer rests on it."
+msgstr "Un botón gris explica el motivo al poner el puntero encima."
+
+#: ../../01-introduction.md:97
+msgid "Your first calculation"
+msgstr "Su primer cálculo"
+
+#: ../../01-introduction.md:99
+msgid "Follow the [Quick start](quick-start.md). It uses real data, and the expected result is written there."
+msgstr "Siga el [Inicio rápido](quick-start.md). Usa datos reales, y allí está escrito el resultado esperado."
+
+#: ../../01-introduction.md:101
+msgid "Save, recover, reproduce"
+msgstr "Guardar, recuperar, reproducir"
+
+#: ../../01-introduction.md:103
+msgid "You want to"
+msgstr "Usted quiere"
+
+#: ../../01-introduction.md:103
+msgid "Use"
+msgstr "Use"
+
+#: ../../01-introduction.md:103
+msgid "Result"
+msgstr "Resultado"
+
+#: ../../01-introduction.md:105
+msgid "keep the result"
+msgstr "conservar el resultado"
+
+#: ../../01-introduction.md:105
+msgid "*Save results*"
+msgstr "*Save results*"
+
+#: ../../01-introduction.md:105
+msgid "one `.xlsx` with report, data and settings"
+msgstr "un `.xlsx` con informe, datos y configuración"
+
+#: ../../01-introduction.md:106
+msgid "keep only the settings"
+msgstr "conservar solo la configuración"
+
+#: ../../01-introduction.md:106
+msgid "*Export Config* (*Save project* in Acid–base)"
+msgstr "*Export Config* (*Save project* en Acid–base)"
+
+#: ../../01-introduction.md:106
+msgid "a `.json` file"
+msgstr "un archivo `.json`"
+
+#: ../../01-introduction.md:107
+msgid "go back to a calculation"
+msgstr "volver a un cálculo"
+
+#: ../../01-introduction.md:107
+msgid "*Import Config* (*Open project* in Acid–base)"
+msgstr "*Import Config* (*Open project* en Acid–base)"
+
+#: ../../01-introduction.md:107
+msgid "the settings, and the stored results if the file is a workbook"
+msgstr "la configuración, y los resultados guardados si el archivo es un libro"
+
+#: ../../01-introduction.md:108
+msgid "repeat it"
+msgstr "repetirlo"
+
+#: ../../01-introduction.md:108
+msgid "*Process Data* after opening"
+msgstr "*Process Data* después de abrir"
+
+#: ../../01-introduction.md:108
+msgid "the same calculation from the same starting values"
+msgstr "el mismo cálculo desde los mismos valores iniciales"
+
+#: ../../01-introduction.md:110
+msgid "Nothing is recalculated when a file is opened. The program shows *Stored results* until you press *Process Data*. [Part XII](12-reports.md) explains the workbook, and [tutorial 16](tutorials/t16.md) repeats a calculation without the original data file."
+msgstr "Nada se recalcula al abrir un archivo. El programa muestra *Stored results* hasta que pulse *Process Data*. La [Parte XII](12-reports.md) explica el libro, y el [tutorial 16](tutorials/t16.md) repite un cálculo sin el archivo de datos original."
+

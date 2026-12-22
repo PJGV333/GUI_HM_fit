@@ -1,0 +1,198 @@
+{
+ "Parameters": [
+  {
+   "Parameter ID": "K1",
+   "Species ID": "Sp4",
+   "Reaction ID": null,
+   "Equilibrium / reaction": "C1 + C2 ⇌ Sp4",
+   "Parameter name": "K1",
+   "Parameter type": "log10 β (cumulative formation constant)",
+   "Scale of refined value": "log10 β",
+   "Initial value": 3.5,
+   "Refined value": 4.299869979289711,
+   "Linear value": 19946.65055265588,
+   "log10 value": 4.299869979289711,
+   "SE (refined scale)": 0.07947342500311104,
+   "SE of linear value": 3650.123827990298,
+   "Relative SE of linear value (%)": 18.29943237013438,
+   "CI lower": null,
+   "CI upper": null,
+   "CI level": null,
+   "Units": "log10 units (K in M^-n)",
+   "Lower bound": 0,
+   "Upper bound": 8,
+   "Status": "Free",
+   "Bound state": null,
+   "Uncertainty method": "Linearized covariance (Jacobian), variable projection"
+  },
+  {
+   "Parameter ID": "K2",
+   "Species ID": "Sp5",
+   "Reaction ID": null,
+   "Equilibrium / reaction": "C1 + C3 ⇌ Sp5",
+   "Parameter name": "K2",
+   "Parameter type": "log10 β (cumulative formation constant)",
+   "Scale of refined value": "log10 β",
+   "Initial value": 2.5,
+   "Refined value": 3.143159000865423,
+   "Linear value": 1390.461604137415,
+   "log10 value": 3.143159000865423,
+   "SE (refined scale)": 0.1094928003298305,
+   "SE of linear value": 350.5582988780172,
+   "Relative SE of linear value (%)": 25.21164898296412,
+   "CI lower": null,
+   "CI upper": null,
+   "CI level": null,
+   "Units": "log10 units (K in M^-n)",
+   "Lower bound": 0,
+   "Upper bound": 8,
+   "Status": "Free",
+   "Bound state": null,
+   "Uncertainty method": "Linearized covariance (Jacobian), variable projection"
+  }
+ ],
+ "Statistics": [
+  {
+   "Statistic": "RMS (unweighted residuals)",
+   "Value": 0.0008343724005563364,
+   "Unit": "ppm",
+   "Weighting": "unweighted",
+   "Level": "main",
+   "Definition": "√(RSS/N), N = number of observations",
+   "Core name": "RMS"
+  },
+  {
+   "Statistic": "MAE (unweighted residuals)",
+   "Value": 0.000574067842539483,
+   "Unit": "ppm",
+   "Weighting": "unweighted",
+   "Level": "main",
+   "Definition": "mean |calculated − observed|",
+   "Core name": "Error absoluto medio"
+  },
+  {
+   "Statistic": "RSS (unweighted)",
+   "Value": 2.784709211240573e-05,
+   "Unit": "ppm²",
+   "Weighting": "unweighted",
+   "Level": "main",
+   "Definition": "Σ (calculated − observed)², unweighted residuals",
+   "Core name": null
+  },
+  {
+   "Statistic": "LOF",
+   "Value": 6.25890677435394e-06,
+   "Unit": "%",
+   "Weighting": null,
+   "Level": "main",
+   "Definition": "Lack of fit, 100·RSS/Σ(y−ȳ)²",
+   "Core name": "LOF"
+  },
+  {
+   "Statistic": "Reduced variance s²",
+   "Value": 8.438512761335071e-07,
+   "Unit": "ppm²",
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "s² = RSS/ν, ν = degrees of freedom",
+   "Core name": "covfit"
+  },
+  {
+   "Statistic": "Number of observations",
+   "Value": 40,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Observed shifts (missing values excluded)",
+   "Core name": null
+  },
+  {
+   "Statistic": "Spectra (titration points)",
+   "Value": 20,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Degrees of freedom",
+   "Value": 33,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Observations minus estimable limiting shifts and free constants",
+   "Core name": null
+  },
+  {
+   "Statistic": "Weights",
+   "Value": "unit",
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": "weights_mode"
+  },
+  {
+   "Statistic": "Legacy C-sum indicator",
+   "Value": -134.79,
+   "Unit": "%",
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "max over points of 100 − 100·Σ_species C / max(C_T,1): not a mass balance (see Mass balance in Diagnostics)",
+   "Core name": "Diferencia en C total (%)"
+  },
+  {
+   "Statistic": "Objective evaluations",
+   "Value": 268,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "Evaluations of the objective by the optimizer",
+   "Core name": "objective_evaluations"
+  },
+  {
+   "Statistic": "Final weight, signal H_NH",
+   "Value": 1,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "Weight of this signal in the final fit (1 = unit weights)",
+   "Core name": "weight H_NH"
+  },
+  {
+   "Statistic": "Final weight, signal X_CH3",
+   "Value": 1,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "Weight of this signal in the final fit (1 = unit weights)",
+   "Core name": "weight X_CH3"
+  }
+ ],
+ "sheets": [
+  "Summary",
+  "Parameters",
+  "Statistics",
+  "Model",
+  "Uncertainty",
+  "Correlation",
+  "Diagnostics",
+  "Optimization",
+  "Run_Info",
+  "Exp_C",
+  "Exp_D",
+  "Selected_species",
+  "All_species",
+  "Tot_con_comp",
+  "Chemical_Shifts",
+  "Calculated_Chemical_Shifts",
+  "Coefficients",
+  "K_calculated",
+  "Init_guess_K",
+  "Shift_Residuals",
+  "Signal_Weights",
+  "HMFit_Project"
+ ],
+ "note": ""
+}

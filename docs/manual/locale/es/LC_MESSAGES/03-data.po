@@ -1,0 +1,492 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../03-data.md:1
+msgid "Part III · Preparing your data"
+msgstr "Parte III · Preparar los datos"
+
+#: ../../03-data.md:3
+msgid "A wrong file is the most frequent cause of a wrong constant, and most mistakes leave a perfect-looking fit. Read this part before your first own data set."
+msgstr "Un archivo equivocado es la causa más frecuente de una constante equivocada, y la mayoría de los errores dejan un ajuste de aspecto perfecto. Lea esta parte antes de su primer conjunto de datos propio."
+
+#: ../../03-data.md:5
+msgid "Rules for every file"
+msgstr "Reglas para todos los archivos"
+
+#: ../../03-data.md:7
+msgid "Use a decimal point, never a decimal comma."
+msgstr "Use punto decimal, nunca coma decimal."
+
+#: ../../03-data.md:8
+msgid "Put one header row at the top, with a different name in each column. No merged cells, no units in the number cells, no notes under the table."
+msgstr "Ponga una fila de encabezados arriba, con un nombre distinto en cada columna. Sin celdas combinadas, sin unidades en las celdas numéricas, sin notas bajo la tabla."
+
+#: ../../03-data.md:9
+#, python-brace-format
+msgid "Leave a {index}`missing value <missing values>` **empty**. Do not write 0, `-` or `n.d.`. A zero is a measurement."
+msgstr "Deje **vacío** un {index}`valor ausente <valores ausentes>`. No escriba 0, `-` ni `n.d.`. Un cero es una medida."
+
+#: ../../03-data.md:10
+msgid "Use mol/L for the concentrations of Spectroscopy, NMR and Acid–base. The unit of the constant is the inverse of what you enter."
+msgstr "Use mol/L para las concentraciones de Spectroscopy, NMR y Acid–base. La unidad de la constante es la inversa de lo que introduzca."
+
+#: ../../03-data.md:11
+msgid "Keep the order of the samples the same in every sheet. HM Fit pairs them by position."
+msgstr "Mantenga el mismo orden de muestras en todas las hojas. HM Fit las empareja por su posición."
+
+#: ../../03-data.md:12
+msgid "Work on a copy. HM Fit never writes to your data file."
+msgstr "Trabaje con una copia. HM Fit nunca escribe en su archivo de datos."
+
+#: ../../03-data.md:14
+msgid "Format"
+msgstr "Formato"
+
+#: ../../03-data.md:14
+msgid "Where"
+msgstr "Dónde"
+
+#: ../../03-data.md:14
+msgid "Notes"
+msgstr "Notas"
+
+#: ../../03-data.md:16
+msgid "`.xlsx`"
+msgstr "`.xlsx`"
+
+#: ../../03-data.md:16
+msgid "all modules"
+msgstr "todos los módulos"
+
+#: ../../03-data.md:16
+msgid "one sheet per table"
+msgstr "una hoja por tabla"
+
+#: ../../03-data.md:17
+msgid "`.csv`, `.txt`"
+msgstr "`.csv`, `.txt`"
+
+#: ../../03-data.md:17
+msgid "Acid–base, Kinetics"
+msgstr "Acid–base, Kinetics"
+
+#: ../../03-data.md:17
+msgid "comma, semicolon, tab or space"
+msgstr "coma, punto y coma, tabulador o espacio"
+
+#: ../../03-data.md:18
+msgid "`.json`"
+msgstr "`.json`"
+
+#: ../../03-data.md:18 ../../03-data.md:19
+msgid "all"
+msgstr "todos"
+
+#: ../../03-data.md:18
+msgid "settings saved by HM Fit (*Export Config*, *Save project*)"
+msgstr "configuración guardada por HM Fit (*Export Config*, *Save project*)"
+
+#: ../../03-data.md:19
+msgid "results `.xlsx`"
+msgstr "resultados `.xlsx`"
+
+#: ../../03-data.md:19
+msgid "opened with *Import Config* or *Open project*, not as data"
+msgstr "se abre con *Import Config* u *Open project*, no como datos"
+
+#: ../../03-data.md:21
+msgid "Layout by technique"
+msgstr "Disposición según la técnica"
+
+#: ../../03-data.md:23
+msgid "Correct and transposed spectroscopy sheets"
+msgstr "Hojas de espectroscopía correctas y traspuesta"
+
+#: ../../03-data.md:27
+msgid "Spectroscopy sheets. Left and centre: correct. Right: the transposed table, a common export format of spectrometers. Transpose it in the spreadsheet (*Paste special → Transpose*)."
+msgstr "Hojas de Spectroscopy. Izquierda y centro: correctas. Derecha: la tabla traspuesta, un formato habitual de exportación de los espectrofotómetros. Traspóngala en la hoja de cálculo (*Pegado especial → Trasponer*)."
+
+#: ../../03-data.md:30
+msgid "Orientation of the data in each module"
+msgstr "Orientación de los datos en cada módulo"
+
+#: ../../03-data.md:33
+msgid "Module"
+msgstr "Módulo"
+
+#: ../../03-data.md:33
+msgid "Rows"
+msgstr "Filas"
+
+#: ../../03-data.md:33
+msgid "Columns"
+msgstr "Columnas"
+
+#: ../../03-data.md:33
+msgid "Concentrations"
+msgstr "Concentraciones"
+
+#: ../../03-data.md:35 ../../03-data.md:51
+msgid "Spectroscopy"
+msgstr "Espectroscopía"
+
+#: ../../03-data.md:35
+msgid "wavelengths (first column, nm)"
+msgstr "longitudes de onda (primera columna, nm)"
+
+#: ../../03-data.md:35 ../../03-data.md:36 ../../03-data.md:38
+#: ../../03-data.md:39
+msgid "samples"
+msgstr "muestras"
+
+#: ../../03-data.md:35 ../../03-data.md:36
+msgid "separate sheet: samples × components, totals in M"
+msgstr "hoja aparte: muestras × componentes, totales en M"
+
+#: ../../03-data.md:36 ../../03-data.md:52
+msgid "NMR"
+msgstr "RMN"
+
+#: ../../03-data.md:36
+msgid "signals, in ppm"
+msgstr "señales, en ppm"
+
+#: ../../03-data.md:37 ../../03-data.md:53
+msgid "Potentiometry"
+msgstr "Potenciometría"
+
+#: ../../03-data.md:37
+msgid "additions"
+msgstr "adiciones"
+
+#: ../../03-data.md:37
+msgid "volume; pH or E in mV"
+msgstr "volumen; pH o E en mV"
+
+#: ../../03-data.md:37
+msgid "in the interface"
+msgstr "en la interfaz"
+
+#: ../../03-data.md:38 ../../03-data.md:54
+msgid "Spectra at known pH"
+msgstr "Espectros a pH conocido"
+
+#: ../../03-data.md:38
+msgid "pH; one column per wavelength"
+msgstr "pH; una columna por longitud de onda"
+
+#: ../../03-data.md:38
+msgid "in the interface, only if they change"
+msgstr "en la interfaz, solo si cambian"
+
+#: ../../03-data.md:39 ../../03-data.md:55
+msgid "NMR at known pH"
+msgstr "RMN a pH conocido"
+
+#: ../../03-data.md:39
+msgid "pH; one column per signal"
+msgstr "pH; una columna por señal"
+
+#: ../../03-data.md:39
+msgid "not needed for one compound"
+msgstr "no hacen falta para un solo compuesto"
+
+#: ../../03-data.md:40 ../../03-data.md:56
+msgid "Kinetics"
+msgstr "Cinética"
+
+#: ../../03-data.md:40
+msgid "times"
+msgstr "tiempos"
+
+#: ../../03-data.md:40
+msgid "time; one column per signal"
+msgstr "tiempo; una columna por señal"
+
+#: ../../03-data.md:40
+msgid "in the interface: values at the first time"
+msgstr "en la interfaz: valores al primer tiempo"
+
+#: ../../03-data.md:43
+msgid "Note the difference: in Spectroscopy a sample is a *column* of the signal sheet; in NMR it is a *row*."
+msgstr "Observe la diferencia: en Spectroscopy una muestra es una *columna* de la hoja de señales; en NMR es una *fila*."
+
+#: ../../03-data.md:45
+msgid "Templates"
+msgstr "Plantillas"
+
+#: ../../03-data.md:47
+msgid "Each template is editable and has the right layout. The numbers are invented; replace them."
+msgstr "Cada plantilla es editable y tiene la disposición correcta. Los números son inventados; sustitúyalos."
+
+#: ../../03-data.md:49
+msgid "Technique"
+msgstr "Técnica"
+
+#: ../../03-data.md:49
+msgid "File"
+msgstr "Archivo"
+
+#: ../../03-data.md:51
+#, python-brace-format
+msgid "{download}`template_spectroscopy.xlsx <data/templates/template_spectroscopy.xlsx>`"
+msgstr "{download}`template_spectroscopy.xlsx <data/templates/template_spectroscopy.xlsx>`"
+
+#: ../../03-data.md:52
+#, python-brace-format
+msgid "{download}`template_nmr.xlsx <data/templates/template_nmr.xlsx>`"
+msgstr "{download}`template_nmr.xlsx <data/templates/template_nmr.xlsx>`"
+
+#: ../../03-data.md:53
+#, python-brace-format
+msgid "{download}`template_potentiometry.csv <data/templates/template_potentiometry.csv>`"
+msgstr "{download}`template_potentiometry.csv <data/templates/template_potentiometry.csv>`"
+
+#: ../../03-data.md:54
+#, python-brace-format
+msgid "{download}`template_ph_spectra.csv <data/templates/template_ph_spectra.csv>`"
+msgstr "{download}`template_ph_spectra.csv <data/templates/template_ph_spectra.csv>`"
+
+#: ../../03-data.md:55
+#, python-brace-format
+msgid "{download}`template_ph_nmr.csv <data/templates/template_ph_nmr.csv>`"
+msgstr "{download}`template_ph_nmr.csv <data/templates/template_ph_nmr.csv>`"
+
+#: ../../03-data.md:56
+#, python-brace-format
+msgid "{download}`template_kinetics.csv <data/templates/template_kinetics.csv>`"
+msgstr "{download}`template_kinetics.csv <data/templates/template_kinetics.csv>`"
+
+#: ../../03-data.md:58
+msgid "Calculating the total concentrations"
+msgstr "Calcular las concentraciones totales"
+
+#: ../../03-data.md:60
+msgid "Suppose 2.00 mL of host 1.00 mM, titrated with guest 20.0 mM in *pure solvent*. After 0.10 mL:"
+msgstr "Suponga 2.00 mL de anfitrión 1.00 mM, valorado con huésped 20.0 mM en *disolvente puro*. Después de 0.10 mL:"
+
+#: ../../03-data.md:62
+#, python-brace-format
+msgid "H_t=\\frac{1.00\\times2.00}{2.10}=0.952\\ \\text{mM},\\qquad G_t=\\frac{20.0\\times0.10}{2.10}=0.952\\ \\text{mM}."
+msgstr "H_t=\\frac{1.00\\times2.00}{2.10}=0.952\\ \\text{mM},\\qquad G_t=\\frac{20.0\\times0.10}{2.10}=0.952\\ \\text{mM}."
+
+#: ../../03-data.md:64
+msgid "If the titrant also contains host 1.00 mM, $H_t$ stays at 1.00 mM. In a spreadsheet, with the volume in cell `A2` in mL, the two formulas are `=0.001*2/(2+A2)` and `=0.02*A2/(2+A2)`."
+msgstr "Si el valorante contiene también anfitrión 1.00 mM, $H_t$ permanece en 1.00 mM. En una hoja de cálculo, con el volumen en mL en la celda `A2`, las dos fórmulas son `=0.001*2/(2+A2)` y `=0.02*A2/(2+A2)`."
+
+#: ../../03-data.md:66
+msgid "Give the *total* concentrations. HM Fit calculates the free ones."
+msgstr "Dé las concentraciones *totales*. HM Fit calcula las libres."
+
+#: ../../03-data.md:68
+msgid "Replicates"
+msgstr "Réplicas"
+
+#: ../../03-data.md:70
+msgid "**Repeated readings of one sample** (three spectra of the same cell): average them. They inform about the instrument, not about the constant."
+msgstr "**Lecturas repetidas de una muestra** (tres espectros de la misma cubeta): promédielas. Informan del instrumento, no de la constante."
+
+#: ../../03-data.md:71
+#, python-brace-format
+msgid "**Repeated titrations**: fit each one separately and compare the constants. Their spread is the {index}`reproducibility`. In Kinetics, several runs can be fitted together with shared constants."
+msgstr "**Valoraciones repetidas**: ajuste cada una por separado y compare las constantes. Su dispersión es la {index}`reproducibilidad`. En Kinetics se pueden ajustar juntos varios experimentos con constantes compartidas."
+
+#: ../../03-data.md:72
+msgid "Never paste two titrations one under the other to double the number of points. The errors of stock solutions are common to all the points of a titration, so the calculated error would be too small."
+msgstr "Nunca pegue dos valoraciones una debajo de otra para duplicar el número de puntos. Los errores de las disoluciones madre son comunes a todos los puntos de una valoración, así que el error calculado sería demasiado pequeño."
+
+#: ../../03-data.md:74
+msgid "Consequences of the usual mistakes"
+msgstr "Consecuencias de los errores habituales"
+
+#: ../../03-data.md:76
+msgid "What a wrong file does to the result"
+msgstr "Qué le hace al resultado un archivo equivocado"
+
+#: ../../03-data.md:79
+msgid "Mistake"
+msgstr "Error"
+
+#: ../../03-data.md:79
+msgid "What you see"
+msgstr "Qué se ve"
+
+#: ../../03-data.md:79
+msgid "What happens to the constant"
+msgstr "Qué le ocurre a la constante"
+
+#: ../../03-data.md:81
+msgid "mM entered as M"
+msgstr "mM introducidos como M"
+
+#: ../../03-data.md:81
+msgid "normal fit, identical residuals"
+msgstr "ajuste normal, residuos idénticos"
+
+#: ../../03-data.md:81
+#, python-brace-format
+msgid "log K is 3 too low for 1:1; log β₁₂ is 6 too low ({numref}`fig-dilution`)"
+msgstr "log K es 3 unidades menor en 1:1; log β₁₂ es 6 menor ({numref}`fig-dilution`)"
+
+#: ../../03-data.md:82
+msgid "time in minutes, read as seconds"
+msgstr "tiempo en minutos, leído como segundos"
+
+#: ../../03-data.md:82
+msgid "normal fit"
+msgstr "ajuste normal"
+
+#: ../../03-data.md:82
+msgid "k is 60 times too large"
+msgstr "k es 60 veces mayor"
+
+#: ../../03-data.md:83
+msgid "matrix transposed"
+msgstr "matriz traspuesta"
+
+#: ../../03-data.md:83
+msgid "an error, or absurd plots with as many \"wavelengths\" as samples"
+msgstr "un error, o gráficas absurdas con tantas «longitudes de onda» como muestras"
+
+#: ../../03-data.md:83 ../../03-data.md:90
+msgid "meaningless"
+msgstr "sin significado"
+
+#: ../../03-data.md:84
+msgid "dilution applied twice (totals already diluted, and volumes declared)"
+msgstr "dilución aplicada dos veces (totales ya diluidos y volúmenes declarados)"
+
+#: ../../03-data.md:84 ../../03-data.md:85
+msgid "small systematic residuals"
+msgstr "residuos sistemáticos pequeños"
+
+#: ../../03-data.md:84
+msgid "biased; the signals seem to fall too fast"
+msgstr "sesgada; las señales parecen caer demasiado deprisa"
+
+#: ../../03-data.md:85
+msgid "totals not corrected for dilution"
+msgstr "totales sin corregir por la dilución"
+
+#: ../../03-data.md:85
+msgid "biased"
+msgstr "sesgada"
+
+#: ../../03-data.md:86
+msgid "signal assigned to the wrong component"
+msgstr "señal asignada al componente equivocado"
+
+#: ../../03-data.md:86
+msgid "often a *better* fit"
+msgstr "a menudo un ajuste *mejor*"
+
+#: ../../03-data.md:86
+msgid "wrong model; see [Part VI](06-nmr.md#assigning-the-signals)"
+msgstr "modelo equivocado; vea la [Parte VI](06-nmr.md#assigning-the-signals)"
+
+#: ../../03-data.md:87
+msgid "stepwise constant read as overall"
+msgstr "constante sucesiva leída como global"
+
+#: ../../03-data.md:87
+msgid "the fit is right, the reading is wrong"
+msgstr "el ajuste es correcto, la lectura no"
+
+#: ../../03-data.md:87
+msgid "a factor of K₁"
+msgstr "un factor K₁"
+
+#: ../../03-data.md:88
+msgid "K typed where log K is expected"
+msgstr "K escrita donde se espera log K"
+
+#: ../../03-data.md:88
+msgid "the start is far away, the fit fails or stops at a bound"
+msgstr "el inicio queda muy lejos, el ajuste falla o se detiene en un límite"
+
+#: ../../03-data.md:88
+msgid "none, if it fails visibly"
+msgstr "ninguna, si falla de forma visible"
+
+#: ../../03-data.md:89
+msgid "free concentrations entered as totals"
+msgstr "concentraciones libres introducidas como totales"
+
+#: ../../03-data.md:89
+msgid "good fit"
+msgstr "buen ajuste"
+
+#: ../../03-data.md:89
+msgid "too low; the error grows with the fraction bound"
+msgstr "demasiado baja; el error crece con la fracción unida"
+
+#: ../../03-data.md:90
+msgid "samples in a different order in the two sheets"
+msgstr "muestras en distinto orden en las dos hojas"
+
+#: ../../03-data.md:90
+msgid "scattered residuals"
+msgstr "residuos dispersos"
+
+#: ../../03-data.md:91
+msgid "0 in place of a missing value"
+msgstr "0 en lugar de un valor ausente"
+
+#: ../../03-data.md:91
+msgid "one enormous residual"
+msgstr "un residuo enorme"
+
+#: ../../03-data.md:91
+msgid "strongly biased"
+msgstr "muy sesgada"
+
+#: ../../03-data.md:94
+msgid "The first row deserves a comment. In a study made for this manual the data of tutorial 3 were fitted twice: with the concentrations in mol/L, log K = 2.467; with the same numbers in mmol/L, log K = −0.533. The two fits have the same RMS, 0.00515 ppm. **No statistic can detect a wrong unit.** Check the unit first when a constant differs from the literature by about 3 units of log K."
+msgstr "La primera fila merece un comentario. En un estudio hecho para este manual los datos del tutorial 3 se ajustaron dos veces: con las concentraciones en mol/L, log K = 2.467; con los mismos números en mmol/L, log K = −0.533. Los dos ajustes tienen el mismo RMS, 0.00515 ppm. **Ninguna estadística puede detectar una unidad equivocada.** Compruebe primero la unidad cuando una constante difiera de la bibliografía en unas 3 unidades de log K."
+
+#: ../../03-data.md:96
+msgid "A checklist before pressing *Process Data*"
+msgstr "Lista de comprobación antes de pulsar *Process Data*"
+
+#: ../../03-data.md:98
+msgid "Does the first sample have the concentrations you prepared?"
+msgstr "¿Tiene la primera muestra las concentraciones que usted preparó?"
+
+#: ../../03-data.md:99
+msgid "Are the totals in mol/L? A typical NMR host is `0.001`, not `1`."
+msgstr "¿Están los totales en mol/L? Un anfitrión típico de RMN es `0.001`, no `1`."
+
+#: ../../03-data.md:100
+msgid "Do both sheets have the same number of samples in the same order?"
+msgstr "¿Tienen las dos hojas el mismo número de muestras y en el mismo orden?"
+
+#: ../../03-data.md:101
+msgid "Does the plot of the raw signal against the added guest look like your experiment?"
+msgstr "¿Se parece a su experimento la gráfica de la señal frente al huésped añadido?"
+
+#: ../../03-data.md:102
+msgid "Are empty cells really missing measurements?"
+msgstr "¿Son las celdas vacías medidas que de verdad faltan?"
+
+#: ../../03-data.md:103
+msgid "Has the dilution been applied exactly once?"
+msgstr "¿Se ha aplicado la dilución exactamente una vez?"
+

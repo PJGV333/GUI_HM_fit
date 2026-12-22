@@ -1,0 +1,40 @@
+/* Screen */
+figure { margin: 1.6rem 0; }
+figure img { background: #fff; border-radius: 4px; }
+figure img[src$=".png"] { border: 1px solid var(--color-background-border); }
+figcaption, .caption { font-size: 0.92em; text-align: left; }
+table.docutils { font-size: 0.92em; }
+.results-table td:nth-child(n+2), .results-table th:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+ul.listof { list-style: none; padding-left: 0; }
+ul.listof li { display: flex; gap: .6em; margin: .15em 0; }
+ul.listof .pg { margin-left: auto; font-variant-numeric: tabular-nums; }
+.only-pdf { display: none; }
+
+/* Paper: only the PDF build adds this class */
+.pdf { --font-stack: "Noto Sans", sans-serif; }
+@page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+@media print {
+  body.pdf { font-size: 9.6pt; line-height: 1.42; color: #111; }
+  body.pdf .only-pdf { display: block; }
+  body.pdf h1 { break-before: page; font-size: 20pt; color: #0b4f7c; margin-top: 0; }
+  body.pdf h2 { font-size: 14pt; color: #0b4f7c; }
+  body.pdf h3 { font-size: 11.5pt; }
+  body.pdf h1, body.pdf h2, body.pdf h3, body.pdf h4 { break-after: avoid; }
+  body.pdf figure { break-inside: avoid; margin: 3mm 0; text-align: center; }
+  body.pdf figure img { max-height: 200mm; max-width: 100%; width: auto; }
+  body.pdf figcaption { font-size: 8.6pt; color: #333; }
+  body.pdf tr { break-inside: avoid; }
+  body.pdf thead { display: table-header-group; }
+  body.pdf table { font-size: 8.4pt; width: 100%; border-collapse: collapse; }
+  body.pdf td, body.pdf th { border-bottom: .4pt solid #c5ccd3; padding: 1mm 1.6mm; vertical-align: top; }
+  body.pdf pre { font-size: 8pt; white-space: pre-wrap; break-inside: avoid; }
+  body.pdf .admonition { break-inside: avoid; border-left: 2pt solid #0b4f7c; padding: 1mm 3mm; background: #f3f6f9; }
+  body.pdf a { color: #0b4f7c; text-decoration: none; }
+  body.pdf .headerlink, body.pdf .copybtn { display: none; }
+  body.pdf .cover { height: 235mm; display: flex; flex-direction: column; justify-content: center; }
+  body.pdf .cover .t { font-size: 34pt; font-weight: 700; color: #0b4f7c; }
+  body.pdf .cover .s { font-size: 14pt; }
+}
+
+.other-edition { text-align: right; font-size: .85em; margin: 0 0 .5em; }
+@media print { .other-edition { display: none; } }

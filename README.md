@@ -165,7 +165,7 @@ Install the Qt application dependencies from the repository root:
 python -m pip install -r requirements_qt.txt -c constraints.txt
 ```
 
-[INSTALL.md](docs/manual/INSTALL.md) gives the steps for each system.
+[Installation](docs/manual/01-introduction.md#installation) gives the steps for each system.
 
 ## Running
 
@@ -193,10 +193,17 @@ See [build_all.md](build_all.md) for the GitHub Actions release flow and local p
 
 ## Documentation
 
-- [Manual](docs/manual/README.md): installation, quick start, each module, equations, file formats
-- [Interpreting results](docs/manual/INTERPRETING_RESULTS.md) and [uncertainty](docs/manual/UNCERTAINTY.md)
-- [Known limitations](docs/manual/KNOWN_LIMITATIONS.md)
-- [Reproducible examples](docs/manual/EXAMPLES.md): `python examples/run_examples.py`
+**The manual** is part of HM Fit, in English and Spanish: first steps, chemistry, each module, mathematics, statistics, 24 tutorials with their data, and solved exercises.
+
+- In the program: *Help → User Manual*, or F1 for the page of the module in use. It works without a network.
+- As web pages and PDF: with each package, and as separate files in the [releases](https://github.com/PJGV333/GUI_HM_fit/releases) from 0.3.0 on.
+- In this repository: [contents](docs/manual/README.md) (sources, with the pictures) and how to build it.
+
+Other documents:
+
+- [Interpreting results](docs/manual/11-interpretation.md) and [uncertainty](docs/manual/10-statistics.md)
+- [Known limitations](docs/manual/11-interpretation.md#limitations-of-the-program)
+- [Tutorials](docs/manual/tutorials/index.md) and reproducible examples: `python examples/run_examples.py`
 - [Acid-base and potentiometric analysis](docs/ACID_BASE_POTENTIOMETRY.md)
 - [Architecture notes](docs/ARCHITECTURE.md)
 - [Release and packaging guide](build_all.md)

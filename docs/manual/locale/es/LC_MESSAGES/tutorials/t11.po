@@ -1,0 +1,218 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t11.md:2
+msgid "Tutorial 11 · Consecutive reactions"
+msgstr "Tutorial 11 · Reacciones consecutivas"
+
+#: ../../tutorials/t11.md:4
+msgid "**Objective:** separate two steps from spectra, and recognize an ambiguity."
+msgstr "**Objetivo:** separar dos pasos a partir de espectros, y reconocer una ambigüedad."
+
+#: ../../tutorials/t11.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t11.md:8
+msgid "A turns into B, and B into C. All three absorb, with overlapping bands."
+msgstr "A se convierte en B, y B en C. Las tres absorben, con bandas solapadas."
+
+#: ../../tutorials/t11.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t11.md:12
+msgid "**Simulated data**, calculated with a solver independent of HM Fit and a fixed random seed (`tools/make_data.py`). True values: k₁ = 0.050 and k₂ = 0.0040 s⁻¹; 1 mM; six wavelengths; 45 times; noise 0.002."
+msgstr "**Datos simulados**, calculados con un programa independiente de HM Fit y una semilla fija (`tools/make_data.py`). Valores verdaderos: k₁ = 0.050 y k₂ = 0.0040 s⁻¹; 1 mM; seis longitudes de onda; 45 tiempos; ruido 0.002."
+
+#: ../../tutorials/t11.md:14
+msgid "**Conditions and layout.** 0 to 900 s. The columns are `time_s` and one per wavelength (320 to 520 nm)."
+msgstr "**Condiciones y formato.** 0 a 900 s. Las columnas son `time_s` y una por longitud de onda (320 a 520 nm)."
+
+#: ../../tutorials/t11.md:16
+#, python-brace-format
+msgid "Files: {download}`T11_consecutive.csv <../data/tutorials/T11_consecutive.csv>`."
+msgstr "Archivos: {download}`T11_consecutive.csv <../data/tutorials/T11_consecutive.csv>`."
+
+#: ../../tutorials/t11.md:18
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t11.md:20
+msgid "A → B ($k_1$) and B → C ($k_2$); the net matrix is"
+msgstr "A → B ($k_1$) y B → C ($k_2$); la matriz neta es"
+
+#: ../../tutorials/t11.md:22
+msgid "step 1"
+msgstr "paso 1"
+
+#: ../../tutorials/t11.md:22
+msgid "step 2"
+msgstr "paso 2"
+
+#: ../../tutorials/t11.md:24
+msgid "A"
+msgstr "A"
+
+#: ../../tutorials/t11.md:24 ../../tutorials/t11.md:25
+msgid "−1"
+msgstr "−1"
+
+#: ../../tutorials/t11.md:24 ../../tutorials/t11.md:26
+msgid "0"
+msgstr "0"
+
+#: ../../tutorials/t11.md:25
+msgid "B"
+msgstr "B"
+
+#: ../../tutorials/t11.md:25 ../../tutorials/t11.md:26
+msgid "+1"
+msgstr "+1"
+
+#: ../../tutorials/t11.md:26
+msgid "C"
+msgstr "C"
+
+#: ../../tutorials/t11.md:28
+msgid "Every species responds in every channel. Starting values: 0.1 and 0.01."
+msgstr "Todas las especies responden en todos los canales. Valores iniciales: 0.1 y 0.01."
+
+#: ../../tutorials/t11.md:30
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t11.md:32
+msgid "Import as *Spectroscopy: few channels*, time in s, concentration in M."
+msgstr "Importe como *Spectroscopy: few channels*, tiempo en s, concentración en M."
+
+#: ../../tutorials/t11.md:33
+msgid "Mechanism: `species: A, B, C`; `A -> B ; k1`; `B -> C ; k2`. *Validate*."
+msgstr "Mecanismo: `species: A, B, C`; `A -> B ; k1`; `B -> C ; k2`. *Validate*."
+
+#: ../../tutorials/t11.md:34
+msgid "A = 0.001; B = C = 0."
+msgstr "A = 0.001; B = C = 0."
+
+#: ../../tutorials/t11.md:35
+msgid "k1 = 0.1; k2 = 0.01."
+msgstr "k1 = 0.1; k2 = 0.01."
+
+#: ../../tutorials/t11.md:37
+msgid "Tutorial 11: all the settings"
+msgstr "Tutorial 11: todos los ajustes"
+
+#: ../../tutorials/t11.md:41
+msgid "Tutorial 11: all the settings. 1: import. 2: *Signal species…*. 3: the mechanism as text. 4: *Validate*. 5: starting values. 6: *Process Data*."
+msgstr "Tutorial 11: todos los ajustes. 1: importar. 2: *Signal species…*. 3: el mecanismo como texto. 4: *Validate*. 5: valores iniciales. 6: *Process Data*."
+
+#: ../../tutorials/t11.md:44
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t11.md:46
+msgid "Press *Process Data*."
+msgstr "Pulse *Process Data*."
+
+#: ../../tutorials/t11.md:48
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t11.md:50
+msgid "RMS = 0.001918 signal units; RSS = 0.0009928; observations = 270; degrees of freedom = 250."
+msgstr "RMS = 0.001918 unidades de señal; RSS = 0.0009928; observaciones = 270; grados de libertad = 250."
+
+#: ../../tutorials/t11.md:53
+msgid "Tutorial 11: the result in the window"
+msgstr "Tutorial 11: el resultado en la ventana"
+
+#: ../../tutorials/t11.md:57
+msgid "Tutorial 11: the result in the window."
+msgstr "Tutorial 11: el resultado en la ventana."
+
+#: ../../tutorials/t11.md:60
+msgid "Tutorial 11: data, residuals and species"
+msgstr "Tutorial 11: datos, residuos y especies"
+
+#: ../../tutorials/t11.md:64
+msgid "Tutorial 11: data, residuals and species. Left: data and fit. Centre: residuals. Right: distribution of the species."
+msgstr "Tutorial 11: datos, residuos y especies. Izquierda: datos y ajuste. Centro: residuos. Derecha: distribución de las especies."
+
+#: ../../tutorials/t11.md:67
+msgid "Uncertainty"
+msgstr "Incertidumbre"
+
+#: ../../tutorials/t11.md:69
+msgid "The SE of each constant is valid for *this* of the two equivalent solutions. No SE describes the exchange."
+msgstr "El SE de cada constante es válido para *esta* de las dos soluciones equivalentes. Ningún SE describe el intercambio."
+
+#: ../../tutorials/t11.md:71
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t11.md:73
+#, python-brace-format
+msgid "Both constants are correct. But HM Fit warns that exchanging them gives the same fit with another spectrum of B. This is a mathematical fact, not a defect of the data: the curves are sums of the same two exponentials. To choose, calculate the spectrum of B in both cases. In the wrong one it is negative or absurdly large at some wavelength. (It is a known property of first-order networks {ref}`[44] <ref-vajda>`.)"
+msgstr "Ambas constantes son correctas. Pero HM Fit avisa de que intercambiarlas da el mismo ajuste con otro espectro de B. Es un hecho matemático, no un defecto de los datos: las curvas son sumas de las mismas dos exponenciales. Para elegir, calcule el espectro de B en ambos casos. En el incorrecto es negativo o absurdamente grande en alguna longitud de onda. (Es una propiedad conocida de las redes de primer orden {ref}`[44] <ref-vajda>`.)"
+
+#: ../../tutorials/t11.md:75
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t11.md:77
+msgid "Ignoring the warning."
+msgstr "No hacer caso del aviso."
+
+#: ../../tutorials/t11.md:78
+msgid "Starting with k1 = k2: the equations have a special case there."
+msgstr "Empezar con k1 = k2: las ecuaciones tienen ahí un caso especial."
+
+#: ../../tutorials/t11.md:79
+msgid "Too few points at short times, where A disappears."
+msgstr "Muy pocos puntos a tiempos cortos, donde desaparece A."
+
+#: ../../tutorials/t11.md:81
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t11.md:83
+msgid "Start from k1 = 0.004 and k2 = 0.05. Compare the sum of squares and the plot *Responses*. Which solution do you discard, and why?"
+msgstr "Empiece desde k1 = 0.004 y k2 = 0.05. Compare la suma de cuadrados y la gráfica *Responses*. ¿Qué solución descarta, y por qué?"
+
+#: ../../tutorials/t11.md:85
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-11)."
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-11)."
+
+#~ msgid "Tutorial 11: mechanism, data and initial concentrations"
+#~ msgstr "Tutorial 11: mecanismo, datos y concentraciones iniciales"
+
+#~ msgid "Tutorial 11: mechanism, data and initial concentrations."
+#~ msgstr "Tutorial 11: mecanismo, datos y concentraciones iniciales."
+
+#~ msgid "Tutorial 11: *Parameters* with the starting values."
+#~ msgstr "Tutorial 11: *Parameters* con los valores iniciales."
+
+#~ msgid "Result of tutorial 11"
+#~ msgstr "Resultado del tutorial 11"
+
+#~ msgid "Result of tutorial 11. The program warns about equivalent solutions."
+#~ msgstr "Resultado del tutorial 11. El programa avisa de soluciones equivalentes."
+

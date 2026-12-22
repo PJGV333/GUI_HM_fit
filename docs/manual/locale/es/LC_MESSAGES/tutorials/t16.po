@@ -1,0 +1,135 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t16.md:2
+msgid "Tutorial 16 · Recovering a calculation from its workbook"
+msgstr "Tutorial 16 · Recuperar un cálculo desde su libro"
+
+#: ../../tutorials/t16.md:4
+msgid "**Objective:** repeat a fit months later, without the original data file."
+msgstr "**Objetivo:** repetir un ajuste meses después, sin el archivo de datos original."
+
+#: ../../tutorials/t16.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t16.md:8
+msgid "The chemistry is that of tutorial 4, part A."
+msgstr "La química es la del tutorial 4, parte A."
+
+#: ../../tutorials/t16.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t16.md:12
+#, python-brace-format
+msgid "The results workbook written by HM Fit in tutorial 4: {download}`T04_result.xlsx <../data/results/T04_result.xlsx>`. For this tutorial the original data file was deleted from the working folder."
+msgstr "El libro de resultados que escribió HM Fit en el tutorial 4: {download}`T04_result.xlsx <../data/results/T04_result.xlsx>`. Para este tutorial se borró el archivo de datos original de la carpeta de trabajo."
+
+#: ../../tutorials/t16.md:14
+#, python-brace-format
+msgid "Files: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+msgstr "Archivos: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+
+#: ../../tutorials/t16.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t16.md:18
+msgid "The model, matrix and starting values are inside the workbook: HG and HG₂, starting from 3 and 4."
+msgstr "El modelo, la matriz y los valores iniciales están dentro del libro: HG y HG₂, desde 3 y 4."
+
+#: ../../tutorials/t16.md:20
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t16.md:22
+msgid "Open the *NMR* tab and press *Import Config*."
+msgstr "Abra la pestaña *NMR* y pulse *Import Config*."
+
+#: ../../tutorials/t16.md:23
+msgid "Choose the results workbook."
+msgstr "Elija el libro de resultados."
+
+#: ../../tutorials/t16.md:25
+msgid "Tutorial 16: the workbook just opened: data, model, settings and *stored* results"
+msgstr "Tutorial 16: el libro recién abierto: datos, modelo, configuración y resultados *guardados*"
+
+#: ../../tutorials/t16.md:29
+msgid "Tutorial 16: the workbook just opened: data, model, settings and *stored* results. Nothing has been calculated."
+msgstr "Tutorial 16: el libro recién abierto: datos, modelo, configuración y resultados *guardados*. No se ha calculado nada."
+
+#: ../../tutorials/t16.md:32
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t16.md:34
+msgid "Press *Process Data*. Do not press *Use fitted values as initial estimates*: it would start from another point."
+msgstr "Pulse *Process Data*. No pulse *Use fitted values as initial estimates*: empezaría desde otro punto."
+
+#: ../../tutorials/t16.md:36
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t16.md:38
+msgid "RMS = 0.001568 ppm; RSS = 9.593·10⁻⁵ ppm²; observations = 39; degrees of freedom = 28."
+msgstr "RMS = 0.001568 ppm; RSS = 9.593·10⁻⁵ ppm²; observaciones = 39; grados de libertad = 28."
+
+#: ../../tutorials/t16.md:42
+msgid "Tutorial 16: the repeated calculation, marked as recomputed"
+msgstr "Tutorial 16: el cálculo repetido, marcado como recalculado"
+
+#: ../../tutorials/t16.md:46
+msgid "Tutorial 16: the repeated calculation, marked as recomputed."
+msgstr "Tutorial 16: el cálculo repetido, marcado como recalculado."
+
+#: ../../tutorials/t16.md:49
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t16.md:51
+msgid "The constants agree with the stored ones in every digit, and so does the RSS. The workbook alone was enough. With another computer or another version of the libraries, expect agreement to about six digits."
+msgstr "Las constantes coinciden con las guardadas en todas las cifras, y también el RSS. Bastó con el libro. Con otro ordenador u otra versión de las bibliotecas, espere una coincidencia de unas seis cifras."
+
+#: ../../tutorials/t16.md:53
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t16.md:55
+msgid "Loading the workbook with *Choose File…*, as if it were data."
+msgstr "Cargar el libro con *Choose File…*, como si fueran datos."
+
+#: ../../tutorials/t16.md:56
+msgid "Editing the sheet `Exp_D` and expecting a different fit. HM Fit warns and uses the embedded data. To change the data, change the original file and fit again."
+msgstr "Modificar la hoja `Exp_D` y esperar un ajuste distinto. HM Fit avisa y usa los datos incluidos. Para cambiar los datos, cambie el archivo original y ajuste otra vez."
+
+#: ../../tutorials/t16.md:58
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t16.md:60
+msgid "Open the workbook in a spreadsheet and find, in *Run_Info*, the version of HM Fit and the hash of the data. Which sheet tells you the starting values?"
+msgstr "Abra el libro en una hoja de cálculo y busque, en *Run_Info*, la versión de HM Fit y el hash de los datos. ¿Qué hoja le dice los valores iniciales?"
+
+#: ../../tutorials/t16.md:62
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-16)."
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-16)."
+

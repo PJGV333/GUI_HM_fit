@@ -1,0 +1,223 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t13.md:2
+msgid "Tutorial 13 · Silent species and two data files"
+msgstr "Tutorial 13 · Especies silenciosas y dos archivos de datos"
+
+#: ../../tutorials/t13.md:4
+msgid "**Objective:** use known silent products and data sets measured at different times."
+msgstr "**Objetivo:** usar productos silenciosos conocidos y conjuntos de datos medidos a tiempos distintos."
+
+#: ../../tutorials/t13.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t13.md:8
+msgid "A pesticide P gives a metabolite M and other products S. M is also degraded to S. P and M were measured; S was not."
+msgstr "Un plaguicida P da un metabolito M y otros productos S. M también se degrada a S. Se midieron P y M; S no."
+
+#: ../../tutorials/t13.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t13.md:12
+#, python-brace-format
+msgid "**Real data**: FOCUS data set D, distributed with mkin {ref}`[6] <ref-mkin>`; percentage of the applied amount against days. P and M were not measured at the same times, so there are two files."
+msgstr "**Datos reales**: conjunto FOCUS D, distribuido con mkin {ref}`[6] <ref-mkin>`; porcentaje de la cantidad aplicada frente a días. P y M no se midieron a los mismos tiempos, así que hay dos archivos."
+
+#: ../../tutorials/t13.md:14
+msgid "**Conditions and layout.** 0 to 120 days. Each file has a time column and one compound."
+msgstr "**Condiciones y formato.** 0 a 120 días. Cada archivo tiene una columna de tiempo y un compuesto."
+
+#: ../../tutorials/t13.md:16
+#, python-brace-format
+msgid "Files: {download}`T13_focus_D_parent.csv <../data/tutorials/T13_focus_D_parent.csv>`, {download}`T13_focus_D_m1.csv <../data/tutorials/T13_focus_D_m1.csv>`."
+msgstr "Archivos: {download}`T13_focus_D_parent.csv <../data/tutorials/T13_focus_D_parent.csv>`, {download}`T13_focus_D_m1.csv <../data/tutorials/T13_focus_D_m1.csv>`."
+
+#: ../../tutorials/t13.md:18
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t13.md:20
+msgid "P → M ($k_1$); P → S ($k_2$); M → S ($k_3$)."
+msgstr "P → M ($k_1$); P → S ($k_2$); M → S ($k_3$)."
+
+#: ../../tutorials/t13.md:22
+msgid "step 1"
+msgstr "paso 1"
+
+#: ../../tutorials/t13.md:22
+msgid "step 2"
+msgstr "paso 2"
+
+#: ../../tutorials/t13.md:22
+msgid "step 3"
+msgstr "paso 3"
+
+#: ../../tutorials/t13.md:24
+msgid "P"
+msgstr "P"
+
+#: ../../tutorials/t13.md:24 ../../tutorials/t13.md:25
+msgid "−1"
+msgstr "−1"
+
+#: ../../tutorials/t13.md:24 ../../tutorials/t13.md:25
+#: ../../tutorials/t13.md:26
+msgid "0"
+msgstr "0"
+
+#: ../../tutorials/t13.md:25
+msgid "M"
+msgstr "M"
+
+#: ../../tutorials/t13.md:25 ../../tutorials/t13.md:26
+msgid "+1"
+msgstr "+1"
+
+#: ../../tutorials/t13.md:26
+msgid "S"
+msgstr "S"
+
+#: ../../tutorials/t13.md:28
+msgid "**S is silent**: it takes part in the balance and in no signal. The data are already percentages, so the responses are known (1). P₀ = 100.75, the value given by mkin. Starting values: 0.05, 0.05 and 0.01 d⁻¹."
+msgstr "**S es silenciosa**: participa en el balance y en ninguna señal. Los datos ya son porcentajes, así que las respuestas son conocidas (1). P₀ = 100.75, el valor que da mkin. Valores iniciales: 0.05, 0.05 y 0.01 d⁻¹."
+
+#: ../../tutorials/t13.md:30
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t13.md:32
+msgid "Import the two files as *Other signals*, time unit `day`."
+msgstr "Importe los dos archivos como *Other signals*, unidad de tiempo `day`."
+
+#: ../../tutorials/t13.md:33
+msgid "Mechanism, *Validate*. In **both** runs: P = 100.75, M = S = 0."
+msgstr "Mecanismo, *Validate*. En los **dos** experimentos: P = 100.75, M = S = 0."
+
+#: ../../tutorials/t13.md:34
+msgid "*Signal species…*: in the first run the channel is P, *known*, 1; in the second, M, *known*, 1."
+msgstr "*Signal species…*: en el primer experimento el canal es P, *known*, 1; en el segundo, M, *known*, 1."
+
+#: ../../tutorials/t13.md:35
+msgid "Starting values."
+msgstr "Valores iniciales."
+
+#: ../../tutorials/t13.md:37
+msgid "Tutorial 13: all the settings"
+msgstr "Tutorial 13: todos los ajustes"
+
+#: ../../tutorials/t13.md:41
+msgid "Tutorial 13: all the settings. 1: import. 2: *Signal species…*. 3: the mechanism as text. 4: *Validate*. 5: starting values. 6: *Process Data*."
+msgstr "Tutorial 13: todos los ajustes. 1: importar. 2: *Signal species…*. 3: el mecanismo como texto. 4: *Validate*. 5: valores iniciales. 6: *Process Data*."
+
+#: ../../tutorials/t13.md:44
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t13.md:46
+msgid "Press *Process Data*. Both files are fitted together with the same three constants."
+msgstr "Pulse *Process Data*. Los dos archivos se ajustan juntos con las mismas tres constantes."
+
+#: ../../tutorials/t13.md:48
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t13.md:50
+msgid "RMS = 2.96580 % applied; RSS = 167.12374; observations = 19; degrees of freedom = 16."
+msgstr "RMS = 2.96580 % aplicado; RSS = 167.12374; observaciones = 19; grados de libertad = 16."
+
+#: ../../tutorials/t13.md:53
+msgid "Tutorial 13: the result in the window"
+msgstr "Tutorial 13: el resultado en la ventana"
+
+#: ../../tutorials/t13.md:57
+msgid "Tutorial 13: the result in the window."
+msgstr "Tutorial 13: el resultado en la ventana."
+
+#: ../../tutorials/t13.md:60
+msgid "Tutorial 13: data, residuals and species"
+msgstr "Tutorial 13: datos, residuos y especies"
+
+#: ../../tutorials/t13.md:64
+msgid "Tutorial 13: data, residuals and species. Left: data and fit. Centre: residuals. Right: distribution of the species."
+msgstr "Tutorial 13: datos, residuos y especies. Izquierda: datos y ajuste. Centro: residuos. Derecha: distribución de las especies."
+
+#: ../../tutorials/t13.md:67
+msgid "Uncertainty"
+msgstr "Incertidumbre"
+
+#: ../../tutorials/t13.md:69
+msgid "The three relative SE come from 19 values. The initial amount P₀ is taken as exact."
+msgstr "Los tres SE relativos proceden de 19 valores. La cantidad inicial P₀ se toma como exacta."
+
+#: ../../tutorials/t13.md:71
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t13.md:73
+msgid "P disappears with k₁ + k₂ = 0.1015 d⁻¹, and the fraction that gives M is k₁/(k₁ + k₂) = 0.521. mkin gives 0.0987, 0.514 and k₃ = 0.00526. The differences (3 %, 1 % and 8 %) are smaller than the errors. They come from the initial concentration, which is fixed here and fitted there, and from the use of means of replicates. Without the silent S, the model would force all of P to become M, and the fit would fail."
+msgstr "P desaparece con k₁ + k₂ = 0.1015 d⁻¹, y la fracción que da M es k₁/(k₁ + k₂) = 0.521. mkin da 0.0987, 0.514 y k₃ = 0.00526. Las diferencias (3 %, 1 % y 8 %) son menores que los errores. Vienen de la concentración inicial, que aquí está fija y allí se ajusta, y del uso de medias de réplicas. Sin la especie silenciosa S, el modelo obligaría a que todo P se convirtiera en M, y el ajuste fracasaría."
+
+#: ../../tutorials/t13.md:75
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t13.md:77
+msgid "Leaving empty cells in one file: Kinetics refuses them."
+msgstr "Dejar celdas vacías en un archivo: Kinetics las rechaza."
+
+#: ../../tutorials/t13.md:78
+msgid "Forgetting the initial concentrations in the second run."
+msgstr "Olvidar las concentraciones iniciales del segundo experimento."
+
+#: ../../tutorials/t13.md:79
+msgid "Letting S respond: it is not measured."
+msgstr "Dejar que S responda: no se mide."
+
+#: ../../tutorials/t13.md:81
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t13.md:83
+msgid "Remove the step P → S and refit. What do the residuals of M show?"
+msgstr "Quite el paso P → S y reajuste. ¿Qué muestran los residuos de M?"
+
+#: ../../tutorials/t13.md:85
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-13)."
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-13)."
+
+#~ msgid "Tutorial 13: mechanism, data and initial concentrations"
+#~ msgstr "Tutorial 13: mecanismo, datos y concentraciones iniciales"
+
+#~ msgid "Tutorial 13: mechanism, data and initial concentrations."
+#~ msgstr "Tutorial 13: mecanismo, datos y concentraciones iniciales."
+
+#~ msgid "Tutorial 13: *Parameters* with the starting values."
+#~ msgstr "Tutorial 13: *Parameters* con los valores iniciales."
+
+#~ msgid "Result of tutorial 13"
+#~ msgstr "Resultado del tutorial 13"
+
+#~ msgid "Result of tutorial 13."
+#~ msgstr "Resultado del tutorial 13."
+

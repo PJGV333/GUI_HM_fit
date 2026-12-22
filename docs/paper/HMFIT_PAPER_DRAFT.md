@@ -197,4 +197,4 @@ The versions differ between campaigns. **[Before submission, run the selected ca
 
 ### SI-2. Planned contents
 
-Table of the 112 series with source, conditions, constants and the three evaluations; tables of Sections 7.4–7.6; workbooks that reproduce each figure; mathematical manual (`docs/manual/SCIENTIFIC_MANUAL.md`).
+Table of the 112 series with source, conditions, constants and the three evaluations; tables of Sections 7.4–7.6; workbooks that reproduce each figure; mathematical manual (`docs/manual/09-numerics.md`, `10-statistics.md`).

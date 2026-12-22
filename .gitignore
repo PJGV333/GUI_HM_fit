@@ -57,3 +57,8 @@ validation/results/irls_campaign_equivalence/
 validation/results/solver_optimizer_audit/raw/*.jsonl
 # Analytical VarPro campaigns: raw checkpoints are versioned only as .jsonl.gz
 validation/results/analytical_varpro/raw/*.jsonl
+# Manual: pictures, tutorial data and results are sources of the manual; the build is not
+!docs/manual/images/**/*.png
+!docs/manual/data/**/*.xlsx
+docs/manual/_build/
+docs/manual/locale/**/*.mo
