@@ -237,7 +237,7 @@ class ChemicalGraph:
                 if species_name in global_log_beta:
                     return global_log_beta[species_name]
                 if species_name in path:
-                    raise ValueError(f"Ciclo detectado en rutas de formación para {species_name!r}.")
+                    raise ValueError(f"Cycle in the formation routes of {species_name!r}.")
 
                 path.add(species_name)
                 try:
@@ -298,7 +298,7 @@ class ChemicalGraph:
                 return global_stoich[species_name], global_log_beta[species_name]
 
             if species_name in path:
-                raise ValueError(f"Ciclo detectado en rutas de formación para {species_name!r}.")
+                raise ValueError(f"Cycle in the formation routes of {species_name!r}.")
 
             path.add(species_name)
             try:
@@ -758,7 +758,7 @@ def _build_complex_edge_map(
         if cached is not None:
             return cached
         if species_name in path:
-            raise ValueError(f"Ciclo detectado en rutas de formación para {species_name!r}.")
+            raise ValueError(f"Cycle in the formation routes of {species_name!r}.")
 
         path.add(species_name)
         try:

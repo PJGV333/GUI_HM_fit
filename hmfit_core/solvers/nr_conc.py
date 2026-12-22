@@ -290,19 +290,19 @@ class NewtonRaphson:
         if ms == "Free":
             # Deben venir todos los complejos
             if k_in.size != n_complex:
-                raise ValueError(f"Para 'Free' se esperan {n_complex} constantes, llegaron {k_in.size}.")
+                raise ValueError(f"'Free' expects {n_complex} constants, got {k_in.size}.")
             K_log_eff = K_log_full
         elif ms == "Step by step":
             if k_in.size != n_complex:
-                raise ValueError(f"Para 'Step by step' se esperan {n_complex} constantes, llegaron {k_in.size}.")
+                raise ValueError(f"'Step by step' expects {n_complex} constants, got {k_in.size}.")
             K_log_eff = self.step_by_step(K_log_full)
         elif ms in ("Non-cooperative", "Statistical"):
             # Non-cooperative: por defecto se espera SOLO K1 (un parámetro).
             # Por compatibilidad, aceptamos también n_complex (y se trata como step-by-step).
             if not (k_in.size == 1 or k_in.size == n_complex):
                 raise ValueError(
-                    f"Para 'Non-cooperative' se esperan 1 o {n_complex} constantes, "
-                    f"llegaron {k_in.size}."
+                    f"'Non-cooperative' expects 1 or {n_complex} constants, "
+                    f"got {k_in.size}."
                 )
             K_log_eff = self.non_coop(K_log_full) if k_in.size == 1 else self.step_by_step(K_log_full)
         else:
@@ -415,7 +415,7 @@ class NewtonRaphson:
 
         # chequeo defensivo
         if K_num.size != self.nspec:
-            raise ValueError(f"K_num tiene tamaño {K_num.size}, pero nspec={self.nspec}.")
+            raise ValueError(f"K_num has {K_num.size} values but nspec={self.nspec}.")
 
         # The cache is bypassed when per-solve diagnostics are requested (they need solves).
         cache = _active_cache() if self.solve_log is None else None

@@ -119,17 +119,6 @@ def suggest_spectroscopy_initial_values(
         raise ValueError("Define the model first.")
     concentracion = pd.read_excel(str(cfg["file_path"]), str(cfg["conc_sheet"]), header=0)
     modelo_rows = _np.asarray(cfg["modelo"], dtype=float)
-    guest_label = cfg.get("guest_label") or None
-    guest_missing = guest_label is None or str(guest_label).strip() == "" or guest_label not in column_names
-    if guest_missing and modelo_rows.ndim == 2 and modelo_rows.shape[1] == 1 and modelo_rows.shape[0] > 0:
-        # same dummy-guest expansion as the processor
-        concentracion["__DUMMY_GUEST__"] = 0.0
-        column_names = column_names + ["__DUMMY_GUEST__"]
-        n_cols = modelo_rows.shape[1]
-        modelo_rows = _np.concatenate([modelo_rows, _np.zeros((modelo_rows.shape[0], 1))], axis=1)
-        dummy_row = _np.zeros((1, n_cols + 1))
-        dummy_row[0, n_cols] = 1.0
-        modelo_rows = _np.concatenate([modelo_rows[:n_cols], dummy_row, modelo_rows[n_cols:]], axis=0)
     C_T = concentracion[column_names].to_numpy(dtype=float)
     M = modelo_rows.T                                    # components x species, as in the processor
     settings = str(cfg.get("solver_model_settings") or cfg.get("model_settings") or "Free")
