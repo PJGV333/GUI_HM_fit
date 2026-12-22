@@ -225,6 +225,15 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Uncertainties that mislead are no longer shown as ordinary ones.** A log10 constant whose
+  linearized 95 % interval exceeds ±3 decades is reported as *not located*, without SE and with
+  the reason (it used to show, e.g., SE(log K) = 651 as valid). Acid–base at known pH applies the
+  practical criteria of several components to one component too, tells structural
+  non-identifiability from insufficient evidence, and calls the scan conditional when the other
+  pKa are held. Fitted values do not change.
+- **Spectroscopy, configuration API:** a configuration without `eps_solver_mode` used the soft
+  penalty silently. It is now unconstrained least squares, as documented, with a notice. Projects
+  saved without the key still open in the interface with the soft penalty they were fitted with.
 - **Acid–base at known pH, several components: bootstrap** refitted the replicates with the
   single-component model. It now uses the model of the fit.
 - **Multi-start selection** is one rule in NMR, Spectroscopy, Kinetics and the search

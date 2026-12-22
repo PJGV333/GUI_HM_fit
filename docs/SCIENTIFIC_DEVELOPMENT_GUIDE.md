@@ -112,9 +112,9 @@ The fit does not assume any of these. It holds the ratio the user gives. Otherwi
 
 | Mode | n_linear | dof | coverage 95 % (k1, k2) | SD / median SE (k1) | analytic vs FD Jacobian |
 |---|---|---|---|---|---|
-| exclusive | 3 | 238 | 0.95, 0.95 | 2.5e-4 / 2.6e-4 | 4e-8 |
-| shared, independent | 4 | 237 | 0.93, 0.93 | 2.5e-4 / 2.5e-4 | 9e-8 |
-| shared, known ratio | 3 | 238 | 0.93, 0.95 | 1.9e-4 / 1.7e-4 | 8e-8 |
+| exclusive | 3 | 238 | 38/40 = 0.95 (0.83–0.99), 38/40 = 0.95 (0.83–0.99) | 2.5e-4 / 2.6e-4 | 4e-8 |
+| shared, independent | 4 | 237 | 37/40 = 0.93 (0.80–0.98), 37/40 = 0.93 (0.80–0.98) | 2.5e-4 / 2.5e-4 | 9e-8 |
+| shared, known ratio | 3 | 238 | 37/40 = 0.93 (0.80–0.98), 38/40 = 0.95 (0.83–0.99) | 1.9e-4 / 1.7e-4 | 8e-8 |
 
 ## Acid–base at known pH with several components: identifiability
 
@@ -128,11 +128,18 @@ The analysis distinguishes four properties.
 
 **2. Numerical rank and conditioning.** Singular values of the column-scaled, weighted design (and of the reduced Jacobian) above max(m, n)·eps·s_max count toward the rank; this is the LAPACK and `numpy.matrix_rank` criterion. A condition number above eps^−1/2 ≈ 6.7e7 is reported as ill-conditioned: the normal matrix then has cond > 1/eps, and a covariance built from it keeps no correct digit.
 
-**3. Nonlinear identifiability (pKa).** A constant is reported *not located*, with uncertainty NaN and a note, when any of the following holds:
-- *Flat.* Moving it across the whole pH range changes the weighted fitted values by less than √eps of the weighted data.
-- *No titration.* The nested F test of the component's pH dependence is not significant (p ≥ 0.05). H0 removes every column of the component and its pKa. The reference distribution is approximate (the pKa exist only under H1), so the test is used one way only.
-- *Open interval.* The likelihood-ratio scan, (SSE − SSE_min)/s² along the constant with the others fixed, does not reach t²(0.975, dof) on one side within the pH range ± 3. With several constants this conditional scan is optimistic, so an open side is conclusive but a closed one is not proof.
-- *Wide interval.* t(0.975, dof)·SE exceeds the pH range of the data.
+**3. Nonlinear identifiability (pKa), one or several components.** The fitted value is always reported. Its uncertainty is not when one of these holds, and the category says which:
+
+| Category | Meaning | Status |
+|---|---|---|
+| structural | rank-deficient reduced Jacobian: a combination of constants leaves the model unchanged | not identifiable |
+| no_sensitivity | moving the constant across the whole pH range changes the weighted fitted values by less than √eps of the data | not identifiable |
+| insufficient_evidence | the nested F test of the pH dependence of the component is not significant (p ≥ 0.05). H0 removes its columns and pKa; the reference distribution is approximate because the pKa exist only under H1. It says that these data do not show the titration, **not** that the constant is structurally non-identifiable | not located |
+| open_interval | (SSE − SSE_min)/s² does not reach t²(0.975, dof) on one side within the pH range ± 3 | not located |
+| wide_interval | t(0.975, dof)·SE exceeds the pH range of the data: a practical criterion | not located |
+| outside_domain | the pKa lies outside the measured pH: note only, the uncertainty is kept | estimated |
+
+The scan re-estimates the responses and holds the other pKa. With one pKa it is the likelihood profile; with several it is a **conditional scan**, narrower than the profile. An open side is then conclusive and a closed one is not proof. Pairs with |r| > 0.95 are noted.
 
 **4. Counts.** n_linear is the rank of each channel's design, and dof = n_obs − p_free − n_linear.
 
@@ -140,25 +147,40 @@ Synthetic study (`validation/acid_base_multicomponent_identifiability.py`, resul
 
 | Case | noise | reps | bias | SD | median SE | coverage 95 % | not located | rank/columns | n_linear / dof | J vs FD |
 |---|---|---|---|---|---|---|---|---|---|---|
-| UV separated, distinct spectra | 1e-3 | 60 | −2.9e-5 | 9.0e-4 | 9.5e-4 | 0.93 | 0 | 3/4 | 12 / 111 | 2e-9 |
-| UV separated, distinct spectra | 1e-2 | 60 | −3.0e-4 | 9.0e-3 | 9.5e-3 | 0.93 | 0 | 3/4 | 12 / 111 | 2e-9 |
-| UV separated, correlated spectra (r > 0.999) | 1e-3 | 60 | +1.9e-4 | 9.9e-4 | 9.5e-4 | 0.97 | 0 | 3/4 | 12 / 111 | 2e-9 |
-| UV close, distinct spectra | 1e-3 | 60 | −8.8e-4 | 4.8e-3 | 5.4e-3 | 0.98 | 0 | 3/4 | 12 / 111 | 1e-8 |
-| UV close, distinct spectra | 1e-2 | 60 | −7.7e-3 | 4.6e-2 | 5.3e-2 | 1.00 | 0 | 3/4 | 12 / 111 | 1e-8 |
-| UV close, correlated spectra | 1e-3 | 60 | +1.6e-4 | 5.2e-3 | 5.4e-3 | 0.98 | 0 | 3/4 | 12 / 111 | 1e-8 |
+| UV separated, distinct spectra | 1e-3 | 60 | −2.9e-5 | 9.0e-4 | 9.5e-4 | 56/60 = 0.93 (0.84–0.98) | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV separated, distinct spectra | 1e-2 | 60 | −3.0e-4 | 9.0e-3 | 9.5e-3 | 56/60 = 0.93 (0.84–0.98) | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV separated, correlated spectra (r > 0.999) | 1e-3 | 60 | +1.9e-4 | 9.9e-4 | 9.5e-4 | 58/60 = 0.97 (0.88–1.00) | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV close, distinct spectra | 1e-3 | 60 | −8.8e-4 | 4.8e-3 | 5.4e-3 | 59/60 = 0.98 (0.91–1.00) | 0 | 3/4 | 12 / 111 | 1e-8 |
+| UV close, distinct spectra | 1e-2 | 60 | −7.7e-3 | 4.6e-2 | 5.3e-2 | 60/60 = 1.00 (0.94–1.00) | 0 | 3/4 | 12 / 111 | 1e-8 |
+| UV close, correlated spectra | 1e-3 | 60 | +1.6e-4 | 5.2e-3 | 5.4e-3 | 59/60 = 0.98 (0.91–1.00) | 0 | 3/4 | 12 / 111 | 1e-8 |
 | UV, A's species share one spectrum | 0 / 1e-3 | 1 / 30 | — | 2.8 | — | — | 1.00 | 3/4 | 12 / 111 | round-off |
 | UV, A does not absorb | 1e-3 | 1 | — | — | — | — | 1.00 | 2/2 | 8 / 115 | 0 |
 | UV, pKa of A = 13 (outside the data) | 1e-3 | 30 | +2.9 | 3.1 | — | — | 1.00 | 3/4 | 12 / 111 | 4e-5 |
-| UV, constant concentrations | 1e-3 | 30 | −5.8e-5 | 8.4e-4 | 9.7e-4 | 0.97 | 0 | 3/4 | 12 / 111 | 2e-9 |
-| UV, common dilution 1 → 0.7, uncorrected | 1e-3 | 30 | −6.2e-2 | 9.3e-4 | 1.6e-2 | 0.00 | 0 | 3/4 | 12 / 111 | 2e-9 |
-| UV, B's concentration 0.5 → 1.5 (non-proportional) | 1e-3 | 30 | −9.0e-4 | 9.3e-4 | 3.5e-2 | 1.00 | 0 | 3/4 | 12 / 111 | 1e-9 |
-| NMR separated | 2e-3 | 30 | −1.2e-4 | 3.6e-3 | 3.4e-3 | 0.97 | 0 | 4/4 | 6 / 86 | 5e-9 |
-| NMR close | 2e-3 | 30 | −4.5e-4 | 4.0e-3 | 3.5e-3 | 0.93 | 0 | 4/4 | 6 / 86 | 5e-9 |
+| UV, constant concentrations | 1e-3 | 30 | −5.8e-5 | 8.4e-4 | 9.7e-4 | 29/30 = 0.97 (0.83–1.00) | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV, common dilution 1 → 0.7, uncorrected | 1e-3 | 30 | −6.2e-2 | 9.3e-4 | 1.6e-2 | 0/30 = 0.00 (0.00–0.12) | 0 | 3/4 | 12 / 111 | 2e-9 |
+| UV, B's concentration 0.5 → 1.5 (non-proportional) | 1e-3 | 30 | −9.0e-4 | 9.3e-4 | 3.5e-2 | 30/30 = 1.00 (0.88–1.00) | 0 | 3/4 | 12 / 111 | 1e-9 |
+| NMR separated | 2e-3 | 30 | −1.2e-4 | 3.6e-3 | 3.4e-3 | 29/30 = 0.97 (0.83–1.00) | 0 | 4/4 | 6 / 86 | 5e-9 |
+| NMR close | 2e-3 | 30 | −4.5e-4 | 4.0e-3 | 3.5e-3 | 28/30 = 0.93 (0.78–0.99) | 0 | 4/4 | 6 / 86 | 5e-9 |
+
+Coverage is given as intervals that contain the true value over the replicates with a reported uncertainty, with the exact (Clopper–Pearson) 95 % binomial interval of that proportion. With 30, 40 or 60 replicates it is wide: these studies detect a gross failure (0/30 for the dilution) and are compatible with 0.95 elsewhere, but they cannot tell 0.93 from 0.97. The single-replicate rows give no coverage.
 
 Notes on the study:
 - **Known-pH model assumption.** With `sample_concentrations` absent the model assumes the same analytical concentration of each component in every sample. An undeclared dilution is then a model error, not an identifiability issue, and the uncertainty does not cover it (coverage 0 for dilution 1 → 0.7, bias −0.062). It shows as a lack of fit: residual lag-1 autocorrelation 0.79 and 0.82 against −0.07, and a reduced χ² 280 and 1270 times the noise variance. Declare the volumes or the concentrations (next section); do not divide the signals.
 - **Close pKa and correlated spectra of the held component.** These do not prevent locating the fitted pKa, because only one component's constants are refined. The SE grows about 5× when the pKa are 0.3 units apart.
 - **J vs FD.** The analytic reduced Jacobian agrees with central differences to 1e-8 relative in identifiable cases. In the flat cases both are at round-off (analytic 4e-16, FD 3e-10).
+
+## Uncertainties that are not reported
+
+Every module follows the same convention: the fitted value stays, the uncertainty is NaN (never 0 or a finite number that looks reliable) and the reason is written next to it.
+
+| Status | When |
+|---|---|
+| not identifiable | rank-deficient Jacobian or no sensitivity |
+| not located | identifiable in principle, not placed by these data. Constants refined as log10 (NMR, Spectroscopy, Kinetics): the linearized 95 % half-width exceeds 3 decades (`LOG10_HALF_WIDTH_LIMIT`), so not even the order of magnitude is known and the quadratic approximation does not hold. Known-pH acid–base: the table above |
+| at a bound | the estimate is on a limit; a symmetric interval is not valid |
+| insufficient dof | n_obs − p_free − n_linear ≤ 0 |
+
+The 3-decade limit is a reporting convention. It only removes intervals such as ±651 decades that used to be shown as an ordinary standard error (a binding constant from data without binding). A finite uncertainty is still conditional on the model: it does not test the model, and convergence does not imply identifiability. Alternative minima are a separate question: see the multi-start section (equivalent runs that differ) and, in Kinetics, the exchange of consecutive rate constants.
 
 ## Acid–base at known pH: concentrations that change along the samples
 

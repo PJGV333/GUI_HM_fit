@@ -761,6 +761,8 @@ def compute_errors_spectro_varpro(
 
     d = _onp.diag(Cov_log10K)
     SE_log10K = _onp.where(_onp.isfinite(d), _onp.sqrt(_onp.clip(d, 0.0, _onp.inf)), _onp.nan)
+    not_located, loose_notes = not_located_log10(SE_log10K, dof, names=param_names, exclude=fixed)
+    SE_log10K = _onp.where(not_located, _onp.nan, SE_log10K)
     pm = percent_metrics_from_log10K(_as_onp(k), SE_log10K)
 
     percK      = pm["perc_linear"]      # %Error (K) por delta method (simétrico)
@@ -782,7 +784,8 @@ def compute_errors_spectro_varpro(
         "stability_diag": diag,
         "fixed_mask": fixed, "free_idx": free_idx,
         "nonidentifiable": _onp.isin(_onp.arange(p), free_idx[lin["nonidentifiable"]]),
-        "notes": list(lin["notes"]), "variance_valid": bool(lin["valid"]),
+        "not_located": not_located,
+        "notes": list(lin["notes"]) + loose_notes, "variance_valid": bool(lin["valid"]),
     }
 
 
@@ -1056,6 +1059,9 @@ def compute_errors_nmr_varpro(
         SE_log10K_full = _onp.zeros(p_total)
         SE_log10K_full[free_idx] = SE_log10K_free
     
+    not_located, loose_notes = not_located_log10(SE_log10K_full, dof, names=param_names, exclude=fixed_mask)
+    SE_log10K_full = _onp.where(not_located, _onp.nan, SE_log10K_full)
+    notes = list(notes) + loose_notes
     pm = percent_metrics_from_log10K(k, SE_log10K_full)
 
     return {
@@ -1067,7 +1073,7 @@ def compute_errors_nmr_varpro(
         "residuals_vec": _as_onp(r_raw), "r": _as_onp(r_raw),
         "stability_diag": stability_diag,
         "fixed_mask": _onp.asarray(fixed_mask, dtype=bool), "free_idx": free_idx,
-        "nonidentifiable": nonid_full, "notes": notes,
+        "nonidentifiable": nonid_full, "not_located": not_located, "notes": notes,
         "variance_valid": bool(_onp.isfinite(s2)),
     }
 
@@ -1332,18 +1338,42 @@ def enforce_uncertainty_convention(estimate, se, ci_lo, ci_hi, corr, *, fixed_ma
     return se, lo, hi, corr, extra, notes
 
 
+#: Practical limit for a constant refined as log10: a linearized 95 % interval wider than this
+#: many decades on each side does not fix even the order of magnitude, and the quadratic
+#: approximation behind the interval does not hold over such a distance. A convention for
+#: reporting, not a test of identifiability.
+LOG10_HALF_WIDTH_LIMIT = 3.0
+
+
+def not_located_log10(se_log10, dof=None, *, names=None, exclude=None):
+    """Mask of log10 constants whose linearized 95 % half-width exceeds LOG10_HALF_WIDTH_LIMIT,
+    and one note per constant with that half-width (the fitted value itself is kept)."""
+    se = _onp.asarray(se_log10, dtype=float).reshape(-1)
+    half = t_quantile(dof) * se
+    mask = _onp.isfinite(half) & (half > LOG10_HALF_WIDTH_LIMIT)
+    if exclude is not None:
+        mask &= ~_onp.asarray(exclude, dtype=bool).reshape(-1)
+    labels = list(names) if names is not None and len(list(names)) == se.size else [f"#{i + 1}" for i in range(se.size)]
+    notes = [f"{labels[i]} is not located by these data: its linearized 95 % interval would be ±{half[i]:.3g} decades "
+             f"(practical limit ±{LOG10_HALF_WIDTH_LIMIT:g}). The fitted value is one of many compatible with the "
+             "data; its uncertainty is not reported." for i in _onp.flatnonzero(mask)]
+    return mask, notes
+
+
 PARAM_STATUS_NOTES = {
     "fixed": "fixed parameter (not estimated; SE = 0)",
     "nonidentifiable": "not identifiable from these data (uncertainty undefined)",
+    "not_located": "not located by these data (practical criterion; uncertainty not reported)",
     "dof": "insufficient degrees of freedom (dof <= 0; uncertainty undefined)",
     "failed": "the error analysis could not compute this value",
 }
 
 
-def parameter_status_codes(se, *, fixed_mask=None, nonidentifiable=None, dof=None):
+def parameter_status_codes(se, *, fixed_mask=None, nonidentifiable=None, dof=None, not_located=None):
     """
     Per-parameter reason code for the reported uncertainty: "" (defined), "fixed",
-    "nonidentifiable", "dof" (dof <= 0) or "failed" (undefined for any other reason).
+    "nonidentifiable" (rank or no sensitivity), "not_located" (identifiable in principle, but
+    the data do not place it: practical criterion), "dof" (dof <= 0) or "failed" (undefined for any other reason).
     Used by the GUI to explain undefined values and by exports for the "Note" column.
     """
     se = _onp.asarray(se, dtype=float).reshape(-1)
@@ -1352,6 +1382,8 @@ def parameter_status_codes(se, *, fixed_mask=None, nonidentifiable=None, dof=Non
     nonid = _onp.zeros(p, bool) if nonidentifiable is None else _onp.asarray(nonidentifiable, bool).reshape(-1)
     fixed = fixed if fixed.size == p else _onp.zeros(p, bool)
     nonid = nonid if nonid.size == p else _onp.zeros(p, bool)
+    loose = _onp.zeros(p, bool) if not_located is None else _onp.asarray(not_located, bool).reshape(-1)
+    loose = loose if loose.size == p else _onp.zeros(p, bool)
     try:
         dof_bad = dof is not None and float(dof) <= 0
     except (TypeError, ValueError):
@@ -1362,6 +1394,8 @@ def parameter_status_codes(se, *, fixed_mask=None, nonidentifiable=None, dof=Non
             codes.append("fixed")
         elif nonid[i]:
             codes.append("nonidentifiable")
+        elif loose[i]:
+            codes.append("not_located")
         elif dof_bad:
             codes.append("dof")
         elif not _onp.isfinite(se[i]):

@@ -522,14 +522,14 @@ def _identifiability(self, theta) -> dict[str, Any]:
 
 
 def _location_scan(self, theta, s2: float, threshold: float, *, n: int = 60) -> list[dict[str, Any]]:
-    """Likelihood-ratio closure of each pKa: SSE along the constant (others at ``theta``) from
-    the estimate down to min(pH, estimate) - 3 and up to max(pH, estimate) + 3. A side is
-    closed when (SSE - SSE_min) / s2 reaches ``threshold`` (t^2(0.975, dof), the square of the
-    t quantile of the linearized interval). An open side: the data do not exclude any value
-    beyond the estimate on that side; the constant is not located and its linearized
-    uncertainty is not meaningful. With several constants this conditional scan is
-    optimistic (narrower than the profile), so an open side is conclusive, a closed one
-    is not a proof of identifiability."""
+    """Scan of the SSE along each pKa, from the estimate down to min(pH, estimate) - 3 and up
+    to max(pH, estimate) + 3, with the *other pKa held* at ``theta`` (the linear responses are
+    re-estimated). With one pKa it is the likelihood profile; with several it is a conditional
+    scan, narrower than the profile, never a full likelihood profile. A side is closed when
+    (SSE - SSE_min) / s2 reaches ``threshold`` (t^2(0.975, dof), the square of the t quantile
+    of the linearized interval). An open side is conclusive also for the profile: no value
+    beyond the estimate on that side is excluded, and the linearized uncertainty is not
+    meaningful. A closed one is not a proof of identifiability."""
     theta = np.asarray(theta, dtype=float).reshape(-1)
     r0 = self.residual(theta)
     sse0 = float(r0 @ r0)

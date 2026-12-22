@@ -1456,6 +1456,14 @@ class ModelOptPlotsWidget(QWidget):
 
         from hmfit_core.utils.errors import enforce_uncertainty_convention, parameter_status_codes
 
+        # a constant the linearized analysis does not locate stays without uncertainty in the
+        # methods built on that linearization; a full refit has its own (percentile) interval
+        loose = np.asarray(base_metrics.get("not_located") if base_metrics.get("not_located") is not None
+                           else np.zeros(k_hat.size, bool), dtype=bool).ravel()
+        if loose.size != k_hat.size or method.startswith("bootstrap_full_refit"):
+            loose = np.zeros(k_hat.size, dtype=bool)
+        nonid_base = np.asarray(base_metrics.get("nonidentifiable") if base_metrics.get("nonidentifiable") is not None
+                                else np.zeros(k_hat.size, bool), dtype=bool).ravel()
         # One convention for every method: fixed -> SE 0; non-identifiable or dof <= 0
         # -> NaN SE/intervals; any correlation involving them -> NaN.
         se_log10, ci_2p5, ci_97p5, corr, (ci_16, ci_84), conv_notes = enforce_uncertainty_convention(
@@ -1465,7 +1473,7 @@ class ModelOptPlotsWidget(QWidget):
             ci_97p5,
             corr,
             fixed_mask=fixed_mask,
-            nonidentifiable=base_metrics.get("nonidentifiable"),
+            nonidentifiable=(nonid_base | loose) if nonid_base.size == k_hat.size else base_metrics.get("nonidentifiable"),
             dof=base_metrics.get("dof"),
             extra_ci=(ci_16, ci_84),
         )
@@ -1534,7 +1542,7 @@ class ModelOptPlotsWidget(QWidget):
                 "bound" if bound_mask[i] else code
                 for i, code in enumerate(parameter_status_codes(
                     se_log10, fixed_mask=fixed_mask,
-                    nonidentifiable=base_metrics.get("nonidentifiable"), dof=dof_val,
+                    nonidentifiable=base_metrics.get("nonidentifiable"), dof=dof_val, not_located=loose,
                 ))
             ],
         }

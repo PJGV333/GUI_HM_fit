@@ -788,7 +788,10 @@ def _build_acid_base_output(
     ).reshape(-1)
     if nonid_mask.size != theta_hat.size:
         nonid_mask = np.zeros(theta_hat.size, dtype=bool)
-    nonid_mask &= ~fixed_mask
+    not_located = np.asarray(raw.get("not_located") if raw.get("not_located") is not None
+                             else np.zeros(theta_hat.size, bool), dtype=bool).reshape(-1)
+    structural_mask = nonid_mask & ~fixed_mask
+    nonid_mask = (nonid_mask | not_located) & ~fixed_mask          # undefined uncertainty, whatever the reason
     dof_raw = raw.get("dof")
     dof_undefined = dof_raw is not None and int(dof_raw) <= 0
     se, ci_2p5, ci_97p5, sample_corr, (ci_16, ci_84), convention_notes = enforce_uncertainty_convention(
@@ -903,7 +906,8 @@ def _build_acid_base_output(
 
     from hmfit_core.utils.errors import PARAM_STATUS_NOTES, parameter_status_codes
 
-    param_status = parameter_status_codes(se, fixed_mask=fixed_mask, nonidentifiable=nonid_mask, dof=dof_raw)
+    param_status = parameter_status_codes(se, fixed_mask=fixed_mask, nonidentifiable=structural_mask, dof=dof_raw,
+                                          not_located=not_located)
     fixed_labels = ["Yes" if bool(value) else "" for value in fixed_mask]
     primary_rows: list[list[Any]] = []
     for idx, name in enumerate(param_names):
@@ -1145,6 +1149,10 @@ def _build_acid_base_output(
             "stability_diag": stability_diag,
             "notes": notes,
             "identifiability": raw.get("identifiability"),
+            "theta_hat": theta_hat,
+            "se": np.asarray(se, dtype=float),
+            "nonidentifiable": structural_mask,          # rank or no sensitivity
+            "not_located": not_located & ~fixed_mask,    # practical criterion
             "pka_table": pka_df,
             "log_beta_table": log_beta_df,
             "derived_constants_table": linear_df,
@@ -1498,24 +1506,36 @@ def compute_errors_acid_base_from_context(
     return _build_acid_base_output(raw, ctx, method, opts)
 
 
+#: |r| above which two constants are reported as strongly correlated
+CORRELATION_NOTE = 0.95
+
+
 def _multicomponent_identifiability(ctx: Mapping[str, Any], raw: dict[str, Any]) -> dict[str, Any]:
-    """Known pH with several components: the identifiability report of the model and the
-    practical criterion for the pKa. A pKa whose linearized 95 % interval is wider than the pH
-    range of the data is not located by them (its fractions are flat over the measured range,
-    and the quadratic approximation behind the interval does not hold there): its uncertainty
-    is reported NaN with a note, never a finite value that looks reliable."""
+    """Known pH (one or several components): the identifiability report of the model and the
+    practical criteria for the pKa.
+
+    *Structural or without sensitivity* (rank, fitted values independent of the constant):
+    ``nonidentifiable``. *Not located* (``not_located``): identifiable in principle, but these
+    data give no evidence of the titration (F test), do not exclude values on one side (scan)
+    or give an interval wider than the pH range, where its quadratic approximation does not
+    hold. These are practical criteria, not proofs of non-identifiability. In both cases the
+    fitted value stays and the uncertainty is NaN with the reason, never a finite number that
+    looks reliable. A pKa outside the measured pH and strong correlations are noted."""
     kind = str(ctx.get("analysis_kind") or "").strip().lower()
     if kind not in ("spectroscopy", "nmr"):
         return raw
     system = _system_from_context(ctx)
-    if len(system.components) <= 1:
-        return raw
+    if not system.components or any((ctx.get("fit_options") or {}).get(k) is not None
+                                    for k in ("species_signals", "species_shifts")):
+        return raw                    # known pure responses: another (smaller) linear model
     from hmfit_core.acid_base_multicomponent import MultiComponentKnownPHModel
     from hmfit_core.utils.errors import t_quantile
 
     obj, fit_options = (_spectroscopy_objects if kind == "spectroscopy" else _nmr_objects)(ctx)
     model = MultiComponentKnownPHModel(obj, system, fit_options, kind=kind)
     theta = np.asarray(raw["theta_hat"], dtype=float)
+    if theta.size != model.n_params:
+        return raw
     ident = model.identifiability(theta)
     pH = np.asarray(obj.pH, dtype=float)
     span = float(np.nanmax(pH) - np.nanmin(pH)) if pH.size else float("nan")
@@ -1532,25 +1552,36 @@ def _multicomponent_identifiability(ctx: Mapping[str, Any], raw: dict[str, Any])
     scan = model.location_scan(theta, s2, tq ** 2) if np.isfinite(s2) and s2 > 0 else []
     open_sides = {r["parameter"]: [side for side in ("low", "high") if not r[f"closed_{side}"]] for r in scan}
     titration = model.titration_test(theta)
-    practical, reasons = [], {}
+    practical, reasons, categories = [], {}, {}
+    loose = np.zeros(theta.size, dtype=bool)
+    lo_pH, hi_pH = (float(np.nanmin(pH)), float(np.nanmax(pH))) if pH.size else (np.nan, np.nan)
+    one = theta.size == 1
     for j, name in enumerate(raw.get("param_names") or []):
-        if fixed[j] or (not np.isfinite(se[j]) and str(name) not in flat):
+        if fixed[j]:
             continue
-        why = None
+        if not np.isfinite(se[j]) and str(name) not in flat:
+            categories[str(name)] = "structural" if nonid[j] else "not_estimable"
+            continue
+        why = kind_of = None
         if str(name) in flat:
-            why = "the fitted values do not depend on it"
+            why, kind_of = "the fitted values do not depend on it", "no_sensitivity"
         elif titration.get("significant") is False:
-            why = (f"the data show no significant titration of the component (F test p = "
-                   f"{titration['p_value']:.3g})")
+            why = (f"insufficient statistical evidence: no significant titration of the component, F test p = "
+                   f"{titration['p_value']:.3g}; this does not prove that it is not identifiable")
+            kind_of = "insufficient_evidence"
         elif open_sides.get(str(name)):
-            why = (f"the likelihood-ratio interval is open on the {' and '.join(open_sides[str(name)])} side "
-                   "(no value there raises the SSE significantly)")
+            why = (f"the {'likelihood profile' if one else 'conditional scan (other constants held)'} is open on the "
+                   f"{' and '.join(open_sides[str(name)])} side: no value there raises the SSE significantly")
+            kind_of = "open_interval"
         elif se[j] > 0 and np.isfinite(span) and tq * se[j] > span:
-            why = f"its linearized 95 % interval is wider than the pH range of the data ({span:.3g})"
+            why = (f"practical criterion: its linearized 95 % interval (±{tq * se[j]:.3g}) is wider than the pH range "
+                   f"of the data ({span:.3g})")
+            kind_of = "wide_interval"
         if why:
             reasons[str(name)] = why
+            categories[str(name)] = kind_of
             practical.append(str(name))
-            nonid[j] = True
+            nonid[j], loose[j] = nonid[j] or kind_of == "no_sensitivity", kind_of != "no_sensitivity"
             corr[j, :] = np.nan
             corr[:, j] = np.nan
             se[j] = np.nan
@@ -1558,13 +1589,25 @@ def _multicomponent_identifiability(ctx: Mapping[str, Any], raw: dict[str, Any])
             cov[:, j] = np.nan
     for name in practical:
         notes.append(f"{name} is not located by these data ({reasons[name]}): its uncertainty is not reported.")
-    ident["practical"] = {"titration_test": titration,
+    for j, name in enumerate(raw.get("param_names") or []):
+        if not fixed[j] and str(name) not in practical and np.isfinite(theta[j]) and not lo_pH <= theta[j] <= hi_pH:
+            categories.setdefault(str(name), "outside_domain")
+            notes.append(f"{name} = {theta[j]:.3g} lies outside the measured pH ({lo_pH:.3g} to {hi_pH:.3g}): it rests on "
+                         "a partial titration, and on the model outside the data.")
+        for i in range(j):
+            if np.isfinite(corr[i, j]) and abs(corr[i, j]) > CORRELATION_NOTE:
+                notes.append(f"{raw['param_names'][i]} and {name} are strongly correlated (r = {corr[i, j]:.3f}): their "
+                             "separate uncertainties do not describe the joint one.")
+    ident["practical"] = {
+                          "scan_kind": "likelihood profile (single constant)" if one else
+                          "conditional scan (the other constants held; not a full likelihood profile)",
+                          "categories": categories, "titration_test": titration,
                           "criteria": ["fitted values independent of the constant (see nonlinear.zero_columns)",
                                        "nested F test of the pH dependence of the fitted component: p >= 0.05",
-                                       "likelihood-ratio scan: (SSE - SSE_min) / s2 < t(0.975, dof)^2 on one side",
+                                       "scan along each constant: (SSE - SSE_min) / s2 < t(0.975, dof)^2 on one side",
                                        "t(0.975, dof) * SE > pH range of the data"],
                           "pH_range": span, "scan": scan, "not_located": practical, "reasons": reasons}
-    raw.update(se=se, nonidentifiable=nonid, covariance_matrix=cov, correlation_matrix=corr, notes=notes + list(ident["notes"]),
+    raw.update(se=se, nonidentifiable=nonid, not_located=loose, covariance_matrix=cov, correlation_matrix=corr, notes=notes + list(ident["notes"]),
                identifiability=ident)
     return raw
 

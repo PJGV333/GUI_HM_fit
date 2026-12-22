@@ -3114,6 +3114,7 @@ def _build_parameter_error_summary(
     scale = ["log10" if name in log_params else "linear" for name in names]
 
     warnings: list[str] = []
+    loose = np.zeros(n_params, dtype=bool)
     cov = None
     if covariance is None:
         warnings.append("Parameter error analysis unavailable: covariance matrix is missing.")
@@ -3156,6 +3157,13 @@ def _build_parameter_error_summary(
                 "Some parameter variances are invalid; affected uncertainties were exported as NaN."
             )
         se[valid] = np.sqrt(diag[valid])
+        from hmfit_core.utils.errors import not_located_log10
+
+        with np.errstate(all="ignore"):
+            se_log_all = np.where([n in log_params for n in names], se / (np.log(10.0) * np.abs(estimate)), np.nan)
+        loose, loose_notes = not_located_log10(se_log_all, dof, names=names, exclude=fixed)
+        se[loose] = np.nan
+        warnings.extend(loose_notes)
         perc_err = np.divide(
             100.0 * se,
             np.abs(estimate),
@@ -3177,6 +3185,9 @@ def _build_parameter_error_summary(
 
     status = []
     for idx, is_fixed in enumerate(fixed):
+        if loose[idx]:
+            status.append("not located by the data")
+            continue
         if is_fixed:
             # zero by definition: the value was imposed, not estimated
             se[idx] = 0.0
@@ -3188,7 +3199,7 @@ def _build_parameter_error_summary(
             status.append("not identifiable / unavailable")
         else:
             status.append("estimated")
-    if any(not f and not np.isfinite(se[i]) for i, f in enumerate(fixed)) and cov is not None and not unreliable:
+    if any(not f and not loose[i] and not np.isfinite(se[i]) for i, f in enumerate(fixed)) and cov is not None and not unreliable:
         warnings.append(
             "Some free parameters are not identifiable from these data (rank-deficient "
             "Jacobian); their uncertainty is reported as NaN, not as zero."
@@ -3647,10 +3658,8 @@ def _run_kinetics_fit(
         best = None
         best_ssq = np.inf
         run_total = max(1, runs)
-        seed_list = list(seeds_list) if seeds_list else [None] * run_total
         for run_idx in range(run_total):
-            seed = seed_list[run_idx] if run_idx < len(seed_list) else None
-            rng = np.random.default_rng(seed)
+            rng = np.random.default_rng(run_seeds[run_idx])
             x0 = x0_opt if run_idx == 0 else _randomize_params(x0_opt, bounds, rng, fixed_mask, log_mask)
             try:
                 res = fit_global(

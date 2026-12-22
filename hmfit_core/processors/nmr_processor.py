@@ -1380,6 +1380,7 @@ def process_nmr_data(
         SE_log10K_full = np.full(np.shape(k_opt_full), np.nan, dtype=float)
         percK_full = np.full(np.shape(k_opt_full), np.nan, dtype=float)
         covfit_val = np.nan
+        error_notes = []
         try:
             k_names = [f"K{i+1}" for i in range(len(k_opt_full))]
             err_res = compute_errors_nmr_varpro(
@@ -1407,6 +1408,7 @@ def process_nmr_data(
             covfit_val = err_res["covfit"]
             rms = err_res["rms"]
             residuals_vec = err_res.get("residuals_vec", residuals_vec)
+            error_notes = [str(n) for n in err_res.get("notes") or []]
         except Exception as e:
             if _is_fit_cancelled(e):
                 raise
@@ -1587,6 +1589,7 @@ def process_nmr_data(
                 ["irls_cycles", cycle_count],
             ] + [[f"weight {name}", float(weight)] for name, weight in zip(signal_names, weights_used_for_fit)],
             "uncertainty_notes": ["Analytic uncertainty is conditional on the weights used in the final fit."]
+                                 + error_notes
                                  + ([bound_note] if bound_note else [])
                                  + ([local_note] if local_note else []),
             "local_optimality": local_optimality,

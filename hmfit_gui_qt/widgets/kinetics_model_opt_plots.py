@@ -950,6 +950,15 @@ class KineticsModelOptPlotsWidget(QWidget):
         if jac_lin.size and free_idx.size:
             nonid_mask[free_idx] = nonidentifiable_parameters(np.asarray(jac_lin, dtype=float)[:, free_idx].T)
         dof_eff = dof_ctx if dof_ctx is not None else nobs - int(free_idx.size) - n_linear
+        # log10 constants the data do not locate: no uncertainty from a linearization
+        loose, loose_notes = np.zeros(p, dtype=bool), []
+        if method != "bootstrap_full_refit" and se is not None:
+            from hmfit_core.utils.errors import not_located_log10
+
+            with np.errstate(all="ignore"):
+                se_log_all = np.where([n in log_params for n in param_names],
+                                      np.asarray(se, dtype=float) / (np.log(10.0) * np.abs(k_hat)), np.nan)
+            loose, loose_notes = not_located_log10(se_log_all, dof_eff, names=param_names, exclude=fixed_arr | nonid_mask)
         se, ci_2p5, ci_97p5, corr, (ci_16, ci_84), conv_notes = enforce_uncertainty_convention(
             k_hat,
             se,
@@ -957,7 +966,7 @@ class KineticsModelOptPlotsWidget(QWidget):
             ci_97p5,
             corr,
             fixed_mask=fixed_arr,
-            nonidentifiable=nonid_mask,
+            nonidentifiable=nonid_mask | loose,
             dof=dof_eff,
             extra_ci=(ci_16, ci_84),
         )
@@ -993,7 +1002,7 @@ class KineticsModelOptPlotsWidget(QWidget):
         if method == "bootstrap_full_refit" and n_success is not None:
             for note in bootstrap_quality_notes(int(n_success or 0), int(n_fail or 0), B):
                 extra.append(f"WARNING: {note}")
-        extra.extend(f"WARNING: {note}" for note in conv_notes)
+        extra.extend(f"WARNING: {note}" for note in [*conv_notes, *loose_notes])
         # Conditions of the fit under which no error method is trustworthy (not converged,
         # serially correlated residuals): repeated here so they travel with the numbers.
         extra.extend(f"WARNING: {note}" for note in (ctx.get("fit_warnings") or []))
@@ -1020,7 +1029,8 @@ class KineticsModelOptPlotsWidget(QWidget):
             "tol": tol,
             "n_success": n_success,
             "n_fail": n_fail,
-            "param_status": parameter_status_codes(se, fixed_mask=fixed_arr, nonidentifiable=nonid_mask, dof=dof_eff),
+            "param_status": parameter_status_codes(se, fixed_mask=fixed_arr, nonidentifiable=nonid_mask, dof=dof_eff,
+                                                   not_located=loose),
         }
 
     def _build_errors_summary(
