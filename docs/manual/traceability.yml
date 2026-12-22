@@ -131,12 +131,12 @@ functions:
     tests: [test_scientific_status.py, test_stability_diagnostics.py, test_residual_diagnostics.py]
     tutorials: [3, 9, 21]
   Analytical errors:
-    source: [hmfit_core/utils/errors.py, hmfit_core/utils/svd_reconstruction.py, hmfit_core/acid_base_errors.py, hmfit_gui_qt/widgets/error_analysis_widget.py]
-    tests: [test_uncertainty_methods.py, test_uncertainty_reliability.py, test_prebeta_corrections.py]
+    source: [hmfit_core/utils/errors.py, hmfit_core/utils/svd_reconstruction.py, hmfit_core/acid_base_errors.py, hmfit_core/reporting/error_analysis.py, hmfit_gui_qt/widgets/error_analysis_widget.py]
+    tests: [test_uncertainty_methods.py, test_uncertainty_reliability.py, test_prebeta_corrections.py, test_bootstrap_limits.py]
     tutorials: [4, 14, 20]
   Bootstrap, full refit:
     source: [hmfit_core/processors/nmr_refit.py, hmfit_core/processors/spectroscopy_refit.py, hmfit_core/compute/*.py, hmfit_gui_qt/workers/errors_worker.py]
-    tests: [test_bootstrap_strategies.py, test_bootstrap_accounting.py]
+    tests: [test_bootstrap_strategies.py, test_bootstrap_accounting.py, test_bootstrap_limits.py]
     tutorials: [14]
   Plots and export:
     source: [hmfit_gui_qt/plots/*.py, hmfit_core/plots.py]

@@ -1,0 +1,276 @@
+{
+ "experiments": 4000,
+ "spread, 24 samples": {
+  "effective points": 13.893237807726308,
+  "independent": {
+   "analytical": {
+    "coverage": [
+     0.951,
+     0.9505
+    ],
+    "Monte Carlo SE": [
+     0.003413173010557773,
+     0.0034296410161998
+    ],
+    "mean SE / real spread": [
+     1.0161803398211626,
+     1.0078819485592054
+    ]
+   },
+   "titration point": {
+    "coverage": [
+     0.91825,
+     0.91425
+    ],
+    "Monte Carlo SE": [
+     0.004332058907147962,
+     0.004427102254861525
+    ],
+    "mean SE / real spread": [
+     0.9501416758699962,
+     0.9389453403038471
+    ]
+   },
+   "data element": {
+    "coverage": [
+     0.9475,
+     0.9475
+    ],
+    "Monte Carlo SE": [
+     0.0035264624625820132,
+     0.0035264624625820132
+    ],
+    "mean SE / real spread": [
+     1.007732495580869,
+     0.9969264220268113
+    ]
+   }
+  },
+  "correlated between wavelengths": {
+   "analytical": {
+    "coverage": [
+     0.67025,
+     0.70375
+    ],
+    "Monte Carlo SE": [
+     0.0074332855706612,
+     0.007219521062716003
+    ],
+    "mean SE / real spread": [
+     0.498030320090676,
+     0.5309481728664112
+    ]
+   },
+   "titration point": {
+    "coverage": [
+     0.91325,
+     0.91575
+    ],
+    "Monte Carlo SE": [
+     0.0044504055292748325,
+     0.004391808781698038
+    ],
+    "mean SE / real spread": [
+     0.9411048399576841,
+     0.951663807348629
+    ]
+   },
+   "data element": {
+    "coverage": [
+     0.66075,
+     0.68625
+    ],
+    "Monte Carlo SE": [
+     0.007485977516330115,
+     0.0073367386743020905
+    ],
+    "mean SE / real spread": [
+     0.4913724631230205,
+     0.5215057739941528
+    ]
+   }
+  }
+ },
+ "spread, 12 samples": {
+  "effective points": 7.167824984320765,
+  "independent": {
+   "analytical": {
+    "coverage": [
+     0.95225,
+     0.95475
+    ],
+    "Monte Carlo SE": [
+     0.0033715700163277035,
+     0.0032864280571769716
+    ],
+    "mean SE / real spread": [
+     1.0162511031664963,
+     1.0180959648344499
+    ]
+   },
+   "titration point": {
+    "coverage": [
+     0.8705,
+     0.86275
+    ],
+    "Monte Carlo SE": [
+     0.005308713356360464,
+     0.005440873953235822
+    ],
+    "mean SE / real spread": [
+     0.8827595608480685,
+     0.8801916695404389
+    ]
+   },
+   "data element": {
+    "coverage": [
+     0.947,
+     0.94725
+    ],
+    "Monte Carlo SE": [
+     0.003542280338990692,
+     0.0035343824602043273
+    ],
+    "mean SE / real spread": [
+     1.0149223916023937,
+     1.0123866674049888
+    ]
+   }
+  },
+  "correlated between wavelengths": {
+   "analytical": {
+    "coverage": [
+     0.6615,
+     0.686
+    ],
+    "Monte Carlo SE": [
+     0.007481940757584225,
+     0.00733832405934761
+    ],
+    "mean SE / real spread": [
+     0.49206312661338825,
+     0.5115195078553118
+    ]
+   },
+   "titration point": {
+    "coverage": [
+     0.86675,
+     0.8485
+    ],
+    "Monte Carlo SE": [
+     0.005373416918032696,
+     0.00566894500767118
+    ],
+    "mean SE / real spread": [
+     0.871046055659066,
+     0.8539820679537564
+    ]
+   },
+   "data element": {
+    "coverage": [
+     0.64025,
+     0.66275
+    ],
+    "Monte Carlo SE": [
+     0.007588312353547394,
+     0.007475166177082621
+    ],
+    "mean SE / real spread": [
+     0.48335597093831273,
+     0.4988777936628889
+    ]
+   }
+  }
+ },
+ "concentrated, 24 samples": {
+  "effective points": 1.9158727227689796,
+  "independent": {
+   "analytical": {
+    "coverage": [
+     0.949,
+     0.95125
+    ],
+    "Monte Carlo SE": [
+     0.003478469491026191,
+     0.003404902256306338
+    ],
+    "mean SE / real spread": [
+     1.0011714971200696,
+     1.003915615613347
+    ]
+   },
+   "titration point": {
+    "coverage": [
+     0.74075,
+     0.73625
+    ],
+    "Monte Carlo SE": [
+     0.006928914732842366,
+     0.006967530722931906
+    ],
+    "mean SE / real spread": [
+     0.6257189358762603,
+     0.6155500597485867
+    ]
+   },
+   "data element": {
+    "coverage": [
+     0.93,
+     0.92725
+    ],
+    "Monte Carlo SE": [
+     0.004034228550788861,
+     0.004106623841429842
+    ],
+    "mean SE / real spread": [
+     0.9620851452490569,
+     0.9633660138998117
+    ]
+   }
+  },
+  "correlated between wavelengths": {
+   "analytical": {
+    "coverage": [
+     0.53325,
+     0.5435
+    ],
+    "Monte Carlo SE": [
+     0.007888194303831518,
+     0.0078757182212164
+    ],
+    "mean SE / real spread": [
+     0.3725841783904265,
+     0.3780596048775379
+    ]
+   },
+   "titration point": {
+    "coverage": [
+     0.74575,
+     0.73275
+    ],
+    "Monte Carlo SE": [
+     0.006884891747514989,
+     0.006996917848238609
+    ],
+    "mean SE / real spread": [
+     0.6384977465181647,
+     0.6269342594591708
+    ]
+   },
+   "data element": {
+    "coverage": [
+     0.4465,
+     0.445
+    ],
+    "Monte Carlo SE": [
+     0.007860307722983878,
+     0.007857719134710783
+    ],
+    "mean SE / real spread": [
+     0.30829030173426714,
+     0.3104430744455564
+    ]
+   }
+  }
+ }
+}

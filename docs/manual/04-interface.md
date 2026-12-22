@@ -221,7 +221,7 @@ The *Errors* tab with the full bootstrap selected.
 | 1 | Error method | Analytical covariance | see the table below |
 | 2 | B (replicates) | 500, or 200 with full refit | 50 to 5000. Use 1000 or more for a published 95 % interval |
 | 3 | Seed | empty | with a number the replicates are repeatable. If empty, HM Fit draws one and stores it |
-| 4 | Resample by | Titration point | keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra |
+| 4 | Resample by | Titration point | keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra. [How to choose](10-statistics.md#bootstrap-unit) |
 | 5 | Refit strategy | Standard (1 start) | *Robust (5 starts)* also looks for other minima. Not available for NMR binding or kinetics |
 | 6 | Execution | Auto | number of processes. It does not change the numbers |
 | 7 | Compute | — | starts the analysis. It never changes the fitted constants |

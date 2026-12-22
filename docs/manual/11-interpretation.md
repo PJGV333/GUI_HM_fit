@@ -133,6 +133,12 @@ The five possible states are *Passed*, *Warning*, *Failed*, *Not assessed* (the 
 **Uncertainty reliability; Uncertainty status reported by the core; Note** · medium.
 : *Meaning:* the conditions of the errors. *Example:* *Analytic uncertainty is conditional on the weights used in the final fit*. *Action:* quote the condition. If the text says *not located* or *not identifiable*, do not report that constant as measured.
 
+**Residuals independent along the titration; Residuals independent between wavelengths** · high.
+: *Meaning:* the {index}`lag-1 autocorrelation`, that is, how much each residual resembles the next one: about 0 for independent noise. *Action:* along the titration, look for a missing species or a drift. Between wavelengths, use the bootstrap by *Titration point*: the analytical error is too small. A failed line is a warning, not a proof; a passed one does not prove independence.
+
+**Bootstrap of the Errors tab; Errors tab: limitation** · high.
+: *Meaning:* what the bootstrap resampled, how many units and how many effective ones, how many replicates were valid, and its limits. *Action:* {numref}`tab-which-error`.
+
 **EFA: singular values kept; EFA: structure in the discarded part** · high.
 : *Meaning:* the values kept against the species that absorb, and the first discarded value against the level of white noise. *Action:* {ref}`tutorial 20 <tutorial-20>`.
 

@@ -74,7 +74,11 @@ TRF always, first. If you doubt the result, use *Multi-start* with TRF rather th
 
 ### When should I use bootstrap?
 
-When the residuals are larger in one part of the titration, when the model is strongly non-linear (error above 20 %), or as a check of an important constant. Not to rescue a bad model, nor in place of repeating the experiment.
+When the residuals are larger in one part of the titration, when the model is strongly non-linear (error above 20 %), or as a check of an important constant. Not to rescue a bad model, nor in place of repeating the experiment. {numref}`tab-which-error` helps you to choose.
+
+### HM Fit says that few points decide the constant. What now?
+
+The bootstrap by *Titration point* learns the noise from the samples. If only two or three of them inform about K, its interval is too short: in simulations it contained the true value in 60 to 85 % of the cases in place of 95 %. A larger B changes nothing. Compare it with the analytical error and keep the larger one. Better: add samples in the part of the titration where the signal changes most, or repeat it. See [Titration point or data element?](10-statistics.md#bootstrap-unit).
 
 ### The fit does not start
 

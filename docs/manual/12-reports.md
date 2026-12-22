@@ -70,7 +70,7 @@ Identifiers of the model H, G, HG, HG₂.
 | Parameters | every constant |
 | Statistics | RMS, RSS, degrees of freedom…, with unit and definition |
 | Model | the chemistry |
-| Uncertainty | how the errors were obtained, and the bootstrap if you ran one |
+| Uncertainty | how the errors were obtained and, if you used the *Errors* tab, its method, unit, intervals and limits |
 | Covariance, Correlation | between the refined constants |
 | Diagnostics | checks with their state |
 | Optimization | settings requested, and what the run did |

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 06:38-0700\n"
+"POT-Creation-Date: 2026-12-22 12:11-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -645,7 +645,7 @@ msgstr "Qué significa"
 msgid "Free"
 msgstr "Free"
 
-#: ../../10-statistics.md:168 ../../10-statistics.md:296
+#: ../../10-statistics.md:168 ../../10-statistics.md:350
 msgid "—"
 msgstr "—"
 
@@ -930,9 +930,9 @@ msgid "Conditions of the equation: those of any linear SE (independent errors, c
 msgstr "Condiciones de la ecuación: las de cualquier SE lineal (errores independientes, pesos correctos, modelo correcto) y un $k$ que no sea menor que el número de especies independientes. Con un $k$ menor HM Fit no da SE, ni aquí ni con los bootstraps: tomarían por ruido la señal química eliminada. Con valores suficientes, el bootstrap con reajuste completo repite la reconstrucción en cada réplica con *su* $k$. Si usted eligió $k$ mirando los mismos datos, ningún método de aquí incluye esa elección."
 
 #: ../../10-statistics.md:239
-#, python-format
-msgid "Correlated noise breaks the linear SE with and without EFA. In simulations of tutorial 2 with a correlation of 0.8 between neighbouring wavelengths, its intervals of 95 % contained the true constant only 66 % of the times. Taking each whole spectrum as one unit gave 94 %. That is *Resample by: titration point* in the next section."
-msgstr "El ruido correlacionado invalida el SE lineal con y sin EFA. En simulaciones del tutorial 2 con una correlación de 0.8 entre longitudes de onda vecinas, sus intervalos del 95 % contuvieron la constante verdadera solo el 66 % de las veces. Tomar cada espectro entero como una unidad dio un 94 %. Es la opción *Resample by: titration point* de la sección siguiente."
+#, python-brace-format, python-format
+msgid "Correlated noise breaks the linear SE with and without EFA. In simulations of tutorial 2 with a correlation of 0.8 between neighbouring wavelengths, its intervals of 95 % contained the true constant only 66 % of the times. *Resample by: Titration point*, which takes each whole spectrum as one unit, does better: 91 % in {numref}`tab-bootstrap-coverage`."
+msgstr "El ruido correlacionado estropea el SE lineal con y sin EFA. En simulaciones del tutorial 2 con una correlación de 0.8 entre longitudes de onda vecinas, sus intervalos del 95 % contuvieron la constante verdadera solo el 66 % de las veces. *Resample by: Titration point*, que toma cada espectro entero como una unidad, lo hace mejor: 91 % en {numref}`tab-bootstrap-coverage`."
 
 #: ../../10-statistics.md:241
 msgid "Bootstrap and Monte Carlo"
@@ -967,7 +967,7 @@ msgstr "*A mano, una réplica.* Valores ajustados 7.00, 7.40, 7.60; residuos +0.
 msgid "In tutorial 14, for the data of tutorial 3, the analytical error of log K is 0.0101 and that of the full bootstrap 0.0184. **What does such a difference mean?** Only that at least one assumption of the formula matters here: equal variances, independence between the signals, or linearity. In this case the largest residuals are at the ends of the titration, where they weigh most. The difference alone does not prove that the chemical model is wrong, and two methods that agree do not prove that it is right. The case against the 1:1 model comes from the pattern of the residuals."
 msgstr "En el tutorial 14, con los datos del tutorial 3, el error analítico de log K es 0.0101 y el del bootstrap completo 0.0184. **¿Qué significa una diferencia así?** Solo que al menos una suposición de la fórmula importa aquí: varianzas iguales, independencia entre las señales o linealidad. En este caso los residuos mayores están en los extremos de la valoración, donde más pesan. La diferencia por sí sola no prueba que el modelo químico sea erróneo, y que dos métodos coincidan no prueba que sea correcto. El argumento contra el modelo 1:1 viene del patrón de los residuos."
 
-#: ../../10-statistics.md:253
+#: ../../10-statistics.md:253 ../../10-statistics.md:275
 msgid "Analytical"
 msgstr "Analítico"
 
@@ -993,15 +993,15 @@ msgstr "Ruido que cambia"
 
 #: ../../10-statistics.md:256 ../../10-statistics.md:257
 #: ../../10-statistics.md:258 ../../10-statistics.md:259
-#: ../../10-statistics.md:334 ../../10-statistics.md:336
-#: ../../10-statistics.md:337 ../../10-statistics.md:338
-#: ../../10-statistics.md:339
+#: ../../10-statistics.md:388 ../../10-statistics.md:390
+#: ../../10-statistics.md:391 ../../10-statistics.md:392
+#: ../../10-statistics.md:393
 msgid "no"
 msgstr "no"
 
-#: ../../10-statistics.md:256 ../../10-statistics.md:306
-#: ../../10-statistics.md:331 ../../10-statistics.md:334
-#: ../../10-statistics.md:335
+#: ../../10-statistics.md:256 ../../10-statistics.md:360
+#: ../../10-statistics.md:385 ../../10-statistics.md:388
+#: ../../10-statistics.md:389
 msgid "yes"
 msgstr "sí"
 
@@ -1022,358 +1022,645 @@ msgid "Wrong model"
 msgstr "Modelo equivocado"
 
 #: ../../10-statistics.md:260
-msgid "Few points (below about 10)"
-msgstr "Pocos puntos (menos de unos 10)"
+msgid "Few points"
+msgstr "Pocos puntos"
 
 #: ../../10-statistics.md:260
-msgid "poor"
-msgstr "malo"
+msgid "good, if its assumptions hold"
+msgstr "bien, si se cumplen sus supuestos"
 
-#: ../../10-statistics.md:262
+#: ../../10-statistics.md:260
+msgid "too short by titration point"
+msgstr "demasiado corto por punto de valoración"
+
+#: ../../10-statistics.md:263
+msgid "Titration point or data element?"
+msgstr "¿*Titration point* o *Data element*?"
+
+#: ../../10-statistics.md:265
+msgid "*Resample by* decides what counts as one independent error."
+msgstr "*Resample by* decide qué cuenta como un error independiente."
+
+#: ../../10-statistics.md:267
+msgid "**Titration point** (the default): the errors of one sample stay together. The program learns the noise from the samples, so it needs many of them."
+msgstr "**Titration point**, punto de valoración (por defecto): los errores de una muestra van juntos. El programa aprende el ruido de las muestras, así que necesita muchas."
+
+#: ../../10-statistics.md:268
+msgid "**Data element**: each absorbance or shift has its own error. There are hundreds of them, but only if they really are independent."
+msgstr "**Data element**, dato individual: cada absorbancia o desplazamiento tiene su propio error. Hay cientos, pero solo si de verdad son independientes."
+
+#: ../../10-statistics.md:270
+#, python-format
+msgid "How good is each one? The table counts, in **simulated** titrations, how many intervals of 95 % contain the true constant. The model is correct in all of them. In the *spread* design (tutorial 2) many samples inform about the constants. In the *concentrated* one, host and guest grow together from almost zero, and very few samples decide."
+msgstr "¿Cómo de bueno es cada uno? La tabla cuenta, en valoraciones **simuladas**, cuántos intervalos del 95 % contienen la constante verdadera. El modelo es correcto en todas. En el diseño *repartido* (tutorial 2) muchas muestras informan sobre las constantes. En el *concentrado*, anfitrión y huésped crecen juntos desde casi cero, y deciden muy pocas muestras."
+
+#: ../../10-statistics.md:272
+msgid "Simulated 1:2 titrations: intervals of 95 % that contain the true log β₁₁"
+msgstr "Valoraciones 1:2 simuladas: intervalos del 95 % que contienen el log β₁₁ verdadero"
+
+#: ../../10-statistics.md:275
+msgid "Design"
+msgstr "Diseño"
+
+#: ../../10-statistics.md:275
 #, python-brace-format
-msgid "With 16 points there are only $2^{16}$ sign combinations; with 6, 64. HM Fit warns when they are few."
-msgstr "Con 16 puntos hay solo $2^{16}$ combinaciones de signos; con 6, 64. HM Fit avisa cuando son pocas."
+msgid "{index}`Effective points <effective points>`"
+msgstr "{index}`Puntos efectivos <puntos efectivos>`"
 
-#: ../../10-statistics.md:264
+#: ../../10-statistics.md:275
+msgid "Noise between wavelengths"
+msgstr "Ruido entre longitudes de onda"
+
+#: ../../10-statistics.md:275
+msgid "Titration point"
+msgstr "*Titration point*"
+
+#: ../../10-statistics.md:275
+msgid "Data element"
+msgstr "*Data element*"
+
+#: ../../10-statistics.md:277 ../../10-statistics.md:278
+msgid "spread, 24 samples"
+msgstr "repartido, 24 muestras"
+
+#: ../../10-statistics.md:277 ../../10-statistics.md:278
+msgid "14"
+msgstr "14"
+
+#: ../../10-statistics.md:277 ../../10-statistics.md:279
+#: ../../10-statistics.md:281 ../../10-statistics.md:351
+msgid "independent"
+msgstr "independiente"
+
+#: ../../10-statistics.md:277 ../../10-statistics.md:279
+#: ../../10-statistics.md:281
+msgid "95 %"
+msgstr "95 %"
+
+#: ../../10-statistics.md:277
+msgid "92 %"
+msgstr "92 %"
+
+#: ../../10-statistics.md:278 ../../10-statistics.md:280
+#: ../../10-statistics.md:282
+msgid "correlated (0.8)"
+msgstr "correlacionado (0.8)"
+
+#: ../../10-statistics.md:278
+msgid "**67 %**"
+msgstr "**67 %**"
+
+#: ../../10-statistics.md:278
+msgid "91 %"
+msgstr "91 %"
+
+#: ../../10-statistics.md:278 ../../10-statistics.md:280
+msgid "**66 %**"
+msgstr "**66 %**"
+
+#: ../../10-statistics.md:279 ../../10-statistics.md:280
+msgid "spread, 12 samples"
+msgstr "repartido, 12 muestras"
+
+#: ../../10-statistics.md:279 ../../10-statistics.md:280
+msgid "7"
+msgstr "7"
+
+#: ../../10-statistics.md:279 ../../10-statistics.md:280
+msgid "87 %"
+msgstr "87 %"
+
+#: ../../10-statistics.md:280
+msgid "**64 %**"
+msgstr "**64 %**"
+
+#: ../../10-statistics.md:281 ../../10-statistics.md:282
+msgid "concentrated, 24 samples"
+msgstr "concentrado, 24 muestras"
+
+#: ../../10-statistics.md:281 ../../10-statistics.md:282
+msgid "2"
+msgstr "2"
+
+#: ../../10-statistics.md:281
+msgid "**74 %**"
+msgstr "**74 %**"
+
+#: ../../10-statistics.md:281
+msgid "93 %"
+msgstr "93 %"
+
+#: ../../10-statistics.md:282
+msgid "**53 %**"
+msgstr "**53 %**"
+
+#: ../../10-statistics.md:282
+msgid "**75 %**"
+msgstr "**75 %**"
+
+#: ../../10-statistics.md:282
+msgid "**45 %**"
+msgstr "**45 %**"
+
+#: ../../10-statistics.md:285
+msgid "Made by `tools/bootstrap_validation.py`: 4000 titrations in each row, linearized bootstrap with 1000 replicates. The uncertainty of these percentages is below 1 %. A full refit of every replicate gave the same picture."
+msgstr "Hecha con `tools/bootstrap_validation.py`: 4000 valoraciones en cada fila, bootstrap linealizado con 1000 réplicas. La incertidumbre de estos porcentajes es menor del 1 %. Con el reajuste completo de cada réplica el resultado fue el mismo."
+
+#: ../../10-statistics.md:287
+msgid "Three lessons:"
+msgstr "Tres lecciones:"
+
+#: ../../10-statistics.md:289
+msgid "*Correlated noise ruins the analytical error and Data element*, with any number of samples. That is why *Titration point* is the default."
+msgstr "*El ruido correlacionado arruina el error analítico y Data element*, con cualquier número de muestras. Por eso *Titration point* es la opción por defecto."
+
+#: ../../10-statistics.md:290
+msgid "*Titration point is a little short with few samples, and very short when few of them decide the constant.* The cause is not the number of replicates: a larger B does not help."
+msgstr "*Titration point se queda algo corto con pocas muestras, y muy corto cuando pocas de ellas deciden la constante.* La causa no es el número de réplicas: un B mayor no ayuda."
+
+#: ../../10-statistics.md:291
+#, python-brace-format
+msgid "*What counts is the number of effective points*, not of samples. If $q_i$ is the part of the variance of a constant that comes from sample $i$, the effective number is $(\\sum q_i)^2/\\sum q_i^2$ {ref}`[49] <ref-satterthwaite>`. Two samples with all the information give 2, however many others there are."
+msgstr "*Lo que cuenta es el número de puntos efectivos*, no el de muestras. Si $q_i$ es la parte de la varianza de una constante que procede de la muestra $i$, el número efectivo es $(\\sum q_i)^2/\\sum q_i^2$ {ref}`[49] <ref-satterthwaite>`. Dos muestras con toda la información dan 2, por muchas otras que haya."
+
+#: ../../10-statistics.md:293
+msgid "*Example.* Four samples contribute 0.4, 0.4, 0.1 and 0.1 of the variance: $1^2/(0.16+0.16+0.01+0.01)=2.9$ effective points."
+msgstr "*Ejemplo.* Cuatro muestras aportan 0.4, 0.4, 0.1 y 0.1 de la varianza: $1^2/(0.16+0.16+0.01+0.01)=2.9$ puntos efectivos."
+
+#: ../../10-statistics.md:295
+#, python-brace-format
+msgid "HM Fit writes the effective number of the least supported constant next to the result, and repeats it in *Diagnostics*, in the *Full report* and in the workbook. Below 20 it says that the interval tends to be short. Below 5 it asks you not to report it as an interval of 95 %. The corrections for few blocks that exist in the literature {ref}`[50] <ref-pustejovsky>` are not in this version."
+msgstr "HM Fit escribe junto al resultado el número efectivo de la constante peor sostenida, y lo repite en *Diagnostics*, en el informe *Full report* y en el libro. Por debajo de 20 dice que el intervalo tiende a ser corto. Por debajo de 5 pide que no lo presente como un intervalo del 95 %. Las correcciones para pocos bloques que existen en la bibliografía {ref}`[50] <ref-pustejovsky>` no están en esta versión."
+
+#: ../../10-statistics.md:297
+msgid "Which error should I report?"
+msgstr "¿Qué error debo dar?"
+
+#: ../../10-statistics.md:299
+msgid "Choice of the method"
+msgstr "Elección del método"
+
+#: ../../10-statistics.md:302
+msgid "Your data"
+msgstr "Sus datos"
+
+#: ../../10-statistics.md:302
+msgid "Use"
+msgstr "Use"
+
+#: ../../10-statistics.md:302
+msgid "Remember"
+msgstr "Recuerde"
+
+#: ../../10-statistics.md:304
+msgid "residuals without pattern, equal noise"
+msgstr "residuos sin patrón, ruido igual"
+
+#: ../../10-statistics.md:304
+msgid "analytical"
+msgstr "analítico"
+
+#: ../../10-statistics.md:304
+msgid "it is enough in most cases"
+msgstr "basta en la mayoría de los casos"
+
+#: ../../10-statistics.md:305
+msgid "spectra with a baseline that moves, or *Diagnostics* says that neighbouring wavelengths are correlated"
+msgstr "espectros con una línea base que se mueve, o *Diagnostics* dice que las longitudes de onda vecinas están correlacionadas"
+
+#: ../../10-statistics.md:305
+msgid "bootstrap by *Titration point*"
+msgstr "bootstrap por *Titration point*"
+
+#: ../../10-statistics.md:305
+msgid "the analytical error can be half of the real one"
+msgstr "el error analítico puede ser la mitad del real"
+
+#: ../../10-statistics.md:306
+msgid "the same, with less than 20 effective points"
+msgstr "lo mismo, con menos de 20 puntos efectivos"
+
+#: ../../10-statistics.md:306
+msgid "both; report the larger one"
+msgstr "los dos; dé el mayor"
+
+#: ../../10-statistics.md:306
+msgid "even that one may be short. Repeat the titration"
+msgstr "incluso ese puede quedarse corto. Repita la valoración"
+
+#: ../../10-statistics.md:307
+msgid "the same, with less than 5 effective points"
+msgstr "lo mismo, con menos de 5 puntos efectivos"
+
+#: ../../10-statistics.md:307
+msgid "no method here is reliable"
+msgstr "ningún método de aquí es fiable"
+
+#: ../../10-statistics.md:307
+msgid "add samples where the signal changes, or repeat the titration"
+msgstr "añada muestras donde la señal cambia, o repita la valoración"
+
+#: ../../10-statistics.md:308
+msgid "few samples, and signals with independent noise"
+msgstr "pocas muestras, y señales con ruido independiente"
+
+#: ../../10-statistics.md:308
+msgid "analytical, or *Data element*"
+msgstr "analítico, o *Data element*"
+
+#: ../../10-statistics.md:308
+msgid "check first that *Diagnostics* finds no correlation"
+msgstr "compruebe antes que *Diagnostics* no encuentra correlación"
+
+#: ../../10-statistics.md:309
+msgid "noise that grows along the titration"
+msgstr "ruido que crece a lo largo de la valoración"
+
+#: ../../10-statistics.md:309
+msgid "bootstrap by *Titration point*; or weights, if you know the noise"
+msgstr "bootstrap por *Titration point*; o pesos, si conoce el ruido"
+
+#: ../../10-statistics.md:309
+msgid "the analytical error assumes equal noise"
+msgstr "el error analítico supone ruido igual"
+
+#: ../../10-statistics.md:310
+msgid "NMR: a few signals"
+msgstr "RMN: unas pocas señales"
+
+#: ../../10-statistics.md:310
+msgid "analytical and *Titration point*; report the larger one"
+msgstr "analítico y *Titration point*; dé el mayor"
+
+#: ../../10-statistics.md:310
+msgid "an error in the added volume moves all the signals together"
+msgstr "un error en el volumen añadido mueve todas las señales a la vez"
+
+#: ../../10-statistics.md:311
+msgid "residuals alike in neighbouring samples"
+msgstr "residuos parecidos en muestras vecinas"
+
+#: ../../10-statistics.md:311
+msgid "none is enough"
+msgstr "ninguno basta"
+
+#: ../../10-statistics.md:311
+msgid "a missing species or a drift. Correct the model, then repeat the titration"
+msgstr "falta una especie o hay una deriva. Corrija el modelo y después repita la valoración"
+
+#: ../../10-statistics.md:312
+msgid "spectra reconstructed with *EFA*"
+msgstr "espectros reconstruidos con *EFA*"
+
+#: ../../10-statistics.md:312
+msgid "the same rules"
+msgstr "las mismas reglas"
+
+#: ../../10-statistics.md:312
+msgid "the errors already refer to the experimental spectra"
+msgstr "los errores ya se refieren a los espectros experimentales"
+
+#: ../../10-statistics.md:313
+msgid "an important constant"
+msgstr "una constante importante"
+
+#: ../../10-statistics.md:313
+msgid "repeated titrations with new solutions"
+msgstr "valoraciones repetidas con disoluciones nuevas"
+
+#: ../../10-statistics.md:313
+msgid "the only way to include volumes, stocks and temperature"
+msgstr "la única forma de incluir volúmenes, disoluciones madre y temperatura"
+
+#: ../../10-statistics.md:316
+#, python-brace-format, python-format
+msgid "*What an SE is.* The spread that log K would have if the same titration were repeated many times with new random noise. *What a {index}`confidence interval` of 95 % is.* The result of a recipe that contains the true value in 95 of 100 such repetitions, **when its assumptions hold**. It is not a probability of 95 % for *your* interval, and no recipe here knows about a wrong stock solution."
+msgstr "*Qué es un SE.* La dispersión que tendría log K si la misma valoración se repitiera muchas veces con ruido aleatorio nuevo. *Qué es un {index}`intervalo de confianza` del 95 %.* El resultado de una receta que contiene el valor verdadero en 95 de cada 100 de esas repeticiones, **cuando se cumplen sus supuestos**. No es una probabilidad del 95 % para *su* intervalo, y ninguna receta de aquí sabe nada de una disolución madre equivocada."
+
+#: ../../10-statistics.md:318
 msgid "Comparing models"
 msgstr "Comparar modelos"
 
-#: ../../10-statistics.md:266
+#: ../../10-statistics.md:320
 #, python-brace-format
 msgid "Two models are {index}`nested <nested models>` if one is the other with a restriction: HG is HG + HG₂ with β₁₂ = 0. The larger model contains all the solutions of the smaller one. So, *for the same data, the same objective and the global minimum of both*, its RSS cannot be larger. It can be equal, and it is nearly always a little smaller, because it also fits noise."
 msgstr "Dos modelos están {index}`anidados <modelos anidados>` si uno es el otro con una restricción: HG es HG + HG₂ con β₁₂ = 0. El modelo mayor contiene todas las soluciones del menor. Por eso, *con los mismos datos, el mismo objetivo y el mínimo global de ambos*, su RSS no puede ser mayor. Puede ser igual, y casi siempre es un poco menor, porque ajusta también el ruido."
 
-#: ../../10-statistics.md:268
+#: ../../10-statistics.md:322
 msgid "The rule has limits, and seeing it broken is a useful warning:"
 msgstr "La regla tiene límites, y verla incumplida es un aviso útil:"
 
-#: ../../10-statistics.md:270
+#: ../../10-statistics.md:324
 msgid "a **local minimum** can leave the larger model with the higher RSS: the larger fit is not finished;"
 msgstr "un **mínimo local** puede dejar al modelo mayor con el RSS más alto: el ajuste mayor no ha terminado;"
 
-#: ../../10-statistics.md:271
+#: ../../10-statistics.md:325
 msgid "**bounds or fixed constants** can exclude the solution of the smaller model;"
 msgstr "los **límites o las constantes fijas** pueden excluir la solución del modelo menor;"
 
-#: ../../10-statistics.md:272
+#: ../../10-statistics.md:326
 msgid "with **penalties**, **NNLS**, or **weights estimated from the residuals** (*Per signal (IRLS)*), the objective is not the plain RSS, or is not the same for both models. Then compare the objectives, or repeat with *Unconstrained* and *Unit*;"
 msgstr "con **penalizaciones**, **NNLS** o **pesos estimados a partir de los residuos** (*Per signal (IRLS)*), el objetivo no es el RSS simple, o no es el mismo para ambos modelos. Compare entonces los objetivos, o repita con *Unconstrained* y *Unit*;"
 
-#: ../../10-statistics.md:273
+#: ../../10-statistics.md:327
 msgid "models that are **not nested**, such as HG₂ against H₂G, obey no rule."
 msgstr "los modelos **no anidados**, como HG₂ frente a H₂G, no obedecen ninguna regla."
 
-#: ../../10-statistics.md:275
+#: ../../10-statistics.md:329
 #, python-brace-format
 msgid "So ask whether the RSS is lower *enough*. For nested models with independent normal errors of equal size, the {index}`F test`:"
 msgstr "Pregunte, pues, si el RSS baja *lo suficiente*. Para modelos anidados con errores normales, independientes y de igual tamaño, la {index}`prueba F`:"
 
-#: ../../10-statistics.md:277
+#: ../../10-statistics.md:331
 msgid "F=\\frac{(\\mathrm{RSS}_1-\\mathrm{RSS}_2)/(\\nu_1-\\nu_2)}{\\mathrm{RSS}_2/\\nu_2} ."
 msgstr "F=\\frac{(\\mathrm{RSS}_1-\\mathrm{RSS}_2)/(\\nu_1-\\nu_2)}{\\mathrm{RSS}_2/\\nu_2} ."
 
-#: ../../10-statistics.md:279
+#: ../../10-statistics.md:333
 #, python-brace-format
 msgid "*Example, tutorials 3 and 4.* RSS₁ = 1.0337×10⁻³ with ν₁ = 32; RSS₂ = 9.593×10⁻⁵ with ν₂ = 28. $F=(9.377\\times10^{-4}/4)/(3.426\\times10^{-6})=68.4$. The table of $F(4,28)$ gives 4.07 for 1 %."
 msgstr "*Ejemplo, tutoriales 3 y 4.* RSS₁ = 1.0337×10⁻³ con ν₁ = 32; RSS₂ = 9.593×10⁻⁵ con ν₂ = 28. $F=(9.377\\times10^{-4}/4)/(3.426\\times10^{-6})=68.4$. La tabla de $F(4,28)$ da 4.07 para el 1 %."
 
-#: ../../10-statistics.md:281
+#: ../../10-statistics.md:335
 msgid "What F = 68 does not say"
 msgstr "Lo que no dice F = 68"
 
-#: ../../10-statistics.md:283
+#: ../../10-statistics.md:337
 #, python-brace-format
 msgid "**The table is not strictly valid here.** Its derivation needs that, when the smaller model is true, the extra parameters have ordinary values inside their range. That fails twice. If HG₂ does not exist, β₁₂ = 0 is on the *boundary* of the possible values {ref}`[23] <ref-self>`. And then the shifts of HG₂ multiply a concentration of zero: any value is as good, so they are {index}`unidentifiable under the null hypothesis <F test; nuisance parameters>` {ref}`[24] <ref-davies>`. The four \"extra parameters\" are not four ordinary parameters."
 msgstr "**La tabla no es estrictamente válida aquí.** Su deducción necesita que, cuando el modelo menor es el verdadero, los parámetros añadidos tengan valores corrientes dentro de su intervalo. Eso falla dos veces. Si HG₂ no existe, β₁₂ = 0 está en la *frontera* de los valores posibles {ref}`[23] <ref-self>`. Y entonces los desplazamientos de HG₂ multiplican una concentración nula: cualquier valor vale igual, así que son {index}`no identificables bajo la hipótesis nula <prueba F; parámetros no identificables>` {ref}`[24] <ref-davies>`. Los cuatro «parámetros añadidos» no son cuatro parámetros corrientes."
 
-#: ../../10-statistics.md:285
+#: ../../10-statistics.md:339
 msgid "A direct answer is a simulation. Take the fitted HG model as the truth, add noise, fit both models, calculate $F$, and repeat."
 msgstr "Una simulación responde directamente. Tome como verdad el modelo HG ajustado, añada ruido, ajuste ambos modelos, calcule $F$ y repita."
 
-#: ../../10-statistics.md:287
+#: ../../10-statistics.md:341
 msgid "Distribution of F when only HG exists"
 msgstr "Distribución de F cuando solo existe HG"
 
-#: ../../10-statistics.md:291
+#: ../../10-statistics.md:345
 msgid "$F$ in 2000 simulated copies of tutorial 3 in which only HG exists, calculated for this manual outside HM Fit. Left: independent noise. Right: noise in which each sample resembles its neighbour (coefficient 0.8)."
 msgstr "$F$ en 2000 copias simuladas del tutorial 3 en las que solo existe HG, calculada para este manual fuera de HM Fit. Izquierda: ruido independiente. Derecha: ruido en el que cada muestra se parece a su vecina (coeficiente 0.8)."
 
-#: ../../10-statistics.md:294
+#: ../../10-statistics.md:348
 msgid "Noise in the simulation"
 msgstr "Ruido de la simulación"
 
-#: ../../10-statistics.md:294
+#: ../../10-statistics.md:348
 #, python-format
 msgid "95 % of the values are below"
 msgstr "El 95 % de los valores está por debajo de"
 
-#: ../../10-statistics.md:294
+#: ../../10-statistics.md:348
 msgid "99 % below"
 msgstr "El 99 % por debajo de"
 
-#: ../../10-statistics.md:294
+#: ../../10-statistics.md:348
 msgid "Largest of 2000"
 msgstr "El mayor de 2000"
 
-#: ../../10-statistics.md:296
+#: ../../10-statistics.md:350
 msgid "table of F(4, 28)"
 msgstr "tabla de F(4, 28)"
 
-#: ../../10-statistics.md:296
+#: ../../10-statistics.md:350
 msgid "2.71"
 msgstr "2.71"
 
-#: ../../10-statistics.md:296
+#: ../../10-statistics.md:350
 msgid "4.07"
 msgstr "4.07"
 
-#: ../../10-statistics.md:297
-msgid "independent"
-msgstr "independiente"
-
-#: ../../10-statistics.md:297
+#: ../../10-statistics.md:351
 msgid "2.47"
 msgstr "2.47"
 
-#: ../../10-statistics.md:297
+#: ../../10-statistics.md:351
 msgid "3.69"
 msgstr "3.69"
 
-#: ../../10-statistics.md:297
+#: ../../10-statistics.md:351
 msgid "7.1"
 msgstr "7.1"
 
-#: ../../10-statistics.md:298
+#: ../../10-statistics.md:352
 msgid "correlated along the titration"
 msgstr "correlacionado a lo largo de la valoración"
 
-#: ../../10-statistics.md:298
+#: ../../10-statistics.md:352
 msgid "11.2"
 msgstr "11.2"
 
-#: ../../10-statistics.md:298
+#: ../../10-statistics.md:352
 msgid "18.3"
 msgstr "18.3"
 
-#: ../../10-statistics.md:298
+#: ../../10-statistics.md:352
 msgid "35.6"
 msgstr "35.6"
 
-#: ../../10-statistics.md:300
+#: ../../10-statistics.md:354
 msgid "With independent noise the table happens to be a fair guide. With correlated noise the limit is four times higher: an $F$ of 8 would mean nothing. In both cases 68 is outside. The conclusion is solid: *noise alone, of these two kinds, does not explain the failure of the HG model*."
 msgstr "Con ruido independiente la tabla resulta ser una guía aceptable. Con ruido correlacionado el límite es cuatro veces mayor: un $F$ de 8 no significaría nada. En ambos casos 68 queda fuera. La conclusión es sólida: *el ruido por sí solo, de estas dos clases, no explica el fallo del modelo HG*."
 
-#: ../../10-statistics.md:302
+#: ../../10-statistics.md:356
 msgid "**Three claims, three kinds of evidence:**"
 msgstr "**Tres afirmaciones, tres clases de prueba:**"
 
-#: ../../10-statistics.md:304
+#: ../../10-statistics.md:358
 msgid "Claim"
 msgstr "Afirmación"
 
-#: ../../10-statistics.md:304
+#: ../../10-statistics.md:358
 msgid "Evidence"
 msgstr "Prueba"
 
-#: ../../10-statistics.md:304
+#: ../../10-statistics.md:358
 msgid "For tutorial 4"
 msgstr "En el tutorial 4"
 
-#: ../../10-statistics.md:306
+#: ../../10-statistics.md:360
 msgid "statistical: HG alone does not describe the data"
 msgstr "estadística: HG solo no describe los datos"
 
-#: ../../10-statistics.md:306
+#: ../../10-statistics.md:360
 msgid "$F$ with a simulated reference, residuals"
 msgstr "$F$ con una referencia simulada, residuos"
 
-#: ../../10-statistics.md:307
+#: ../../10-statistics.md:361
 msgid "adequacy: HG + HG₂ describes them"
 msgstr "adecuación: HG + HG₂ los describe"
 
-#: ../../10-statistics.md:307
+#: ../../10-statistics.md:361
 msgid "residuals without pattern, of the size of the repeatability, constants that are located"
 msgstr "residuos sin patrón, del tamaño de la repetibilidad, constantes localizadas"
 
-#: ../../10-statistics.md:307
+#: ../../10-statistics.md:361
 msgid "yes, with β₁₂ known to 30 %"
 msgstr "sí, con β₁₂ conocida al 30 %"
 
-#: ../../10-statistics.md:308
+#: ../../10-statistics.md:362
 msgid "chemical: HG₂ exists in the solution"
 msgstr "química: HG₂ existe en la disolución"
 
-#: ../../10-statistics.md:308
+#: ../../10-statistics.md:362
 msgid "another titration at a different host concentration, another technique, structure"
 msgstr "otra valoración con distinta concentración de anfitrión, otra técnica, estructura"
 
-#: ../../10-statistics.md:308
+#: ../../10-statistics.md:362
 msgid "**not shown by this fit**"
 msgstr "**este ajuste no lo demuestra**"
 
-#: ../../10-statistics.md:310
+#: ../../10-statistics.md:364
 msgid "Anything that bends the curve in a similar way would also give a large $F$: a wrong host concentration, aggregation of the guest, a change of the medium, or H₂G. (With H₂G in place of HG₂ the RMS is 0.00244, worse than 0.00157, but far better than HG alone.)"
 msgstr "Cualquier cosa que curve los datos de forma parecida daría también un $F$ grande: una concentración de anfitrión equivocada, agregación del huésped, un cambio del medio, o H₂G. (Con H₂G en lugar de HG₂ el RMS es 0.00244, peor que 0.00157, pero mucho mejor que con HG solo.)"
 
-#: ../../10-statistics.md:312
+#: ../../10-statistics.md:366
 msgid "Other tools"
 msgstr "Otras herramientas"
 
-#: ../../10-statistics.md:314
+#: ../../10-statistics.md:368
 #, python-brace-format
 msgid "**{index}`Information criteria <information criteria>`** compare models that need not be nested. For least squares, $\\mathrm{AICc}=N\\ln(\\mathrm{RSS}/N)+2k+2k(k+1)/(N-k-1)$, with $k$ all the parameters, the responses and the variance included {ref}`[25] <ref-akaike>` {ref}`[26] <ref-hurvich>`; the model with the lower value is preferred {ref}`[45] <ref-burnham>`. In the example $k$ is 8 and 12, and the difference is −78 in favour of HG₂. Like $F$, it assumes independent errors. HM Fit writes AIC and BIC only in some reports of Acid–base; you can calculate them from the sheet *Statistics*."
 msgstr "Los **{index}`criterios de información <criterios de información>`** comparan modelos que no tienen por qué estar anidados. En mínimos cuadrados, $\\mathrm{AICc}=N\\ln(\\mathrm{RSS}/N)+2k+2k(k+1)/(N-k-1)$, donde $k$ cuenta todos los parámetros, incluidas las respuestas y la varianza {ref}`[25] <ref-akaike>` {ref}`[26] <ref-hurvich>`; se prefiere el modelo con el valor menor {ref}`[45] <ref-burnham>`. En el ejemplo $k$ es 8 y 12, y la diferencia es −78 a favor de HG₂. Como $F$, supone errores independientes. HM Fit escribe AIC y BIC solo en algunos informes de Acid–base; puede calcularlos a partir de la hoja *Statistics*."
 
-#: ../../10-statistics.md:315
+#: ../../10-statistics.md:369
 msgid "**Simulation of the null model**, as above: valid for boundary cases, and for any noise that you can describe."
 msgstr "**Simulación del modelo nulo**, como la anterior: válida en casos de frontera y con cualquier ruido que pueda describir."
 
-#: ../../10-statistics.md:316
+#: ../../10-statistics.md:370
 msgid "**Prediction**: fit half of the samples and predict the other half, or predict a titration at another concentration. It is the test that means most to a chemist."
 msgstr "**Predicción**: ajuste la mitad de las muestras y prediga la otra mitad, o prediga una valoración a otra concentración. Es la prueba que más significa para un químico."
 
-#: ../../10-statistics.md:318
+#: ../../10-statistics.md:372
 msgid "HM Fit computes neither the F test for complexes nor the simulation. The numbers needed for the first are in the sheet *Statistics*."
 msgstr "HM Fit no calcula ni la prueba F para complejos ni la simulación. Los números que necesita la primera están en la hoja *Statistics*."
 
-#: ../../10-statistics.md:320
+#: ../../10-statistics.md:374
 msgid "Sum of squares and standard error for three models"
 msgstr "Suma de cuadrados y error estándar para tres modelos"
 
-#: ../../10-statistics.md:324
+#: ../../10-statistics.md:378
 msgid "Overfitting. Simulated 1:1 titration of 14 points (log K = 3.0, noise 0.003 ppm) fitted with one, two and three complexes. The sum of squares falls each time. The error of log K₁₁ rises from 0.03 to 0.5 and 0.7: the extra species explain noise and destroy the information about the real one."
 msgstr "Sobreajuste. Valoración 1:1 simulada de 14 puntos (log K = 3.0, ruido 0.003 ppm) ajustada con uno, dos y tres complejos. La suma de cuadrados baja cada vez. El error de log K₁₁ sube de 0.03 a 0.5 y 0.7: las especies de más explican el ruido y destruyen la información sobre la verdadera."
 
-#: ../../10-statistics.md:327
+#: ../../10-statistics.md:381
 msgid "What each module offers"
 msgstr "Qué ofrece cada módulo"
 
-#: ../../10-statistics.md:329
+#: ../../10-statistics.md:383
 msgid "Spectroscopy"
 msgstr "Espectroscopía"
 
-#: ../../10-statistics.md:329
+#: ../../10-statistics.md:383
 msgid "NMR"
 msgstr "RMN"
 
-#: ../../10-statistics.md:329
+#: ../../10-statistics.md:383
 msgid "Acid–base"
 msgstr "Ácido–base"
 
-#: ../../10-statistics.md:329
+#: ../../10-statistics.md:383
 msgid "Kinetics"
 msgstr "Cinética"
 
-#: ../../10-statistics.md:331
+#: ../../10-statistics.md:385
 msgid "analytical covariance, SE, correlation"
 msgstr "covarianza analítica, SE, correlación"
 
-#: ../../10-statistics.md:332
+#: ../../10-statistics.md:386
 msgid "bootstrap"
 msgstr "bootstrap"
 
-#: ../../10-statistics.md:332
+#: ../../10-statistics.md:386
 msgid "linearized, one step, full refit"
 msgstr "linealizado, de un paso, reajuste completo"
 
-#: ../../10-statistics.md:332 ../../10-statistics.md:333
+#: ../../10-statistics.md:386 ../../10-statistics.md:387
 msgid "the same"
 msgstr "lo mismo"
 
-#: ../../10-statistics.md:332
+#: ../../10-statistics.md:386
 msgid "linearized, full refit"
 msgstr "linealizado, reajuste completo"
 
-#: ../../10-statistics.md:333
+#: ../../10-statistics.md:387
 msgid "resampling unit"
 msgstr "unidad de remuestreo"
 
-#: ../../10-statistics.md:333
+#: ../../10-statistics.md:387
 msgid "titration point or element"
 msgstr "punto de la valoración o elemento"
 
-#: ../../10-statistics.md:333
+#: ../../10-statistics.md:387
 msgid "time point or element"
 msgstr "punto de tiempo o elemento"
 
-#: ../../10-statistics.md:334
+#: ../../10-statistics.md:388
 msgid "multi-start"
 msgstr "multi-start"
 
-#: ../../10-statistics.md:335
+#: ../../10-statistics.md:389
 msgid "test of location (interval above 3 decades)"
 msgstr "prueba de localización (intervalo superior a 3 décadas)"
 
-#: ../../10-statistics.md:335
+#: ../../10-statistics.md:389
 msgid "tests of Part VII"
 msgstr "pruebas de la Parte VII"
 
-#: ../../10-statistics.md:336
+#: ../../10-statistics.md:390
 msgid "profile likelihood"
 msgstr "perfil de verosimilitud"
 
-#: ../../10-statistics.md:336
+#: ../../10-statistics.md:390
 msgid "inside, for *not located*"
 msgstr "interno, para *no localizada*"
 
-#: ../../10-statistics.md:337
+#: ../../10-statistics.md:391
 msgid "Monte Carlo with your own noise"
 msgstr "Monte Carlo con su propio ruido"
 
-#: ../../10-statistics.md:338
+#: ../../10-statistics.md:392
 msgid "F test between models, AICc"
 msgstr "prueba F entre modelos, AICc"
 
-#: ../../10-statistics.md:338
+#: ../../10-statistics.md:392
 msgid "F against \"no titration\"; AIC, BIC"
 msgstr "F frente a «no hay valoración»; AIC, BIC"
 
-#: ../../10-statistics.md:339
+#: ../../10-statistics.md:393
 msgid "Bayesian intervals"
 msgstr "intervalos bayesianos"
 
-#: ../../10-statistics.md:341
+#: ../../10-statistics.md:395
 msgid "The rows with *no* are explained in this part as theory, because you may need them to judge a result."
 msgstr "Las filas con *no* se explican en esta parte como teoría, porque puede necesitarlas para juzgar un resultado."
 
-#: ../../10-statistics.md:343
+#: ../../10-statistics.md:397
 msgid "Exercises"
 msgstr "Ejercicios"
 
-#: ../../10-statistics.md:345
+#: ../../10-statistics.md:399
 msgid "The worked answers are in [Solutions](solutions.md#part-x)."
 msgstr "Las respuestas resueltas están en [Soluciones](solutions.md#part-x)."
 
-#: ../../10-statistics.md:347
+#: ../../10-statistics.md:401
 #, python-format
 msgid "log K = 4.20 with SE 0.05. Calculate $K$, its SE, its relative SE and the 95 % interval ($\\nu$ large)."
 msgstr "log K = 4.20 con SE 0.05. Calcule $K$, su SE, su SE relativo y el intervalo del 95 % ($\\nu$ grande)."
 
-#: ../../10-statistics.md:348
+#: ../../10-statistics.md:402
 msgid "log β₁₁ = 3.00 ± 0.04, log β₁₂ = 5.20 ± 0.10, $r=0.90$. Find log K₂ and its SE. And with $r=-0.90$?"
 msgstr "log β₁₁ = 3.00 ± 0.04, log β₁₂ = 5.20 ± 0.10, $r=0.90$. Halle log K₂ y su SE. ¿Y con $r=-0.90$?"
 
-#: ../../10-statistics.md:349
+#: ../../10-statistics.md:403
 msgid "Model 1 has RSS = 4.0×10⁻⁴ with 40 degrees of freedom; model 2 adds one complex observed in two signals and has RSS = 3.6×10⁻⁴. Calculate $F$. What do you conclude?"
 msgstr "El modelo 1 tiene RSS = 4.0×10⁻⁴ con 40 grados de libertad; el modelo 2 añade un complejo observado en dos señales y tiene RSS = 3.6×10⁻⁴. Calcule $F$. ¿Qué concluye?"
 
-#: ../../10-statistics.md:350
+#: ../../10-statistics.md:404
 msgid "A colleague adds HG₂ and the RSS *increases*. Name two possible causes."
 msgstr "Un colega añade HG₂ y el RSS *aumenta*. Nombre dos causas posibles."
 
-#: ../../10-statistics.md:351
+#: ../../10-statistics.md:405
 msgid "The bootstrap SE is 1.8 times the analytical one. Which of these follow? (a) the model is wrong; (b) the formula assumes something that these data do not fulfil; (c) the bootstrap value is the true uncertainty."
 msgstr "El SE por bootstrap es 1.8 veces el analítico. ¿Qué se deduce? (a) el modelo es erróneo; (b) la fórmula supone algo que estos datos no cumplen; (c) el valor del bootstrap es la incertidumbre verdadera."
-
-#~ msgid "RMS is larger than MAE when a few residuals dominate. Compare the RMS with the error of your instrument: about 0.001–0.002 absorbance, or 0.001–0.005 ppm in ¹H NMR. An RMS several times larger means that the model is incomplete."
-#~ msgstr "El RMS es mayor que el MAE cuando dominan unos pocos residuos. Compare el RMS con el error de su instrumento: cerca de 0.001–0.002 de absorbancia, o de 0.001–0.005 ppm en RMN ¹H. Un RMS varias veces mayor significa que el modelo está incompleto."
-
-#~ msgid "*Example.* Tutorial 1: 17 samples × 301 wavelengths = 5117 values; 3 absorbing species × 301 = 903 responses; 1 constant. $\\nu=5117-903-1=4213$."
-#~ msgstr "*Ejemplo.* Tutorial 1: 17 muestras × 301 longitudes de onda = 5117 valores; 3 especies que absorben × 301 = 903 respuestas; 1 constante. $\\nu=5117-903-1=4213$."
-
-#~ msgid "\\mathrm{SE}^2(\\log K_2)=\\mathrm{SE}_1^2+\\mathrm{SE}_2^2-2\\,r\\,\\mathrm{SE}_1\\mathrm{SE}_2 ."
-#~ msgstr ""
-
-#~ msgid "In tutorial 4 the errors are 0.0371 and 0.1302, with $r=0.976$. Then SE(log K₂) = 0.094. Ignoring $r$ would give 0.135."
-#~ msgstr "En el tutorial 4 los errores son 0.0371 y 0.1302, con $r=0.976$. Entonces SE(log K₂) = 0.094. Sin tener en cuenta $r$ saldría 0.135."
 

@@ -236,7 +236,7 @@ A coverage calculated from 1000 repetitions has an uncertainty of 0.7 %.
 
 Conditions of the equation: those of any linear SE (independent errors, correct weights, a correct model) and a $k$ that is not lower than the number of independent species. With a lower $k$ HM Fit gives no SE, neither here nor with the bootstraps: they would take the chemical signal that was removed for noise. With enough values, the bootstrap with full refit repeats the reconstruction in each replicate with *your* $k$. If you chose $k$ by looking at the same data, no method here includes that choice.
 
-Correlated noise breaks the linear SE with and without EFA. In simulations of tutorial 2 with a correlation of 0.8 between neighbouring wavelengths, its intervals of 95 % contained the true constant only 66 % of the times. Taking each whole spectrum as one unit gave 94 %. That is *Resample by: titration point* in the next section.
+Correlated noise breaks the linear SE with and without EFA. In simulations of tutorial 2 with a correlation of 0.8 between neighbouring wavelengths, its intervals of 95 % contained the true constant only 66 % of the times. *Resample by: Titration point*, which takes each whole spectrum as one unit, does better: 91 % in {numref}`tab-bootstrap-coverage`.
 
 ## Bootstrap and Monte Carlo
 
@@ -257,9 +257,63 @@ In tutorial 14, for the data of tutorial 3, the analytical error of log K is 0.0
 | Asymmetric intervals | no | yes, with full refit |
 | Errors shared by neighbouring samples | no | no |
 | Wrong model | no | no |
-| Few points (below about 10) | poor | poor |
+| Few points | good, if its assumptions hold | too short by titration point |
 
-With 16 points there are only $2^{16}$ sign combinations; with 6, 64. HM Fit warns when they are few.
+(bootstrap-unit)=
+### Titration point or data element?
+
+*Resample by* decides what counts as one independent error.
+
+- **Titration point** (the default): the errors of one sample stay together. The program learns the noise from the samples, so it needs many of them.
+- **Data element**: each absorbance or shift has its own error. There are hundreds of them, but only if they really are independent.
+
+How good is each one? The table counts, in **simulated** titrations, how many intervals of 95 % contain the true constant. The model is correct in all of them. In the *spread* design (tutorial 2) many samples inform about the constants. In the *concentrated* one, host and guest grow together from almost zero, and very few samples decide.
+
+```{table} Simulated 1:2 titrations: intervals of 95 % that contain the true log β₁₁
+:name: tab-bootstrap-coverage
+
+| Design | {index}`Effective points <effective points>` | Noise between wavelengths | Analytical | Titration point | Data element |
+|---|---|---|---|---|---|
+| spread, 24 samples | 14 | independent | 95 % | 92 % | 95 % |
+| spread, 24 samples | 14 | correlated (0.8) | **67 %** | 91 % | **66 %** |
+| spread, 12 samples | 7 | independent | 95 % | 87 % | 95 % |
+| spread, 12 samples | 7 | correlated (0.8) | **66 %** | 87 % | **64 %** |
+| concentrated, 24 samples | 2 | independent | 95 % | **74 %** | 93 % |
+| concentrated, 24 samples | 2 | correlated (0.8) | **53 %** | **75 %** | **45 %** |
+```
+
+Made by `tools/bootstrap_validation.py`: 4000 titrations in each row, linearized bootstrap with 1000 replicates. The uncertainty of these percentages is below 1 %. A full refit of every replicate gave the same picture.
+
+Three lessons:
+
+1. *Correlated noise ruins the analytical error and Data element*, with any number of samples. That is why *Titration point* is the default.
+2. *Titration point is a little short with few samples, and very short when few of them decide the constant.* The cause is not the number of replicates: a larger B does not help.
+3. *What counts is the number of effective points*, not of samples. If $q_i$ is the part of the variance of a constant that comes from sample $i$, the effective number is $(\sum q_i)^2/\sum q_i^2$ {ref}`[49] <ref-satterthwaite>`. Two samples with all the information give 2, however many others there are.
+
+*Example.* Four samples contribute 0.4, 0.4, 0.1 and 0.1 of the variance: $1^2/(0.16+0.16+0.01+0.01)=2.9$ effective points.
+
+HM Fit writes the effective number of the least supported constant next to the result, and repeats it in *Diagnostics*, in the *Full report* and in the workbook. Below 20 it says that the interval tends to be short. Below 5 it asks you not to report it as an interval of 95 %. The corrections for few blocks that exist in the literature {ref}`[50] <ref-pustejovsky>` are not in this version.
+
+### Which error should I report?
+
+```{table} Choice of the method
+:name: tab-which-error
+
+| Your data | Use | Remember |
+|---|---|---|
+| residuals without pattern, equal noise | analytical | it is enough in most cases |
+| spectra with a baseline that moves, or *Diagnostics* says that neighbouring wavelengths are correlated | bootstrap by *Titration point* | the analytical error can be half of the real one |
+| the same, with less than 20 effective points | both; report the larger one | even that one may be short. Repeat the titration |
+| the same, with less than 5 effective points | no method here is reliable | add samples where the signal changes, or repeat the titration |
+| few samples, and signals with independent noise | analytical, or *Data element* | check first that *Diagnostics* finds no correlation |
+| noise that grows along the titration | bootstrap by *Titration point*; or weights, if you know the noise | the analytical error assumes equal noise |
+| NMR: a few signals | analytical and *Titration point*; report the larger one | an error in the added volume moves all the signals together |
+| residuals alike in neighbouring samples | none is enough | a missing species or a drift. Correct the model, then repeat the titration |
+| spectra reconstructed with *EFA* | the same rules | the errors already refer to the experimental spectra |
+| an important constant | repeated titrations with new solutions | the only way to include volumes, stocks and temperature |
+```
+
+*What an SE is.* The spread that log K would have if the same titration were repeated many times with new random noise. *What a {index}`confidence interval` of 95 % is.* The result of a recipe that contains the true value in 95 of 100 such repetitions, **when its assumptions hold**. It is not a probability of 95 % for *your* interval, and no recipe here knows about a wrong stock solution.
 
 ## Comparing models
 

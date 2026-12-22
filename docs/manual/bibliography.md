@@ -146,4 +146,10 @@ The bibliographic data were checked in Crossref, Zenodo or, for some books, libr
 (ref-gampp4)=
 [48] H. Gampp, M. Maeder, C. J. Meyer, A. D. Zuberbühler, *Calculation of equilibrium constants from multiwavelength spectroscopic data—IV. Model-free least-squares refinement by use of evolving factor analysis*, Talanta 1986, 33, 943–951. doi 10.1016/0039-9140(86)80233-8. *Used for:* evolving factor analysis of titrations ([Part V](05-spectroscopy.md)).
 
+(ref-satterthwaite)=
+[49] F. E. Satterthwaite, *An approximate distribution of estimates of variance components*, Biometrics Bull. 1946, 2, 110–114. doi 10.2307/3002019. *Used for:* effective number of points ([Part X](10-statistics.md)).
+
+(ref-pustejovsky)=
+[50] J. E. Pustejovsky, E. Tipton, *Small-sample methods for cluster-robust variance estimation and hypothesis testing in fixed effects models*, J. Bus. Econ. Stat. 2018, 36, 672–683. doi 10.1080/07350015.2016.1247004. *Used for:* corrections for few blocks ([Part X](10-statistics.md)).
+
 The origin and licence of each data file of the tutorials are in {download}`PROVENANCE.md <data/PROVENANCE.md>`.

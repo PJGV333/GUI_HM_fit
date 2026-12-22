@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 06:33-0700\n"
+"POT-Creation-Date: 2026-12-22 12:11-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -932,8 +932,8 @@ msgid "Titration point"
 msgstr "Titration point"
 
 #: ../../04-interface.md:224
-msgid "keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra"
-msgstr "mantiene juntos los errores de una muestra. *Data element* trata cada valor como independiente, lo que rara vez es cierto en los espectros"
+msgid "keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra. [How to choose](10-statistics.md#bootstrap-unit)"
+msgstr "mantiene juntos los errores de una muestra. *Data element* trata cada valor como independiente, lo que rara vez es cierto en espectros. [Cómo elegir](10-statistics.md#bootstrap-unit)"
 
 #: ../../04-interface.md:225
 msgid "Refit strategy"
@@ -1380,7 +1380,4 @@ msgstr "Uncertainty analysis…"
 #: ../../04-interface.md:382
 msgid "opens the *Errors* tab"
 msgstr "abre la pestaña *Errors*"
-
-#~ msgid "both steps, K₂ = K₁/4"
-#~ msgstr "ambos pasos, K₂ = K₁/4"
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 06:33-0700\n"
+"POT-Creation-Date: 2026-12-22 12:11-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -199,8 +199,8 @@ msgid "Uncertainty"
 msgstr "Uncertainty"
 
 #: ../../12-reports.md:73
-msgid "how the errors were obtained, and the bootstrap if you ran one"
-msgstr "cómo se obtuvieron los errores, y el bootstrap si lo ejecutó"
+msgid "how the errors were obtained and, if you used the *Errors* tab, its method, unit, intervals and limits"
+msgstr "cómo se obtuvieron los errores y, si usó la pestaña *Errors*, su método, unidad, intervalos y límites"
 
 #: ../../12-reports.md:74
 msgid "Covariance, Correlation"

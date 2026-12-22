@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 06:33-0700\n"
+"POT-Creation-Date: 2026-12-22 12:11-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -219,17 +219,16 @@ msgstr "[47] F. Feppon, P. F. J. Lermusiaux, *A geometric approach to dynamical 
 msgid "[48] H. Gampp, M. Maeder, C. J. Meyer, A. D. Zuberbühler, *Calculation of equilibrium constants from multiwavelength spectroscopic data—IV. Model-free least-squares refinement by use of evolving factor analysis*, Talanta 1986, 33, 943–951. doi 10.1016/0039-9140(86)80233-8. *Used for:* evolving factor analysis of titrations ([Part V](05-spectroscopy.md))."
 msgstr "[48] H. Gampp, M. Maeder, C. J. Meyer, A. D. Zuberbühler, *Calculation of equilibrium constants from multiwavelength spectroscopic data—IV. Model-free least-squares refinement by use of evolving factor analysis*, Talanta 1986, 33, 943–951. doi 10.1016/0039-9140(86)80233-8. *Se usa en:* análisis de factores evolutivo de valoraciones ([Parte V](05-spectroscopy.md))."
 
-#: ../../bibliography.md:149
+#: ../../bibliography.md:150
+msgid "[49] F. E. Satterthwaite, *An approximate distribution of estimates of variance components*, Biometrics Bull. 1946, 2, 110–114. doi 10.2307/3002019. *Used for:* effective number of points ([Part X](10-statistics.md))."
+msgstr "[49] F. E. Satterthwaite, *An approximate distribution of estimates of variance components*, Biometrics Bull. 1946, 2, 110–114. doi 10.2307/3002019. *Usado para:* número efectivo de puntos ([Parte X](10-statistics.md))."
+
+#: ../../bibliography.md:153
+msgid "[50] J. E. Pustejovsky, E. Tipton, *Small-sample methods for cluster-robust variance estimation and hypothesis testing in fixed effects models*, J. Bus. Econ. Stat. 2018, 36, 672–683. doi 10.1080/07350015.2016.1247004. *Used for:* corrections for few blocks ([Part X](10-statistics.md))."
+msgstr "[50] J. E. Pustejovsky, E. Tipton, *Small-sample methods for cluster-robust variance estimation and hypothesis testing in fixed effects models*, J. Bus. Econ. Stat. 2018, 36, 672–683. doi 10.1080/07350015.2016.1247004. *Usado para:* correcciones para pocos bloques ([Parte X](10-statistics.md))."
+
+#: ../../bibliography.md:155
 #, python-brace-format
 msgid "The origin and licence of each data file of the tutorials are in {download}`PROVENANCE.md <data/PROVENANCE.md>`."
 msgstr "El origen y la licencia de cada archivo de datos de los tutoriales están en {download}`PROVENANCE.md <data/PROVENANCE.md>`."
-
-#~ msgid "The bibliographic data were checked in Crossref or Zenodo on 21 December 2026."
-#~ msgstr "Los datos bibliográficos se comprobaron en Crossref o Zenodo el 21 de diciembre de 2026."
-
-#~ msgid "[8] G. H. Golub, V. Pereyra, SIAM J. Numer. Anal. 1973, 10, 413–432. doi 10.1137/0710036"
-#~ msgstr ""
-
-#~ msgid "[11] P. Gans, A. Sabatini, A. Vacca, *Talanta* 1996, 43, 1739–1753. doi 10.1016/0039-9140(96)01958-3. *Hyperquad.*"
-#~ msgstr ""
 

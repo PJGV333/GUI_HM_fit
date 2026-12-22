@@ -86,6 +86,14 @@ for k, w in (("independent, constant", "96.0"), ("independent, growing with [G]"
 # results of the exercises and of the calculations made outside HM Fit (tools/solutions.py)
 sol = json.loads((R / "solutions.json").read_text())
 efa = json.loads((R / "efa_validation.json").read_text())
+boot = json.loads((R / "bootstrap_validation.json").read_text())
+for design, points in (("spread, 24 samples", 14), ("spread, 12 samples", 7), ("concentrated, 24 samples", 2)):
+    check(round(boot[design]["effective points"]) == points, f"10-statistics.md: effective points of {design}")
+    for noise in ("independent", "correlated between wavelengths"):
+        row = [f"{100 * boot[design][noise][m]['coverage'][0]:.0f} %" for m in ("analytical", "titration point", "data element")]
+        label = "independent" if noise == "independent" else "correlated (0.8)"
+        text = (M / "10-statistics.md").read_text(encoding="utf-8").replace("**", "")
+        check(f"| {design} | {points} | {label} | {' | '.join(row)} |" in text, f"10-statistics.md: table of the bootstrap, {design}, {noise}: the results are {row}")
 E, KI, AB = sol["equilibria"], sol["kinetics"], sol["acid_base"]
 for f, s, v in (
     ("02-fundamentals.md", "2.474", E["T04 Non-cooperative"]["logK"][0]), ("02-fundamentals.md", "2.025", E["T04 Step by step"]["logK"][1]),
