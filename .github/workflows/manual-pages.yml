@@ -18,12 +18,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  pages:
+  site:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -39,9 +36,19 @@ jobs:
           gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.draft | not) | .assets[] | select(.name | test("^HMFit_Documentation_.*[.]zip$")) | [.name, .browser_download_url] | @tsv' |
           while IFS=$'\t' read -r name url; do curl -fsSL --retry 3 -o "docs-zip/$name" "$url"; done
           python docs/site/build_site.py --docs docs-zip --out site
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
           include-hidden-files: true
+
+  # apart: in the same job, the artifact was once not yet visible when it was looked for
+  deploy:
+    needs: site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
