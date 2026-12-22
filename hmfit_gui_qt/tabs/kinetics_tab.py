@@ -286,7 +286,7 @@ class KineticsTab(ResultsWorkspaceMixin, QWidget):
         channels_row.addWidget(self.btn_channels, 0, Qt.AlignmentFlag.AlignTop)
         data_layout.addLayout(channels_row)
 
-        # NMR integrals: the species each integral follows (explicit, never assumed)
+        # Which species the signals see (NMR integrals and scalar signals: explicit, never assumed)
         species_row = QHBoxLayout()
         species_row.setSpacing(6)
         self.lbl_signal_species = QLabel("", self._data_group)
@@ -294,7 +294,7 @@ class KineticsTab(ResultsWorkspaceMixin, QWidget):
         self.lbl_signal_species.setTextFormat(Qt.TextFormat.RichText)
         species_row.addWidget(self.lbl_signal_species, 1)
         self.btn_signal_species = QPushButton("Signal species...", self._data_group)
-        self.btn_signal_species.setToolTip("Choose the species whose concentration each NMR integral follows.")
+        self.btn_signal_species.setToolTip("Choose the species that contribute to the signals; the others are silent (contribution 0).")
         self.btn_signal_species.clicked.connect(lambda: self._on_assign_signal_species())
         species_row.addWidget(self.btn_signal_species, 0, Qt.AlignmentFlag.AlignTop)
         data_layout.addLayout(species_row)
@@ -793,24 +793,34 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         return f"<b>{fit}</b> · {shown}"
 
     def _refresh_signal_species_label(self, dataset) -> None:
-        from hmfit_gui_qt.widgets.kinetics_signal_species import assignment_summary
+        from hmfit.kinetics.observation.signal_assignment import OBS_PER_CHANNEL, observation_mode
+        from hmfit_gui_qt.widgets.kinetics_signal_species import assignment_summary, observation_text
 
         c = semantic_colors(self)
         species = self._dynamic_species()
         if not species:
             self.lbl_signal_species.setText(
-                f"<span style='color:{c.muted}'>Signal species: validate the mechanism first.</span>")
+                f"<span style='color:{c.muted}'>Observed species: validate the mechanism first.</span>")
             return
         done, total, pending = assignment_summary(dataset, species)
-        if pending:
+        per_channel = observation_mode(dataset) == OBS_PER_CHANNEL
+        if pending and per_channel:
             self.lbl_signal_species.setText(
                 f"<b>Signal species: {done} of {total} assigned</b> · "
                 f"<span style='color:{c.error}'>Select species… for {_html_escape(', '.join(pending))}</span>")
+        elif pending:
+            self.lbl_signal_species.setText(
+                f"<b>Observed species:</b> <span style='color:{c.error}'>choose at least one</span>")
+        elif per_channel:
+            self.lbl_signal_species.setText(
+                f"<b>Signal species: {total} of {total} assigned</b> · {_html_escape(observation_text(dataset, species))}")
         else:
-            self.lbl_signal_species.setText(f"<b>Signal species: {total} of {total} assigned</b>")
+            self.lbl_signal_species.setText(
+                f"<b>Observed species:</b> {_html_escape(observation_text(dataset, species))}")
 
     def _on_assign_signal_species(self, dataset=None) -> None:
-        """The expanded editor of the species of each NMR integral (a change of the model)."""
+        """The expanded editor of the species the signals of a run see (a change of the model)."""
+        from hmfit.kinetics.observation.signal_assignment import observation_mode
         from hmfit_gui_qt.widgets.kinetics_signal_species import SignalSpeciesDialog
 
         dataset = dataset or self._selected_dataset() or (self._datasets[0] if len(self._datasets) == 1 else None)
@@ -823,13 +833,17 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         dialog = SignalSpeciesDialog(dataset, species, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        chosen = dialog.assignments()
-        if chosen == list(dataset.signal_assignment or []):
+        chosen = dialog.observation()
+        current = {"observation_mode": observation_mode(dataset),
+                   "observed_species": list(dataset.observed_species or []),
+                   "signal_assignment": list(dataset.signal_assignment or [])}
+        if chosen == current:
             return
-        dataset.signal_assignment = chosen
+        for key, value in chosen.items():
+            setattr(dataset, key, value)
         self._clear_fit_results(dataset)
         self._mark_result_stale()
-        self.log.info(f"{dataset.name}: species of the NMR integrals updated.")
+        self.log.info(f"{dataset.name}: observed species updated.")
         self._refresh_dataset_list()
         self._update_fit_state()
 
@@ -1913,6 +1927,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
 
         return summary_items(config, [
             ("runs", lambda c: ", ".join(str(getattr(d, "name", "")) for d in (c.get("datasets") or [])) or None),
+            ("observed species", _observed_summary),
             ("parameters", lambda c: ", ".join(str(n) for n in (c.get("param_names") or [])) or None),
             ("method", lambda c: " · ".join(str(x) for x in (c.get("method"), c.get("backend")) if x)),
             ("NNLS", "nnls"),
@@ -2113,13 +2128,13 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
             from hmfit_gui_qt.widgets.kinetics_signal_species import assignment_summary
 
             for ds in datasets:
-                if getattr(ds, "technique", "") != "nmr_integrals":
-                    continue
                 _done, _total, pending = assignment_summary(ds, self._dynamic_species())
                 if pending:
                     issues.append(Issue(
                         "signals",
-                        f"assign the species of the NMR integrals of {ds.name}: {', '.join(pending)}.",
+                        f"assign the species of the NMR integrals of {ds.name}: {', '.join(pending)}."
+                        if getattr(ds, "technique", "") == "nmr_integrals" else
+                        f"choose the species observed by the signals of {ds.name}: {', '.join(pending)}.",
                         "Assign species...",
                         lambda d=ds: self._on_assign_signal_species(d),
                     ))
@@ -2378,10 +2393,9 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         self.lbl_dataset_single.setVisible(shown)
         self.lbl_channels.setVisible(shown)
         self.btn_channels.setVisible(shown and bool(_source_labels(current)))
-        integrals = shown and getattr(current, "technique", "") == "nmr_integrals"
-        self.lbl_signal_species.setVisible(integrals)
-        self.btn_signal_species.setVisible(integrals)
-        if integrals:
+        self.lbl_signal_species.setVisible(shown)
+        self.btn_signal_species.setVisible(shown)
+        if shown:
             self._refresh_signal_species_label(current)
         if shown:
             ds = current
@@ -2733,8 +2747,13 @@ def _dataset_to_config(dataset: KineticsFitDataset, base_dir: str | None) -> dic
     entry["fixed_conc"] = _float_dict(dataset.fixed_conc)
     entry["channel_indices"] = [int(i) for i in (dataset.channel_indices or [])]
     entry["channel_parents"] = [str(p) for p in (dataset.channel_parents or [])]
-    if dataset.technique == "nmr_integrals":
-        # explicit species of each fitted integral (None = still unassigned)
+    # the species the signals see: always written, so that a replay does not rely on a default
+    from hmfit.kinetics.observation.signal_assignment import OBS_PER_CHANNEL, observation_mode
+
+    entry["observation_mode"] = observation_mode(dataset)
+    entry["observed_species"] = [str(v) for v in (dataset.observed_species or [])]
+    if entry["observation_mode"] == OBS_PER_CHANNEL:
+        # species of each fitted signal (None = still unassigned)
         entry["signal_assignment"] = [None if a is None else dict(a) for a in (dataset.signal_assignment or [])]
     entry["efa_enabled"] = bool(dataset.efa_enabled)
     entry["efa_eigen"] = int(dataset.efa_eigen)
@@ -2766,6 +2785,16 @@ def _dataset_to_config(dataset: KineticsFitDataset, base_dir: str | None) -> dic
     return entry
 
 
+def _observation_from_config(entry: dict[str, Any]) -> dict[str, Any]:
+    """Observation fields of a saved run. A file without the mode predates it: the data type
+    decides, as it did then (every species for spectra; per integral for NMR integrals)."""
+    return {
+        "observation_mode": str(entry.get("observation_mode") or ""),
+        "observed_species": [str(v) for v in (entry.get("observed_species") or [])],
+        "signal_assignment": [None if a is None else dict(a) for a in (entry.get("signal_assignment") or [])],
+    }
+
+
 def _dataset_from_config(entry: dict[str, Any], base_dir: str | None, *, locate=None) -> KineticsFitDataset | None:
     meta = {attr: entry[attr] for attr in _DATASET_META if attr in entry and entry[attr] is not None}
     y0 = _float_dict(entry["y0"]) if isinstance(entry.get("y0"), dict) else None
@@ -2782,7 +2811,7 @@ def _dataset_from_config(entry: dict[str, Any], base_dir: str | None, *, locate=
             x=np.asarray(x, dtype=float) if x is not None else None,
             channel_labels=list(data.get("channel_labels") or []),
             channel_indices=list(range(D.shape[1] if D.ndim == 2 else 1)), **meta, **kwargs,
-            signal_assignment=[None if a is None else dict(a) for a in (entry.get("signal_assignment") or [])],
+            **_observation_from_config(entry),
         )
         _restore_conditions_memory(ds, entry)
         return ds
@@ -2829,7 +2858,7 @@ def _dataset_from_config(entry: dict[str, Any], base_dir: str | None, *, locate=
         channel_labels=[labels[i] for i in indices],
         source_path=str(path), channel_indices=indices,
         channel_parents=[str(p) for p in (entry.get("channel_parents") or [])],
-        signal_assignment=[None if a is None else dict(a) for a in (entry.get("signal_assignment") or [])],
+        **_observation_from_config(entry),
         efa_enabled=bool(entry.get("efa_enabled", False)), efa_eigen=int(entry.get("efa_eigen", 0) or 0),
         **{f"loader_{k}": source.get(k) for k in ("kind", "delimiter", "sheet", "conc_sheet", "shift_sheet")},
         loader_header=header, loader_transpose=transpose, loader_time_col=time_col,
@@ -2901,7 +2930,9 @@ def _apply_channel_selection(dataset: KineticsFitDataset, indices: Sequence[int]
     dataset.x = np.asarray(x_all)[indices] if x_all is not None else None
     dataset.channel_labels = [labels[i] for i in indices]
     dataset.channel_indices = indices
-    if dataset.technique == "nmr_integrals":
+    from hmfit.kinetics.observation.signal_assignment import OBS_PER_CHANNEL, observation_mode
+
+    if observation_mode(dataset) == OBS_PER_CHANNEL:
         dataset.signal_assignment = [previous.get(str(label)) for label in dataset.channel_labels]
 
 
@@ -3172,28 +3203,36 @@ def _build_parameter_error_summary(
     return summary, unique_warnings
 
 
+def _observed_summary(config: dict[str, Any]) -> str | None:
+    from hmfit_gui_qt.widgets.kinetics_signal_species import observation_text
+
+    species = list(getattr(config.get("model"), "dynamic_species", None) or [])
+    try:
+        texts = [observation_text(ds, species) for ds in config.get("datasets") or []] if species else []
+    except ValueError:
+        return None
+    return "; ".join(dict.fromkeys(texts)) or None
+
+
 def _signal_assignment_record(datasets, species: list[str], fit_results=None) -> list[dict[str, Any]]:
-    from hmfit.kinetics.observation.signal_assignment import OBSERVATION_MODEL_TEXT, assignment_table
+    """The observation model of every run, as fitted: observed and silent species, the entry of
+    each signal and its coefficients."""
+    from hmfit.kinetics.observation.signal_assignment import observation_record
 
     out = []
-    for ds in datasets:
-        technique = getattr(ds, "technique", "")
-        if technique == "nmr_full":
+    for pos, ds in enumerate(datasets):
+        technique = str(getattr(ds, "technique", "") or "")
+        rec = {"dataset": str(ds.name), "technique": technique, **observation_record(ds, species)}
+        rows = rec["signals"]
+        if technique == "nmr_full" and rec["mode"] == "all":
             # bilinear full-spectrum model; a parent stored by older versions is a label only
             parents = [str(p) for p in (getattr(ds, "channel_parents", None) or []) if str(p)]
-            out.append({"dataset": str(ds.name), "technique": "nmr_full", "signals": [],
-                        "observation_model": FULL_NMR_MODEL_TEXT + (
-                            f" Stored channel parents ({', '.join(sorted(set(parents)))}) are labels only and "
-                            "are not used by the fit." if parents else "")})
-            continue
-        if technique != "nmr_integrals":
-            continue
-        rows = assignment_table(ds, species)
-        rec = {"dataset": str(ds.name), "technique": "nmr_integrals", "observation_model": OBSERVATION_MODEL_TEXT,
-               "signals": rows}
-        fit = (fit_results or [None] * len(datasets))[list(datasets).index(ds)] if fit_results else None
+            rec["observation_model"] = FULL_NMR_MODEL_TEXT + (
+                f" Stored channel parents ({', '.join(sorted(set(parents)))}) are labels only and "
+                "are not used by the fit." if parents else "")
+        fit = fit_results[pos] if fit_results else None
         A = None if not isinstance(fit, dict) or fit.get("A") is None else np.asarray(fit["A"], dtype=float)
-        if A is not None:
+        if A is not None and rows:
             # fitted response factors of the assigned species; a negative one is not physical for an
             # NMR integral (reported, never forced: no NNLS unless the user chose it)
             negative = []
@@ -3203,7 +3242,8 @@ def _signal_assignment_record(datasets, species: list[str], fit_results=None) ->
                 bad = [sp for sp, v in coef.items() if v < 0]
                 if bad:
                     negative.append(f"{row['signal']}: {', '.join(bad)}")
-            rec["negative_responses"] = negative
+            if technique == "nmr_integrals":
+                rec["negative_responses"] = negative
         out.append(rec)
     return out
 
@@ -3517,10 +3557,14 @@ def _run_kinetics_fit(
         results_lines.append("Concentrations used:")
         results_lines.extend(conc_lines)
     for rec in _signal_assignment_record(datasets, list(model.dynamic_species), fit_results):
-        if rec.get("technique") != "nmr_integrals":
-            results_lines.append(f"{rec['dataset']}: {rec['observation_model']}")
+        results_lines.append(
+            f"Observed species of {rec['dataset']}: {', '.join(rec['observed_species'])}"
+            + (f"; silent (contribution fixed at 0): {', '.join(rec['silent_species'])}" if rec["silent_species"]
+               else "") + "; no baseline.")
+        if not rec["signals"]:
             continue
-        results_lines.append(f"NMR integrals of {rec['dataset']} (no baseline; coefficients refined per signal):")
+        results_lines.append(
+            f"{'NMR integrals' if rec['technique'] == 'nmr_integrals' else 'Signals'} of {rec['dataset']}:")
         results_lines.extend(f"  {row['signal']}: {row['description']} [{', '.join(row['species_ids'])}]"
                              for row in rec["signals"])
     if stability_diag:
@@ -3668,7 +3712,7 @@ def _run_kinetics_fit(
         "fixed_mask": list(fixed_mask),
         "fit_results": fit_results,
         "datasets": datasets,
-        # NMR integrals: which species each integral follows, as fitted (Sp ids, mode, ratios)
+        # which species each run and signal sees, as fitted (Sp ids, mode, ratios, coefficients)
         "signal_assignments": _signal_assignment_record(datasets, list(model.dynamic_species), fit_results),
         "stability_indicator": stability_indicator,
         "diagnostics": diagnostics,

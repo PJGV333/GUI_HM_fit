@@ -723,12 +723,19 @@ def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) ->
                + f"; strategy: {ms.get('strategy')}; {ms.get('selection')}")
         rows.append(_diag(S[6], "Multi-start seeds", WARNING if ms.get("duplicate_seeds") else PASSED, det, data=ms))
     for rec in result.get("signal_assignments") or []:
-        if rec.get("technique") == "nmr_full":
-            rows.append(_diag(S[4], f"NMR spectra observation model ({rec.get('dataset')})", NOT_APPLICABLE,
-                              str(rec.get("observation_model") or ""), data=rec))
-            continue
         det = "; ".join(f"{r['signal']}: {r['description']} [{', '.join(r['species_ids'])}]"
                         for r in rec.get("signals") or [])
+        if rec.get("technique") != "nmr_integrals":
+            seen = ", ".join(f"{n} [{i}]" for n, i in zip(rec.get("observed_species") or [],
+                                                          rec.get("observed_species_ids") or []))
+            silent = ", ".join(f"{n} [{i}]" for n, i in zip(rec.get("silent_species") or [],
+                                                            rec.get("silent_species_ids") or []))
+            text = "; ".join(t for t in (f"observed: {seen}" if seen else "",
+                                         f"silent (contribution fixed at 0): {silent}" if silent else "", det) if t)
+            what = "NMR spectra observation model" if rec.get("technique") == "nmr_full" else "Observed species"
+            rows.append(_diag(S[4], f"{what} ({rec.get('dataset')})", PASSED if silent or det else NOT_APPLICABLE,
+                              (text + ". " if text else "") + str(rec.get("observation_model") or ""), data=rec))
+            continue
         neg = rec.get("negative_responses") or []
         if neg:
             det += (". Negative response factors (not physical for an integral; check the assignment, a missing "

@@ -27,6 +27,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 from ..observation.linear_matrix import RANK_RCOND
+from ..observation.signal_assignment import block_weights
 
 LN10 = float(np.log(10.0))
 #: fewest free parameters for which the automatic mode uses sensitivities: one augmented
@@ -167,34 +168,28 @@ def kinetics_jacobian(objective, params, names: Sequence[str] | None = None) -> 
         C, S = concentration_sensitivities(objective, dataset, params_dict, names)
         D = np.asarray(dataset.D, dtype=float)
         W = _dataset_weights(dataset)
-        designs = objective.signal_designs(dataset)
-        if designs is not None:
-            # NMR integrals: each signal is projected on its own design X_j (assigned species,
-            # or their known-ratio combination); dX_j/dtheta follows from dC/dtheta
-            Jc = np.zeros((D.size, S.shape[2]))
-            for j, (cols, ratio) in enumerate(designs):
-                Xj = C[:, cols] if ratio is None else (C[:, cols] @ ratio)[:, None]
-                Sj = S[:, cols, :] if ratio is None else np.einsum("tip,i->tp", S[:, cols, :], ratio)[:, None, :]
-                wj = None if W is None else W[:, 0 if W.shape[1] == 1 else j]
-                Jj = _varpro_jacobian_block(Xj, Sj, D[:, j:j + 1], wj)
-                if Jj is None:
+        # each group of channels is projected on its own design X (the species it sees, or their
+        # known combination); dX/dtheta follows from dC/dtheta
+        J = np.zeros((*D.shape, S.shape[2]))
+        for b in objective.observation_blocks(dataset):
+            comb = b.known if b.known is not None else b.ratio
+            Xb = b.design(C)
+            Sb = S[:, b.species, :]
+            if comb is not None:
+                Sb = np.einsum("tip,i->tp", Sb, comb)[:, None, :]
+            Wb = block_weights(W, b.channels)
+            shared = Wb is None or Wb.shape[1] == 1
+            for cols, w in ([(b.channels, None if Wb is None else Wb[:, 0])] if shared else
+                            [(b.channels[j:j + 1], Wb[:, j]) for j in range(b.channels.size)]):
+                if b.known is not None:              # nothing projected: dr = -w dX
+                    dX = Sb[:, 0, :] if w is None else Sb[:, 0, :] * w[:, None]
+                    J[:, cols, :] = -dX[:, None, :]
+                    continue
+                Jb = _varpro_jacobian_block(Xb, Sb, D[:, cols], w)
+                if Jb is None:
                     return None, "concentration matrix rank changes near this point"
-                Jc[j::D.shape[1], :] = Jj
-            blocks.append(Jc)
-            continue
-        if W is None or W.shape[1] == 1:
-            J = _varpro_jacobian_block(C, S, D, None if W is None else W[:, 0])
-            if J is None:
-                return None, "concentration matrix rank changes near this point"
-        else:
-            Jc = np.zeros((D.size, S.shape[2]))
-            for j in range(D.shape[1]):
-                Jj = _varpro_jacobian_block(C, S, D[:, j:j + 1], W[:, j])
-                if Jj is None:
-                    return None, "concentration matrix rank changes near this point"
-                Jc[j::D.shape[1], :] = Jj
-            J = Jc
-        blocks.append(J)
+                J[:, cols, :] = Jb.reshape(D.shape[0], cols.size, -1)
+        blocks.append(J.reshape(D.size, S.shape[2]))
     if not blocks:
         return None, "no datasets"
     return np.vstack(blocks), None

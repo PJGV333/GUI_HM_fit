@@ -30,7 +30,8 @@ species, cell, seed) and, in the interface, by a highlighted control that blocks
   components) have an explicit parent component ("Select component…" until chosen; automatic,
   logged and recorded only when a single component is eligible). Kinetic NMR integrals follow
   the species chosen for each integral (one, several with independent coefficients, or a known
-  ratio with one scale factor); unassigned integrals block the fit.
+  ratio with one scale factor); unassigned integrals block the fit. Every other kinetic signal
+  records its observed and silent species (see *observed and silent species* below).
 - **Data conversions.** Stoichiometric coefficients, h_count and charges of the acid-base
   model are exact integers: `1`, `1.0`, `-2.0` are accepted; fractions, NaN, inf, text and
   blank matrix cells are errors located by species, component and value.
@@ -52,6 +53,7 @@ species, cell, seed) and, in the interface, by a highlighted control that blocks
 |---|---|---|---|
 | NMR signal parents | `signal_parents`, `signal_data` | `signal_assignment` | Model › Signals (C/Sp ids) |
 | Acid-base known-pH components | `component_name`, `signal_components`, `signal_component_source`, `absorbing_species` | `known_ph_layout` (fitted/held components, design rank) | Diagnostics › Known-pH components |
+| Kinetic observed / silent species | dataset `observation_mode`, `observed_species`, `signal_assignment` | `signal_assignments` (mode, observed and silent species, Sp ids, signals) | Model › Species; Diagnostics › Observed species |
 | Kinetic NMR integral species | dataset `signal_assignment` | `signal_assignments` (Sp ids, mode, ratios, coefficients refined) | Diagnostics › NMR integral species |
 | Multi-start seeds | `multi_start_runs`, `multi_start_seeds`, `multi_start_seed_source` | `multistart` (requested, used, source, strategy, selection) | Diagnostics › Multi-start seeds; HMFit_Project |
 
@@ -72,6 +74,20 @@ opens with those decisions pending and the run is blocked until they are made.
 ## Kinetics: number of linear coefficients
 
 The degrees of freedom are `n_obs − p_free − n_linear`. If `n_linear` cannot be determined (for example, non-finite concentrations at the solution), the residual variance, covariance and uncertainties are reported as unavailable with a note. The fit used to take `n_linear = 0`, which overstated dof and understated every uncertainty.
+
+## Kinetics: observed and silent species
+
+The signal model is D(t, λ) = Σ_i c_i(t) a_i(λ), without intercept. `observation_mode` of each run says which species enter the sum:
+
+| Mode | Meaning | Linear coefficients |
+|---|---|---|
+| `all` | every dynamic species in every channel (default of spectra and spectral channels) | species × channels |
+| `common` | the species of `observed_species` in every channel | observed × channels |
+| `per_channel` | the entry of `signal_assignment` for each channel (always so for `nmr_integrals`; default of `scalar`, where every channel starts unassigned and blocks the fit) | one per species, one per known ratio, none for known coefficients |
+
+A species left out is *silent*: it reacts and enters the mass balances, its contribution is exactly 0, and it is not in the projection, the Jacobian, the parameter count or the degrees of freedom. The count is the rank of the design of each block of channels (`n_linear_blocks`), so collinear concentration profiles are not counted twice. `known` coefficients are given in signal per concentration unit (1 when the signal is the concentration, 100/c0 for a percentage of the initial value). A baseline is not modelled and is recorded as `none`.
+
+"All species" and "only the reactant" are different models, not two settings of one. For the S03 decay (parent compound only) they give k = 0.4568 1/d (RMS 2.829) and 0.4159 1/d (RMS 3.289): the smaller RMS of the first belongs to an amplitude for B that acts as a residual plateau.
 
 ## Kinetics: NMR observation models
 

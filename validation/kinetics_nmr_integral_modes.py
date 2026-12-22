@@ -22,7 +22,6 @@ from hmfit.kinetics.fit.optimizer import fit_global
 from hmfit.kinetics.fit.sensitivities import kinetics_jacobian
 from hmfit.kinetics.mechanism_editor.parser import parse_mechanism
 from hmfit.kinetics.model.kinetics_model import KineticsModel
-from hmfit.kinetics.observation.signal_assignment import design_columns, channel_designs
 
 ABC = "species: A, B, C\nA -> B ; k1\nB -> C ; k2\n"
 TRUE = {"k1": 0.04, "k2": 0.01}

@@ -204,6 +204,11 @@ def build_model_df(result: dict[str, Any], *, config: dict[str, Any] | None = No
         fixed_conc = ds.fixed_conc or {}
         row_data.append((f"dataset_{ds_idx}_name", ds.name))
         row_data.append((f"dataset_{ds_idx}_technique", ds.technique))
+        rec = next((r for r in result.get("signal_assignments") or [] if r.get("dataset") == str(ds.name)), None)
+        if rec is not None and rec.get("mode"):
+            row_data.append((f"dataset_{ds_idx}_observation_mode", rec["mode"]))
+            row_data.append((f"dataset_{ds_idx}_observed_species", ", ".join(rec.get("observed_species") or [])))
+            row_data.append((f"dataset_{ds_idx}_silent_species", ", ".join(rec.get("silent_species") or []) or "none"))
         row_data.append((f"dataset_{ds_idx}_y0", json.dumps(y0, default=float)))
         row_data.append((f"dataset_{ds_idx}_fixed_conc", json.dumps(fixed_conc, default=float)))
 
@@ -379,6 +384,11 @@ def build_concentrations_df(result: dict[str, Any]) -> pd.DataFrame:
     return merged
 
 
+def _silent_species(result: dict[str, Any], dataset: Any) -> set[str]:
+    return {str(v) for r in result.get("signal_assignments") or [] if r.get("dataset") == str(dataset.name)
+            for v in r.get("silent_species") or []}
+
+
 def build_absorptivity_df(result: dict[str, Any]) -> pd.DataFrame:
     datasets = _iter_fit_datasets(result)
     frames: list[pd.DataFrame] = []
@@ -396,8 +406,10 @@ def build_absorptivity_df(result: dict[str, Any]) -> pd.DataFrame:
         prefix = _prefix_for_dataset(ds, idx, len(datasets))
         species = _species_labels(result, A.shape[0])
         data: dict[str, Any] = {"wavelength": axis_vals}
+        silent = _silent_species(result, ds)
         for i_sp, sp in enumerate(species):
-            data[f"{prefix}{sp}"] = A[i_sp, :n_axis]
+            note = " (silent: fixed at 0)" if sp in silent else ""
+            data[f"{prefix}{sp}{note}"] = A[i_sp, :n_axis]
         frames.append(pd.DataFrame(data))
 
     merged = _outer_merge_on_key(frames, "wavelength")

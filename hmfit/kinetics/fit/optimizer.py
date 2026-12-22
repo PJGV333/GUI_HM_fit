@@ -8,8 +8,7 @@ from typing import Mapping, Sequence
 import numpy as np
 from scipy.optimize import OptimizeResult, least_squares
 
-from ..observation.linear_matrix import effective_rank
-from ..observation.signal_assignment import n_linear_assigned
+from ..observation.signal_assignment import n_linear_blocks
 from .objective import GlobalKineticsObjective
 
 
@@ -563,16 +562,12 @@ def _count_linear_parameters(objective: GlobalKineticsObjective, x: np.ndarray) 
     overstate the degrees of freedom and understate every uncertainty."""
     total = 0
     for dataset in objective.datasets:
-        C, A, _ = objective.predict_dataset(x, dataset)
+        C, _A, _ = objective.predict_dataset(x, dataset)
         C = np.asarray(C, dtype=float)
         if not np.all(np.isfinite(C)):
             raise ValueError(f"{getattr(dataset, 'name', 'dataset')}: non-finite concentrations at the solution")
-        designs = objective.signal_designs(dataset)
-        if designs is not None:          # NMR integrals: only the assigned coefficients
-            total += n_linear_assigned(C, designs)
-            continue
-        rank = effective_rank(C)
-        total += rank * int(np.asarray(A).shape[1])
+        # only the coefficients the observation model estimates (rank of each design)
+        total += n_linear_blocks(C, objective.observation_blocks(dataset))
     return total
 
 

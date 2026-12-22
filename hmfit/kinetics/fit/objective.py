@@ -10,8 +10,7 @@ import numpy as np
 from ..data.dataset import KineticsDataset
 from ..model.kinetics_model import KineticsModel
 from ..observation.linear_matrix import prepare_weights
-from ..observation.signal_assignment import channel_designs, dataset_assignments, solve_assigned
-from .variable_projection import solve_A_ls, solve_A_nnls
+from ..observation.signal_assignment import observation_blocks, solve_blocks
 
 
 @dataclass
@@ -73,23 +72,16 @@ class GlobalKineticsObjective:
         return np.concatenate(residuals)
 
     def _solve_linear(self, C: np.ndarray, dataset: KineticsDataset, weights):
-        """The linear coefficients of one data set. NMR integrals: each signal only over the
-        species assigned to it (docs in hmfit.kinetics.observation.signal_assignment); every
-        other technique: the full ``D = C A`` fit, as before."""
-        designs = self.signal_designs(dataset)
-        if designs is not None:
-            return solve_assigned(C, dataset.D, designs, weights=weights, nonneg=self.nnls)
-        if self.nnls:
-            return solve_A_nnls(C, dataset.D, weights=weights)
-        return solve_A_ls(C, dataset.D, weights=weights)
+        """The linear coefficients of one data set, each channel only over the species it sees
+        (hmfit.kinetics.observation.signal_assignment); with every species active this is the
+        full ``D = C A`` fit."""
+        return solve_blocks(C, dataset.D, self.observation_blocks(dataset), weights=weights, nonneg=self.nnls)
 
-    def signal_designs(self, dataset: KineticsDataset):
-        """Per-signal designs of an ``nmr_integrals`` data set (None for other techniques).
-        Raises SignalAssignmentError naming the signals without an explicit assignment."""
-        if str(getattr(dataset, "technique", "") or "") != "nmr_integrals":
-            return None
-        species = list(self.model.dynamic_species)
-        return channel_designs(dataset_assignments(dataset, species), species)
+    def observation_blocks(self, dataset: KineticsDataset):
+        """Channels grouped by design. Raises SignalAssignmentError naming the signals (or the
+        data set) whose observed species have not been chosen."""
+        n_channels = int(np.asarray(dataset.D).shape[1])
+        return observation_blocks(dataset, list(self.model.dynamic_species), n_channels)
 
     def _coerce_params(self, params: Mapping[str, float] | np.ndarray) -> dict[str, float]:
         if isinstance(params, Mapping):

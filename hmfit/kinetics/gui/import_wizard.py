@@ -126,6 +126,7 @@ class ImportWizard(QDialog):
             ("spec_channels", "Spectroscopy: few channels"),
             ("nmr_integrals", "NMR: integrals (time x peaks)"),
             ("nmr_full", "NMR: full spectrum (time x ppm)"),
+            ("scalar", "Other signals: concentration, % remaining, instrument reading"),
         ]
         for technique, label in options:
             button = QRadioButton(label, group)
@@ -292,7 +293,8 @@ class ImportWizard(QDialog):
     def _apply_technique_ui(self) -> None:
         technique = self._current_technique()
         is_spec = technique in {"spec_full", "spec_channels"}
-        self._sheet_label.setText("Spectra sheet" if is_spec else "Integrals sheet")
+        self._sheet_label.setText("Spectra sheet" if is_spec else
+                                  "Data sheet" if technique == "scalar" else "Integrals sheet")
         # Sheet choices only mean something for workbooks (shown once one is chosen).
         is_book = Path(self._current_path() or "").suffix.lower() in {".xlsx", ".xls"}
         self._sheet_label.setVisible(is_book)
@@ -758,6 +760,8 @@ class ImportWizard(QDialog):
 def _default_units(technique: TechniqueType) -> tuple[str, str, str]:
     if technique in {"spec_full", "spec_channels"}:
         return "s", "nm", "a.u."
+    if technique == "scalar":
+        return "s", "", ""                 # the unit is that of the quantity measured: the user's
     return "s", "ppm", "a.u."
 
 

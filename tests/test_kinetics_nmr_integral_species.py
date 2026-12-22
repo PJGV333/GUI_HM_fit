@@ -173,7 +173,7 @@ def test_linear_count_failure_is_never_zero(monkeypatch):
     def boom(*_a, **_k):
         raise RuntimeError("design unavailable")
 
-    monkeypatch.setattr(opt_mod, "n_linear_assigned", boom)
+    monkeypatch.setattr(opt_mod, "n_linear_blocks", boom)
     with pytest.raises(RuntimeError):
         _count_linear_parameters(obj, np.array([0.04, 0.01]))
     res = fit_global(obj, {"k1": 0.03, "k2": 0.02}, bounds=(1e-6, 1.0))

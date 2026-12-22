@@ -76,6 +76,11 @@ def experimental_projected_residual_jacobian(objective, parameters):
     if objective.nnls:
         raise ValueError('NNLS active-set derivatives are not supported')
     names = list(objective.param_names or [])
+    n_species = len(objective.model.dynamic_species)
+    for dataset in objective.datasets:
+        blocks_obs = objective.observation_blocks(dataset)
+        if len(blocks_obs) != 1 or len(blocks_obs[0].species) != n_species or blocks_obs[0].known is not None:
+            raise ValueError('only the observation model with every species active is supported here')
     values = np.asarray(parameters, float).reshape(-1)
     if not names or len(names) != values.size or len(set(names)) != len(names):
         raise ValueError('a unique name for each parameter is required')

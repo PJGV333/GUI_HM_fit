@@ -7,6 +7,16 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- **Kinetics: observed and silent species.** Each run states which species its signals see:
+  every species (the full-spectrum model, still the default for spectra), the same observed
+  species for all channels, or a choice per channel. A species that is not observed is silent:
+  its contribution is exactly zero, it is not estimated and it does not count in the degrees of
+  freedom. New data type for scalar signals (concentration, % remaining, instrument reading),
+  which has no default: the observed species must be chosen. A signal may also have known
+  coefficients (e.g. 1 when it is the concentration itself), which are not refined. No
+  intercept is ever added. The choice is saved in projects, configurations and workbooks
+  (Model and Diagnostics sheets). Before, a parent-only decay (S03 of the validation bank)
+  could only be fitted with the product also responding: k = 0.4568 instead of 0.4159 1/d.
 - The input/settings divider can be dragged vertically in NMR, Spectroscopy,
   classic Acid–Base and Kinetics. *Restore layout* returns it to automatic sizing.
   Short lists fit their contents and long lists scroll. Parameter tables reserve
