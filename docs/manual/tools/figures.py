@@ -990,7 +990,8 @@ def dilution_ph():
     ax[1].set(xlabel="pH", ylabel="10³ × residual", title="Observed − calculated")
     ax[2].set(xlabel="pH", ylabel="Total / µM", title="Real concentration", ylim=(60, 104))
     ax[1].axhline(0, color=GREY, lw=0.8)
-    ax[0].legend(fontsize=7)
+    ax[0].set_ylim(-0.03, 0.9)
+    ax[0].legend(fontsize=7, loc="upper left")
     return fig
 
 
@@ -999,18 +1000,16 @@ def dilution_ph():
 def constants_map():
     """What each setting of Model settings refines, with the numbers of T04 and T17."""
     fig, ax = blank(7.4, 3.3, (0, 14.8), (0, 6.6))
-    for x, t in ((3.1, "HG"), (7.4, "HG"), (7.4, "HG₂")):
-        pass
     box(ax, 1.5, 5.3, 1.7, 0.8, "H", fc="#f5f6f7", ec=GREY)
     box(ax, 7.2, 5.3, 1.7, 0.8, "HG", fc="#e3f1ea", ec=GREEN)
     box(ax, 13.1, 5.3, 1.7, 0.8, "HG₂", fc="#fdeee0", ec=RED)
     arrow(ax, (2.5, 5.45), (6.2, 5.45), "+ G     K₁ : log K₁ = 2.516", BLUE, dy=0.32)
     arrow(ax, (8.2, 5.45), (12.1, 5.45), "+ G     K₂ : log K₂ = 2.025", BLUE, dy=0.32)
-    arrow(ax, (1.5, 4.8), (7.1, 4.8), "", RED, rad=0.12)
-    arrow(ax, (1.5, 4.8), (13.0, 4.8), "", RED, rad=0.2)
-    ax.text(4.4, 3.95, "β₁₁ : 2.516", color=RED, fontsize=8, ha="center")
+    arrow(ax, (1.8, 4.8), (7.1, 4.8), "", RED, rad=0.1)
+    arrow(ax, (1.3, 4.8), (13.0, 4.8), "", RED, rad=0.2)
+    ax.text(4.6, 4.72, "β₁₁ : 2.516", color=RED, fontsize=8, ha="center")
     ax.text(9.9, 3.1, "+ 2 G     β₁₂ = K₁K₂ : 4.541", color=RED, fontsize=8, ha="center")
-    rows = (("Free", "refines log β₁₁ and log β₁₂", "K1 = 2.516     K2 = 4.541", RED), ("Step by step", "refines log K₁ and log K₂", "K1 = 2.516     K2 = 2.025", BLUE), ("Non-cooperative", "refines log K₁; K₂ = K₁/4 is imposed", "K1 = 3.014     (K2 = 2.412)", PURPLE))
+    rows = (("Free", "refines log β₁₁ and log β₁₂", "K1 = 2.516     K2 = 4.541", RED), ("Step by step", "refines log K₁ and log K₂", "K1 = 2.516     K2 = 2.025", BLUE), ("Non-cooperative", "refines log K₁; K₂ = K₁/4 is imposed", "K1 = 2.474     (K2 = 1.872)", PURPLE))
     for i, (a, b, c, col) in enumerate(rows):
         y = 2.45 - 0.85 * i
         ax.text(0.7, y, a, fontsize=9, weight="bold", color=col, va="center")

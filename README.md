@@ -193,7 +193,7 @@ See [build_all.md](build_all.md) for the GitHub Actions release flow and local p
 
 ## Documentation
 
-- [Manual](docs/manual/README.md): first steps, chemistry, each module, mathematics, statistics and 16 tutorials. HM Fit opens it from the *Help* menu
+- [Manual](docs/manual/README.md): first steps, chemistry, each module, mathematics, statistics and 24 tutorials. HM Fit opens it from the *Help* menu
 - [Interpreting results](docs/manual/11-interpretation.md) and [uncertainty](docs/manual/10-statistics.md)
 - [Known limitations](docs/manual/11-interpretation.md#limitations-of-the-program)
 - [Tutorials](docs/manual/tutorials/index.md) and reproducible examples: `python examples/run_examples.py`

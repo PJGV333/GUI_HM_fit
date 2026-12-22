@@ -70,7 +70,7 @@ class Results(Directive):
             name = str(p.get("Parameter name") or p["Parameter ID"])
             rows.append([name, scale, fmt(p.get("Refined value"), dg), fmt(p.get("SE (refined scale)"), dg) if free else _("fixed") if str(p.get("Status")) == "Fixed" else _("derived"),
                          fmt(p.get("Linear value"), 2) if logs else "—", fmt(p.get("Relative SE of linear value (%)"), 2) if free else "—"])
-        out = [table(rows, [_("Parameter"), _("Scale"), _("Value"), _("Standard error"), _("Linear value"), _("Relative error (%)")], "results-table")]
+        out = [table(rows, [_("Parameter"), _("Scale"), _("Value"), _("Standard error"), _("Linear value"), _("Relative SE (%)")], "results-table")]
         want = {"RMS (unweighted residuals)": "RMS", "RMS (residuals)": "RMS", "RSS (SSQ)": "RSS", "RSS (unweighted)": "RSS", "RSS": "RSS", "SSR": "RSS", "Number of observations": "observations", "Degrees of freedom": "degrees of freedom"}   # this sentence is translated whole, like the text
         txt = []
         for s in d["Statistics"]:
@@ -161,7 +161,7 @@ def first_sentence(caption):
     out = []
     for c in caption.children:
         if isinstance(c, nodes.Text):
-            m = re.search(r"(?<!Fig)\.(?=\s+[(A-ZÁÉÍÓÚ]|\s*$)", str(c))
+            m = re.search(r"(?<!Fig)\.(?=\s+[(0-9A-ZÁÉÍÓÚ]|\s*$)", str(c))
             out.append(nodes.Text(str(c)[: m.start()] if m else str(c)))
             if m:
                 break

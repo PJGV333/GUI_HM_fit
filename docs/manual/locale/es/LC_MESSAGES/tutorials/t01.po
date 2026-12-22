@@ -8,12 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -25,15 +26,21 @@ msgstr "Tutorial 1 · UV-Vis, complejo 1:1"
 
 #: ../../tutorials/t01.md:4
 msgid "**Objective:** find the constant of H + G ⇌ HG from complete spectra."
-msgstr "**Objetivo:** hallar la constante de H + G ⇌ HG a partir de espectros completos."
+msgstr ""
+"**Objetivo:** hallar la constante de H + G ⇌ HG a partir de espectros "
+"completos."
 
 #: ../../tutorials/t01.md:6
 msgid "Chemistry"
 msgstr "Química"
 
 #: ../../tutorials/t01.md:8
-msgid "A host H and a guest G form one complex. The spectrum of the host changes when it binds. H, G and HG may absorb."
-msgstr "Un anfitrión H y un huésped G forman un complejo. El espectro del anfitrión cambia al unirse. H, G y HG pueden absorber."
+msgid ""
+"A host H and a guest G form one complex. The spectrum of the host changes"
+" when it binds. H, G and HG may absorb."
+msgstr ""
+"Un anfitrión H y un huésped G forman un complejo. El espectro del "
+"anfitrión cambia al unirse. H, G y HG pueden absorber."
 
 #: ../../tutorials/t01.md:10
 msgid "Data"
@@ -41,154 +48,268 @@ msgstr "Datos"
 
 #: ../../tutorials/t01.md:12
 #, python-brace-format
-msgid "**Real data** from the examples of Musketeer (MIT licence; article {ref}`[1] <ref-soloviev>`, CC BY). It corresponds to Fig. 1e: 17 samples, 301 wavelengths. Sheet `C`: totals of H and G in M. Sheet `D`: wavelength and one column per sample."
-msgstr "**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo {ref}`[1] <ref-soloviev>`, CC BY). Corresponde a la Fig. 1e: 17 muestras, 301 longitudes de onda. Hoja `C`: totales de H y G en M. Hoja `D`: longitud de onda y una columna por muestra."
+msgid ""
+"**Real data** from the examples of Musketeer (MIT licence; article "
+"{ref}`[1] <ref-soloviev>`, CC BY). It corresponds to Fig. 1e: 17 samples,"
+" 301 wavelengths. Sheet `C`: totals of H and G in M. Sheet `D`: "
+"wavelength and one column per sample."
+msgstr ""
+"**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo "
+"{ref}`[1] <ref-soloviev>`, CC BY). Corresponde a la Fig. 1e: 17 muestras,"
+" 301 longitudes de onda. Hoja `C`: totales de H y G en M. Hoja `D`: "
+"longitud de onda y una columna por muestra."
 
 #: ../../tutorials/t01.md:14
-#, python-brace-format
-msgid "Files: {download}`T01_uvvis_musketeer.xlsx <../data/tutorials/T01_uvvis_musketeer.xlsx>`."
-msgstr "Archivos: {download}`T01_uvvis_musketeer.xlsx <../data/tutorials/T01_uvvis_musketeer.xlsx>`."
+msgid ""
+"**Conditions and layout.** Total H: 4.7×10⁻⁵ M in every sample. Total G: "
+"0 to 1.36×10⁻² M (289 equivalents). 200–500 nm. The example file gives "
+"neither solvent nor temperature; see the article."
+msgstr ""
 
 #: ../../tutorials/t01.md:16
+#, python-brace-format
+msgid ""
+"Files: {download}`T01_uvvis_musketeer.xlsx "
+"<../data/tutorials/T01_uvvis_musketeer.xlsx>`."
+msgstr ""
+"Archivos: {download}`T01_uvvis_musketeer.xlsx "
+"<../data/tutorials/T01_uvvis_musketeer.xlsx>`."
+
+#: ../../tutorials/t01.md:18
 msgid "Model"
 msgstr "Modelo"
 
-#: ../../tutorials/t01.md:18
-#, python-brace-format
-msgid "$K=[\\mathrm{HG}]/([\\mathrm H][\\mathrm G])$ and $A=\\varepsilon_H[\\mathrm H]+\\varepsilon_G[\\mathrm G]+\\varepsilon_{HG}[\\mathrm{HG}]$ at each wavelength."
-msgstr "$K=[\\mathrm{HG}]/([\\mathrm H][\\mathrm G])$ y $A=\\varepsilon_H[\\mathrm H]+\\varepsilon_G[\\mathrm G]+\\varepsilon_{HG}[\\mathrm{HG}]$ en cada longitud de onda."
-
 #: ../../tutorials/t01.md:20
+#, python-brace-format
+msgid ""
+"$K=[\\mathrm{HG}]/([\\mathrm H][\\mathrm G])$ and "
+"$A=\\varepsilon_H[\\mathrm H]+\\varepsilon_G[\\mathrm "
+"G]+\\varepsilon_{HG}[\\mathrm{HG}]$ at each wavelength."
+msgstr ""
+"$K=[\\mathrm{HG}]/([\\mathrm H][\\mathrm G])$ y "
+"$A=\\varepsilon_H[\\mathrm H]+\\varepsilon_G[\\mathrm "
+"G]+\\varepsilon_{HG}[\\mathrm{HG}]$ en cada longitud de onda."
+
+#: ../../tutorials/t01.md:22
 msgid "H"
 msgstr ""
 
-#: ../../tutorials/t01.md:20
+#: ../../tutorials/t01.md:22
 msgid "G"
 msgstr ""
 
-#: ../../tutorials/t01.md:22
+#: ../../tutorials/t01.md:24
 msgid "Sp1 (H)"
 msgstr ""
 
-#: ../../tutorials/t01.md:22 ../../tutorials/t01.md:23
-#: ../../tutorials/t01.md:24
+#: ../../tutorials/t01.md:24 ../../tutorials/t01.md:25
+#: ../../tutorials/t01.md:26
 msgid "1"
 msgstr ""
 
-#: ../../tutorials/t01.md:22 ../../tutorials/t01.md:23
+#: ../../tutorials/t01.md:24 ../../tutorials/t01.md:25
 msgid "0"
 msgstr ""
 
-#: ../../tutorials/t01.md:23
+#: ../../tutorials/t01.md:25
 msgid "Sp2 (G)"
 msgstr ""
 
-#: ../../tutorials/t01.md:24
+#: ../../tutorials/t01.md:26
 msgid "Sp3 (HG)"
 msgstr ""
 
-#: ../../tutorials/t01.md:26
+#: ../../tutorials/t01.md:28
 msgid "Starting value: log K = 3."
 msgstr "Valor inicial: log K = 3."
 
-#: ../../tutorials/t01.md:28
+#: ../../tutorials/t01.md:30
 msgid "Settings in the program"
 msgstr "Configuración en el programa"
 
-#: ../../tutorials/t01.md:30
-msgid "*Spectroscopy* → *Choose File…*. Spectra: `D`. Concentrations: `C`. Tick `H` and `G`."
-msgstr "*Spectroscopy* → *Choose File…*. Espectros: `D`. Concentraciones: `C`. Marque `H` y `G`."
-
-#: ../../tutorials/t01.md:31
-msgid "*Model*: 2 components, 1 additional species, *Define Model Dimensions*. Write 1 and 1 in the last row. Mark no silent species."
-msgstr "*Model*: 2 componentes, 1 especie adicional, *Define Model Dimensions*. Escriba 1 y 1 en la última fila. No marque especies silenciosas."
-
 #: ../../tutorials/t01.md:32
+msgid ""
+"*Spectroscopy* → *Choose File…*. Spectra: `D`. Concentrations: `C`. Tick "
+"`H` and `G`."
+msgstr ""
+"*Spectroscopy* → *Choose File…*. Espectros: `D`. Concentraciones: `C`. "
+"Marque `H` y `G`."
+
+#: ../../tutorials/t01.md:33
+msgid ""
+"*Model*: 2 components, 1 additional species, *Define Model Dimensions*. "
+"Write 1 and 1 in the last row. Mark no silent species."
+msgstr ""
+"*Model*: 2 componentes, 1 especie adicional, *Define Model Dimensions*. "
+"Escriba 1 y 1 en la última fila. No marque especies silenciosas."
+
+#: ../../tutorials/t01.md:34
 msgid "*Optimization*: K1 = 3. Leave the rest."
 msgstr "*Optimization*: K1 = 3. Deje lo demás."
 
-#: ../../tutorials/t01.md:34
-msgid "Tutorial 1: data panel after loading the file"
-msgstr "Tutorial 1: panel de datos después de cargar el archivo"
-
-#: ../../tutorials/t01.md:39
-msgid "Tutorial 1: data panel after loading the file."
-msgstr "Tutorial 1: panel de datos después de cargar el archivo."
-
-#: ../../tutorials/t01.md:42
-msgid "Tutorial 1: *Model* tab with the matrix of this tutorial"
-msgstr "Tutorial 1: pestaña *Model* con la matriz de este tutorial"
-
-#: ../../tutorials/t01.md:47
-msgid "Tutorial 1: *Model* tab with the matrix of this tutorial."
-msgstr "Tutorial 1: pestaña *Model* con la matriz de este tutorial."
-
-#: ../../tutorials/t01.md:50
-msgid "Tutorial 1: *Optimization* tab with the starting values"
+#: ../../tutorials/t01.md:36
+#, fuzzy
+msgid "Tutorial 1: all the settings"
 msgstr "Tutorial 1: pestaña *Optimization* con los valores iniciales"
 
-#: ../../tutorials/t01.md:55
-msgid "Tutorial 1: *Optimization* tab with the starting values."
-msgstr "Tutorial 1: pestaña *Optimization* con los valores iniciales."
+#: ../../tutorials/t01.md:40
+msgid ""
+"Tutorial 1: all the settings. 1: file. 2 and 3: sheets of spectra and "
+"concentrations. 4: components. 5 and 6: complexes and matrix. 7: starting"
+" values. 8: *Process Data*."
+msgstr ""
 
-#: ../../tutorials/t01.md:59
+#: ../../tutorials/t01.md:43
 msgid "Run"
 msgstr "Ejecutar"
 
-#: ../../tutorials/t01.md:61
+#: ../../tutorials/t01.md:45
 msgid "Press *Process Data*. It takes less than a second."
 msgstr "Pulse *Process Data*. Tarda menos de un segundo."
 
-#: ../../tutorials/t01.md:63
+#: ../../tutorials/t01.md:47
 msgid "Expected results"
 msgstr "Resultados esperados"
 
-#: ../../tutorials/t01.md:65
-msgid "RMS = 0.0009595 absorbance (a.u.); RSS = 0.004711 absorbance (a.u.)²; observations = 5117; degrees of freedom = 4213."
-msgstr "RMS = 0.0009595 absorbancia (u.a.); RSS = 0.004711 absorbancia (u.a.)²; observaciones = 5117; grados de libertad = 4213."
+#: ../../tutorials/t01.md:49
+msgid ""
+"RMS = 0.0009595 absorbance (a.u.); RSS = 0.004711 absorbance (a.u.)²; "
+"observations = 5117; degrees of freedom = 4213."
+msgstr ""
+"RMS = 0.0009595 absorbancia (u.a.); RSS = 0.004711 absorbancia (u.a.)²; "
+"observaciones = 5117; grados de libertad = 4213."
 
-#: ../../tutorials/t01.md:68
-msgid "Result of tutorial 1"
-msgstr "Resultado del tutorial 1"
+#: ../../tutorials/t01.md:52
+#, fuzzy
+msgid "Tutorial 1: the result in the window"
+msgstr "Tutorial 1: panel de datos después de cargar el archivo"
 
-#: ../../tutorials/t01.md:72
-msgid "Result of tutorial 1."
-msgstr "Resultado del tutorial 1."
+#: ../../tutorials/t01.md:56
+#, fuzzy
+msgid "Tutorial 1: the result in the window."
+msgstr "Tutorial 1: panel de datos después de cargar el archivo."
 
-#: ../../tutorials/t01.md:75
+#: ../../tutorials/t01.md:59
+msgid "Tutorial 1: data, residuals and species"
+msgstr ""
+
+#: ../../tutorials/t01.md:63
+msgid ""
+"Tutorial 1: data, residuals and species. Left: data and fit. Centre: "
+"residuals. Right: distribution of the species."
+msgstr ""
+
+#: ../../tutorials/t01.md:66
 #, python-brace-format
 msgid "{numref}`fig-t01` shows two wavelengths and the resolved spectra."
-msgstr "La {numref}`fig-t01` muestra dos longitudes de onda y los espectros resueltos."
+msgstr ""
+"La {numref}`fig-t01` muestra dos longitudes de onda y los espectros "
+"resueltos."
 
-#: ../../tutorials/t01.md:77
+#: ../../tutorials/t01.md:68
+msgid "Uncertainty"
+msgstr ""
+
+#: ../../tutorials/t01.md:70
+#, python-brace-format, python-format
+msgid ""
+"$\\mathrm{SE}(\\log K)=0.0027$, that is a relative SE of 0.6 % in $K$. It"
+" is the random part only, and it takes the 5117 values as independent. An"
+" error of 2 % in the stock of G would move $K$ by about 2 %: more than "
+"three times the SE, and nothing in the fit would show it."
+msgstr ""
+
+#: ../../tutorials/t01.md:72
 msgid "Interpretation"
 msgstr "Interpretación"
 
-#: ../../tutorials/t01.md:79
-msgid "K = 3804 M⁻¹. The RMS, 0.00096, is the noise of a good spectrophotometer. The spectrum of G is almost zero: the guest hardly absorbs. The standard error, 0.6 %, assumes 5117 independent values. The real uncertainty is larger, because the errors of concentration are not included."
-msgstr "K = 3804 M⁻¹. El RMS, 0.00096, es el ruido de un buen espectrofotómetro. El espectro de G es casi cero: el huésped apenas absorbe. El error estándar, 0.6 %, supone 5117 valores independientes. La incertidumbre real es mayor, porque no incluye los errores de concentración."
+#: ../../tutorials/t01.md:74
+#, python-brace-format
+msgid ""
+"K = 3804 M⁻¹. The RMS, 0.00096, is of the size of the noise of a good "
+"spectrophotometer. Look at the resolved spectra ({numref}`fig-t01`): the "
+"molar absorptivity of G is small, but at the end of the titration there "
+"is 289 times more G than H. A weak absorber in large excess cannot be "
+"neglected."
+msgstr ""
 
-#: ../../tutorials/t01.md:81
+#: ../../tutorials/t01.md:76
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
-#: ../../tutorials/t01.md:83
-msgid "Choosing the sheets the other way round: the program reads concentrations as spectra."
+#: ../../tutorials/t01.md:78
+msgid ""
+"Choosing the sheets the other way round: the program reads concentrations"
+" as spectra."
 msgstr "Elegir las hojas al revés: el programa lee concentraciones como espectros."
 
-#: ../../tutorials/t01.md:84
-msgid "Writing 3800 instead of 3 or 3.58 as the starting value: the table takes log₁₀."
-msgstr "Escribir 3800 en lugar de 3 o 3.58 como valor inicial: la tabla espera log₁₀."
+#: ../../tutorials/t01.md:79
+msgid ""
+"Writing 3800 instead of 3 or 3.58 as the starting value: the table takes "
+"log₁₀."
+msgstr ""
+"Escribir 3800 en lugar de 3 o 3.58 como valor inicial: la tabla espera "
+"log₁₀."
 
-#: ../../tutorials/t01.md:85
-msgid "Marking G as silent without checking."
-msgstr "Marcar G como silencioso sin comprobarlo."
+#: ../../tutorials/t01.md:80
+msgid ""
+"Marking G as silent because its spectrum *looks* like zero beside the "
+"others. The exercise shows the price."
+msgstr ""
 
-#: ../../tutorials/t01.md:87
+#: ../../tutorials/t01.md:82
 msgid "Exercise"
 msgstr "Ejercicio"
 
-#: ../../tutorials/t01.md:89
-msgid "Mark `sp2` (G) as silent and repeat. How much does log K change, and how much does the RMS? What do you conclude about the absorption of G? Then use only 250–300 nm and compare the standard errors."
-msgstr "Marque `sp2` (G) como silenciosa y repita. ¿Cuánto cambia log K, y cuánto el RMS? ¿Qué concluye sobre la absorción de G? Después use solo 250–300 nm y compare los errores estándar."
+#: ../../tutorials/t01.md:84
+msgid ""
+"Mark `sp2` (G) as silent and repeat. How much does log K change, and how "
+"much does the RMS? What do you conclude about the absorption of G? Then "
+"use only 250–300 nm and compare the standard errors."
+msgstr ""
+"Marque `sp2` (G) como silenciosa y repita. ¿Cuánto cambia log K, y cuánto"
+" el RMS? ¿Qué concluye sobre la absorción de G? Después use solo 250–300 "
+"nm y compare los errores estándar."
+
+#: ../../tutorials/t01.md:86
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-1)."
+msgstr ""
+
+#~ msgid "Tutorial 1: *Model* tab with the matrix of this tutorial"
+#~ msgstr "Tutorial 1: pestaña *Model* con la matriz de este tutorial"
+
+#~ msgid "Tutorial 1: *Model* tab with the matrix of this tutorial."
+#~ msgstr "Tutorial 1: pestaña *Model* con la matriz de este tutorial."
+
+#~ msgid "Tutorial 1: *Optimization* tab with the starting values."
+#~ msgstr "Tutorial 1: pestaña *Optimization* con los valores iniciales."
+
+#~ msgid "Result of tutorial 1"
+#~ msgstr "Resultado del tutorial 1"
+
+#~ msgid "Result of tutorial 1."
+#~ msgstr "Resultado del tutorial 1."
+
+#~ msgid ""
+#~ "K = 3804 M⁻¹. The RMS, 0.00096,"
+#~ " is the noise of a good "
+#~ "spectrophotometer. The spectrum of G is"
+#~ " almost zero: the guest hardly "
+#~ "absorbs. The standard error, 0.6 %, "
+#~ "assumes 5117 independent values. The "
+#~ "real uncertainty is larger, because the"
+#~ " errors of concentration are not "
+#~ "included."
+#~ msgstr ""
+#~ "K = 3804 M⁻¹. El RMS, 0.00096, "
+#~ "es el ruido de un buen "
+#~ "espectrofotómetro. El espectro de G es"
+#~ " casi cero: el huésped apenas "
+#~ "absorbe. El error estándar, 0.6 %, "
+#~ "supone 5117 valores independientes. La "
+#~ "incertidumbre real es mayor, porque no"
+#~ " incluye los errores de concentración."
+
+#~ msgid "Marking G as silent without checking."
+#~ msgstr "Marcar G como silencioso sin comprobarlo."
 

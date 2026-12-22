@@ -10,7 +10,7 @@
 | `T10_soil_S03.csv` | Degradation of 2,4-D in soil, example data of the R package mkin | GPL | mean of the replicates at each time |
 | `T12_anhydride_nmr.csv` | Zenodo 16922296, hydrolysis of an anhydride followed by NMR | CC BY 4.0 | one experiment, columns renamed |
 | `T13_focus_D_parent.csv`, `T13_focus_D_m1.csv` | FOCUS kinetics data set D, as printed in the documentation of mkin | GPL | one file per compound; mean of the replicates |
-| `T02`, `T05`, `T06`, `T07`, `T11` | **simulated** by `tools/make_data.py`, with an independent solver and fixed seeds | GPL-3.0-or-later | — |
+| `T02`, `T05`, `T06`, `T07`, `T11`, `T22_pka_dilution.csv`, `T24_dimer.xlsx` | **simulated** by `tools/make_data.py`, with an independent solver and fixed seeds | GPL-3.0-or-later | — |
 | `T08_pka_diprotic.csv` | **simulated**, copy of the file in `examples/acid_base/` | GPL-3.0-or-later | — |
 
 The Musketeer article is Soloviev and Hunter, *Chem. Sci.* 2024, **15**, 15299–15310, doi 10.1039/d4sc03354j.
@@ -18,4 +18,7 @@ The Musketeer article is Soloviev and Hunter, *Chem. Sci.* 2024, **15**, 15299�
 The files in `templates/` contain invented numbers that only show the layout.
 
 Data from theses and from articles that do not allow redistribution are not included. The manual
-mentions them only by reference.
+mentions them only by reference (tutorial 23).
+
+The files of `results/` are written by HM Fit from the data above. `solutions.json` holds the calculations of the
+exercises and of the figures that HM Fit does not draw; `tools/solutions.py` writes it.

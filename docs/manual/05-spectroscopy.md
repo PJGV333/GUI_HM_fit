@@ -33,7 +33,7 @@ HM Fit does not ask for the {index}`path length`. The numbers in **E** are $\var
 
 ### Why many wavelengths help
 
-The constants are common to every wavelength; the responses are different at each. A {index}`global fit` therefore adds many measurements and only a few responses. It also avoids choosing the "best" wavelength, a choice that biases the result. But the gain is smaller than the number of points suggests: neighbouring wavelengths carry almost the same information and almost the same error.
+The constants are common to every wavelength; the responses are different at each. A {index}`global fit` therefore adds many measurements and only a few responses. It also avoids choosing the "best" wavelength, a choice that biases the result {ref}`[29] <ref-gampp>` {ref}`[30] <ref-maeder90>`. But the gain is smaller than the number of points suggests: neighbouring wavelengths carry almost the same information and almost the same error.
 
 ### Two kinds of unknowns
 
@@ -44,7 +44,7 @@ The constants enter through **C** and are non-linear. The responses enter linear
 A {index}`silent species` takes part in the equilibria but gives no signal; its row is missing from **E**. In HM Fit, mark it in the matrix (*Select non-absorbent species*).
 
 - If the guest does not absorb in the window used, mark it. The model has fewer unknowns and the constants are better determined.
-- If it does absorb, even weakly, do not mark it. Marking it forces its absorption into the other species and biases the constant.
+- If it does absorb, even weakly, do not mark it. Marking it forces its absorption into the other species and biases the constant. In tutorial 1 the molar absorptivity of G is small, but G is in excess: with G marked, log K falls from 3.58 to 3.05 and the RMS grows eight times.
 - To decide, measure the spectrum of the guest alone at the highest concentration of the titration.
 
 ## Absolute absorbance and signed signals
@@ -107,7 +107,9 @@ Titration of a protein with a drug followed by fluorescence at two wavelengths (
 | NNLS | 5.080 | 0.047 | 0.0234 |
 ```
 
-Without constraints, the emission of the complex comes out at −9 % of that of the free protein: impossible for fluorescence. The constraint removes the impossible number. But it also multiplies the RMS by 2.7, moves $K$ by 49 %, and leaves a strong wave in the residuals. The honest reading is not "the constraint fixed the fit". It is: *a 1:1 model with these totals does not describe the experiment*. The usual suspects in fluorescence are absorption of the exciting light by the drug (inner-filter effect), a second site, or a wrong protein concentration. The constraint only moved the misfit from the response to the residuals.
+Without constraints, the emission of the complex comes out at −9 % of that of the free protein: impossible for fluorescence. The constraint removes the impossible number. But it also multiplies the RMS by 2.7, moves $K$ by 49 %, and leaves a strong wave in the residuals. The constraint did not fix the fit. The reading is: *a 1:1 model with these totals does not describe the experiment*. The usual suspects in fluorescence are absorption of the exciting light by the drug (inner-filter effect), a second site, or a wrong protein concentration. The constraint only moved the misfit from the response to the residuals.
+
+{ref}`Tutorial 19 <tutorial-19>` repeats the three fits step by step.
 
 **Recommendation.** Fit first without constraints. If a response is significantly negative, look for the cause. Use a constraint when the cause is known to be noise, and then quote both constants.
 
@@ -123,10 +125,10 @@ Without constraints, the emission of the complex comes out at −9 % of that of 
 
 ## Singular values and the number of species
 
-The data matrix of $s$ independent absorbing species has $s$ large {index}`singular values <singular value decomposition>`; the others are noise. The option *EFA* (name of evolving factor analysis) reconstructs the data with the first ones before the fit.
+The data matrix of $s$ independent absorbing species has $s$ large {index}`singular values <singular value decomposition>`; the others are noise. The option *EFA* (named after evolving factor analysis {ref}`[34] <ref-maeder87>`) reconstructs the data with the first ones before the fit.
 
 - The number of singular values above the noise is a *lower* limit of the number of absorbing species, because species may have proportional concentrations or spectra.
-- A reconstruction with too few values removes real information, and the errors calculated afterwards are too small. Leave the option off for the final fit.
+- A reconstruction with too few values removes real information, and the errors calculated afterwards are too small. Leave the option off for the final fit. {ref}`Tutorial 20 <tutorial-20>` shows errors four times too small.
 
 ## A real titration, step by step
 
@@ -134,7 +136,7 @@ The data matrix of $s$ independent absorbing species has $s$ large {index}`singu
 :name: fig-t01
 :alt: Spectra, fit at two wavelengths and resolved spectra
 
-Published UV-Vis titration (Musketeer example {ref}`[1] <ref-soloviev>`), 17 samples and 301 wavelengths, fitted with H, G and HG absorbing. Left: data. Centre: two of the wavelengths. Right: resolved spectra; free G hardly absorbs.
+Published UV-Vis titration (Musketeer example {ref}`[1] <ref-soloviev>`), 17 samples and 301 wavelengths, fitted with H, G and HG absorbing. Left: data. Centre: two of the wavelengths. Right: resolved spectra. G absorbs little per mole, but at the end it is 289 times more concentrated than H.
 ```
 
 The fit gives log K = 3.5802 ± 0.0027. Notice how small the standard error is: 5117 values contribute. It assumes that all are independent. They are not, so the real uncertainty is larger. A repeated titration would tell.

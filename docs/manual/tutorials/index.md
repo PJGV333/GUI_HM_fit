@@ -1,6 +1,6 @@
 # Tutorials
 
-Each tutorial has the data, the settings, pictures of every step, the expected result and an exercise. All of them were run in the real window of the program. The tables of results are written automatically from those runs.
+Each tutorial has the data, the settings, pictures of every step, the expected result and an exercise with a [worked answer](../solutions.md). All of them, except number 23, were run in the real window of the program. The tables of results are written automatically from those runs.
 
 | No. | Subject | Data |
 |---|---|---|
@@ -20,8 +20,18 @@ Each tutorial has the data, the settings, pictures of every step, the expected r
 | [14](t14.md) | Bootstrap and uncertainty | real |
 | [15](t15.md) | An inadequate chemical model | real |
 | [16](t16.md) | Recovering a calculation from its workbook | real |
+| [17](t17.md) | The same data, three sets of constants | real |
+| [18](t18.md) | A signal assigned to the wrong molecule | real |
+| [19](t19.md) | Unconstrained, penalty or NNLS | real |
+| [20](t20.md) | EFA and the reconstruction of the data | simulated |
+| [21](t21.md) | Constants that the data cannot separate | real |
+| [22](t22.md) | A pKa with dilution at known pH | simulated |
+| [23](t23.md) | Two published ion-pair systems | not distributed |
+| [24](t24.md) | A dye that dimerizes | simulated |
 
 *Simulated* data have a known true value, so you can see whether the method recovers it. *Real* data show the difficulties of experiments. Their origin and licences are in {download}`PROVENANCE.md <../data/PROVENANCE.md>`.
+
+**Where to begin.** Equilibria: 1, 3, 4, 17. pK<sub>a</sub>: 7, 9, 22. Kinetics: 10, 11, 13, 21. Judging a result: 14, 15, 18, 19, 21.
 
 ```{toctree}
 :maxdepth: 1
@@ -42,4 +52,12 @@ t13
 t14
 t15
 t16
+t17
+t18
+t19
+t20
+t21
+t22
+t23
+t24
 ```

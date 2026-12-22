@@ -8,12 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -24,8 +25,14 @@ msgid "Part IX · Mathematics and numerical methods"
 msgstr "Parte IX · Matemáticas y métodos numéricos"
 
 #: ../../09-numerics.md:3
-msgid "This part describes what the code does. Source files are named so that a reader can check. Each section starts from the idea and ends with the formula used."
-msgstr "Esta parte describe lo que hace el código. Se nombran los archivos fuente para que se pueda comprobar. Cada sección empieza por la idea y termina con la fórmula usada."
+msgid ""
+"This part describes what the code does. Source files are named so that a "
+"reader can check. Each section starts from the idea and ends with the "
+"formula used."
+msgstr ""
+"Esta parte describe lo que hace el código. Se nombran los archivos fuente"
+" para que se pueda comprobar. Cada sección empieza por la idea y termina "
+"con la fórmula usada."
 
 #: ../../09-numerics.md:5
 msgid "The two nested problems"
@@ -33,521 +40,1500 @@ msgstr "Los dos problemas anidados"
 
 #: ../../09-numerics.md:7
 msgid "Every fit of an equilibrium model solves one problem inside another."
-msgstr "Todo ajuste de un modelo de equilibrio resuelve un problema dentro de otro."
+msgstr ""
+"Todo ajuste de un modelo de equilibrio resuelve un problema dentro de "
+"otro."
 
 #: ../../09-numerics.md:9
 msgid "Flow diagram of a fit"
 msgstr "Diagrama de flujo de un ajuste"
 
 #: ../../09-numerics.md:13
-msgid "A fit in HM Fit. The outer loop changes the constants. In each turn the concentrations are calculated, the responses are eliminated by linear least squares, and the Jacobian says where to go next."
-msgstr "Un ajuste en HM Fit. El ciclo exterior cambia las constantes. En cada vuelta se calculan las concentraciones, se eliminan las respuestas por mínimos cuadrados lineales, y el jacobiano dice hacia dónde seguir."
+msgid ""
+"A fit in HM Fit. The outer loop changes the constants. In each turn the "
+"concentrations are calculated, the responses are eliminated by linear "
+"least squares, and the Jacobian says where to go next."
+msgstr ""
+"Un ajuste en HM Fit. El ciclo exterior cambia las constantes. En cada "
+"vuelta se calculan las concentraciones, se eliminan las respuestas por "
+"mínimos cuadrados lineales, y el jacobiano dice hacia dónde seguir."
 
 #: ../../09-numerics.md:16
+msgid ""
+"The notation is the same in the whole part. $\\theta$: the refined "
+"constants, in log₁₀ units for equilibria. $\\mathbf C(\\theta)$: "
+"concentrations. $\\mathbf E$: responses. $\\mathbf r$: residuals, in the "
+"units of the signal. The objective is $S(\\theta)=\\lVert\\mathbf "
+"W\\circ\\mathbf r\\rVert^2$, with $\\mathbf W=1$ unless you choose "
+"weights."
+msgstr ""
+
+#: ../../09-numerics.md:19
+msgid "A complete fit by hand: a 1:1 equilibrium"
+msgstr ""
+
+#: ../../09-numerics.md:21
+msgid ""
+"This example uses every idea of this part, and a calculator is enough. "
+"Invented data, not an experiment: $H_t=1.0$ mM in all samples, one proton"
+" of H."
+msgstr ""
+
+#: ../../09-numerics.md:23
+msgid "$G_t$ (mM)"
+msgstr ""
+
+#: ../../09-numerics.md:23 ../../09-numerics.md:184
+msgid "0"
+msgstr ""
+
+#: ../../09-numerics.md:23
+msgid "1.0"
+msgstr ""
+
+#: ../../09-numerics.md:23
+msgid "2.0"
+msgstr ""
+
+#: ../../09-numerics.md:23
+msgid "4.0"
+msgstr ""
+
+#: ../../09-numerics.md:23
+msgid "8.0"
+msgstr ""
+
+#: ../../09-numerics.md:25
+msgid "δ (ppm)"
+msgstr ""
+
+#: ../../09-numerics.md:25
+msgid "7.00"
+msgstr ""
+
+#: ../../09-numerics.md:25
+msgid "7.39"
+msgstr ""
+
+#: ../../09-numerics.md:25
+msgid "7.58"
+msgstr ""
+
+#: ../../09-numerics.md:25
+msgid "7.77"
+msgstr ""
+
+#: ../../09-numerics.md:25
+msgid "7.87"
+msgstr ""
+
+#: ../../09-numerics.md:27
+#, python-brace-format
+msgid ""
+"**Step 1. Concentrations for a trial constant.** Try log K = 3.0, that is"
+" $K=1$ mM⁻¹. Equation {eq}`eq-quadratic` with $b=H_t+G_t+1/K$ gives the "
+"bound fraction $x=[\\mathrm{HG}]/H_t$. For $G_t=2$: $b=4$ and "
+"$x=(4-\\sqrt{16-8})/2=0.586$. All five: 0, 0.382, 0.586, 0.764, 0.877."
+msgstr ""
+
+#: ../../09-numerics.md:29
+msgid ""
+"**Step 2. The linear unknowns.** $\\delta=\\delta_{\\mathrm "
+"H}+(\\delta_{\\mathrm{HG}}-\\delta_{\\mathrm H})\\,x$ is a straight line "
+"in $x$. Ordinary linear regression of δ on $x$ gives the intercept 7.003 "
+"and the slope 0.995 ppm. So $\\delta_{\\mathrm H}=7.003$ and "
+"$\\delta_{\\mathrm{HG}}=7.998$. No starting value was needed for them: "
+"this *is* the [variable projection](#variable-projection) below."
+msgstr ""
+
+#: ../../09-numerics.md:31
+#, python-brace-format
+msgid ""
+"**Step 3. The residuals.** Measured minus calculated: −0.003, +0.007, "
+"−0.006, +0.007, −0.005. The sum of squares is $S=1.69\\times10^{-4}$ "
+"ppm²."
+msgstr ""
+
+#: ../../09-numerics.md:33
+msgid "**Step 4. Other constants.** Repeat for 2.8 and 3.2:"
+msgstr ""
+
+#: ../../09-numerics.md:35
+msgid "log K"
+msgstr ""
+
+#: ../../09-numerics.md:35
+msgid "$x$ at $G_t$ = 1, 2, 4, 8 mM"
+msgstr ""
+
+#: ../../09-numerics.md:35
+#, python-brace-format
+msgid "$\\delta_{\\mathrm H}$"
+msgstr ""
+
+#: ../../09-numerics.md:35
+msgid "$\\delta_{\\mathrm{HG}}$"
+msgstr ""
+
+#: ../../09-numerics.md:35
+msgid "$S$ (ppm²)"
+msgstr ""
+
+#: ../../09-numerics.md:37
+msgid "2.8"
+msgstr ""
+
+#: ../../09-numerics.md:37
+msgid "0.305, 0.488, 0.677, 0.819"
+msgstr ""
+
+#: ../../09-numerics.md:37
+msgid "7.033"
+msgstr ""
+
+#: ../../09-numerics.md:37
+msgid "8.102"
+msgstr ""
+
+#: ../../09-numerics.md:37
+msgid "4.359×10⁻³"
+msgstr ""
+
+#: ../../09-numerics.md:38
+msgid "3.0"
+msgstr ""
+
+#: ../../09-numerics.md:38
+msgid "0.382, 0.586, 0.764, 0.877"
+msgstr ""
+
+#: ../../09-numerics.md:38
+msgid "7.003"
+msgstr ""
+
+#: ../../09-numerics.md:38
+msgid "7.998"
+msgstr ""
+
+#: ../../09-numerics.md:38
+msgid "0.169×10⁻³"
+msgstr ""
+
+#: ../../09-numerics.md:39
+msgid "3.2"
+msgstr ""
+
+#: ../../09-numerics.md:39
+msgid "0.461, 0.677, 0.834, 0.918"
+msgstr ""
+
+#: ../../09-numerics.md:39
+msgid "6.981"
+msgstr ""
+
+#: ../../09-numerics.md:39
+msgid "7.917"
+msgstr ""
+
+#: ../../09-numerics.md:39
+msgid "3.012×10⁻³"
+msgstr ""
+
+#: ../../09-numerics.md:41
+msgid ""
+"**Step 5. The minimum.** A parabola through the three points, with "
+"spacing $h=0.2$:"
+msgstr ""
+
+#: ../../09-numerics.md:43
+#, python-brace-format
+msgid ""
+"\\log K=3.0-\\frac "
+"h2\\,\\frac{S_+-S_-}{S_+-2S_0+S_-}=3.0-0.1\\,\\frac{3.012-4.359}{3.012-0.339+4.359}=3.019"
+" ."
+msgstr ""
+
+#: ../../09-numerics.md:45
+#, python-brace-format
+msgid ""
+"**Step 6. The uncertainty.** Near the minimum $S\\approx S_{min}+a(\\log "
+"K-3.019)^2$, with $a=(S_+-2S_0+S_-)/(2h^2)=0.0879$ and "
+"$S_{min}=1.37\\times10^{-4}$. There are 5 values and 3 unknowns, so "
+"$\\nu=2$ and $s^2=S_{min}/2=6.9\\times10^{-5}$. Then "
+"$\\mathrm{SE}=\\sqrt{s^2/a}=0.028$."
+msgstr ""
+
+#: ../../09-numerics.md:47
+msgid "The two fits by hand"
+msgstr ""
+
+#: ../../09-numerics.md:51
+msgid ""
+"The two examples that can be followed by hand. Left: titration, with the "
+"lines for log K = 2.8, 3.0 and 3.2. Centre: the three sums of squares and"
+" the parabola. Right: the first-order kinetics of [the second example"
+"](#hand-kinetics)."
+msgstr ""
+
+#: ../../09-numerics.md:54
+#, python-format
+msgid ""
+"HM Fit, with the same five points, gives 3.0165 ± 0.0286. The difference,"
+" 0.003, is the error of replacing the curve by a parabola. With only two "
+"degrees of freedom the 95 % interval is ±4.30 × SE = ±0.12."
+msgstr ""
+
+#: ../../09-numerics.md:56
+msgid ""
+"*Limits of the method by hand:* one constant only. With two, three values"
+" each make nine calculations, and the valley may be curved. That is why "
+"the rest of this part exists."
+msgstr ""
+
+#: ../../09-numerics.md:58
 msgid "Solving the equilibria"
 msgstr "Resolver los equilibrios"
 
-#: ../../09-numerics.md:18
+#: ../../09-numerics.md:60
 #, python-brace-format
-msgid "For given constants and totals, the free concentrations satisfy the mass balances {eq}`eq-balance`, a {index}`nonlinear system <nonlinear equations>` of polynomials."
-msgstr "Para constantes y totales dados, las concentraciones libres cumplen los balances de masa {eq}`eq-balance`, un {index}`sistema no lineal <ecuaciones no lineales>` de polinomios."
+msgid ""
+"For given constants and totals, the free concentrations satisfy the mass "
+"balances {eq}`eq-balance`, a {index}`nonlinear system <nonlinear "
+"equations>` of polynomials."
+msgstr ""
+"Para constantes y totales dados, las concentraciones libres cumplen los "
+"balances de masa {eq}`eq-balance`, un {index}`sistema no lineal "
+"<ecuaciones no lineales>` de polinomios."
 
-#: ../../09-numerics.md:20
+#: ../../09-numerics.md:62
 msgid "Newton–Raphson"
 msgstr ""
 
-#: ../../09-numerics.md:22
+#: ../../09-numerics.md:64
 #, python-brace-format
-msgid "The {index}`Newton–Raphson method` replaces the function by its tangent and solves for zero: $x_{new}=x-f(x)/f'(x)$."
-msgstr "El {index}`método de Newton–Raphson` sustituye la función por su tangente y busca el cero: $x_{new}=x-f(x)/f'(x)$."
+msgid ""
+"The {index}`Newton–Raphson method` replaces the function by its tangent "
+"and solves for zero: $x_{new}=x-f(x)/f'(x)$. With several unknowns, $f'$ "
+"becomes a matrix of derivatives and each step solves a {index}`linear "
+"system <linear system>`, $\\mathbf J\\,\\Delta\\mathbf x=-\\mathbf f$."
+msgstr ""
 
-#: ../../09-numerics.md:24
+#: ../../09-numerics.md:66
 #, python-brace-format
-msgid "*By hand.* Find [H] in $f=[\\mathrm H]+\\dfrac{K G_t[\\mathrm H]}{1+K[\\mathrm H]}-H_t$ with $H_t=1$, $G_t=2$ mM and $K=10$ mM⁻¹. Start at 0.1 mM: $f=0.1+1-1=0.1$ and $f'=1+KG_t/(1+K[\\mathrm H])^2=6$, so the next value is $0.1-0.0167=0.0833$. There $f=-0.0076$ and $f'=6.95$; next, 0.08441. The exact answer is 0.08443 mM. The number of correct digits roughly doubles each time."
-msgstr "*A mano.* Halle [H] en $f=[\\mathrm H]+\\dfrac{K G_t[\\mathrm H]}{1+K[\\mathrm H]}-H_t$ con $H_t=1$, $G_t=2$ mM y $K=10$ mM⁻¹. Empiece en 0.1 mM: $f=0.1+1-1=0.1$ y $f'=1+KG_t/(1+K[\\mathrm H])^2=6$, así que el valor siguiente es $0.1-0.0167=0.0833$. Allí $f=-0.0076$ y $f'=6.95$; el siguiente, 0.08441. La respuesta exacta es 0.08443 mM. El número de cifras correctas se duplica aproximadamente en cada paso."
+msgid ""
+"*By hand.* Find [H] in $f=[\\mathrm H]+\\dfrac{K G_t[\\mathrm "
+"H]}{1+K[\\mathrm H]}-H_t$ with $H_t=1$, $G_t=2$ mM and $K=10$ mM⁻¹. Start"
+" at 0.1 mM: $f=0.1+1-1=0.1$ and $f'=1+KG_t/(1+K[\\mathrm H])^2=6$, so the"
+" next value is $0.1-0.0167=0.0833$. There $f=-0.0076$ and $f'=6.95$; "
+"next, 0.08441. The exact answer is 0.08443 mM. The number of correct "
+"digits roughly doubles each time."
+msgstr ""
+"*A mano.* Halle [H] en $f=[\\mathrm H]+\\dfrac{K G_t[\\mathrm "
+"H]}{1+K[\\mathrm H]}-H_t$ con $H_t=1$, $G_t=2$ mM y $K=10$ mM⁻¹. Empiece "
+"en 0.1 mM: $f=0.1+1-1=0.1$ y $f'=1+KG_t/(1+K[\\mathrm H])^2=6$, así que "
+"el valor siguiente es $0.1-0.0167=0.0833$. Allí $f=-0.0076$ y $f'=6.95$; "
+"el siguiente, 0.08441. La respuesta exacta es 0.08443 mM. El número de "
+"cifras correctas se duplica aproximadamente en cada paso."
 
-#: ../../09-numerics.md:26
+#: ../../09-numerics.md:68
 msgid "Logarithms"
 msgstr "Logaritmos"
 
-#: ../../09-numerics.md:28
+#: ../../09-numerics.md:70
 #, python-brace-format
-msgid "Newton applied to concentrations can jump to negative values. HM Fit works with $u_i=\\ln[\\text{free}_i]$ ({index}`logarithmic transformation`):"
-msgstr "Newton aplicado a las concentraciones puede saltar a valores negativos. HM Fit trabaja con $u_i=\\ln[\\text{libre}_i]$ ({index}`transformación logarítmica`):"
+msgid ""
+"Newton applied to concentrations can jump to negative values. HM Fit "
+"works with $u_i=\\ln[\\text{free}_i]$ ({index}`logarithmic "
+"transformation`):"
+msgstr ""
+"Newton aplicado a las concentraciones puede saltar a valores negativos. "
+"HM Fit trabaja con $u_i=\\ln[\\text{libre}_i]$ ({index}`transformación "
+"logarítmica`):"
 
-#: ../../09-numerics.md:30
+#: ../../09-numerics.md:72
 #, python-brace-format
 msgid "c_j=\\exp\\Big(\\ln\\beta_j+\\sum_iM_{ij}u_i\\Big)."
 msgstr ""
 
-#: ../../09-numerics.md:32
+#: ../../09-numerics.md:74
 msgid "Concentrations are then always positive, and there is more. The function"
 msgstr "Las concentraciones son entonces siempre positivas, y hay más. La función"
 
-#: ../../09-numerics.md:34
+#: ../../09-numerics.md:76
 #, python-brace-format
-msgid "F(\\mathbf u)=\\sum_jc_j-\\sum_iT_iu_i,\\qquad \\frac{\\partial F}{\\partial u_i}=\\sum_jM_{ij}c_j-T_i"
+msgid ""
+"F(\\mathbf u)=\\sum_jc_j-\\sum_iT_iu_i,\\qquad \\frac{\\partial "
+"F}{\\partial u_i}=\\sum_jM_{ij}c_j-T_i"
 msgstr ""
 
-#: ../../09-numerics.md:36
+#: ../../09-numerics.md:78
 #, python-brace-format
-msgid "has the mass-balance errors as its gradient, and its second derivatives $\\mathbf M^{\\mathsf T}\\operatorname{diag}(\\mathbf c)\\,\\mathbf M$ are positive definite. So $F$ is {index}`convex <convex function>`: a bowl with one minimum. **For given constants the chemical solution exists and is unique.**"
-msgstr "tiene como gradiente los errores de los balances de masa, y sus segundas derivadas $\\mathbf M^{\\mathsf T}\\operatorname{diag}(\\mathbf c)\\,\\mathbf M$ son definidas positivas. Así, $F$ es {index}`convexa <función convexa>`: un cuenco con un solo mínimo. **Para constantes dadas la solución química existe y es única.**"
+msgid ""
+"has the mass-balance errors as its gradient, and its second derivatives "
+"$\\mathbf M^{\\mathsf T}\\operatorname{diag}(\\mathbf c)\\,\\mathbf M$ "
+"are positive definite. So $F$ is {index}`convex <convex function>`: a "
+"bowl with one minimum. **For given constants the chemical solution exists"
+" and is unique.**"
+msgstr ""
+"tiene como gradiente los errores de los balances de masa, y sus segundas "
+"derivadas $\\mathbf M^{\\mathsf T}\\operatorname{diag}(\\mathbf "
+"c)\\,\\mathbf M$ son definidas positivas. Así, $F$ es {index}`convexa "
+"<función convexa>`: un cuenco con un solo mínimo. **Para constantes dadas"
+" la solución química existe y es única.**"
 
-#: ../../09-numerics.md:38
+#: ../../09-numerics.md:80
 msgid "Convex potential and convergence of Newton's method"
 msgstr "Potencial convexo y convergencia del método de Newton"
 
-#: ../../09-numerics.md:42
-msgid "A 1:1 equilibrium ($H_t=1$, $G_t=2$ mM, $K=10^4$ M⁻¹), calculated. Left: the function $F$, with G already eliminated. Right: error of the mass balance in each iteration of a simple Newton method started far away."
-msgstr "Un equilibrio 1:1 ($H_t=1$, $G_t=2$ mM, $K=10^4$ M⁻¹), calculado. Izquierda: la función $F$, con G ya eliminado. Derecha: error del balance de masa en cada iteración de un método de Newton sencillo iniciado muy lejos."
+#: ../../09-numerics.md:84
+msgid ""
+"A 1:1 equilibrium ($H_t=1$, $G_t=2$ mM, $K=10^4$ M⁻¹), calculated. Left: "
+"the function $F$, with G already eliminated. Right: error of the mass "
+"balance in each iteration of a simple Newton method started far away."
+msgstr ""
+"Un equilibrio 1:1 ($H_t=1$, $G_t=2$ mM, $K=10^4$ M⁻¹), calculado. "
+"Izquierda: la función $F$, con G ya eliminado. Derecha: error del balance"
+" de masa en cada iteración de un método de Newton sencillo iniciado muy "
+"lejos."
 
-#: ../../09-numerics.md:45
+#: ../../09-numerics.md:87
 msgid "Flow diagram of the speciation"
 msgstr "Diagrama de flujo de la especiación"
 
-#: ../../09-numerics.md:49
-msgid "Solution of the equilibria of one sample. A sample that does not pass the final check stops the calculation with an error; it never returns approximate numbers."
-msgstr "Solución de los equilibrios de una muestra. Una muestra que no supera la comprobación final detiene el cálculo con un error; nunca devuelve números aproximados."
+#: ../../09-numerics.md:91
+msgid ""
+"Solution of the equilibria of one sample. A sample that does not pass the"
+" final check stops the calculation with an error; it never returns "
+"approximate numbers."
+msgstr ""
+"Solución de los equilibrios de una muestra. Una muestra que no supera la "
+"comprobación final detiene el cálculo con un error; nunca devuelve "
+"números aproximados."
 
-#: ../../09-numerics.md:52
+#: ../../09-numerics.md:94
 #, python-brace-format
-msgid "Steps that are too long are shortened by a {index}`trust region` and a line search on $F$. The option *Levenberg-Marquardt* adds damping to the diagonal instead ({index}`Levenberg–Marquardt method`). Both options share the same core and give the same concentrations."
-msgstr "Los pasos demasiado largos se acortan con una {index}`región de confianza` y una búsqueda lineal sobre $F$. La opción *Levenberg-Marquardt* añade en cambio amortiguamiento a la diagonal ({index}`método de Levenberg–Marquardt`). Las dos opciones comparten el mismo núcleo y dan las mismas concentraciones."
+msgid ""
+"*One Newton step with the matrix.* For H, G and HG in the logarithms, "
+"$\\mathbf M^{\\mathsf T}\\operatorname{diag}(\\mathbf c)\\mathbf M$ is a "
+"2×2 matrix that contains only concentrations:"
+msgstr ""
 
-#: ../../09-numerics.md:54
+#: ../../09-numerics.md:96
+#, python-brace-format
+msgid ""
+"\\begin{pmatrix}[\\mathrm H]+[\\mathrm{HG}]&[\\mathrm{HG}]\\\\ "
+"[\\mathrm{HG}]&[\\mathrm "
+"G]+[\\mathrm{HG}]\\end{pmatrix}\\begin{pmatrix}\\Delta u_{\\mathrm H}\\\\"
+" \\Delta u_{\\mathrm G}\\end{pmatrix}=\\begin{pmatrix}H_t-[\\mathrm "
+"H]-[\\mathrm{HG}]\\\\ G_t-[\\mathrm G]-[\\mathrm{HG}]\\end{pmatrix}."
+msgstr ""
+
+#: ../../09-numerics.md:98
+#, python-brace-format
+msgid ""
+"Take $H_t=1$, $G_t=2$, $K=1$ (mM), and start at [H] = 0.5, [G] = 1.5, so "
+"[HG] = 0.75. The matrix is "
+"$\\begin{pmatrix}1.25&0.75\\\\0.75&2.25\\end{pmatrix}$ and the right side"
+" $(-0.25,-0.25)$. The solution is $\\Delta u=(-0.167,-0.056)$: multiply "
+"by $e^{\\Delta u}$ to get [H] = 0.423, [G] = 1.419. The exact values are "
+"0.4142 and 1.4142. After a second step the error is 10⁻⁴, and after a "
+"third 10⁻⁸."
+msgstr ""
+
+#: ../../09-numerics.md:100
+#, python-brace-format
+msgid ""
+"**Safeguards.** Far from the solution a Newton step can be enormous. HM "
+"Fit limits the change of each $u_i$ to 2 units (a factor of 7.4 in "
+"concentration) with a {index}`trust region` that adapts. It then halves "
+"the step until the balances, or $F$, really improve. If that fails, it "
+"solves the balances one by one, in turn: each has a single unknown and "
+"one solution, and each solution lowers $F$. This last method is slow and "
+"always goes in the right direction. The option *Levenberg-Marquardt* adds"
+" damping to the diagonal instead ({index}`Levenberg–Marquardt method`). "
+"Both options share the same core and give the same concentrations."
+msgstr ""
+
+#: ../../09-numerics.md:102
 msgid "The solution is accepted when, for every component,"
 msgstr "La solución se acepta cuando, para cada componente,"
 
-#: ../../09-numerics.md:56
+#: ../../09-numerics.md:104
 #, python-brace-format
-msgid "\\Big|T_i-\\sum_jM_{ij}c_j\\Big|\\le10^{-10}\\max\\Big(|T_i|,\\ \\sum_j|M_{ij}|c_j\\Big)."
+msgid ""
+"\\Big|T_i-\\sum_jM_{ij}c_j\\Big|\\le10^{-10}\\max\\Big(|T_i|,\\ "
+"\\sum_j|M_{ij}|c_j\\Big)."
 msgstr ""
 
-#: ../../09-numerics.md:58
-msgid "A component with total zero, as the guest in the first sample, is exactly zero, and so are its species."
-msgstr "Un componente con total cero, como el huésped en la primera muestra, es exactamente cero, y también sus especies."
+#: ../../09-numerics.md:106
+msgid ""
+"A component with total zero, as the guest in the first sample, is exactly"
+" zero, and so are its species."
+msgstr ""
+"Un componente con total cero, como el huésped en la primera muestra, es "
+"exactamente cero, y también sus especies."
 
-#: ../../09-numerics.md:60
-msgid "*Source:* `hmfit_core/solvers/speciation_core.py`. *Study:* `docs/SPECIATION_NUMERICAL_METHODS.md`."
-msgstr "*Código:* `hmfit_core/solvers/speciation_core.py`. *Estudio:* `docs/SPECIATION_NUMERICAL_METHODS.md`."
+#: ../../09-numerics.md:108
+msgid ""
+"*Source:* `hmfit_core/solvers/speciation_core.py`. *Study:* "
+"`docs/SPECIATION_NUMERICAL_METHODS.md`."
+msgstr ""
+"*Código:* `hmfit_core/solvers/speciation_core.py`. *Estudio:* "
+"`docs/SPECIATION_NUMERICAL_METHODS.md`."
 
-#: ../../09-numerics.md:62
+#: ../../09-numerics.md:110
 msgid "Potentiometry"
 msgstr "Potenciometría"
 
-#: ../../09-numerics.md:64
+#: ../../09-numerics.md:112
 #, python-brace-format
-msgid "The unknown of each point is the pH. The charge balance {eq}`eq-charge` is strictly decreasing, so its root is bracketed and found with certainty. *Source:* `hmfit_core/potentiometry.py`."
-msgstr "La incógnita de cada punto es el pH. El balance de carga {eq}`eq-charge` es estrictamente decreciente, así que su raíz se acota y se encuentra con certeza. *Código:* `hmfit_core/potentiometry.py`."
+msgid ""
+"The unknown of each point is the pH. The charge balance {eq}`eq-charge` "
+"is strictly decreasing, so its root is bracketed and found with "
+"certainty. *Source:* `hmfit_core/potentiometry.py`."
+msgstr ""
+"La incógnita de cada punto es el pH. El balance de carga {eq}`eq-charge` "
+"es estrictamente decreciente, así que su raíz se acota y se encuentra con"
+" certeza. *Código:* `hmfit_core/potentiometry.py`."
 
-#: ../../09-numerics.md:66 ../../09-numerics.md:175
+#: ../../09-numerics.md:114 ../../09-numerics.md:286
 msgid "Kinetics"
 msgstr "Cinética"
 
-#: ../../09-numerics.md:68
-#, python-brace-format
-msgid "Equation {eq}`eq-ode` is integrated with a {index}`backward differentiation formula <BDF method>` (BDF), an implicit method for stiff systems, with relative tolerance 10⁻⁸ and absolute tolerance 10⁻¹². *Source:* `hmfit/kinetics/simulate/`."
-msgstr "La ecuación {eq}`eq-ode` se integra con una {index}`fórmula de diferenciación regresiva <método BDF>` (BDF), un método implícito para sistemas rígidos, con tolerancia relativa 10⁻⁸ y absoluta 10⁻¹². *Código:* `hmfit/kinetics/simulate/`."
+#: ../../09-numerics.md:116
+#, fuzzy, python-brace-format
+msgid ""
+"Equation {eq}`eq-ode` is integrated with a {index}`backward "
+"differentiation formula <BDF method>` (BDF), an implicit method for stiff"
+" systems, {ref}`[27] <ref-shampine>`, with relative tolerance 10⁻⁸ and "
+"absolute tolerance 10⁻¹²."
+msgstr ""
+"La ecuación {eq}`eq-ode` se integra con una {index}`fórmula de "
+"diferenciación regresiva <método BDF>` (BDF), un método implícito para "
+"sistemas rígidos, con tolerancia relativa 10⁻⁸ y absoluta 10⁻¹². "
+"*Código:* `hmfit/kinetics/simulate/`."
 
-#: ../../09-numerics.md:70
+#: ../../09-numerics.md:118
+#, python-brace-format
+msgid ""
+"*Why implicit.* Take $dc/dt=-kc$ with $k=1000$ s⁻¹ and a step $h=0.01$ s."
+" The explicit formula $c_{n+1}=c_n(1-kh)$ multiplies by −9 in each step: "
+"1, −9, 81… The implicit one, $c_{n+1}=c_n/(1+kh)$, multiplies by 1/11: it"
+" is not accurate for that step, but it stays {index}`stable <stability; "
+"numerical>` and decays, as the chemistry does. In a {index}`stiff <stiff "
+"equations>` mechanism the fast step would force an explicit method to use"
+" tiny steps during the whole reaction. BDF adapts the step and its order "
+"to the tolerance, and solves a linear system in each step. *Source:* "
+"`hmfit/kinetics/simulate/`."
+msgstr ""
+
+#: ../../09-numerics.md:120
 msgid "Linear least squares"
 msgstr "Mínimos cuadrados lineales"
 
-#: ../../09-numerics.md:72
+#: ../../09-numerics.md:122
 #, python-brace-format
-msgid "With **C** known, equation {eq}`eq-ace` is linear in **E**. The best **E** minimizes $\\lVert\\mathbf Y-\\mathbf{CE}\\rVert^2$."
-msgstr "Con **C** conocida, la ecuación {eq}`eq-ace` es lineal en **E**. La mejor **E** minimiza $\\lVert\\mathbf Y-\\mathbf{CE}\\rVert^2$."
+msgid ""
+"With **C** known, equation {eq}`eq-ace` is linear in **E**. The best "
+"**E** minimizes $\\lVert\\mathbf Y-\\mathbf{CE}\\rVert^2$."
+msgstr ""
+"Con **C** conocida, la ecuación {eq}`eq-ace` es lineal en **E**. La mejor"
+" **E** minimiza $\\lVert\\mathbf Y-\\mathbf{CE}\\rVert^2$."
 
-#: ../../09-numerics.md:74
+#: ../../09-numerics.md:124
 msgid "Geometric picture of least squares"
 msgstr "Imagen geométrica de los mínimos cuadrados"
 
-#: ../../09-numerics.md:79
+#: ../../09-numerics.md:129
 #, python-brace-format
-msgid "{index}`Least squares <least squares; linear>` as a projection. The fitted signal is the point of the plane closest to the data, so the residual is perpendicular to the plane."
-msgstr "Los {index}`mínimos cuadrados <mínimos cuadrados; lineales>` como proyección. La señal ajustada es el punto del plano más cercano a los datos, así que el residuo es perpendicular al plano."
+msgid ""
+"{index}`Least squares <least squares; linear>` as a projection. The "
+"fitted signal is the point of the plane closest to the data, so the "
+"residual is perpendicular to the plane."
+msgstr ""
+"Los {index}`mínimos cuadrados <mínimos cuadrados; lineales>` como "
+"proyección. La señal ajustada es el punto del plano más cercano a los "
+"datos, así que el residuo es perpendicular al plano."
 
-#: ../../09-numerics.md:82
+#: ../../09-numerics.md:132
 #, python-brace-format
-msgid "Perpendicular means $\\mathbf C^{\\mathsf T}(\\mathbf Y-\\mathbf{C\\hat E})=0$, the {index}`normal equations`, whose formal solution is $\\hat{\\mathbf E}=(\\mathbf C^{\\mathsf T}\\mathbf C)^{-1}\\mathbf C^{\\mathsf T}\\mathbf Y=\\mathbf C^+\\mathbf Y$. $\\mathbf C^+$ is the {index}`pseudoinverse`."
-msgstr "Perpendicular significa $\\mathbf C^{\\mathsf T}(\\mathbf Y-\\mathbf{C\\hat E})=0$, las {index}`ecuaciones normales`, cuya solución formal es $\\hat{\\mathbf E}=(\\mathbf C^{\\mathsf T}\\mathbf C)^{-1}\\mathbf C^{\\mathsf T}\\mathbf Y=\\mathbf C^+\\mathbf Y$. $\\mathbf C^+$ es la {index}`pseudoinversa`."
+msgid ""
+"Perpendicular means $\\mathbf C^{\\mathsf T}(\\mathbf Y-\\mathbf{C\\hat "
+"E})=0$, the {index}`normal equations`, whose formal solution is "
+"$\\hat{\\mathbf E}=(\\mathbf C^{\\mathsf T}\\mathbf C)^{-1}\\mathbf "
+"C^{\\mathsf T}\\mathbf Y=\\mathbf C^+\\mathbf Y$. $\\mathbf C^+$ is the "
+"{index}`pseudoinverse`."
+msgstr ""
+"Perpendicular significa $\\mathbf C^{\\mathsf T}(\\mathbf "
+"Y-\\mathbf{C\\hat E})=0$, las {index}`ecuaciones normales`, cuya solución"
+" formal es $\\hat{\\mathbf E}=(\\mathbf C^{\\mathsf T}\\mathbf "
+"C)^{-1}\\mathbf C^{\\mathsf T}\\mathbf Y=\\mathbf C^+\\mathbf Y$. "
+"$\\mathbf C^+$ es la {index}`pseudoinversa`."
 
-#: ../../09-numerics.md:84
+#: ../../09-numerics.md:134
 #, python-brace-format
-msgid "**A formula is not an algorithm.** Forming $\\mathbf C^{\\mathsf T}\\mathbf C$ squares the {index}`condition number` and loses half the digits. The solvers used for the fit work on **C** through orthogonal factorizations:"
-msgstr "**Una fórmula no es un algoritmo.** Formar $\\mathbf C^{\\mathsf T}\\mathbf C$ eleva al cuadrado el {index}`número de condición` y pierde la mitad de las cifras. Los métodos usados en el ajuste trabajan sobre **C** mediante factorizaciones ortogonales:"
+msgid ""
+"**A formula is not an algorithm.** Forming $\\mathbf C^{\\mathsf "
+"T}\\mathbf C$ squares the {index}`condition number` and loses half the "
+"digits. The solvers used for the fit work on **C** through orthogonal "
+"factorizations:"
+msgstr ""
+"**Una fórmula no es un algoritmo.** Formar $\\mathbf C^{\\mathsf "
+"T}\\mathbf C$ eleva al cuadrado el {index}`número de condición` y pierde "
+"la mitad de las cifras. Los métodos usados en el ajuste trabajan sobre "
+"**C** mediante factorizaciones ortogonales:"
 
-#: ../../09-numerics.md:86
+#: ../../09-numerics.md:136
 #, python-brace-format
-msgid "{index}`QR <QR factorization>`: $\\mathbf C=\\mathbf{QR}$, with $\\mathbf Q$ orthonormal and $\\mathbf R$ triangular;"
-msgstr "{index}`QR <factorización QR>`: $\\mathbf C=\\mathbf{QR}$, con $\\mathbf Q$ ortonormal y $\\mathbf R$ triangular;"
+msgid ""
+"{index}`QR <QR factorization>`: $\\mathbf C=\\mathbf{QR}$, with $\\mathbf"
+" Q$ orthonormal and $\\mathbf R$ triangular;"
+msgstr ""
+"{index}`QR <factorización QR>`: $\\mathbf C=\\mathbf{QR}$, con $\\mathbf "
+"Q$ ortonormal y $\\mathbf R$ triangular;"
 
-#: ../../09-numerics.md:87
+#: ../../09-numerics.md:137
 #, python-brace-format
-msgid "{index}`SVD <singular value decomposition>`: $\\mathbf C=\\mathbf U\\operatorname{diag}(s)\\mathbf V^{\\mathsf T}$, which also shows the {index}`rank`."
-msgstr "{index}`SVD <descomposición en valores singulares>`: $\\mathbf C=\\mathbf U\\operatorname{diag}(s)\\mathbf V^{\\mathsf T}$, que muestra además el {index}`rango`."
+msgid ""
+"{index}`SVD <singular value decomposition>`: $\\mathbf C=\\mathbf "
+"U\\operatorname{diag}(s)\\mathbf V^{\\mathsf T}$, which also shows the "
+"{index}`rank`."
+msgstr ""
+"{index}`SVD <descomposición en valores singulares>`: $\\mathbf C=\\mathbf"
+" U\\operatorname{diag}(s)\\mathbf V^{\\mathsf T}$, que muestra además el "
+"{index}`rango`."
 
-#: ../../09-numerics.md:89
+#: ../../09-numerics.md:139
 #, python-brace-format
-msgid "*A small case of lost rank.* If [HG] = 0.5 [HG₂] in every sample, the columns $(1,2,3)^{\\mathsf T}$ and $(2,4,6)^{\\mathsf T}$ are proportional. The singular values are 8.37 and 0, the rank is 1, and infinitely many pairs of spectra fit equally well. HM Fit counts as non-zero the singular values above $\\max(m,n)\\,\\epsilon\\,s_{max}$, with $\\epsilon=2.2\\times10^{-16}$, and counts 1, not 2, when it calculates the degrees of freedom."
-msgstr "*Un caso pequeño de rango perdido.* Si [HG] = 0.5 [HG₂] en todas las muestras, las columnas $(1,2,3)^{\\mathsf T}$ y $(2,4,6)^{\\mathsf T}$ son proporcionales. Los valores singulares son 8.37 y 0, el rango es 1, e infinitas parejas de espectros ajustan igual de bien. HM Fit cuenta como distintos de cero los valores singulares mayores que $\\max(m,n)\\,\\epsilon\\,s_{max}$, con $\\epsilon=2.2\\times10^{-16}$, y cuenta 1, no 2, al calcular los grados de libertad."
+msgid ""
+"*A small case of lost rank.* If [HG] = 0.5 [HG₂] in every sample, the "
+"columns $(1,2,3)^{\\mathsf T}$ and $(2,4,6)^{\\mathsf T}$ are "
+"proportional. The singular values are 8.37 and 0, the rank is 1, and "
+"infinitely many pairs of spectra fit equally well. HM Fit counts as non-"
+"zero the singular values above $\\max(m,n)\\,\\epsilon\\,s_{max}$, with "
+"$\\epsilon=2.2\\times10^{-16}$, and counts 1, not 2, when it calculates "
+"the degrees of freedom."
+msgstr ""
+"*Un caso pequeño de rango perdido.* Si [HG] = 0.5 [HG₂] en todas las "
+"muestras, las columnas $(1,2,3)^{\\mathsf T}$ y $(2,4,6)^{\\mathsf T}$ "
+"son proporcionales. Los valores singulares son 8.37 y 0, el rango es 1, e"
+" infinitas parejas de espectros ajustan igual de bien. HM Fit cuenta como"
+" distintos de cero los valores singulares mayores que "
+"$\\max(m,n)\\,\\epsilon\\,s_{max}$, con $\\epsilon=2.2\\times10^{-16}$, y"
+" cuenta 1, no 2, al calcular los grados de libertad."
 
-#: ../../09-numerics.md:91
+#: ../../09-numerics.md:141
 msgid "Variable projection"
 msgstr "Proyección de variables"
 
-#: ../../09-numerics.md:93
+#: ../../09-numerics.md:143
 #, python-brace-format
-msgid "Write the residual with the responses already eliminated ({index}`variable projection` {ref}`[8] <ref-golub>`):"
-msgstr "Escriba el residuo con las respuestas ya eliminadas ({index}`proyección de variables` {ref}`[8] <ref-golub>`):"
+msgid ""
+"Write the residual with the responses already eliminated "
+"({index}`variable projection` {ref}`[8] <ref-golub>`):"
+msgstr ""
+"Escriba el residuo con las respuestas ya eliminadas ({index}`proyección "
+"de variables` {ref}`[8] <ref-golub>`):"
 
-#: ../../09-numerics.md:95
-msgid "\\mathbf r(\\theta)=\\mathbf y-\\mathbf C(\\theta)\\mathbf C(\\theta)^+\\mathbf y=\\mathbf P^\\perp\\mathbf y ."
+#: ../../09-numerics.md:145
+msgid ""
+"\\mathbf r(\\theta)=\\mathbf y-\\mathbf C(\\theta)\\mathbf "
+"C(\\theta)^+\\mathbf y=\\mathbf P^\\perp\\mathbf y ."
 msgstr ""
 
-#: ../../09-numerics.md:97
-msgid "It depends only on the constants $\\theta$. With 2 constants and 300 wavelengths, a search in 2 dimensions replaces one in 902. Its derivative (Golub and Pereyra) is"
-msgstr "Depende solo de las constantes $\\theta$. Con 2 constantes y 300 longitudes de onda, una búsqueda en 2 dimensiones sustituye a otra en 902. Su derivada (Golub y Pereyra) es"
-
-#: ../../09-numerics.md:99
+#: ../../09-numerics.md:147
 #, python-brace-format
-msgid "\\frac{\\partial\\mathbf r}{\\partial\\theta_i}=-\\Big[\\mathbf P^\\perp\\frac{\\partial\\mathbf C}{\\partial\\theta_i}\\hat{\\mathbf e}+(\\mathbf C^+)^{\\mathsf T}\\Big(\\frac{\\partial\\mathbf C}{\\partial\\theta_i}\\Big)^{\\mathsf T}\\mathbf r\\Big]."
+msgid ""
+"It depends only on the constants $\\theta$. With 2 constants and 300 "
+"wavelengths, a search in 2 dimensions replaces one in 902. The idea is "
+"that, at the best $\\mathbf E$ for each $\\theta$, the derivative with "
+"respect to $\\mathbf E$ is already zero. The minimum found is the same as"
+" that of the search in all the variables {ref}`[28] <ref-golub2>`. In the"
+" example by hand, step 2 is the projection and steps 4 and 5 are the "
+"search in $\\theta$. In chemistry the method was introduced for "
+"titrations followed by spectra {ref}`[29] <ref-gampp>` {ref}`[30] <ref-"
+"maeder90>`."
 msgstr ""
 
-#: ../../09-numerics.md:101
-msgid "*Source:* `hmfit_core/optimization/varpro.py`. *Study:* `docs/ANALYTICAL_VARPRO_OPTIMIZATION.md`."
-msgstr "*Código:* `hmfit_core/optimization/varpro.py`. *Estudio:* `docs/ANALYTICAL_VARPRO_OPTIMIZATION.md`."
-
-#: ../../09-numerics.md:103
-msgid "Derivatives"
-msgstr "Derivadas"
-
-#: ../../09-numerics.md:105
-#, python-brace-format
-msgid "The {index}`Jacobian` $\\mathbf J$ holds the change of each residual with each constant."
-msgstr "El {index}`jacobiano` $\\mathbf J$ contiene el cambio de cada residuo con cada constante."
-
-#: ../../09-numerics.md:107
-#, python-brace-format
-msgid "**{index}`Finite differences`** approximate it: $\\partial r/\\partial\\theta\\approx[r(\\theta+h)-r(\\theta)]/h$. They need one more calculation per constant, and $h$ is a compromise between truncation and rounding."
-msgstr "Las **{index}`diferencias finitas`** lo aproximan: $\\partial r/\\partial\\theta\\approx[r(\\theta+h)-r(\\theta)]/h$. Necesitan un cálculo más por constante, y $h$ es un compromiso entre truncamiento y redondeo."
-
-#: ../../09-numerics.md:109
-#, python-brace-format
-msgid "**{index}`Implicit differentiation`** is exact. The free concentrations satisfy $\\mathbf g(\\mathbf u,\\theta)=\\mathbf 0$ always, so the total derivative is zero:"
-msgstr "La **{index}`derivación implícita`** es exacta. Las concentraciones libres cumplen siempre $\\mathbf g(\\mathbf u,\\theta)=\\mathbf 0$, así que la derivada total es cero:"
-
-#: ../../09-numerics.md:111
-#, python-brace-format
-msgid "\\frac{\\partial\\mathbf g}{\\partial\\mathbf u}\\frac{d\\mathbf u}{d\\theta}+\\frac{\\partial\\mathbf g}{\\partial\\theta}=0 ."
+#: ../../09-numerics.md:149
+msgid ""
+"*Limits.* It needs the signal to be linear in the responses. With NNLS or"
+" the soft bound the solution is no longer a projection; the code then "
+"uses the derivative of the active set, or finite differences. When "
+"$\\mathbf C$ has lost rank, $\\mathbf C^+$ gives the smallest $\\mathbf "
+"E$ among the infinitely many, and the individual spectra have no meaning."
 msgstr ""
 
-#: ../../09-numerics.md:113
-msgid "One linear system, with a matrix already available from Newton, gives $d\\mathbf u/d\\theta$. The pH in potentiometry is treated in the same way through the charge balance."
-msgstr "Un sistema lineal, con una matriz que Newton ya ha calculado, da $d\\mathbf u/d\\theta$. El pH en potenciometría se trata igual, con el balance de carga."
-
-#: ../../09-numerics.md:115
-#, python-brace-format
-msgid "**{index}`Sensitivity equations`** serve kinetics. Differentiating {eq}`eq-ode` with respect to $k$ gives another system for $\\mathbf S=\\partial\\mathbf c/\\partial k$,"
-msgstr "Las **{index}`ecuaciones de sensibilidad`** sirven a la cinética. Al derivar {eq}`eq-ode` respecto a $k$ se obtiene otro sistema para $\\mathbf S=\\partial\\mathbf c/\\partial k$,"
-
-#: ../../09-numerics.md:117
-msgid "\\frac{d\\mathbf S}{dt}=\\frac{\\partial(\\mathbf{Nr})}{\\partial\\mathbf c}\\mathbf S+\\frac{\\partial(\\mathbf{Nr})}{\\partial k},"
+#: ../../09-numerics.md:151
+msgid "The derivative (Golub and Pereyra) is"
 msgstr ""
-
-#: ../../09-numerics.md:119
-msgid "integrated together with the concentrations."
-msgstr "que se integra junto con las concentraciones."
-
-#: ../../09-numerics.md:121
-msgid "HM Fit uses exact derivatives where they are implemented, and finite differences elsewhere. *Diagnostics*, with *Technical details*, says which were used."
-msgstr "HM Fit usa derivadas exactas donde están implementadas, y diferencias finitas en el resto. *Diagnostics*, con *Technical details*, dice cuáles se usaron."
-
-#: ../../09-numerics.md:123
-msgid "The optimizer"
-msgstr "El optimizador"
-
-#: ../../09-numerics.md:125
-msgid "Trust-region reflective"
-msgstr ""
-
-#: ../../09-numerics.md:127
-#, python-brace-format
-msgid "The default is the {index}`trust-region reflective <trust-region reflective method>` method (TRF) of SciPy {ref}`[9] <ref-scipy>`. In each step it replaces the residual by its linear approximation and minimizes $\\lVert\\mathbf r+\\mathbf J\\mathbf p\\rVert^2$ for steps $\\mathbf p$ no longer than a radius. If the real decrease matches the prediction, the radius grows; if not, it shrinks. Bounds are respected by scaling and reflection. It ends when the gradient, the step or the decrease falls below its tolerance."
-msgstr "El inicial es el método {index}`trust-region reflective <método trust-region reflective>` (TRF) de SciPy {ref}`[9] <ref-scipy>`. En cada paso sustituye el residuo por su aproximación lineal y minimiza $\\lVert\\mathbf r+\\mathbf J\\mathbf p\\rVert^2$ para pasos $\\mathbf p$ no más largos que un radio. Si la disminución real coincide con la prevista, el radio crece; si no, se reduce. Los límites se respetan mediante escalado y reflexión. Termina cuando el gradiente, el paso o la disminución bajan de su tolerancia."
-
-#: ../../09-numerics.md:129
-msgid "All the options"
-msgstr "Todas las opciones"
-
-#: ../../09-numerics.md:131
-msgid "Option"
-msgstr "Opción"
-
-#: ../../09-numerics.md:131
-msgid "Type"
-msgstr "Tipo"
-
-#: ../../09-numerics.md:131
-msgid "Uses derivatives"
-msgstr "Usa derivadas"
-
-#: ../../09-numerics.md:131
-msgid "Comment"
-msgstr "Comentario"
-
-#: ../../09-numerics.md:133
-msgid "`trf`"
-msgstr ""
-
-#: ../../09-numerics.md:133
-msgid "local, least squares"
-msgstr "local, mínimos cuadrados"
-
-#: ../../09-numerics.md:133
-msgid "yes"
-msgstr "sí"
-
-#: ../../09-numerics.md:133
-msgid "default in the interface"
-msgstr "el inicial en la interfaz"
-
-#: ../../09-numerics.md:134
-msgid "`powell`"
-msgstr ""
-
-#: ../../09-numerics.md:134 ../../09-numerics.md:135 ../../09-numerics.md:136
-msgid "local"
-msgstr ""
-
-#: ../../09-numerics.md:134 ../../09-numerics.md:135 ../../09-numerics.md:137
-msgid "no"
-msgstr ""
-
-#: ../../09-numerics.md:134
-msgid "slower; the default of old projects that name no optimizer"
-msgstr "más lento; el de los proyectos antiguos que no nombran optimizador"
-
-#: ../../09-numerics.md:135
-msgid "`nelder-mead`"
-msgstr ""
-
-#: ../../09-numerics.md:135
-msgid "robust near a minimum, slow with more than 3 constants"
-msgstr "robusto cerca de un mínimo, lento con más de 3 constantes"
-
-#: ../../09-numerics.md:136
-msgid "`l-bfgs-b`, `tnc`, `trust-constr`, `cobyla`"
-msgstr ""
-
-#: ../../09-numerics.md:136
-msgid "some"
-msgstr "algunos"
-
-#: ../../09-numerics.md:136
-msgid "general purpose; kept for comparison"
-msgstr "de uso general; se conservan para comparar"
-
-#: ../../09-numerics.md:137
-msgid "`differential_evolution`, `dual_annealing`"
-msgstr ""
-
-#: ../../09-numerics.md:137
-msgid "global search"
-msgstr "búsqueda global"
-
-#: ../../09-numerics.md:137
-msgid "hundreds of evaluations; need sensible bounds"
-msgstr "cientos de evaluaciones; necesitan límites sensatos"
-
-#: ../../09-numerics.md:138
-msgid "`global_local`"
-msgstr ""
-
-#: ../../09-numerics.md:138
-msgid "global, then local"
-msgstr "global, después local"
-
-#: ../../09-numerics.md:138 ../../09-numerics.md:181
-msgid "—"
-msgstr ""
-
-#: ../../09-numerics.md:138
-msgid "the two stages together"
-msgstr "las dos etapas juntas"
-
-#: ../../09-numerics.md:140
-msgid "Kinetics uses TRF only. *Guide:* `docs/OPTIMIZER_SELECTION_GUIDE.md`."
-msgstr "Kinetics usa solo TRF. *Guía:* `docs/OPTIMIZER_SELECTION_GUIDE.md`."
-
-#: ../../09-numerics.md:142
-msgid "Local and global minima"
-msgstr "Mínimos locales y globales"
-
-#: ../../09-numerics.md:144
-msgid "A local method goes downhill from the start. If the surface has two valleys, the start decides."
-msgstr "Un método local va cuesta abajo desde el inicio. Si la superficie tiene dos valles, decide el inicio."
-
-#: ../../09-numerics.md:146
-msgid "Sum of squares of a competition model with two minima"
-msgstr "Suma de cuadrados de un modelo de competencia con dos mínimos"
-
-#: ../../09-numerics.md:150
-msgid "Sum of squares of tutorial 6 (competition; simulated data with log K = 4.20 and 3.00, star). Left: a narrow curved valley. Right: the best sum of squares for each value of log K(HX). From the start at (3.5, 2.5) the fit ends at the square. Ten starts find the circle, which is better."
-msgstr "Suma de cuadrados del tutorial 6 (competencia; datos simulados con log K = 4.20 y 3.00, estrella). Izquierda: un valle curvo y estrecho. Derecha: la mejor suma de cuadrados para cada valor de log K(HX). Desde el inicio en (3.5, 2.5) el ajuste acaba en el cuadrado. Diez inicios encuentran el círculo, que es mejor."
 
 #: ../../09-numerics.md:153
 #, python-brace-format
-msgid "The optimizer *converged* both times. No local test can see the difference: the gradient is zero in both. That is what {index}`multi-start` is for."
-msgstr "El optimizador *convergió* las dos veces. Ninguna prueba local puede ver la diferencia: el gradiente es cero en ambos. Para eso está el {index}`multi-start`."
+msgid ""
+"\\frac{\\partial\\mathbf r}{\\partial\\theta_i}=-\\Big[\\mathbf "
+"P^\\perp\\frac{\\partial\\mathbf C}{\\partial\\theta_i}\\hat{\\mathbf "
+"e}+(\\mathbf C^+)^{\\mathsf T}\\Big(\\frac{\\partial\\mathbf "
+"C}{\\partial\\theta_i}\\Big)^{\\mathsf T}\\mathbf r\\Big]."
+msgstr ""
 
 #: ../../09-numerics.md:155
-msgid "**Selection.** Among the valid runs HM Fit takes the lowest objective. Runs within a relative 10⁻⁹ of it are equivalent and the first is reported, so the result does not depend on the number of processors. The seeds are stored. If equivalent runs have different constants, *Diagnostics* says so."
-msgstr "**Selección.** Entre los ajustes válidos HM Fit toma el de menor objetivo. Los que quedan a menos de 10⁻⁹ relativo son equivalentes y se comunica el primero, así que el resultado no depende del número de procesadores. Las semillas se guardan. Si ajustes equivalentes tienen constantes distintas, *Diagnostics* lo dice."
+msgid ""
+"*Source:* `hmfit_core/optimization/varpro.py`. *Study:* "
+"`docs/ANALYTICAL_VARPRO_OPTIMIZATION.md`."
+msgstr ""
+"*Código:* `hmfit_core/optimization/varpro.py`. *Estudio:* "
+"`docs/ANALYTICAL_VARPRO_OPTIMIZATION.md`."
 
 #: ../../09-numerics.md:157
-msgid "**No method guarantees the global minimum.** Ten starts that agree are good evidence, not proof."
-msgstr "**Ningún método garantiza el mínimo global.** Diez inicios que coinciden son un buen indicio, no una demostración."
+msgid "Derivatives"
+msgstr "Derivadas"
 
 #: ../../09-numerics.md:159
-msgid "Convergence"
-msgstr "Convergencia"
+#, python-brace-format
+msgid ""
+"The {index}`Jacobian` $\\mathbf J$ holds the change of each residual with"
+" each constant."
+msgstr ""
+"El {index}`jacobiano` $\\mathbf J$ contiene el cambio de cada residuo con"
+" cada constante."
 
 #: ../../09-numerics.md:161
-msgid "\"Converged\" means that no small step improves the fit appreciably. After each fit, HM Fit adds independent checks: the mass balances are recalculated, a Gauss–Newton step is tried to see whether it would still lower the sum of squares, and in some fits a short Nelder–Mead search starts from the end point. The reported constants are not changed by these checks."
-msgstr "«Convergido» significa que ningún paso pequeño mejora apreciablemente el ajuste. Después de cada ajuste, HM Fit añade comprobaciones independientes: recalcula los balances de masa, prueba un paso de Gauss–Newton para ver si aún bajaría la suma de cuadrados, y en algunos ajustes inicia una búsqueda corta de Nelder–Mead desde el punto final. Estas comprobaciones no cambian las constantes comunicadas."
+#, fuzzy, python-brace-format
+msgid ""
+"**{index}`Finite differences`** approximate it: $\\partial "
+"r/\\partial\\theta\\approx[r(\\theta+h)-r(\\theta)]/h$. They need one "
+"more calculation per constant, and $h$ is a compromise between truncation"
+" and rounding. *Example:* $f=e^x$ at 0, true derivative 1. $h=10^{-1}$ "
+"gives 1.0517; $h=10^{-8}$ gives 0.99999999; $h=10^{-15}$ gives 1.11 in "
+"double precision, because the subtraction has lost nearly all the digits."
+msgstr ""
+"Las **{index}`diferencias finitas`** lo aproximan: $\\partial "
+"r/\\partial\\theta\\approx[r(\\theta+h)-r(\\theta)]/h$. Necesitan un "
+"cálculo más por constante, y $h$ es un compromiso entre truncamiento y "
+"redondeo."
 
 #: ../../09-numerics.md:163
-msgid "Bounds, constraints and regularization"
-msgstr "Límites, restricciones y regularización"
+#, python-brace-format
+msgid ""
+"**{index}`Implicit differentiation`** is exact. The free concentrations "
+"satisfy $\\mathbf g(\\mathbf u,\\theta)=\\mathbf 0$ always, so the total "
+"derivative is zero:"
+msgstr ""
+"La **{index}`derivación implícita`** es exacta. Las concentraciones "
+"libres cumplen siempre $\\mathbf g(\\mathbf u,\\theta)=\\mathbf 0$, así "
+"que la derivada total es cero:"
 
 #: ../../09-numerics.md:165
-msgid "**Bounds** limit a constant. At the solution they should be inactive."
-msgstr "Los **límites** acotan una constante. En la solución deberían estar inactivos."
-
-#: ../../09-numerics.md:166
-msgid "**Constraints** on the responses (Part V) change the function that is minimized."
-msgstr "Las **restricciones** sobre las respuestas (Parte V) cambian la función que se minimiza."
+#, python-brace-format
+msgid ""
+"\\frac{\\partial\\mathbf g}{\\partial\\mathbf u}\\frac{d\\mathbf "
+"u}{d\\theta}+\\frac{\\partial\\mathbf g}{\\partial\\theta}=0 ."
+msgstr ""
 
 #: ../../09-numerics.md:167
-#, python-brace-format
-msgid "**{index}`Regularization <regularization>`** adds a preference that does not come from the data. The result depends on its strength, which must be reported."
-msgstr "La **{index}`regularización <regularización>`** añade una preferencia que no procede de los datos. El resultado depende de su intensidad, que se debe comunicar."
+msgid ""
+"One linear system, with a matrix already available from Newton, gives "
+"$d\\mathbf u/d\\theta$. The pH in potentiometry is treated in the same "
+"way through the charge balance."
+msgstr ""
+"Un sistema lineal, con una matriz que Newton ya ha calculado, da "
+"$d\\mathbf u/d\\theta$. El pH en potenciometría se trata igual, con el "
+"balance de carga."
 
 #: ../../09-numerics.md:169
-msgid "Parallel calculation"
-msgstr "Cálculo en paralelo"
+#, python-brace-format
+msgid ""
+"**{index}`Sensitivity equations`** serve kinetics. Differentiating {eq"
+"}`eq-ode` with respect to $k$ gives another system for $\\mathbf "
+"S=\\partial\\mathbf c/\\partial k$,"
+msgstr ""
+"Las **{index}`ecuaciones de sensibilidad`** sirven a la cinética. Al "
+"derivar {eq}`eq-ode` respecto a $k$ se obtiene otro sistema para "
+"$\\mathbf S=\\partial\\mathbf c/\\partial k$,"
 
 #: ../../09-numerics.md:171
-msgid "Multi-start and the bootstrap can use several processes. Each run has its own seed, so the numbers do not depend on how many processes there are nor on which one ends first."
-msgstr "Multi-start y el bootstrap pueden usar varios procesos. Cada ajuste tiene su propia semilla, así que los números no dependen de cuántos procesos haya ni de cuál termine antes."
+msgid ""
+"\\frac{d\\mathbf S}{dt}=\\frac{\\partial(\\mathbf{Nr})}{\\partial\\mathbf"
+" c}\\mathbf S+\\frac{\\partial(\\mathbf{Nr})}{\\partial k},"
+msgstr ""
 
 #: ../../09-numerics.md:173
-msgid "Particularities of each module"
-msgstr "Particularidades de cada módulo"
+msgid "integrated together with the concentrations."
+msgstr "que se integra junto con las concentraciones."
 
 #: ../../09-numerics.md:175
-msgid "Spectroscopy"
-msgstr "Espectroscopía"
+msgid ""
+"HM Fit uses exact derivatives where they are implemented, and finite "
+"differences elsewhere. *Diagnostics*, with *Technical details*, says "
+"which were used."
+msgstr ""
+"HM Fit usa derivadas exactas donde están implementadas, y diferencias "
+"finitas en el resto. *Diagnostics*, con *Technical details*, dice cuáles "
+"se usaron."
 
-#: ../../09-numerics.md:175
-msgid "NMR"
-msgstr "RMN"
+#: ../../09-numerics.md:177
+#, python-brace-format, python-format
+msgid ""
+"*By hand, for 1:1.* With $\\ln K$ as the constant and the matrix of the "
+"Newton step, $d\\mathbf u/d\\ln K$ solves the same system with the right "
+"side $(-[\\mathrm{HG}],-[\\mathrm{HG}])$. For [H] = 0.414, [G] = 1.414, "
+"[HG] = 0.586 the solution is $(-0.500,-0.146)$. So "
+"$d\\ln[\\mathrm{HG}]/d\\ln K=1-0.500-0.146=0.354$: raising K by 1 % "
+"raises [HG] by 0.35 %. Above 1 % would be impossible, and a value near 0 "
+"means that the constant is not felt by the data."
+msgstr ""
 
-#: ../../09-numerics.md:175
+#: ../../09-numerics.md:180
+msgid "A complete fit by hand: first-order kinetics"
+msgstr ""
+
+#: ../../09-numerics.md:182
+#, python-brace-format
+msgid ""
+"Invented data. The signal is proportional to A, and nothing else is seen:"
+" $y=a\\,e^{-kt}$."
+msgstr ""
+
+#: ../../09-numerics.md:184
+msgid "$t$ (min)"
+msgstr ""
+
+#: ../../09-numerics.md:184
+msgid "1"
+msgstr ""
+
+#: ../../09-numerics.md:184
+msgid "2"
+msgstr ""
+
+#: ../../09-numerics.md:184
+msgid "4"
+msgstr ""
+
+#: ../../09-numerics.md:184
+msgid "6"
+msgstr ""
+
+#: ../../09-numerics.md:186
+msgid "$y$"
+msgstr ""
+
+#: ../../09-numerics.md:186
+msgid "1.00"
+msgstr ""
+
+#: ../../09-numerics.md:186
+msgid "0.62"
+msgstr ""
+
+#: ../../09-numerics.md:186
+msgid "0.36"
+msgstr ""
+
+#: ../../09-numerics.md:186
+msgid "0.14"
+msgstr ""
+
+#: ../../09-numerics.md:186
+msgid "0.04"
+msgstr ""
+
+#: ../../09-numerics.md:188
+msgid ""
+"**The old way.** $\\ln y=\\ln a-kt$ is a straight line; its slope gives "
+"$k=0.531$ min⁻¹. The logarithm changes the weights: an error of 0.01 in "
+"the last point is an error of 0.25 in $\\ln y$, and of 0.01 in the first."
+" The worst point pulls the line. HM Fit fits the signal itself."
+msgstr ""
+
+#: ../../09-numerics.md:190
+msgid "**One Gauss–Newton step** from $k=0.5$:"
+msgstr ""
+
+#: ../../09-numerics.md:192
+#, python-brace-format
+msgid "Model: $e^{-kt}$ = 1, 0.6065, 0.3679, 0.1353, 0.0498."
+msgstr ""
+
+#: ../../09-numerics.md:193
+#, python-brace-format
+msgid "Linear unknown: $a=\\sum y\\,e^{-kt}/\\sum e^{-2kt}=1.5294/1.5240=1.0036$."
+msgstr ""
+
+#: ../../09-numerics.md:194
+#, python-brace-format
+msgid ""
+"Residuals $r=y-a\\,e^{-kt}$: −0.0036, +0.0113, −0.0092, +0.0042, −0.0100;"
+" $S=3.418\\times10^{-4}$."
+msgstr ""
+
+#: ../../09-numerics.md:195
+#, python-brace-format
+msgid ""
+"Derivatives of the model. With $a$: $e^{-kt}$. With $k$: "
+"$-a\\,t\\,e^{-kt}$ = 0, −0.6087, −0.7384, −0.5433, −0.2998."
+msgstr ""
+
+#: ../../09-numerics.md:196
+#, python-brace-format
+msgid ""
+"{index}`Normal equations`, $\\mathbf J^{\\mathsf T}\\mathbf "
+"J\\,\\Delta=\\mathbf J^{\\mathsf T}\\mathbf r$:"
+msgstr ""
+
+#: ../../09-numerics.md:198
+#, python-brace-format
+msgid ""
+"\\begin{pmatrix}1.5240&-0.7293\\\\-0.7293&1.3007\\end{pmatrix}\\begin{pmatrix}\\Delta"
+" a\\\\ \\Delta "
+"k\\end{pmatrix}=\\begin{pmatrix}0\\\\6.10\\times10^{-4}\\end{pmatrix}\\ "
+"\\Rightarrow\\ \\Delta k=6.4\\times10^{-4}."
+msgstr ""
+
+#: ../../09-numerics.md:200
+#, python-brace-format
+msgid ""
+"New value: $k=0.5006$ min⁻¹, with $S=3.414\\times10^{-4}$. The next step "
+"is −9×10⁻⁶: {index}`converged <convergence>`."
+msgstr ""
+
+#: ../../09-numerics.md:202
+msgid ""
+"The zero on the right side is no accident: $a$ is already the best for "
+"this $k$."
+msgstr ""
+
+#: ../../09-numerics.md:204
+msgid ""
+"**Uncertainty.** $\\nu=5-2=3$ and "
+"$s^2=3.414\\times10^{-4}/3=1.138\\times10^{-4}$. The inverse of the "
+"matrix has the element $1.5231/(1.5231\\times1.2975-0.7278^2)=1.053$ for "
+"$k$, so $\\mathrm{SE}(k)=\\sqrt{1.138\\times10^{-4}\\times1.053}=0.0109$."
+msgstr ""
+
+#: ../../09-numerics.md:206
+msgid ""
+"HM Fit gives $k=0.50063\\pm0.01095$ min⁻¹: the same. The half-life is "
+"$\\ln2/0.5006=1.38$ min. The logarithmic line was 6 % too high."
+msgstr ""
+
+#: ../../09-numerics.md:208
+msgid "The optimizer"
+msgstr "El optimizador"
+
+#: ../../09-numerics.md:210
+msgid "Gauss–Newton, and why it needs brakes"
+msgstr ""
+
+#: ../../09-numerics.md:212
+#, python-brace-format
+msgid ""
+"The step above is the {index}`Gauss–Newton method`. It treats the "
+"residuals as linear in the constants and ignores their curvature. Near "
+"the solution it is excellent. Far away the step can make the fit worse. "
+"Two brakes are usual:"
+msgstr ""
+
+#: ../../09-numerics.md:214
+#, python-brace-format
+msgid ""
+"**damping** {ref}`[31] <ref-marquardt>`: solve $(\\mathbf J^{\\mathsf "
+"T}\\mathbf J+\\lambda\\mathbf D)\\Delta=\\mathbf J^{\\mathsf T}\\mathbf "
+"r$. A large λ gives a short step downhill, a small one the Gauss–Newton "
+"step;"
+msgstr ""
+
+#: ../../09-numerics.md:215
+msgid ""
+"**trust region**: the best step inside a radius in which the linear model"
+" is believed."
+msgstr ""
+
+#: ../../09-numerics.md:217
+msgid ""
+"They are two forms of the same idea. HM Fit uses the second for the "
+"constants."
+msgstr ""
+
+#: ../../09-numerics.md:219
+msgid "Trust-region reflective"
+msgstr ""
+
+#: ../../09-numerics.md:221
+#, fuzzy, python-brace-format
+msgid ""
+"The default is the {index}`trust-region reflective <trust-region "
+"reflective method>` method (TRF) {ref}`[32] <ref-branch>` as programmed "
+"in SciPy {ref}`[9] <ref-scipy>`, on top of NumPy {ref}`[12] <ref-numpy>`."
+" In each step it replaces the residual by its linear approximation and "
+"minimizes $\\lVert\\mathbf r+\\mathbf J\\mathbf p\\rVert^2$ for steps "
+"$\\mathbf p$ no longer than a radius. If the real decrease matches the "
+"prediction, the radius grows; if not, it shrinks. Bounds are respected by"
+" scaling and reflection. It ends when one of three quantities falls below"
+" its tolerance:"
+msgstr ""
+"El inicial es el método {index}`trust-region reflective <método trust-"
+"region reflective>` (TRF) de SciPy {ref}`[9] <ref-scipy>`. En cada paso "
+"sustituye el residuo por su aproximación lineal y minimiza "
+"$\\lVert\\mathbf r+\\mathbf J\\mathbf p\\rVert^2$ para pasos $\\mathbf p$"
+" no más largos que un radio. Si la disminución real coincide con la "
+"prevista, el radio crece; si no, se reduce. Los límites se respetan "
+"mediante escalado y reflexión. Termina cuando el gradiente, el paso o la "
+"disminución bajan de su tolerancia."
+
+#: ../../09-numerics.md:223
+msgid "Criterion"
+msgstr ""
+
+#: ../../09-numerics.md:223
+msgid "What is small"
+msgstr ""
+
+#: ../../09-numerics.md:223
+#, fuzzy
+msgid "Equilibria"
+msgstr "Resolver los equilibrios"
+
+#: ../../09-numerics.md:223 ../../09-numerics.md:286
 msgid "Acid–base"
 msgstr "Ácido–base"
 
-#: ../../09-numerics.md:177
+#: ../../09-numerics.md:223
+msgid "Message"
+msgstr ""
+
+#: ../../09-numerics.md:225
+msgid "`ftol`"
+msgstr ""
+
+#: ../../09-numerics.md:225
+msgid "relative decrease of the sum of squares"
+msgstr ""
+
+#: ../../09-numerics.md:225 ../../09-numerics.md:226
+msgid "10⁻¹²"
+msgstr ""
+
+#: ../../09-numerics.md:225 ../../09-numerics.md:226 ../../09-numerics.md:227
+msgid "10⁻¹⁰"
+msgstr ""
+
+#: ../../09-numerics.md:225
+msgid "*ftol* termination condition"
+msgstr ""
+
+#: ../../09-numerics.md:226
+msgid "`xtol`"
+msgstr ""
+
+#: ../../09-numerics.md:226
+msgid "relative change of the constants"
+msgstr ""
+
+#: ../../09-numerics.md:226
+msgid "*xtol* …"
+msgstr ""
+
+#: ../../09-numerics.md:227
+msgid "`gtol`"
+msgstr ""
+
+#: ../../09-numerics.md:227
+msgid "gradient, scaled with the distance to the bounds"
+msgstr ""
+
+#: ../../09-numerics.md:227
+msgid "*gtol* …"
+msgstr ""
+
+#: ../../09-numerics.md:229
+msgid ""
+"Any of them is a normal end. Reaching the maximum number of evaluations "
+"is not."
+msgstr ""
+
+#: ../../09-numerics.md:231
+msgid "All the options"
+msgstr "Todas las opciones"
+
+#: ../../09-numerics.md:233
+msgid "Option"
+msgstr "Opción"
+
+#: ../../09-numerics.md:233
+msgid "Type"
+msgstr "Tipo"
+
+#: ../../09-numerics.md:233
+msgid "Uses derivatives"
+msgstr "Usa derivadas"
+
+#: ../../09-numerics.md:233
+msgid "Comment"
+msgstr "Comentario"
+
+#: ../../09-numerics.md:235
+msgid "`trf`"
+msgstr ""
+
+#: ../../09-numerics.md:235
+msgid "local, least squares"
+msgstr "local, mínimos cuadrados"
+
+#: ../../09-numerics.md:235
+msgid "yes"
+msgstr "sí"
+
+#: ../../09-numerics.md:235
+msgid "default in the interface"
+msgstr "el inicial en la interfaz"
+
+#: ../../09-numerics.md:236
+msgid "`powell`"
+msgstr ""
+
+#: ../../09-numerics.md:236 ../../09-numerics.md:237 ../../09-numerics.md:238
+msgid "local"
+msgstr ""
+
+#: ../../09-numerics.md:236 ../../09-numerics.md:237 ../../09-numerics.md:239
+msgid "no"
+msgstr ""
+
+#: ../../09-numerics.md:236
+msgid "slower; the default of old projects that name no optimizer"
+msgstr "más lento; el de los proyectos antiguos que no nombran optimizador"
+
+#: ../../09-numerics.md:237
+msgid "`nelder-mead`"
+msgstr ""
+
+#: ../../09-numerics.md:237
+msgid "robust near a minimum, slow with more than 3 constants"
+msgstr "robusto cerca de un mínimo, lento con más de 3 constantes"
+
+#: ../../09-numerics.md:238
+msgid "`l-bfgs-b`, `tnc`, `trust-constr`, `cobyla`"
+msgstr ""
+
+#: ../../09-numerics.md:238
+msgid "some"
+msgstr "algunos"
+
+#: ../../09-numerics.md:238
+msgid "general purpose; kept for comparison"
+msgstr "de uso general; se conservan para comparar"
+
+#: ../../09-numerics.md:239
+msgid "`differential_evolution`, `dual_annealing`"
+msgstr ""
+
+#: ../../09-numerics.md:239
+msgid "global search"
+msgstr "búsqueda global"
+
+#: ../../09-numerics.md:239
+msgid "hundreds of evaluations; need sensible bounds"
+msgstr "cientos de evaluaciones; necesitan límites sensatos"
+
+#: ../../09-numerics.md:240
+msgid "`global_local`"
+msgstr ""
+
+#: ../../09-numerics.md:240
+msgid "global, then local"
+msgstr "global, después local"
+
+#: ../../09-numerics.md:240 ../../09-numerics.md:292
+msgid "—"
+msgstr ""
+
+#: ../../09-numerics.md:240
+msgid "the two stages together"
+msgstr "las dos etapas juntas"
+
+#: ../../09-numerics.md:242
+msgid "Kinetics uses TRF only. *Guide:* `docs/OPTIMIZER_SELECTION_GUIDE.md`."
+msgstr "Kinetics usa solo TRF. *Guía:* `docs/OPTIMIZER_SELECTION_GUIDE.md`."
+
+#: ../../09-numerics.md:244
+msgid "Local and global minima"
+msgstr "Mínimos locales y globales"
+
+#: ../../09-numerics.md:246
+msgid ""
+"A local method goes downhill from the start. If the surface has two "
+"valleys, the start decides."
+msgstr ""
+"Un método local va cuesta abajo desde el inicio. Si la superficie tiene "
+"dos valles, decide el inicio."
+
+#: ../../09-numerics.md:248
+msgid "Sum of squares of a competition model with two minima"
+msgstr "Suma de cuadrados de un modelo de competencia con dos mínimos"
+
+#: ../../09-numerics.md:252
+msgid ""
+"Sum of squares of tutorial 6 (competition; simulated data with log K = "
+"4.20 and 3.00, star). Left: a narrow curved valley. Right: the best sum "
+"of squares for each value of log K(HX). From the start at (3.5, 2.5) the "
+"fit ends at the square. Ten starts find the circle, which is better."
+msgstr ""
+"Suma de cuadrados del tutorial 6 (competencia; datos simulados con log K "
+"= 4.20 y 3.00, estrella). Izquierda: un valle curvo y estrecho. Derecha: "
+"la mejor suma de cuadrados para cada valor de log K(HX). Desde el inicio "
+"en (3.5, 2.5) el ajuste acaba en el cuadrado. Diez inicios encuentran el "
+"círculo, que es mejor."
+
+#: ../../09-numerics.md:255
+#, python-brace-format
+msgid ""
+"The optimizer *converged* both times. No local test can see the "
+"difference: the gradient is zero in both. That is what {index}`multi-"
+"start` is for."
+msgstr ""
+"El optimizador *convergió* las dos veces. Ninguna prueba local puede ver "
+"la diferencia: el gradiente es cero en ambos. Para eso está el {index"
+"}`multi-start`."
+
+#: ../../09-numerics.md:257
+msgid ""
+"**Selection.** Among the valid runs HM Fit takes the lowest objective. "
+"Runs within a relative 10⁻⁹ of it are equivalent and the first is "
+"reported, so the result does not depend on the number of processors. The "
+"seeds are stored. If equivalent runs have different constants, "
+"*Diagnostics* says so."
+msgstr ""
+"**Selección.** Entre los ajustes válidos HM Fit toma el de menor "
+"objetivo. Los que quedan a menos de 10⁻⁹ relativo son equivalentes y se "
+"comunica el primero, así que el resultado no depende del número de "
+"procesadores. Las semillas se guardan. Si ajustes equivalentes tienen "
+"constantes distintas, *Diagnostics* lo dice."
+
+#: ../../09-numerics.md:259
+msgid ""
+"**No method guarantees the global minimum.** Ten starts that agree are "
+"good evidence, not proof."
+msgstr ""
+"**Ningún método garantiza el mínimo global.** Diez inicios que coinciden "
+"son un buen indicio, no una demostración."
+
+#: ../../09-numerics.md:261
+msgid "Convergence"
+msgstr "Convergencia"
+
+#: ../../09-numerics.md:263
+msgid ""
+"\"Converged\" means that no small step improves the fit appreciably. "
+"After each fit, HM Fit adds independent checks: the mass balances are "
+"recalculated, a Gauss–Newton step is tried to see whether it would still "
+"lower the sum of squares, and in some fits a short Nelder–Mead search "
+"starts from the end point. The reported constants are not changed by "
+"these checks."
+msgstr ""
+"«Convergido» significa que ningún paso pequeño mejora apreciablemente el "
+"ajuste. Después de cada ajuste, HM Fit añade comprobaciones "
+"independientes: recalcula los balances de masa, prueba un paso de "
+"Gauss–Newton para ver si aún bajaría la suma de cuadrados, y en algunos "
+"ajustes inicia una búsqueda corta de Nelder–Mead desde el punto final. "
+"Estas comprobaciones no cambian las constantes comunicadas."
+
+#: ../../09-numerics.md:265
+msgid "Bounds, constraints and regularization"
+msgstr "Límites, restricciones y regularización"
+
+#: ../../09-numerics.md:267
+msgid ""
+"**Bounds** limit a constant. At the solution they should be inactive. If "
+"one is active, the gradient there is not zero, and the covariance formula"
+" does not apply to that constant."
+msgstr ""
+
+#: ../../09-numerics.md:268
+#, python-brace-format
+msgid ""
+"**Constraints** on the responses (Part V) change the function that is "
+"minimized. NNLS {ref}`[33] <ref-lawson>` finds, for each wavelength, "
+"which responses must be zero, and solves ordinary least squares for the "
+"others."
+msgstr ""
+
+#: ../../09-numerics.md:269
+#, python-brace-format
+msgid ""
+"**{index}`Penalties <penalty>`** make a violation expensive instead of "
+"forbidden. Between the two there is only the size of μ."
+msgstr ""
+
+#: ../../09-numerics.md:270
+#, python-brace-format
+msgid ""
+"**{index}`Regularization <regularization>`** adds a preference that does "
+"not come from the data. The result depends on its strength, which must be"
+" reported."
+msgstr ""
+"La **{index}`regularización <regularización>`** añade una preferencia que"
+" no procede de los datos. El resultado depende de su intensidad, que se "
+"debe comunicar."
+
+#: ../../09-numerics.md:272
+msgid ""
+"*A penalty by hand.* One species, one wavelength, three samples: $c$ = 1,"
+" 2, 3; $y$ = −0.1, −0.3, −0.2. Unconstrained: $\\varepsilon=\\sum "
+"cy/\\sum c^2=-1.3/14=-0.093$. With the penalty, "
+"$\\varepsilon=-1.3/(14+\\mu)$: μ = 1 gives −0.087, μ = 100 gives −0.011. "
+"With NNLS, 0. The sum of squares goes from 0.0193 to 0.140 with NNLS. The"
+" comparison that matters is always μ against $\\sum c^2$. With $c$ in M "
+"and near 10⁻⁵, $\\sum c^2$ is near 10⁻⁹, and μ = 0.01 is ten million "
+"times larger."
+msgstr ""
+
+#: ../../09-numerics.md:274
+msgid "Stability and conditioning"
+msgstr ""
+
+#: ../../09-numerics.md:276
+#, python-brace-format
+msgid ""
+"An algorithm is {index}`stable <stability; numerical>` if rounding errors"
+" do not grow. A *problem* is {index}`ill-conditioned <conditioning>` if "
+"small changes of the data move the answer a lot, whatever the algorithm. "
+"HM Fit can choose stable algorithms. It cannot repair the conditioning; "
+"only a better experiment can."
+msgstr ""
+
+#: ../../09-numerics.md:278
+#, python-brace-format
+msgid ""
+"*Example.* $\\begin{pmatrix}1&1\\\\1&1.001\\end{pmatrix}\\mathbf "
+"x=\\begin{pmatrix}2\\\\2.001\\end{pmatrix}$ has the solution (1, 1). "
+"Change 2.001 to 2.002 and it becomes (0, 2). The {index}`condition "
+"number` is about 4000. Two complexes with nearly proportional "
+"concentrations give exactly this kind of matrix."
+msgstr ""
+
+#: ../../09-numerics.md:280
+msgid "Parallel calculation"
+msgstr "Cálculo en paralelo"
+
+#: ../../09-numerics.md:282
+msgid ""
+"Multi-start and the bootstrap can use several processes. Each run has its"
+" own seed, so the numbers do not depend on how many processes there are "
+"nor on which one ends first."
+msgstr ""
+"Multi-start y el bootstrap pueden usar varios procesos. Cada ajuste tiene"
+" su propia semilla, así que los números no dependen de cuántos procesos "
+"haya ni de cuál termine antes."
+
+#: ../../09-numerics.md:284
+msgid "Particularities of each module"
+msgstr "Particularidades de cada módulo"
+
+#: ../../09-numerics.md:286
+msgid "Spectroscopy"
+msgstr "Espectroscopía"
+
+#: ../../09-numerics.md:286
+msgid "NMR"
+msgstr "RMN"
+
+#: ../../09-numerics.md:288
 msgid "Inner problem"
 msgstr "Problema interior"
 
-#: ../../09-numerics.md:177
+#: ../../09-numerics.md:288
 msgid "mass balances"
 msgstr "balances de masa"
 
-#: ../../09-numerics.md:177
+#: ../../09-numerics.md:288
 msgid "fractions, or charge balance"
 msgstr "fracciones, o balance de carga"
 
-#: ../../09-numerics.md:177
+#: ../../09-numerics.md:288
 msgid "differential equations"
 msgstr "ecuaciones diferenciales"
 
-#: ../../09-numerics.md:178
+#: ../../09-numerics.md:289
 msgid "Refined scale"
 msgstr "Escala refinada"
 
-#: ../../09-numerics.md:178
+#: ../../09-numerics.md:289
 msgid "log₁₀ K or β"
 msgstr "log₁₀ K o β"
 
-#: ../../09-numerics.md:178
+#: ../../09-numerics.md:289
 msgid "log β, shown as pK<sub>a</sub>"
 msgstr "log β, mostrado como pK<sub>a</sub>"
 
-#: ../../09-numerics.md:178
+#: ../../09-numerics.md:289
 msgid "k, or its logarithm"
 msgstr "k, o su logaritmo"
 
-#: ../../09-numerics.md:179
+#: ../../09-numerics.md:290
 msgid "Linear unknowns"
 msgstr "Incógnitas lineales"
 
-#: ../../09-numerics.md:179
+#: ../../09-numerics.md:290
 msgid "absorptivities"
 msgstr "absortividades"
 
-#: ../../09-numerics.md:179
+#: ../../09-numerics.md:290
 msgid "limiting shifts"
 msgstr "desplazamientos límite"
 
-#: ../../09-numerics.md:179
+#: ../../09-numerics.md:290
 msgid "responses, except in potentiometry"
 msgstr "respuestas, salvo en potenciometría"
 
-#: ../../09-numerics.md:179
+#: ../../09-numerics.md:290
 msgid "response factors"
 msgstr "factores de respuesta"
 
-#: ../../09-numerics.md:180
+#: ../../09-numerics.md:291
 msgid "Weights"
 msgstr ""
 
-#: ../../09-numerics.md:180
+#: ../../09-numerics.md:291
 msgid "per wavelength, optional"
 msgstr "por longitud de onda, opcionales"
 
-#: ../../09-numerics.md:180
+#: ../../09-numerics.md:291
 msgid "per signal, optional"
 msgstr "por señal, opcionales"
 
-#: ../../09-numerics.md:180
+#: ../../09-numerics.md:291
 msgid "none in potentiometry"
 msgstr "ninguno en potenciometría"
 
-#: ../../09-numerics.md:180
+#: ../../09-numerics.md:291
 msgid "per point, with the data"
 msgstr "por punto, con los datos"
 
-#: ../../09-numerics.md:181
+#: ../../09-numerics.md:292
 msgid "Constraints"
 msgstr "Restricciones"
 
-#: ../../09-numerics.md:181
+#: ../../09-numerics.md:292
 msgid "penalty, bound, NNLS, smoothing"
 msgstr "penalización, límite, NNLS, suavizado"
 
-#: ../../09-numerics.md:181
+#: ../../09-numerics.md:292
 msgid "NNLS"
 msgstr ""
 
-#: ../../09-numerics.md:183
+#: ../../09-numerics.md:294
 msgid "Precision to expect"
 msgstr "Precisión que se puede esperar"
 
-#: ../../09-numerics.md:185
-msgid "The equilibrium concentrations are correct to about 10 digits, and the constants at the minimum to 6 or more. These digits are numerical. The chemical uncertainty is in the third or fourth digit, and it is the subject of the next part."
-msgstr "Las concentraciones de equilibrio son correctas hasta unas 10 cifras, y las constantes en el mínimo hasta 6 o más. Esas cifras son numéricas. La incertidumbre química está en la tercera o cuarta cifra, y es el tema de la parte siguiente."
+#: ../../09-numerics.md:296
+msgid ""
+"The equilibrium concentrations are correct to about 10 digits, and the "
+"constants at the minimum to 6 or more. These digits are numerical. The "
+"chemical uncertainty is in the third or fourth digit, and it is the "
+"subject of the next part."
+msgstr ""
+"Las concentraciones de equilibrio son correctas hasta unas 10 cifras, y "
+"las constantes en el mínimo hasta 6 o más. Esas cifras son numéricas. La "
+"incertidumbre química está en la tercera o cuarta cifra, y es el tema de "
+"la parte siguiente."
+
+#: ../../09-numerics.md:298
+msgid "To read more"
+msgstr ""
+
+#: ../../09-numerics.md:300
+#, python-brace-format
+msgid ""
+"The book {ref}`[35] <ref-maederbook>` develops equilibria, kinetics and "
+"fitting with short programs, in the same order as this part. {ref}`[33] "
+"<ref-lawson>` is the reference for least squares."
+msgstr ""
+
+#: ../../09-numerics.md:302
+msgid "Exercises"
+msgstr ""
+
+#: ../../09-numerics.md:304
+msgid "The worked answers are in [Solutions](solutions.md#part-ix)."
+msgstr ""
+
+#: ../../09-numerics.md:306
+msgid ""
+"In the first example by hand, calculate $x$ for $G_t=4$ mM and log K = "
+"3.2."
+msgstr ""
+
+#: ../../09-numerics.md:307
+msgid "Do one Newton step for $f=x^2-2$ from $x=1.5$. How many digits are right?"
+msgstr ""
+
+#: ../../09-numerics.md:308
+msgid ""
+"Two species have the concentrations (1, 2, 4) and (3, 6, 12). How many "
+"spectra can be determined?"
+msgstr ""
+
+#: ../../09-numerics.md:309
+msgid ""
+"A fit with NNLS uses $c$ of about 10⁻³ M in 20 samples. Is μ = 0.01 soft "
+"for *Soft penalty*?"
+msgstr ""
+
+#~ msgid ""
+#~ "The {index}`Newton–Raphson method` replaces "
+#~ "the function by its tangent and "
+#~ "solves for zero: $x_{new}=x-f(x)/f'(x)$."
+#~ msgstr ""
+#~ "El {index}`método de Newton–Raphson` sustituye"
+#~ " la función por su tangente y "
+#~ "busca el cero: $x_{new}=x-f(x)/f'(x)$."
+
+#~ msgid ""
+#~ "Steps that are too long are "
+#~ "shortened by a {index}`trust region` and"
+#~ " a line search on $F$. The "
+#~ "option *Levenberg-Marquardt* adds damping "
+#~ "to the diagonal instead "
+#~ "({index}`Levenberg–Marquardt method`). Both options"
+#~ " share the same core and give "
+#~ "the same concentrations."
+#~ msgstr ""
+#~ "Los pasos demasiado largos se acortan"
+#~ " con una {index}`región de confianza` "
+#~ "y una búsqueda lineal sobre $F$. "
+#~ "La opción *Levenberg-Marquardt* añade en"
+#~ " cambio amortiguamiento a la diagonal "
+#~ "({index}`método de Levenberg–Marquardt`). Las "
+#~ "dos opciones comparten el mismo núcleo"
+#~ " y dan las mismas concentraciones."
+
+#~ msgid ""
+#~ "It depends only on the constants "
+#~ "$\\theta$. With 2 constants and 300 "
+#~ "wavelengths, a search in 2 dimensions"
+#~ " replaces one in 902. Its derivative"
+#~ " (Golub and Pereyra) is"
+#~ msgstr ""
+#~ "Depende solo de las constantes "
+#~ "$\\theta$. Con 2 constantes y 300 "
+#~ "longitudes de onda, una búsqueda en "
+#~ "2 dimensiones sustituye a otra en "
+#~ "902. Su derivada (Golub y Pereyra) "
+#~ "es"
+
+#~ msgid "**Bounds** limit a constant. At the solution they should be inactive."
+#~ msgstr ""
+#~ "Los **límites** acotan una constante. En"
+#~ " la solución deberían estar inactivos."
+
+#~ msgid ""
+#~ "**Constraints** on the responses (Part "
+#~ "V) change the function that is "
+#~ "minimized."
+#~ msgstr ""
+#~ "Las **restricciones** sobre las respuestas "
+#~ "(Parte V) cambian la función que "
+#~ "se minimiza."
 

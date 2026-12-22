@@ -1,0 +1,690 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.3.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../solutions.md:1
+msgid "Solutions to the exercises"
+msgstr ""
+
+#: ../../solutions.md:3
+msgid ""
+"Try the exercise first. The numbers come from HM Fit or, where the text "
+"says *by hand*, from a calculator. The program that repeats them is "
+"`docs/manual/tools/solutions.py`."
+msgstr ""
+
+#: ../../solutions.md:5
+msgid "Part II"
+msgstr ""
+
+#: ../../solutions.md:7
+msgid ""
+"Rows `1 0`, `0 1`, `1 1`, `2 1`, `1 2`. Five species minus two "
+"components: **three** independent reactions, and three constants."
+msgstr ""
+
+#: ../../solutions.md:8
+#, python-brace-format
+msgid ""
+"log K₂ = 9.30 − 5.10 = 4.20. Two equal sites would give 5.10 − 0.60 = "
+"4.50. The factor is $\\alpha=10^{-0.30}=0.50$: mild **negative** "
+"cooperativity, if the errors of both constants are clearly below 0.3."
+msgstr ""
+
+#: ../../solutions.md:9
+#, python-brace-format
+msgid ""
+"$1/K=10$ mM, so $b=1+2+10=13$ mM and "
+"$[\\mathrm{HG}]=(13-\\sqrt{169-8})/2=0.156$ mM: **16 %**."
+msgstr ""
+
+#: ../../solutions.md:10
+msgid ""
+"$K=2.5$ mM⁻¹ = 2500 M⁻¹; **log K = 3.40** and ΔG°′ = −5.708 × 3.398 = "
+"**−19.4 kJ/mol**, with 1 M as reference."
+msgstr ""
+
+#: ../../solutions.md:11
+#, python-brace-format
+msgid ""
+"Equation {eq}`eq-quadratic` with $1/K=0.1$ mM: at 1.0 mM, $b=2.1$ and "
+"**73 %** is bound; at 0.10 mM, $b=0.30$ and **38 %**. Dilution breaks "
+"complexes."
+msgstr ""
+
+#: ../../solutions.md:12
+msgid ""
+"***Step by step***. There the second parameter *is* log K₂. In *Free* you"
+" would fix log β₁₂, and log K₂ = log β₁₂ − log β₁₁ would change while β₁₁"
+" is refined."
+msgstr ""
+
+#: ../../solutions.md:14
+msgid "Part IX"
+msgstr ""
+
+#: ../../solutions.md:16
+#, python-brace-format
+msgid "$b=1+4+0.631=5.631$ mM and $x=(5.631-\\sqrt{31.71-16})/2=$ **0.834**."
+msgstr ""
+
+#: ../../solutions.md:17
+msgid ""
+"$1.5-0.25/3=1.4167$; the exact value is 1.4142. Three digits are right. "
+"The next step, 1.414216, gives six."
+msgstr ""
+
+#: ../../solutions.md:18
+msgid ""
+"The second is 3 times the first: rank 1, so **one** combined spectrum. "
+"The data matrix cannot tell how it is shared."
+msgstr ""
+
+#: ../../solutions.md:19
+#, python-brace-format
+msgid ""
+"$\\sum c^2=20\\times10^{-6}=2\\times10^{-5}$. μ = 0.01 is 500 times "
+"larger: **not soft**."
+msgstr ""
+
+#: ../../solutions.md:21
+msgid "Part X"
+msgstr ""
+
+#: ../../solutions.md:23
+msgid ""
+"$K=15\\,850$ M⁻¹; SE = 2.303 × 0.05 × 15 850 = 1825 M⁻¹; relative SE 11.5"
+" %. Interval in the logarithm, 4.102 to 4.298, so $K$ from **12 600 to 19"
+" 900**: not symmetric."
+msgstr ""
+
+#: ../../solutions.md:24
+msgid ""
+"log K₂ = 2.20. Variance = 0.0100 + 0.0016 − 2 × 0.90 × 0.10 × 0.04 = "
+"0.0044: SE **0.066**. With $r=-0.90$: 0.0188, SE **0.14**. The sign of "
+"the covariance matters."
+msgstr ""
+
+#: ../../solutions.md:25
+#, python-brace-format
+msgid ""
+"Three more unknowns (one constant, two limiting shifts), so ν₂ = 37. "
+"$F=(0.4\\times10^{-4}/3)/(3.6\\times10^{-4}/37)=$ **1.4**. The table "
+"gives 2.86 for 5 %. There is no evidence for the second complex. It is "
+"not evidence *against* it either."
+msgstr ""
+
+#: ../../solutions.md:26
+msgid ""
+"The larger fit stopped in a local minimum; or a bound, a penalty or a "
+"changed weight makes the two objectives different."
+msgstr ""
+
+#: ../../solutions.md:27
+msgid ""
+"Only **(b)**. The pattern of the residuals, not this ratio, speaks about "
+"the model. And the bootstrap knows nothing of the stock solutions."
+msgstr ""
+
+#: ../../solutions.md:29
+msgid "Part XI"
+msgstr ""
+
+#: ../../solutions.md:31
+msgid ""
+"log β₁₁ and its error, conditional on the model. For β₁₂, *not located*: "
+"widen the bound once; if it follows, say that the data do not determine "
+"it. The value 8 is yours."
+msgstr ""
+
+#: ../../solutions.md:32
+msgid ""
+"Model: a missing complex, or a wrong stoichiometry. Laboratory: the "
+"concentration of H or G is wrong; the medium changes along the titration "
+"(salt, water, pH)."
+msgstr ""
+
+#: ../../solutions.md:33
+msgid ""
+"No. *Stable* speaks about the correlation of the constants. An RMS five "
+"times the repeatability says that something is not described."
+msgstr ""
+
+#: ../../solutions.md:36
+msgid "Tutorials"
+msgstr ""
+
+#: ../../solutions.md:38
+msgid "Tutorial 1"
+msgstr ""
+
+#: ../../solutions.md:40
+msgid ""
+"With G silent: log K = **3.050 ± 0.015** and RMS 0.0078, against 3.580 "
+"and 0.00096. The RMS is eight times larger and K falls to 1/3. So **G "
+"absorbs enough to matter**: little per mole, but it is in large excess at"
+" the end."
+msgstr ""
+
+#: ../../solutions.md:42
+msgid ""
+"With 250–300 nm: 3.5625 ± 0.0027. The SE is the same with one sixth of "
+"the data: neighbouring wavelengths repeat each other. The two results "
+"differ by 0.018, more than six SE. That is a first look at the real "
+"uncertainty."
+msgstr ""
+
+#: ../../solutions.md:44
+msgid "Tutorial 2"
+msgstr ""
+
+#: ../../solutions.md:46
+msgid ""
+"*Step by step*: log K₁ = 4.8016 and log K₂ = **3.7994**, as calculated, "
+"with the same RMS, 0.00076. The SE of log K₂ is 0.0008."
+msgstr ""
+
+#: ../../solutions.md:48
+msgid ""
+"With HG alone: log K = 3.872 and an RMS of **0.048**, 63 times larger. "
+"The residuals form one large arch: at 385 nm, −0.31 at the start, +0.13 "
+"near 2 equivalents and −0.10 at the end."
+msgstr ""
+
+#: ../../solutions.md:50
+msgid "Tutorial 3"
+msgstr ""
+
+#: ../../solutions.md:52
+msgid ""
+"NH: 2.478 ± 0.017. ArH 1: 2.423 ± 0.010. ArH 2: 2.063 ± 0.046. They do "
+"**not** agree: NH and ArH 2 differ by eight times their combined SE. All "
+"the protons are on the same molecule, so a correct model must give one "
+"constant. Something is missing in the description."
+msgstr ""
+
+#: ../../solutions.md:54
+msgid "Tutorial 4"
+msgstr ""
+
+#: ../../solutions.md:56
+msgid ""
+"log β₁₂ = 4.325 ± **0.042**. The RMS hardly rises, from 0.00157 to "
+"0.00161 ppm. The small error is false because it takes 2.467 as exact. "
+"That value came from a model *without* HG₂, and it is not even the K₁₁ of"
+" this model, 2.516. The free fit gives 0.130."
+msgstr ""
+
+#: ../../solutions.md:58
+msgid "Tutorial 5"
+msgstr ""
+
+#: ../../solutions.md:60
+msgid ""
+"With the 10 samples that remain: 3.78 ± 0.61 and **6.97 ± 1.26**. The "
+"value is no longer known to one unit. H₂G exists mainly while H is in "
+"excess: the discarded samples had the information. The RMS is as good as "
+"before."
+msgstr ""
+
+#: ../../solutions.md:62
+msgid "Tutorial 6"
+msgstr ""
+
+#: ../../solutions.md:64
+msgid ""
+"log K(HG) = 4.201 ± **0.005**, against ± 0.08. The error falls by a "
+"factor of 15, because the well-known difference now rests on a fixed "
+"point. If the 3.00 were wrong by 0.05, the result would move by about "
+"0.05, ten times the SE."
+msgstr ""
+
+#: ../../solutions.md:66
+msgid "Tutorial 7"
+msgstr ""
+
+#: ../../solutions.md:68
+#, python-format
+msgid ""
+"Up to pH 7 (12 samples): 6.796 ± 0.0040, an error almost five times "
+"larger. Up to pH 5.5 (7 samples): the fit runs to 15.2, and HM Fit says "
+"**not located**. Only 5 % of the acid is deprotonated at pH 5.5, and the "
+"spectrum of L⁻ was never seen."
+msgstr ""
+
+#: ../../solutions.md:70
+msgid "Tutorial 8"
+msgstr ""
+
+#: ../../solutions.md:72
+msgid ""
+"One value, **8.16 ± 0.04**, near the second pK<sub>a</sub>, where the "
+"spectra change most. The residuals go from −0.3 to +0.2 absorbance on "
+"crossing pH 4.3: the model cannot follow the first deprotonation. The "
+"error is 34 times larger than with the right model, and it still does not"
+" include the true 4.20."
+msgstr ""
+
+#: ../../solutions.md:74
+msgid "Tutorial 9"
+msgstr ""
+
+#: ../../solutions.md:76
+msgid "pK<sub>w</sub>"
+msgstr ""
+
+#: ../../solutions.md:76
+msgid "pK<sub>a</sub>"
+msgstr ""
+
+#: ../../solutions.md:76
+msgid "RMS (pH)"
+msgstr ""
+
+#: ../../solutions.md:78
+msgid "13.70"
+msgstr ""
+
+#: ../../solutions.md:78
+msgid "9.119 ± 0.012"
+msgstr ""
+
+#: ../../solutions.md:78
+msgid "0.048"
+msgstr ""
+
+#: ../../solutions.md:79
+msgid "13.78"
+msgstr ""
+
+#: ../../solutions.md:79
+msgid "9.112 ± 0.010"
+msgstr ""
+
+#: ../../solutions.md:79 ../../solutions.md:112
+msgid "0.039"
+msgstr ""
+
+#: ../../solutions.md:80
+msgid "14.00"
+msgstr ""
+
+#: ../../solutions.md:80
+msgid "9.097 ± 0.043"
+msgstr ""
+
+#: ../../solutions.md:80
+msgid "0.179"
+msgstr ""
+
+#: ../../solutions.md:82
+msgid ""
+"The pK<sub>a</sub> moves by only 0.02, but the RMS says clearly that "
+"14.00 is wrong for this medium. In the basic part the pH *is* "
+"pK<sub>w</sub> plus the logarithm of the free base. Know pK<sub>w</sub> "
+"to about ±0.05, for the ionic strength used."
+msgstr ""
+
+#: ../../solutions.md:84
+msgid "Tutorial 10"
+msgstr ""
+
+#: ../../solutions.md:86
+msgid ""
+"With 6 points: k = 0.419 ± 0.044 d⁻¹. It changes by 0.003, less than a "
+"tenth of the error. The last points hardly influence k; they influence "
+"what you *believe* about the end. To explain them, measure the products "
+"or the blank of the soil, and more points between 7 and 26 days."
+msgstr ""
+
+#: ../../solutions.md:88
+msgid "Tutorial 11"
+msgstr ""
+
+#: ../../solutions.md:90
+msgid ""
+"The sum of squares is **the same**, 9.928×10⁻⁴, with the constants "
+"exchanged: k₁ = 0.00397, k₂ = 0.0501 s⁻¹. The spectrum of B decides:"
+msgstr ""
+
+#: ../../solutions.md:92
+msgid "λ (nm)"
+msgstr ""
+
+#: ../../solutions.md:92
+msgid "320"
+msgstr ""
+
+#: ../../solutions.md:92
+msgid "360"
+msgstr ""
+
+#: ../../solutions.md:92
+msgid "400"
+msgstr ""
+
+#: ../../solutions.md:92
+msgid "440"
+msgstr ""
+
+#: ../../solutions.md:92
+msgid "480"
+msgstr ""
+
+#: ../../solutions.md:92
+msgid "520"
+msgstr ""
+
+#: ../../solutions.md:94
+msgid "k₁ > k₂"
+msgstr ""
+
+#: ../../solutions.md:94
+msgid "140"
+msgstr ""
+
+#: ../../solutions.md:94
+msgid "420"
+msgstr ""
+
+#: ../../solutions.md:94
+msgid "780"
+msgstr ""
+
+#: ../../solutions.md:94
+msgid "559"
+msgstr ""
+
+#: ../../solutions.md:94
+msgid "211"
+msgstr ""
+
+#: ../../solutions.md:94
+msgid "60"
+msgstr ""
+
+#: ../../solutions.md:95
+msgid "exchanged"
+msgstr ""
+
+#: ../../solutions.md:95
+msgid "−7747"
+msgstr ""
+
+#: ../../solutions.md:95
+msgid "−2139"
+msgstr ""
+
+#: ../../solutions.md:95
+msgid "6960"
+msgstr ""
+
+#: ../../solutions.md:95
+msgid "6007"
+msgstr ""
+
+#: ../../solutions.md:95
+msgid "2319"
+msgstr ""
+
+#: ../../solutions.md:95
+msgid "625"
+msgstr ""
+
+#: ../../solutions.md:97
+msgid ""
+"A negative absorptivity of −7747 M⁻¹ cm⁻¹ is impossible: discard the "
+"exchanged solution. When both spectra are possible, only another "
+"experiment can decide."
+msgstr ""
+
+#: ../../solutions.md:99
+msgid "Tutorial 12"
+msgstr ""
+
+#: ../../solutions.md:101
+msgid ""
+"With k₃ = 1000: k₁ = 0.00721 (unchanged), k<sub>r</sub> = 135.1, ratio "
+"**0.1351** mM⁻¹ (unchanged), and the sum of squares 2.091. With k₃ free "
+"the fit goes to k<sub>r</sub> = 9091 and k₃ = 67 300, with standard "
+"errors of 10⁹: *not identifiable*. The ratio is still 0.135."
+msgstr ""
+
+#: ../../solutions.md:103
+msgid "Tutorial 13"
+msgstr ""
+
+#: ../../solutions.md:105
+msgid ""
+"The sum of squares rises from 167 to **1989**. All of P must now become "
+"M, so the calculated curve of M is too high. The fit compromises: P "
+"decays too slowly (k₁ = 0.071 in place of 0.10) and M disappears too fast"
+" (k₃ = 0.020). The measured P lies below the curve at nearly all times. "
+"The measured M lies below it until about 50 days and above it afterwards."
+msgstr ""
+
+#: ../../solutions.md:107
+msgid "Tutorial 14"
+msgstr ""
+
+#: ../../solutions.md:109
+msgid "Model"
+msgstr ""
+
+#: ../../solutions.md:109
+msgid "Constant"
+msgstr ""
+
+#: ../../solutions.md:109
+msgid "Analytical"
+msgstr ""
+
+#: ../../solutions.md:109
+msgid "*Titration point*"
+msgstr ""
+
+#: ../../solutions.md:109
+msgid "*Data element*"
+msgstr ""
+
+#: ../../solutions.md:111
+msgid "HG"
+msgstr ""
+
+#: ../../solutions.md:111
+msgid "log K"
+msgstr ""
+
+#: ../../solutions.md:111
+msgid "0.0101"
+msgstr ""
+
+#: ../../solutions.md:111
+msgid "0.0184"
+msgstr ""
+
+#: ../../solutions.md:111
+msgid "0.0163"
+msgstr ""
+
+#: ../../solutions.md:112 ../../solutions.md:113
+msgid "HG + HG₂"
+msgstr ""
+
+#: ../../solutions.md:112
+msgid "log β₁₁"
+msgstr ""
+
+#: ../../solutions.md:112
+msgid "0.037"
+msgstr ""
+
+#: ../../solutions.md:112
+msgid "0.031"
+msgstr ""
+
+#: ../../solutions.md:113
+msgid "log β₁₂"
+msgstr ""
+
+#: ../../solutions.md:113
+msgid "0.130"
+msgstr ""
+
+#: ../../solutions.md:113
+msgid "0.164"
+msgstr ""
+
+#: ../../solutions.md:113
+msgid "0.122"
+msgstr ""
+
+#: ../../solutions.md:115
+msgid ""
+"*Data element* gives a smaller error. *Titration point* is the right one:"
+" an error in the volume of a sample moves its three signals together. "
+"With the better model, the analytical and the bootstrap errors come "
+"closer, because the residuals no longer have a strong pattern."
+msgstr ""
+
+#: ../../solutions.md:117
+msgid "Tutorial 15"
+msgstr ""
+
+#: ../../solutions.md:119
+msgid ""
+"The RMS with H₂G is 0.00244 ppm (RSS 2.33×10⁻⁴): better than HG alone, "
+"worse than HG₂. But log β₂₁ is **on its lower bound**, −2, without error."
+" The complex practically does not exist. Its enormous \"limiting shift\","
+" multiplied by a tiny concentration, bends the curve. It is a "
+"mathematical patch, not a species."
+msgstr ""
+
+#: ../../solutions.md:121
+msgid "Tutorial 16"
+msgstr ""
+
+#: ../../solutions.md:123
+msgid ""
+"*Run_Info*: rows *HM Fit version* and the hash (SHA-256) of the input. "
+"The starting values are in *Init_guess_K* and in the column *Initial "
+"value* of *Parameters*."
+msgstr ""
+
+#: ../../solutions.md:125
+msgid "Tutorial 17"
+msgstr ""
+
+#: ../../solutions.md:127
+msgid ""
+"log β₁₂ = 2.5164 + 2.0248 = 4.5412. Now it is a *sum*, so the covariance "
+"is added: $0.0371^2+0.0943^2+2(0.9545)(0.0371)(0.0943)=0.01695$, and the "
+"SE is **0.130**. Both agree with tutorial 4."
+msgstr ""
+
+#: ../../solutions.md:129
+msgid "Tutorial 18"
+msgstr ""
+
+#: ../../solutions.md:131
+msgid ""
+"`NH` → H. `CH3` → G. `CHCl3` → **do not tick it**: it belongs to no "
+"component. If you assign it to H, and its shift is constant, the model "
+"fits it with equal limiting shifts and the constant hardly moves. With "
+"*Per signal (IRLS)*, however, a signal that never moves has tiny "
+"residuals and receives a very large weight. If the reference drifts, that"
+" drift is then taken for binding."
+msgstr ""
+
+#: ../../solutions.md:133
+msgid "Tutorial 19"
+msgstr ""
+
+#: ../../solutions.md:135
+#, python-brace-format
+msgid ""
+"$\\sum[\\mathrm{HG}]^2\\approx11\\times(5\\times10^{-6})^2=2.8\\times10^{-10}$"
+" M². The penalty begins to act near **μ = 10⁻¹⁰**. At 10⁻⁴ it is already "
+"a prohibition, as {numref}`tab-f01` shows."
+msgstr ""
+
+#: ../../solutions.md:137
+msgid "Tutorial 20"
+msgstr ""
+
+#: ../../solutions.md:139
+msgid ""
+"**Two**: the complex, and the baseline, which behaves as one more "
+"\"species\" with a flat spectrum. The baseline does not follow the "
+"equilibrium, and the model will not explain it. Correct it before the "
+"fit."
+msgstr ""
+
+#: ../../solutions.md:141
+msgid "Tutorial 21"
+msgstr ""
+
+#: ../../solutions.md:143
+msgid ""
+"A follows $[\\mathrm A]=[\\mathrm "
+"A]_0\\left(k_{-1}+k_1e^{-(k_1+k_{-1})t}\\right)/(k_1+k_{-1})$. The rate "
+"gives the **sum**. The ratio of the plateau to the start gives "
+"$k_{-1}/(k_1+k_{-1})$, whatever the response. So **both** constants can "
+"be found, if the start and the plateau are measured. Knowing the response"
+" reduces the errors; it is not essential. The difference with the "
+"tutorial is that here A does not go to zero."
+msgstr ""
+
+#: ../../solutions.md:145
+msgid "Tutorial 22"
+msgstr ""
+
+#: ../../solutions.md:147
+#, python-brace-format
+msgid ""
+"$C=1.00\\times10^{-4}\\times2.00/2.86=$ **6.99×10⁻⁵ M**; the absorbance "
+"is lowered by a factor of 0.70. For 1 %, the volume must stay below 0.02 "
+"mL. The base must neutralize 0.2 µmol of acid and leave about 6×10⁻⁵ M "
+"free: 0.33 µmol in 0.02 mL, that is **0.017 M** or more."
+msgstr ""
+
+#: ../../solutions.md:149
+msgid "Tutorial 23"
+msgstr ""
+
+#: ../../solutions.md:151
+msgid ""
+"$\\log K=4.7668-1.3733=$ **3.394**. For free Q it is 4.0897. BQ binds X "
+"five times more weakly than free Q does: the receptor and the anion "
+"disturb each other on the cation."
+msgstr ""
+
+#: ../../solutions.md:153
+msgid "Tutorial 24"
+msgstr ""
+
+#: ../../solutions.md:155
+#, python-brace-format
+msgid ""
+"$[\\mathrm D]=(\\sqrt{1+8\\beta D_t}-1)/(4\\beta)$ with β = 31 623 M⁻¹. "
+"Fraction as dimer: **10 %**, **50 %** and **82 %**."
+msgstr ""
+

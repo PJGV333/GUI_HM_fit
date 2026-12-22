@@ -62,7 +62,7 @@ def equilibria():
          "T02 Non-cooperative": go("uv", t2(HG2, [4], setting="Non-cooperative")), "T02 HG": go("uv", t2(HG, [4])),
          **{f"T03 {s}": go("nmr", eq("T03_nmr_musketeer_H1.xlsx", ["H", "G"], HG, [3.0], signals=[(s, "H")])) for s, _ in SIG},
          "T03": go("nmr", t4(HG, [3])), "T04 Free": go("nmr", t4(HG2, [3, 4])), "T04 Step by step": go("nmr", t4(HG2, [3, 1], setting="Step by step")),
-         "T04 Non-cooperative": go("nmr", t4(HG2, [3], setting="Non-cooperative")), "T04 K1 fixed": go("nmr", t4(HG2, [2.467, 4], fixed_mask=[True, False])),
+         "T04 Non-cooperative": go("nmr", t4(HG2, [2.5], setting="Non-cooperative")), "T04 Non-cooperative from 3": go("nmr", t4(HG2, [3], setting="Non-cooperative")), "T04 K1 fixed": go("nmr", t4(HG2, [2.467, 4], fixed_mask=[True, False])),
          "T04 H2G": go("nmr", t4(H2G, [3, 6])), "T04b Free": go("nmr", t4b([3, 4])), "T04b Step by step": go("nmr", t4b([3, 1], setting="Step by step")),
          "T05": go("nmr", t5), "T05 from 1 eq": go("nmr", t5, sub("T05_nmr_2_1.xlsx", (c5.G >= c5.H).to_numpy())),
          "T06 K2 fixed": go("nmr", eq("T06_nmr_competition.xlsx", ["H", "G", "X"], [[1, 1, 0], [1, 0, 1]], [3.5, 3.0], fixed_mask=[False, True],
@@ -305,6 +305,35 @@ def hand():
     q = fit_global(GlobalKineticsObjective(KineticsModel(parse_mechanism("species: A, B\nA -> B ; k1")), [ds], ["k1"]), np.array([0.5]))
     out["kinetics"] = {"log line": [float(-line[0]), float(np.exp(line[1]))], "steps": steps, "k": k, "a": A, "RSS": float(r @ r), "s2": s2,
                        "SE": float(np.sqrt(s2 * np.linalg.inv(J.T @ J)[1, 1])), "HM Fit": {"k": float(q.params["k1"]), "SE": float(q.errors[0]), "SSQ": float(q.ssq)}}
+    return out
+
+
+@part
+def bootstrap():
+    """Tutorial 14 and its exercise: the Errors tab with both resampling units, for one and two complexes."""
+    import gui
+    import tutorials as T
+
+    out = {}
+    for name, model, start in (("T03", HG, [3.0]), ("T04", HG2, [3.0, 4.0])):
+        a = gui.App()
+        t = a.module(1)
+        t.load_config(gui.equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], model, start, signals=T.H11))
+        a.run(t)
+        m = t.model_opt_plots
+        m.tabs.setCurrentIndex(3)
+        e = m.errors_panel
+        e.combo_error_method.setCurrentIndex(e.combo_error_method.findData("bootstrap_full_refit_audit"))
+        e.edit_error_seed.setText("1")
+        for unit in ("row", "element"):
+            e.combo_error_block.setCurrentIndex(e.combo_error_block.findData(unit))
+            e._errors_last_output = None
+            e.btn_error_compute.click()
+            a.pump(0.5)
+            while e._errors_worker is not None or e._errors_last_output is None:
+                a.pump(0.2)
+            tb = e.table_error_results
+            out[f"{name} {unit}"] = [{tb.horizontalHeaderItem(c).text(): tb.item(r, c).text() for c in range(tb.columnCount()) if tb.item(r, c)} for r in range(tb.rowCount())]
     return out
 
 

@@ -145,7 +145,7 @@ def pdf(lang, out):
                 return f'href="#{slug(d[9:])}{"--" + frag if frag else ""}"'
             return f'href="#{slug(doc)}--{d}"'
         t = re.sub(r'href="#([^"]+)"', target, t)
-        t = re.sub(r"<table class=\"((?:(?!</table>).)*)</table>", lambda m: ('<table class="keep ' if m[0].count("<tr") < 16 else '<table class="') + m[1] + "</table>", t, flags=re.S)
+        t = re.sub(r"<table class=\"((?:(?!</table>).)*)</table>", lambda m: ('<table class="keep ' if m[0].count("<tr") < 9 else '<table class="') + m[1] + "</table>", t, flags=re.S)
         if doc != "index":                                  # the parts are the first level on paper
             t = re.sub(r"(</?h)([2-6])>", lambda m: f"{m[1]}{int(m[2]) - 1}>", t)
         if doc.startswith("tutorials/t"):
@@ -164,11 +164,11 @@ def pdf(lang, out):
     # one table of contents, made here with page numbers, replaces the ones of the web version
     body = re.sub(r'<div class="toctree-wrapper compound">\s*(<p class="caption".*?</p>)?\s*<ul>.*?</ul>\s*</div>', "", body, flags=re.S)
     head = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><title>{'Manual de HM Fit' if es else 'HM Fit manual'}</title>
-<link rel="stylesheet" href="_static/manual.css">
+<style>{(M / "_static/manual.css").read_text().replace("@media print {", "@media all {", 1)}</style>
 <style>
 @page {{ @bottom-center {{ content: counter(page); font: 8pt "Noto Sans", sans-serif; color: #555; }} @top-right {{ content: "HM Fit {html.escape(version)}"; font: 7.5pt "Noto Sans", sans-serif; color: #777; }} }}
 @page :first {{ @bottom-center {{ content: ""; }} @top-right {{ content: ""; }} }}
-body.pdf {{ font-family: "Noto Sans", "DejaVu Sans", sans-serif; margin: 0; }}
+body.pdf {{ font-family: "Noto Sans", "DejaVu Sans", sans-serif; margin: 0; width: 174mm; }}
 .toc p {{ display: flex; margin: .6mm 0; }} .toc .pg {{ margin-left: auto; padding-left: 4mm; }} .toc .l1 {{ font-weight: 700; margin-top: 2.2mm; break-after: avoid; }} .toc .l2 {{ padding-left: 6mm; }}
 .toc p {{ break-inside: avoid; }} code, pre {{ font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; }} code {{ font-size: .92em; }}
 caption {{ font-size: 8.6pt; text-align: left; padding: 1.5mm 0; font-weight: 600; }} dt {{ margin-top: 2mm; break-after: avoid; }} dd {{ margin-left: 6mm; }} dd p, li p {{ margin: .8mm 0; }}
@@ -177,7 +177,9 @@ body.pdf table p {{ margin: 0; }} table.keep {{ break-inside: avoid; }} .tutoria
 ul.listof {{ margin: 0; font-size: 8.8pt; }} ul.listof li {{ display: block; margin: 0; break-inside: avoid; }} ul.listof li p {{ display: flex; gap: 3mm; margin: .4mm 0; }}
 ul.listof.index {{ columns: 3; column-gap: 7mm; font-size: 8.4pt; }}
 </style>
-<script>window.MathJax={{svg:{{fontCache:"global"}},options:{{enableMenu:false,processHtmlClass:"math",ignoreHtmlClass:"pdf"}}}};</script>
+<script>{(M / "tools/float.js").read_text()}</script>
+<script>const loaded=new Promise(r=>addEventListener("load",r));
+window.MathJax={{startup:{{pageReady:()=>MathJax.startup.defaultPageReady().then(()=>loaded).then(()=>document.fonts.ready).then(floatFigures)}},svg:{{fontCache:"global"}},options:{{enableMenu:false,processHtmlClass:"math",ignoreHtmlClass:"pdf"}}}};</script>
 <script src="_static/tex-svg.js"></script></head><body class="pdf">
 <div class="cover"><div class="t">HM Fit</div><div class="s">{'Manual científico y de usuario' if es else 'Scientific and user manual'}</div><p>{'Versión' if es else 'Version'} {html.escape(version)}</p>
 <p>{'Equilibrio químico, pKa y cinética a partir de datos experimentales' if es else 'Chemical equilibria, pKa values and kinetics from experimental data'}</p></div>"""

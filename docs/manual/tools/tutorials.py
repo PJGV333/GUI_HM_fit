@@ -365,7 +365,7 @@ def T17():
 
 
 def T17n():
-    eq_tutorial("T17n", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [3.0], signals=H11, setting="Non-cooperative"))
+    eq_tutorial("T17n", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [2.5], signals=H11, setting="Non-cooperative"))
 
 
 def T17f():

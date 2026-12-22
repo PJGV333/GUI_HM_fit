@@ -8,12 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -24,8 +25,14 @@ msgid "Part V · Spectroscopy"
 msgstr "Parte V · Espectroscopía"
 
 #: ../../05-spectroscopy.md:3
-msgid "This module fits UV-Vis, fluorescence and circular dichroism titrations measured at one or many wavelengths. Start with [tutorial 1](tutorials/t01.md) and [tutorial 2](tutorials/t02.md)."
-msgstr "Este módulo ajusta valoraciones por UV-Vis, fluorescencia y dicroísmo circular medidas a una o muchas longitudes de onda. Empiece con el [tutorial 1](tutorials/t01.md) y el [tutorial 2](tutorials/t02.md)."
+msgid ""
+"This module fits UV-Vis, fluorescence and circular dichroism titrations "
+"measured at one or many wavelengths. Start with [tutorial "
+"1](tutorials/t01.md) and [tutorial 2](tutorials/t02.md)."
+msgstr ""
+"Este módulo ajusta valoraciones por UV-Vis, fluorescencia y dicroísmo "
+"circular medidas a una o muchas longitudes de onda. Empiece con el "
+"[tutorial 1](tutorials/t01.md) y el [tutorial 2](tutorials/t02.md)."
 
 #: ../../05-spectroscopy.md:5
 msgid "The model of the signal"
@@ -33,8 +40,12 @@ msgstr "El modelo de la señal"
 
 #: ../../05-spectroscopy.md:7
 #, python-brace-format
-msgid "The {index}`Beer–Lambert law` says that a species of concentration $c$ in a cell of path $\\ell$ gives"
-msgstr "La {index}`ley de Beer–Lambert` dice que una especie de concentración $c$ en una cubeta de paso $\\ell$ da"
+msgid ""
+"The {index}`Beer–Lambert law` says that a species of concentration $c$ in"
+" a cell of path $\\ell$ gives"
+msgstr ""
+"La {index}`ley de Beer–Lambert` dice que una especie de concentración $c$"
+" en una cubeta de paso $\\ell$ da"
 
 #: ../../05-spectroscopy.md:9
 msgid "A(\\lambda)=\\varepsilon(\\lambda)\\,\\ell\\,c ."
@@ -42,16 +53,26 @@ msgstr ""
 
 #: ../../05-spectroscopy.md:11
 #, python-brace-format
-msgid "{index}`Absorbance` has no unit, $\\ell$ is in cm, $c$ in M, so the {index}`molar absorptivity` $\\varepsilon$ is in M⁻¹ cm⁻¹. Absorbances are {index}`additive <additivity>`: with several species,"
-msgstr "La {index}`absorbancia` no tiene unidad, $\\ell$ está en cm y $c$ en M, así que la {index}`absortividad molar` $\\varepsilon$ está en M⁻¹ cm⁻¹. Las absorbancias son {index}`aditivas <aditividad>`: con varias especies,"
+msgid ""
+"{index}`Absorbance` has no unit, $\\ell$ is in cm, $c$ in M, so the "
+"{index}`molar absorptivity` $\\varepsilon$ is in M⁻¹ cm⁻¹. Absorbances "
+"are {index}`additive <additivity>`: with several species,"
+msgstr ""
+"La {index}`absorbancia` no tiene unidad, $\\ell$ está en cm y $c$ en M, "
+"así que la {index}`absortividad molar` $\\varepsilon$ está en M⁻¹ cm⁻¹. "
+"Las absorbancias son {index}`aditivas <aditividad>`: con varias especies,"
 
 #: ../../05-spectroscopy.md:13
 msgid "A(\\lambda)=\\ell\\sum_j c_j\\,\\varepsilon_j(\\lambda)."
 msgstr ""
 
 #: ../../05-spectroscopy.md:15
-msgid "For all samples and wavelengths at once this is a matrix product, with a residual:"
-msgstr "Para todas las muestras y longitudes de onda a la vez es un producto de matrices, con un residuo:"
+msgid ""
+"For all samples and wavelengths at once this is a matrix product, with a "
+"residual:"
+msgstr ""
+"Para todas las muestras y longitudes de onda a la vez es un producto de "
+"matrices, con un residuo:"
 
 #: ../../05-spectroscopy.md:17
 msgid "\\mathbf Y=\\mathbf C\\,\\mathbf E+\\mathbf R ."
@@ -62,35 +83,75 @@ msgid "Block picture of Y = C E + R"
 msgstr "Imagen por bloques de Y = C E + R"
 
 #: ../../05-spectroscopy.md:23
-msgid "The matrix equation of a titration. **Y** ($m\\times w$) holds the measured absorbances, **C** ($m\\times s$, in M) the concentrations of the absorbing species, **E** ($s\\times w$, in M⁻¹) the responses, **R** the residuals; $m$ samples, $w$ wavelengths, $s$ absorbing species."
-msgstr "La ecuación matricial de una valoración. **Y** ($m\\times w$) contiene las absorbancias medidas, **C** ($m\\times s$, en M) las concentraciones de las especies que absorben, **E** ($s\\times w$, en M⁻¹) las respuestas, **R** los residuos; $m$ muestras, $w$ longitudes de onda, $s$ especies que absorben."
+msgid ""
+"The matrix equation of a titration. **Y** ($m\\times w$) holds the "
+"measured absorbances, **C** ($m\\times s$, in M) the concentrations of "
+"the absorbing species, **E** ($s\\times w$, in M⁻¹) the responses, **R** "
+"the residuals; $m$ samples, $w$ wavelengths, $s$ absorbing species."
+msgstr ""
+"La ecuación matricial de una valoración. **Y** ($m\\times w$) contiene "
+"las absorbancias medidas, **C** ($m\\times s$, en M) las concentraciones "
+"de las especies que absorben, **E** ($s\\times w$, en M⁻¹) las "
+"respuestas, **R** los residuos; $m$ muestras, $w$ longitudes de onda, $s$"
+" especies que absorben."
 
 #: ../../05-spectroscopy.md:26
 msgid "*A small example.* Two samples, species H and HG, two wavelengths:"
-msgstr "*Un ejemplo pequeño.* Dos muestras, especies H y HG, dos longitudes de onda:"
+msgstr ""
+"*Un ejemplo pequeño.* Dos muestras, especies H y HG, dos longitudes de "
+"onda:"
 
 #: ../../05-spectroscopy.md:28
-msgid "\\underbrace{\\begin{pmatrix}0.20&0.05\\\\0.12&0.21\\end{pmatrix}}_{\\mathbf Y}=\\underbrace{\\begin{pmatrix}20&0\\\\8&12\\end{pmatrix}10^{-6}}_{\\mathbf C}\\ \\underbrace{\\begin{pmatrix}10000&2500\\\\3333&15833\\end{pmatrix}}_{\\mathbf E} ."
+msgid ""
+"\\underbrace{\\begin{pmatrix}0.20&0.05\\\\0.12&0.21\\end{pmatrix}}_{\\mathbf"
+" "
+"Y}=\\underbrace{\\begin{pmatrix}20&0\\\\8&12\\end{pmatrix}10^{-6}}_{\\mathbf"
+" C}\\ "
+"\\underbrace{\\begin{pmatrix}10000&2500\\\\3333&15833\\end{pmatrix}}_{\\mathbf"
+" E} ."
 msgstr ""
 
 #: ../../05-spectroscopy.md:30
 #, python-brace-format
-msgid "Check one element: $8\\times10^{-6}\\times2500+12\\times10^{-6}\\times15833=0.21$."
-msgstr "Compruebe un elemento: $8\\times10^{-6}\\times2500+12\\times10^{-6}\\times15833=0.21$."
+msgid ""
+"Check one element: "
+"$8\\times10^{-6}\\times2500+12\\times10^{-6}\\times15833=0.21$."
+msgstr ""
+"Compruebe un elemento: "
+"$8\\times10^{-6}\\times2500+12\\times10^{-6}\\times15833=0.21$."
 
 #: ../../05-spectroscopy.md:32
 #, python-brace-format
-msgid "HM Fit does not ask for the {index}`path length`. The numbers in **E** are $\\varepsilon\\ell$: they are molar absorptivities only for a 1 cm cell. The constants do not depend on $\\ell$."
-msgstr "HM Fit no pregunta el {index}`paso óptico`. Los números de **E** son $\\varepsilon\\ell$: son absortividades molares solo para una cubeta de 1 cm. Las constantes no dependen de $\\ell$."
+msgid ""
+"HM Fit does not ask for the {index}`path length`. The numbers in **E** "
+"are $\\varepsilon\\ell$: they are molar absorptivities only for a 1 cm "
+"cell. The constants do not depend on $\\ell$."
+msgstr ""
+"HM Fit no pregunta el {index}`paso óptico`. Los números de **E** son "
+"$\\varepsilon\\ell$: son absortividades molares solo para una cubeta de 1"
+" cm. Las constantes no dependen de $\\ell$."
 
 #: ../../05-spectroscopy.md:34
 msgid "Why many wavelengths help"
 msgstr "Por qué ayudan muchas longitudes de onda"
 
 #: ../../05-spectroscopy.md:36
-#, python-brace-format
-msgid "The constants are common to every wavelength; the responses are different at each. A {index}`global fit` therefore adds many measurements and only a few responses. It also avoids choosing the \"best\" wavelength, a choice that biases the result. But the gain is smaller than the number of points suggests: neighbouring wavelengths carry almost the same information and almost the same error."
-msgstr "Las constantes son comunes a todas las longitudes de onda; las respuestas son distintas en cada una. Por eso un {index}`ajuste global` añade muchas medidas y solo unas pocas respuestas. También evita elegir la «mejor» longitud de onda, una elección que sesga el resultado. Pero la ganancia es menor de lo que sugiere el número de puntos: las longitudes de onda vecinas llevan casi la misma información y casi el mismo error."
+#, fuzzy, python-brace-format
+msgid ""
+"The constants are common to every wavelength; the responses are different"
+" at each. A {index}`global fit` therefore adds many measurements and only"
+" a few responses. It also avoids choosing the \"best\" wavelength, a "
+"choice that biases the result {ref}`[29] <ref-gampp>` {ref}`[30] <ref-"
+"maeder90>`. But the gain is smaller than the number of points suggests: "
+"neighbouring wavelengths carry almost the same information and almost the"
+" same error."
+msgstr ""
+"Las constantes son comunes a todas las longitudes de onda; las respuestas"
+" son distintas en cada una. Por eso un {index}`ajuste global` añade "
+"muchas medidas y solo unas pocas respuestas. También evita elegir la "
+"«mejor» longitud de onda, una elección que sesga el resultado. Pero la "
+"ganancia es menor de lo que sugiere el número de puntos: las longitudes "
+"de onda vecinas llevan casi la misma información y casi el mismo error."
 
 #: ../../05-spectroscopy.md:38
 msgid "Two kinds of unknowns"
@@ -98,8 +159,21 @@ msgstr "Dos tipos de incógnitas"
 
 #: ../../05-spectroscopy.md:40
 #, python-brace-format
-msgid "The constants enter through **C** and are non-linear. The responses enter linearly. For any trial value of the constants, the best **E** follows from linear least squares, so the optimizer needs to search only over the constants. This is {index}`variable projection`; [Part IX](09-numerics.md#variable-projection) develops it. You never need starting values for the spectra."
-msgstr "Las constantes entran a través de **C** y son no lineales. Las respuestas entran linealmente. Para cualquier valor de prueba de las constantes, la mejor **E** se obtiene por mínimos cuadrados lineales, así que el optimizador solo tiene que buscar en las constantes. Esto es la {index}`proyección de variables`; la [Parte IX](09-numerics.md#variable-projection) la desarrolla. Nunca necesita valores iniciales para los espectros."
+msgid ""
+"The constants enter through **C** and are non-linear. The responses enter"
+" linearly. For any trial value of the constants, the best **E** follows "
+"from linear least squares, so the optimizer needs to search only over the"
+" constants. This is {index}`variable projection`; [Part "
+"IX](09-numerics.md#variable-projection) develops it. You never need "
+"starting values for the spectra."
+msgstr ""
+"Las constantes entran a través de **C** y son no lineales. Las respuestas"
+" entran linealmente. Para cualquier valor de prueba de las constantes, la"
+" mejor **E** se obtiene por mínimos cuadrados lineales, así que el "
+"optimizador solo tiene que buscar en las constantes. Esto es la "
+"{index}`proyección de variables`; la [Parte IX](09-numerics.md#variable-"
+"projection) la desarrolla. Nunca necesita valores iniciales para los "
+"espectros."
 
 #: ../../05-spectroscopy.md:42
 msgid "Absorbing and silent species"
@@ -107,20 +181,41 @@ msgstr "Especies que absorben y especies silenciosas"
 
 #: ../../05-spectroscopy.md:44
 #, python-brace-format
-msgid "A {index}`silent species` takes part in the equilibria but gives no signal; its row is missing from **E**. In HM Fit, mark it in the matrix (*Select non-absorbent species*)."
-msgstr "Una {index}`especie silenciosa` participa en los equilibrios pero no da señal; su fila falta en **E**. En HM Fit, márquela en la matriz (*Select non-absorbent species*)."
+msgid ""
+"A {index}`silent species` takes part in the equilibria but gives no "
+"signal; its row is missing from **E**. In HM Fit, mark it in the matrix "
+"(*Select non-absorbent species*)."
+msgstr ""
+"Una {index}`especie silenciosa` participa en los equilibrios pero no da "
+"señal; su fila falta en **E**. En HM Fit, márquela en la matriz (*Select "
+"non-absorbent species*)."
 
 #: ../../05-spectroscopy.md:46
-msgid "If the guest does not absorb in the window used, mark it. The model has fewer unknowns and the constants are better determined."
-msgstr "Si el huésped no absorbe en la ventana usada, márquelo. El modelo tiene menos incógnitas y las constantes quedan mejor determinadas."
+msgid ""
+"If the guest does not absorb in the window used, mark it. The model has "
+"fewer unknowns and the constants are better determined."
+msgstr ""
+"Si el huésped no absorbe en la ventana usada, márquelo. El modelo tiene "
+"menos incógnitas y las constantes quedan mejor determinadas."
 
 #: ../../05-spectroscopy.md:47
-msgid "If it does absorb, even weakly, do not mark it. Marking it forces its absorption into the other species and biases the constant."
-msgstr "Si absorbe, aunque sea poco, no lo marque. Marcarlo obliga a las demás especies a cargar con su absorción y sesga la constante."
+#, fuzzy
+msgid ""
+"If it does absorb, even weakly, do not mark it. Marking it forces its "
+"absorption into the other species and biases the constant. In tutorial 1 "
+"the molar absorptivity of G is small, but G is in excess: with G marked, "
+"log K falls from 3.58 to 3.05 and the RMS grows eight times."
+msgstr ""
+"Si absorbe, aunque sea poco, no lo marque. Marcarlo obliga a las demás "
+"especies a cargar con su absorción y sesga la constante."
 
 #: ../../05-spectroscopy.md:48
-msgid "To decide, measure the spectrum of the guest alone at the highest concentration of the titration."
-msgstr "Para decidir, mida el espectro del huésped solo a la mayor concentración de la valoración."
+msgid ""
+"To decide, measure the spectrum of the guest alone at the highest "
+"concentration of the titration."
+msgstr ""
+"Para decidir, mida el espectro del huésped solo a la mayor concentración "
+"de la valoración."
 
 #: ../../05-spectroscopy.md:50
 msgid "Absolute absorbance and signed signals"
@@ -163,16 +258,24 @@ msgid "no"
 msgstr ""
 
 #: ../../05-spectroscopy.md:59
-msgid "HM Fit does not know which kind you have. By default it lets responses be negative and reports it as information in *Diagnostics*."
-msgstr "HM Fit no sabe de qué tipo es la suya. De entrada permite respuestas negativas y lo comunica como información en *Diagnostics*."
+msgid ""
+"HM Fit does not know which kind you have. By default it lets responses be"
+" negative and reports it as information in *Diagnostics*."
+msgstr ""
+"HM Fit no sabe de qué tipo es la suya. De entrada permite respuestas "
+"negativas y lo comunica como información en *Diagnostics*."
 
 #: ../../05-spectroscopy.md:61
 msgid "What a negative absorptivity is telling you"
 msgstr "Qué le dice una absortividad negativa"
 
 #: ../../05-spectroscopy.md:63
-msgid "For absolute absorbance, a clearly negative ε is a symptom. In order of frequency:"
-msgstr "Para absorbancia absoluta, una ε claramente negativa es un síntoma. Por orden de frecuencia:"
+msgid ""
+"For absolute absorbance, a clearly negative ε is a symptom. In order of "
+"frequency:"
+msgstr ""
+"Para absorbancia absoluta, una ε claramente negativa es un síntoma. Por "
+"orden de frecuencia:"
 
 #: ../../05-spectroscopy.md:65
 msgid "a species is missing, or the stoichiometry is wrong;"
@@ -183,16 +286,24 @@ msgid "a baseline offset, or a blank with a different solvent;"
 msgstr "desplazamiento de la línea base, o un blanco con otro disolvente;"
 
 #: ../../05-spectroscopy.md:67
-msgid "the species is hardly present, so its spectrum is badly determined; look at its largest concentration;"
-msgstr "la especie apenas está presente, así que su espectro está mal determinado; mire su concentración máxima;"
+msgid ""
+"the species is hardly present, so its spectrum is badly determined; look "
+"at its largest concentration;"
+msgstr ""
+"la especie apenas está presente, así que su espectro está mal "
+"determinado; mire su concentración máxima;"
 
 #: ../../05-spectroscopy.md:68
 msgid "two species have nearly proportional concentrations;"
 msgstr "dos especies tienen concentraciones casi proporcionales;"
 
 #: ../../05-spectroscopy.md:69
-msgid "noise around a true value of zero. A value of −20 M⁻¹ cm⁻¹ next to a band of 20 000 is not a problem;"
-msgstr "ruido alrededor de un valor verdadero de cero. Un valor de −20 M⁻¹ cm⁻¹ junto a una banda de 20 000 no es un problema;"
+msgid ""
+"noise around a true value of zero. A value of −20 M⁻¹ cm⁻¹ next to a band"
+" of 20 000 is not a problem;"
+msgstr ""
+"ruido alrededor de un valor verdadero de cero. Un valor de −20 M⁻¹ cm⁻¹ "
+"junto a una banda de 20 000 no es un problema;"
 
 #: ../../05-spectroscopy.md:70
 msgid "wrong totals."
@@ -204,8 +315,14 @@ msgstr "Restricciones sobre las respuestas"
 
 #: ../../05-spectroscopy.md:74
 #, python-brace-format
-msgid "You can also forbid or discourage negative values. The four {index}`estimators <estimator>` minimize different functions of **E**, for given constants:"
-msgstr "También puede prohibir o desaconsejar los valores negativos. Los cuatro {index}`estimadores <estimador>` minimizan funciones distintas de **E**, para constantes dadas:"
+msgid ""
+"You can also forbid or discourage negative values. The four "
+"{index}`estimators <estimator>` minimize different functions of **E**, "
+"for given constants:"
+msgstr ""
+"También puede prohibir o desaconsejar los valores negativos. Los cuatro "
+"{index}`estimadores <estimador>` minimizan funciones distintas de **E**, "
+"para constantes dadas:"
 
 #: ../../05-spectroscopy.md:76
 msgid "ε solver"
@@ -269,8 +386,16 @@ msgstr "lo mismo, con $E_{jw}\\ge0$"
 
 #: ../../05-spectroscopy.md:83
 #, python-brace-format
-msgid "$\\mathbf E^{(0)}$ is the unconstrained solution. *alpha_smooth* adds $\\alpha\\sum$(second differences of each spectrum)². These are {index}`regularization` terms: they prefer some solutions for reasons outside the data."
-msgstr "$\\mathbf E^{(0)}$ es la solución sin restricciones. *alpha_smooth* añade $\\alpha\\sum$(segundas diferencias de cada espectro)². Son términos de {index}`regularización`: prefieren unas soluciones por razones ajenas a los datos."
+msgid ""
+"$\\mathbf E^{(0)}$ is the unconstrained solution. *alpha_smooth* adds "
+"$\\alpha\\sum$(second differences of each spectrum)². These are "
+"{index}`regularization` terms: they prefer some solutions for reasons "
+"outside the data."
+msgstr ""
+"$\\mathbf E^{(0)}$ es la solución sin restricciones. *alpha_smooth* añade"
+" $\\alpha\\sum$(segundas diferencias de cada espectro)². Son términos de "
+"{index}`regularización`: prefieren unas soluciones por razones ajenas a "
+"los datos."
 
 #: ../../05-spectroscopy.md:85
 msgid "Two warnings:"
@@ -278,12 +403,22 @@ msgstr "Dos avisos:"
 
 #: ../../05-spectroscopy.md:87
 #, python-brace-format
-msgid "**`mu` has units.** It competes with $\\mathbf C^{\\mathsf T}\\mathbf C$, in M². With micromolar solutions that is about $10^{-9}$, so 0.01 is not soft at all: it acts as a prohibition."
-msgstr "**`mu` tiene unidades.** Compite con $\\mathbf C^{\\mathsf T}\\mathbf C$, en M². Con disoluciones micromolares eso es cerca de $10^{-9}$, así que 0.01 no es nada suave: actúa como una prohibición."
+msgid ""
+"**`mu` has units.** It competes with $\\mathbf C^{\\mathsf T}\\mathbf C$,"
+" in M². With micromolar solutions that is about $10^{-9}$, so 0.01 is not"
+" soft at all: it acts as a prohibition."
+msgstr ""
+"**`mu` tiene unidades.** Compite con $\\mathbf C^{\\mathsf T}\\mathbf C$,"
+" en M². Con disoluciones micromolares eso es cerca de $10^{-9}$, así que "
+"0.01 no es nada suave: actúa como una prohibición."
 
 #: ../../05-spectroscopy.md:88
-msgid "**A constraint changes the constants.** It is part of the model and must be reported."
-msgstr "**Una restricción cambia las constantes.** Forma parte del modelo y se debe comunicar."
+msgid ""
+"**A constraint changes the constants.** It is part of the model and must "
+"be reported."
+msgstr ""
+"**Una restricción cambia las constantes.** Forma parte del modelo y se "
+"debe comunicar."
 
 #: ../../05-spectroscopy.md:90
 msgid "Case study: a constraint that hides the problem"
@@ -295,8 +430,17 @@ msgstr "Efecto de la no negatividad en una valoración por fluorescencia"
 
 #: ../../05-spectroscopy.md:96
 #, python-brace-format
-msgid "Titration of a protein with a drug followed by fluorescence at two wavelengths (HGtitrManifree example data {ref}`[2] <ref-hgtitr>`; H emits, G is silent). Left: fit at the first wavelength. Centre: residuals. Right: constant obtained with each estimator."
-msgstr "Valoración de una proteína con un fármaco seguida por fluorescencia a dos longitudes de onda (datos de ejemplo de HGtitrManifree {ref}`[2] <ref-hgtitr>`; H emite, G es silencioso). Izquierda: ajuste a la primera longitud de onda. Centro: residuos. Derecha: constante obtenida con cada estimador."
+msgid ""
+"Titration of a protein with a drug followed by fluorescence at two "
+"wavelengths (HGtitrManifree example data {ref}`[2] <ref-hgtitr>`; H "
+"emits, G is silent). Left: fit at the first wavelength. Centre: "
+"residuals. Right: constant obtained with each estimator."
+msgstr ""
+"Valoración de una proteína con un fármaco seguida por fluorescencia a dos"
+" longitudes de onda (datos de ejemplo de HGtitrManifree {ref}`[2] <ref-"
+"hgtitr>`; H emite, G es silencioso). Izquierda: ajuste a la primera "
+"longitud de onda. Centro: residuos. Derecha: constante obtenida con cada "
+"estimador."
 
 #: ../../05-spectroscopy.md:99
 msgid "The same data and the same 1:1 model with different estimators"
@@ -371,90 +515,194 @@ msgid "NNLS"
 msgstr ""
 
 #: ../../05-spectroscopy.md:110
-#, python-format
-msgid "Without constraints, the emission of the complex comes out at −9 % of that of the free protein: impossible for fluorescence. The constraint removes the impossible number. But it also multiplies the RMS by 2.7, moves $K$ by 49 %, and leaves a strong wave in the residuals. The honest reading is not \"the constraint fixed the fit\". It is: *a 1:1 model with these totals does not describe the experiment*. The usual suspects in fluorescence are absorption of the exciting light by the drug (inner-filter effect), a second site, or a wrong protein concentration. The constraint only moved the misfit from the response to the residuals."
-msgstr "Sin restricciones, la emisión del complejo resulta un −9 % de la de la proteína libre: imposible en fluorescencia. La restricción elimina el número imposible. Pero también multiplica el RMS por 2.7, mueve $K$ un 49 % y deja una onda fuerte en los residuos. La lectura honrada no es «la restricción arregló el ajuste». Es: *un modelo 1:1 con estos totales no describe el experimento*. Los sospechosos habituales en fluorescencia son la absorción de la luz de excitación por el fármaco (efecto de filtro interno), un segundo sitio o una concentración de proteína equivocada. La restricción solo trasladó el desajuste de la respuesta a los residuos."
+#, fuzzy, python-format
+msgid ""
+"Without constraints, the emission of the complex comes out at −9 % of "
+"that of the free protein: impossible for fluorescence. The constraint "
+"removes the impossible number. But it also multiplies the RMS by 2.7, "
+"moves $K$ by 49 %, and leaves a strong wave in the residuals. The "
+"constraint did not fix the fit. The reading is: *a 1:1 model with these "
+"totals does not describe the experiment*. The usual suspects in "
+"fluorescence are absorption of the exciting light by the drug (inner-"
+"filter effect), a second site, or a wrong protein concentration. The "
+"constraint only moved the misfit from the response to the residuals."
+msgstr ""
+"Sin restricciones, la emisión del complejo resulta un −9 % de la de la "
+"proteína libre: imposible en fluorescencia. La restricción elimina el "
+"número imposible. Pero también multiplica el RMS por 2.7, mueve $K$ un 49"
+" % y deja una onda fuerte en los residuos. La lectura honrada no es «la "
+"restricción arregló el ajuste». Es: *un modelo 1:1 con estos totales no "
+"describe el experimento*. Los sospechosos habituales en fluorescencia son"
+" la absorción de la luz de excitación por el fármaco (efecto de filtro "
+"interno), un segundo sitio o una concentración de proteína equivocada. La"
+" restricción solo trasladó el desajuste de la respuesta a los residuos."
 
 #: ../../05-spectroscopy.md:112
-msgid "**Recommendation.** Fit first without constraints. If a response is significantly negative, look for the cause. Use a constraint when the cause is known to be noise, and then quote both constants."
-msgstr "**Recomendación.** Ajuste primero sin restricciones. Si una respuesta es significativamente negativa, busque la causa. Use una restricción cuando sepa que la causa es el ruido, y entonces cite las dos constantes."
+#, python-brace-format
+msgid "{ref}`Tutorial 19 <tutorial-19>` repeats the three fits step by step."
+msgstr ""
 
 #: ../../05-spectroscopy.md:114
+msgid ""
+"**Recommendation.** Fit first without constraints. If a response is "
+"significantly negative, look for the cause. Use a constraint when the "
+"cause is known to be noise, and then quote both constants."
+msgstr ""
+"**Recomendación.** Ajuste primero sin restricciones. Si una respuesta es "
+"significativamente negativa, busque la causa. Use una restricción cuando "
+"sepa que la causa es el ruido, y entonces cite las dos constantes."
+
+#: ../../05-spectroscopy.md:116
 msgid "Weights"
 msgstr "Pesos (Weights)"
 
-#: ../../05-spectroscopy.md:116
-#, python-brace-format
-msgid "*{index}`Weighted least squares <weights>`* gives each residual a factor $\\omega=1/\\sigma$. If all the values have the same error, use none: it is the default, {index}`ordinary least squares`."
-msgstr "Los *{index}`mínimos cuadrados ponderados <pesos>`* dan a cada residuo un factor $\\omega=1/\\sigma$. Si todos los valores tienen el mismo error, no use ninguno: es la opción inicial, {index}`mínimos cuadrados ordinarios`."
-
 #: ../../05-spectroscopy.md:118
-msgid "*std* and *max* are not error estimates. They give more importance to the channels with more change or more signal. They can be useful when most channels are empty, but selecting wavelengths is clearer."
-msgstr "*std* y *max* no son estimaciones del error. Dan más importancia a los canales con más cambio o más señal. Pueden ser útiles cuando la mayoría de los canales están vacíos, pero es más claro seleccionar longitudes de onda."
+#, python-brace-format
+msgid ""
+"*{index}`Weighted least squares <weights>`* gives each residual a factor "
+"$\\omega=1/\\sigma$. If all the values have the same error, use none: it "
+"is the default, {index}`ordinary least squares`."
+msgstr ""
+"Los *{index}`mínimos cuadrados ponderados <pesos>`* dan a cada residuo un"
+" factor $\\omega=1/\\sigma$. Si todos los valores tienen el mismo error, "
+"no use ninguno: es la opción inicial, {index}`mínimos cuadrados "
+"ordinarios`."
 
 #: ../../05-spectroscopy.md:120
+msgid ""
+"*std* and *max* are not error estimates. They give more importance to the"
+" channels with more change or more signal. They can be useful when most "
+"channels are empty, but selecting wavelengths is clearer."
+msgstr ""
+"*std* y *max* no son estimaciones del error. Dan más importancia a los "
+"canales con más cambio o más señal. Pueden ser útiles cuando la mayoría "
+"de los canales están vacíos, pero es más claro seleccionar longitudes de "
+"onda."
+
+#: ../../05-spectroscopy.md:122
 msgid "Baseline"
 msgstr "Línea base (Baseline)"
 
-#: ../../05-spectroscopy.md:122
-msgid "*Range* subtracts from each spectrum its mean over a region where nothing absorbs. It corrects a vertical shift between spectra, not a slope and not scattering. *Auto* takes the wavelengths that change least; it is wrong if everything changes. Correct the baseline only when the spectra show a shift where they should be zero."
-msgstr "*Range* resta a cada espectro su media en una región donde nada absorbe. Corrige un desplazamiento vertical entre espectros, no una pendiente ni la dispersión de luz. *Auto* toma las longitudes de onda que menos cambian; es incorrecto si todo cambia. Corrija la línea base solo cuando los espectros muestren un desplazamiento donde deberían ser cero."
-
 #: ../../05-spectroscopy.md:124
+msgid ""
+"*Range* subtracts from each spectrum its mean over a region where nothing"
+" absorbs. It corrects a vertical shift between spectra, not a slope and "
+"not scattering. *Auto* takes the wavelengths that change least; it is "
+"wrong if everything changes. Correct the baseline only when the spectra "
+"show a shift where they should be zero."
+msgstr ""
+"*Range* resta a cada espectro su media en una región donde nada absorbe. "
+"Corrige un desplazamiento vertical entre espectros, no una pendiente ni "
+"la dispersión de luz. *Auto* toma las longitudes de onda que menos "
+"cambian; es incorrecto si todo cambia. Corrija la línea base solo cuando "
+"los espectros muestren un desplazamiento donde deberían ser cero."
+
+#: ../../05-spectroscopy.md:126
 msgid "Singular values and the number of species"
 msgstr "Valores singulares y número de especies"
 
-#: ../../05-spectroscopy.md:126
-#, python-brace-format
-msgid "The data matrix of $s$ independent absorbing species has $s$ large {index}`singular values <singular value decomposition>`; the others are noise. The option *EFA* (name of evolving factor analysis) reconstructs the data with the first ones before the fit."
-msgstr "La matriz de datos de $s$ especies independientes que absorben tiene $s$ {index}`valores singulares <descomposición en valores singulares>` grandes; los demás son ruido. La opción *EFA* (siglas inglesas de análisis factorial evolutivo) reconstruye los datos con los primeros antes del ajuste."
-
 #: ../../05-spectroscopy.md:128
-msgid "The number of singular values above the noise is a *lower* limit of the number of absorbing species, because species may have proportional concentrations or spectra."
-msgstr "El número de valores singulares por encima del ruido es un límite *inferior* del número de especies que absorben, porque puede haber especies con concentraciones o espectros proporcionales."
+#, fuzzy, python-brace-format
+msgid ""
+"The data matrix of $s$ independent absorbing species has $s$ large "
+"{index}`singular values <singular value decomposition>`; the others are "
+"noise. The option *EFA* (named after evolving factor analysis {ref}`[34] "
+"<ref-maeder87>`) reconstructs the data with the first ones before the "
+"fit."
+msgstr ""
+"La matriz de datos de $s$ especies independientes que absorben tiene $s$ "
+"{index}`valores singulares <descomposición en valores singulares>` "
+"grandes; los demás son ruido. La opción *EFA* (siglas inglesas de "
+"análisis factorial evolutivo) reconstruye los datos con los primeros "
+"antes del ajuste."
 
-#: ../../05-spectroscopy.md:129
-msgid "A reconstruction with too few values removes real information, and the errors calculated afterwards are too small. Leave the option off for the final fit."
-msgstr "Una reconstrucción con demasiado pocos valores elimina información real, y los errores calculados después son demasiado pequeños. Deje la opción desactivada para el ajuste final."
+#: ../../05-spectroscopy.md:130
+msgid ""
+"The number of singular values above the noise is a *lower* limit of the "
+"number of absorbing species, because species may have proportional "
+"concentrations or spectra."
+msgstr ""
+"El número de valores singulares por encima del ruido es un límite "
+"*inferior* del número de especies que absorben, porque puede haber "
+"especies con concentraciones o espectros proporcionales."
 
 #: ../../05-spectroscopy.md:131
+#, fuzzy, python-brace-format
+msgid ""
+"A reconstruction with too few values removes real information, and the "
+"errors calculated afterwards are too small. Leave the option off for the "
+"final fit. {ref}`Tutorial 20 <tutorial-20>` shows errors four times too "
+"small."
+msgstr ""
+"Una reconstrucción con demasiado pocos valores elimina información real, "
+"y los errores calculados después son demasiado pequeños. Deje la opción "
+"desactivada para el ajuste final."
+
+#: ../../05-spectroscopy.md:133
 msgid "A real titration, step by step"
 msgstr "Una valoración real, paso a paso"
 
-#: ../../05-spectroscopy.md:133
+#: ../../05-spectroscopy.md:135
 msgid "Spectra, fit at two wavelengths and resolved spectra"
 msgstr "Espectros, ajuste a dos longitudes de onda y espectros resueltos"
 
-#: ../../05-spectroscopy.md:137
-#, python-brace-format
-msgid "Published UV-Vis titration (Musketeer example {ref}`[1] <ref-soloviev>`), 17 samples and 301 wavelengths, fitted with H, G and HG absorbing. Left: data. Centre: two of the wavelengths. Right: resolved spectra; free G hardly absorbs."
-msgstr "Valoración UV-Vis publicada (ejemplo de Musketeer {ref}`[1] <ref-soloviev>`), 17 muestras y 301 longitudes de onda, ajustada con H, G y HG absorbentes. Izquierda: datos. Centro: dos de las longitudes de onda. Derecha: espectros resueltos; G libre apenas absorbe."
-
-#: ../../05-spectroscopy.md:140
-msgid "The fit gives log K = 3.5802 ± 0.0027. Notice how small the standard error is: 5117 values contribute. It assumes that all are independent. They are not, so the real uncertainty is larger. A repeated titration would tell."
-msgstr "El ajuste da log K = 3.5802 ± 0.0027. Observe lo pequeño que es el error estándar: contribuyen 5117 valores. Supone que todos son independientes. No lo son, así que la incertidumbre real es mayor. Una valoración repetida lo diría."
+#: ../../05-spectroscopy.md:139
+#, fuzzy, python-brace-format
+msgid ""
+"Published UV-Vis titration (Musketeer example {ref}`[1] <ref-soloviev>`),"
+" 17 samples and 301 wavelengths, fitted with H, G and HG absorbing. Left:"
+" data. Centre: two of the wavelengths. Right: resolved spectra. G absorbs"
+" little per mole, but at the end it is 289 times more concentrated than "
+"H."
+msgstr ""
+"Valoración UV-Vis publicada (ejemplo de Musketeer {ref}`[1] <ref-"
+"soloviev>`), 17 muestras y 301 longitudes de onda, ajustada con H, G y HG"
+" absorbentes. Izquierda: datos. Centro: dos de las longitudes de onda. "
+"Derecha: espectros resueltos; G libre apenas absorbe."
 
 #: ../../05-spectroscopy.md:142
+msgid ""
+"The fit gives log K = 3.5802 ± 0.0027. Notice how small the standard "
+"error is: 5117 values contribute. It assumes that all are independent. "
+"They are not, so the real uncertainty is larger. A repeated titration "
+"would tell."
+msgstr ""
+"El ajuste da log K = 3.5802 ± 0.0027. Observe lo pequeño que es el error "
+"estándar: contribuyen 5117 valores. Supone que todos son independientes. "
+"No lo son, así que la incertidumbre real es mayor. Una valoración "
+"repetida lo diría."
+
+#: ../../05-spectroscopy.md:144
 msgid "Good practice"
 msgstr "Buenas prácticas"
 
-#: ../../05-spectroscopy.md:144
-msgid "Choose the host concentration so that the absorbance is between 0.1 and 1."
-msgstr "Elija la concentración del anfitrión para que la absorbancia esté entre 0.1 y 1."
-
-#: ../../05-spectroscopy.md:145
-msgid "Choose the range of guest so that the host goes from 10 % to at least 80 % bound. As a guide, use $[\\mathrm H]_t$ between $0.1/K$ and $10/K$. With $[\\mathrm H]_t\\gg100/K$ the curve is two straight lines and gives only a lower limit of $K$."
-msgstr "Elija el intervalo de huésped para que el anfitrión pase del 10 % a al menos el 80 % unido. Como guía, use $[\\mathrm H]_t$ entre $0.1/K$ y $10/K$. Con $[\\mathrm H]_t\\gg100/K$ la curva son dos rectas y solo da un límite inferior de $K$."
-
 #: ../../05-spectroscopy.md:146
+msgid "Choose the host concentration so that the absorbance is between 0.1 and 1."
+msgstr ""
+"Elija la concentración del anfitrión para que la absorbancia esté entre "
+"0.1 y 1."
+
+#: ../../05-spectroscopy.md:147
+msgid ""
+"Choose the range of guest so that the host goes from 10 % to at least 80 "
+"% bound. As a guide, use $[\\mathrm H]_t$ between $0.1/K$ and $10/K$. "
+"With $[\\mathrm H]_t\\gg100/K$ the curve is two straight lines and gives "
+"only a lower limit of $K$."
+msgstr ""
+"Elija el intervalo de huésped para que el anfitrión pase del 10 % a al "
+"menos el 80 % unido. Como guía, use $[\\mathrm H]_t$ entre $0.1/K$ y "
+"$10/K$. Con $[\\mathrm H]_t\\gg100/K$ la curva son dos rectas y solo da "
+"un límite inferior de $K$."
+
+#: ../../05-spectroscopy.md:148
 msgid "Measure the guest alone."
 msgstr "Mida el huésped solo."
 
-#: ../../05-spectroscopy.md:147
+#: ../../05-spectroscopy.md:149
 msgid "Take 15 to 25 points, with more where the curve bends."
 msgstr "Tome de 15 a 25 puntos, más donde la curva se dobla."
 
-#: ../../05-spectroscopy.md:148
+#: ../../05-spectroscopy.md:150
 msgid "Repeat the titration with new stock solutions."
 msgstr "Repita la valoración con disoluciones madre nuevas."
 

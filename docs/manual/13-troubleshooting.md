@@ -12,9 +12,9 @@ Either there are several minima, or the data do not determine the constant.
 
 See {numref}`fig-two-minima` and {ref}`tutorial 6 <tutorial-6>`.
 
-### Why is the error larger than 100 %?
+### Why is the relative SE larger than 100 %?
 
-The relative error is $2.303\times\mathrm{SE}(\log K)$. It passes 100 % when SE(log K) is above 0.43. The constant is known only within a factor of 3 or worse. Usual causes: the species hardly forms, the titration stopped too early, or the model has too many species. Simulate the distribution of species with your constants: is the species ever above 10 %?
+The relative *standard* error is $2.303\times\mathrm{SE}(\log K)$. It passes 100 % when SE(log K) is above 0.43. The constant is known only within a factor of 3 or worse. Usual causes: the species hardly forms, the titration stopped too early, or the model has too many species. Simulate the distribution of species with your constants: is the species ever above 10 %?
 
 ### Why does it converge, and the constant is wrong?
 
@@ -32,6 +32,14 @@ No. *not located* or *not identifiable* means that many other values fit equally
 
 A pK<sub>a</sub> needs data on both sides, a signal that changes with that step, and enough distance from the others. If the pK<sub>a</sub> is 12 and you stopped at pH 10, no program can find it. See {numref}`fig-pka-range`.
 
+### I typed K₂ and *Results* shows β₁₂
+
+With *Free*, the rows `K1`, `K2` of *Optimization* are log β. To enter and read stepwise constants choose *Step by step*. See {numref}`tab-entry`.
+
+### Two methods give different errors. Is my model wrong?
+
+Not necessarily. Analytical and bootstrap errors differ when the noise is not equal everywhere, when the values are not independent, or when the model is strongly non-linear. Look at the residuals to judge the model.
+
 ## About the model
 
 ### How many species should I include?
@@ -44,7 +52,7 @@ The fewest that leave residuals without pattern and make chemical sense.
 
 ### How do I choose between 1:1 and 1:2?
 
-Fit both to the same data. Compare residuals, RSS with equation {eq}`eq-ftest`, the error of the second constant, and the limiting shifts or spectra. Then look outside the fit: is there room for a second guest? A Job plot is not reliable evidence for weak complexes. The best test is a titration at another host concentration: only the right model gives the same constants in both. Example: {ref}`tutorial 4 <tutorial-4>`.
+Fit both to the same data. Compare residuals, RSS with equation {eq}`eq-ftest` (and [its limits](10-statistics.md#what-f-68-does-not-say)), the error of the second constant, and the limiting shifts or spectra. Then look outside the fit: is there room for a second guest? A Job plot is not reliable evidence for weak complexes {ref}`[40] <ref-hibbert>`. The best test is a titration at another host concentration: only the right model gives the same constants in both. Example: {ref}`tutorial 4 <tutorial-4>`.
 
 ### How do I know if a species does not absorb?
 

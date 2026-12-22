@@ -128,7 +128,7 @@ The *Optimization* tab, with *Advanced options* open.
 
 | No. | Control | Default | Allowed values and use |
 |---|---|---|---|
-| 1 | Model settings | Free | *Free*: one log β per complex. *Step by step*: log K of each step. *Non-cooperative*: one constant with statistical factors (two components, 1:N or N:1) |
+| 1 | Model settings | Free | decides **what K1, K2… mean**. *Free*: one log β per complex. *Step by step*: log K of each step. *Non-cooperative*: one constant with statistical factors (two components, 1:N or N:1) |
 | 2 | Optimizer | trf | `trf` uses derivatives and suits nearly every case. `powell` and `nelder-mead` use none and are slower. `differential_evolution`, `dual_annealing` and `global_local` search the whole range between the bounds. The others are kept for comparison |
 | 3 | Optimization strategy | Local refinement | *Local refinement* starts once, from your values. *Multi-start* starts from several points. *Global search* explores the bounds. *Profile search* scans one free constant. *Auto (Experimental)* chooses. In NMR prefer the box *Multi-start* below |
 | 4 | Multi-start | off | several runs from random starts. Write a number of runs (`10`), a range of seeds (`1-10`) or seeds (`3, 7, 11`). The best run is reported and the seeds are stored |
@@ -141,10 +141,24 @@ The *Optimization* tab, with *Advanced options* open.
 
 | Column | Meaning |
 |---|---|
-| Parameter | K1, K2… in the order of the complexes in the matrix |
+| Parameter | K1, K2… in the order of the complexes in the matrix. **In *Free*, `K2` is log β, not log K₂** |
 | Value | starting value, **log₁₀** |
 | Min, Max | {index}`bounds`. The fit never leaves them. Default: −2 and 15 in log₁₀ units, wide enough for most systems |
 | Fixed | keeps the value. Use it for a constant known from another experiment. A fixed constant has no error, and the errors of the others do not include its uncertainty |
+
+```{table} The same row in the two tabs, for HG and HG₂ (tutorials 4 and 17)
+:name: tab-entry
+
+| *Model settings* | Row in *Optimization* | Scale | Row in *Results* | Value | Equilibrium |
+|---|---|---|---|---|---|
+| Free | `K1` | log₁₀ β₁₁ | `K1` | 2.516 | H + G ⇌ HG |
+| Free | `K2` | log₁₀ β₁₂ | `β12` | 4.541 | H + 2 G ⇌ HG₂ |
+| Step by step | `K1` | log₁₀ K₁ | `K1` | 2.516 | H + G ⇌ HG |
+| Step by step | `K2` | log₁₀ K₂ | `K2` | 2.025 | HG + G ⇌ HG₂ |
+| Non-cooperative | `K1` | log₁₀ K₁ | `K1`; `K2` *Derived* | 2.474; 1.872 | both steps, K₂ = K₁/4 |
+```
+
+[Part II](02-fundamentals.md#which-constant) explains the three options, and {ref}`tutorial 17 <tutorial-17>` runs them.
 
 *Example.* To check whether HG₂ is needed, fit with and without it and compare the residuals. Do not fix log β₁₂ at an invented value.
 
@@ -235,7 +249,7 @@ The *Results* tab. The labels above the table summarize the outcome, the {index}
 | No. | Control | Use |
 |---|---|---|
 | 1 | Results, Diagnostics, Console | the three views |
-| 2 | the table | species, parameter, log₁₀ value, its standard error, linear value, relative error and status |
+| 2 | the table | species, parameter, log₁₀ value, its standard error, linear value, relative standard error and status |
 | 3 | Copy selected | copies cells with full precision (Ctrl+C) |
 | 4 | Copy table | copies everything, ready to paste in a spreadsheet |
 | 5 | Decimals | 1 to 10, default 4. Only the display changes |
@@ -282,6 +296,7 @@ Each path shows its stages at the top: click one to go to it.
 ```{figure} images/gui/ui_ab_known_ph.png
 :name: fig-ab-known
 :alt: Data page for spectra at known pH
+:width: 55%
 
 Data at known pH. (1) Import. (2) Scale: *pH*, *pD* or *pH\**; the values are used as given. (3) What each column holds. (4) *Concentrations…*, for samples of different concentration. (5) Samples; untick *Use* to leave one out.
 ```
@@ -293,6 +308,7 @@ Data at known pH. (1) Import. (2) Scale: *pH*, *pD* or *pH\**; the values are us
 ```{figure} images/gui/ui_ab_equilibria.png
 :name: fig-ab-eq
 :alt: Equilibria page of the acid-base module
+:width: 75%
 
 Definition of the acid. (1) *Start from an example*. (2) Symbol of the form without protons. (3) Its charge. (4) Number of protons it can take. (5) Constants; the last column gives the name used by the core.
 ```
@@ -300,6 +316,7 @@ Definition of the acid. (1) *Start from an example*. (2) Symbol of the form with
 ```{figure} images/gui/ui_ab_simulation.png
 :name: fig-ab-sim
 :alt: Simulation of a species distribution
+:width: 75%
 
 Simulation with two known pK<sub>a</sub> values. No data and no fit: the page says so, and gives no error.
 ```
@@ -330,6 +347,7 @@ The classic editor. It accepts several titratable components, some of them with 
 ```{figure} images/gui/ui_kin_main.png
 :name: fig-kin-main
 :alt: Kinetics tab with a mechanism and data
+:width: 60%
 
 Kinetics with one run loaded. (1) *Import data…*. (2) *Signal species…*. (3) *Hypothesis*: several mechanisms on the same data. (4, 5) The mechanism as a table or as text. (6) *Add reaction*. (7) *Constant species*, not integrated. (8) *Validate*: shows the rate laws and equations that will be integrated.
 ```

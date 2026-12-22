@@ -20,6 +20,11 @@ SIZE = (1440, 1000)
 MARK = "#b3261e"
 
 
+#: made by the tutorials and not shown in the manual: the same settings as another picture, or a result given as a table
+NOT_SHOWN = {"T04b_result", "T04b_steps", "T06_result", "T06b_steps", "T07_species", "T08_species", "T12_result", "T17f_result", "T17f_steps", "T17n_result",
+             "T19n_steps", "T19p_result", "T19p_steps", "T20_result", "T20c_steps", "T22_species", "T22u_result", "T22u_species", "T22u_steps"}
+
+
 class App:
     def __init__(self, size=SIZE):
         import shutil
@@ -126,6 +131,8 @@ class App:
         from PIL import Image
 
         path = (out or IMG) / f"{name}.png"
+        if name in NOT_SHOWN:
+            return path
         path.parent.mkdir(parents=True, exist_ok=True)
         im.quantize(colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
         return path

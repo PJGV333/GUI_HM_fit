@@ -31,6 +31,8 @@ The first line lists the species. Each other line is a step, with its constant a
 
 **Constant species.** A species whose concentration does not change, such as the solvent or a catalyst, goes in *Constant species*. Its concentration still enters the rate law.
 
+Two books treat the subject in depth: {ref}`[39] <ref-espenson>` for the chemistry and {ref}`[35] <ref-maederbook>` for the calculation.
+
 ## Common mechanisms
 
 ```{figure} images/fig/mechanisms.svg
@@ -57,7 +59,9 @@ Calculated concentrations for those mechanisms, with $k_1=0.10$ and $k_2=k_{-1}=
 
 {index}`Competitive <reaction; competitive>` reactions, such as two substrates for one reagent, are written as separate steps that share the reagent.
 
-*Worked example.* In tutorial 11, $k_1=0.0501$ and $k_2=0.00397$ s⁻¹. B is largest at $t=\ln(12.6)/0.0461=55$ s, with a yield of $(k_1/k_2)^{-k_2/(k_1-k_2)}=0.80$.
+*Second order by hand.* 2 A → B with $r=k[\mathrm A]^2$, $k=0.5$ M⁻¹ s⁻¹ and [A]₀ = 0.10 M. A disappears at $2k[\mathrm A]^2$, so $1/[\mathrm A]=1/[\mathrm A]_0+2kt$. After 20 s: $1/[\mathrm A]=10+20=30$, and [A] = 0.033 M. With 0.10 M replaced by 100 mM and the same number 0.5 the result would be absurd: in mM the constant is 0.0005 mM⁻¹ s⁻¹.
+
+*Consecutive reactions by hand.* In tutorial 11, $k_1=0.0501$ and $k_2=0.00397$ s⁻¹. B is largest at $t=\ln(12.6)/0.0461=55$ s, with a yield of $(k_1/k_2)^{-k_2/(k_1-k_2)}=0.80$.
 
 ## Units
 
@@ -121,13 +125,13 @@ No. HM Fit *assumes* the mechanism you write and tests whether the data contradi
 Hydrolysis of an anhydride (An) to its acid (Ac), followed by ¹H NMR {ref}`[7] <ref-baral>`. Dashed: An → 2 Ac. Solid: a reversible first step. Tutorials 12 and 15 use these data.
 ```
 
-The first-order model is contradicted: its residuals have a clear pattern. The second model is *compatible* with the data. Other mechanisms with the same mathematics would be equally compatible. Evidence for a mechanism comes from elsewhere: orders measured at several concentrations, a detected intermediate, isotope effects, or the effect of a catalyst.
+The first-order model is contradicted: its residuals have a clear pattern. The second model is *compatible* with the data. Other mechanisms with the same mathematics would be equally compatible. Some mechanisms cannot be told apart by any data of one kind {ref}`[44] <ref-vajda>`. Evidence for a mechanism comes from elsewhere: orders measured at several concentrations, a detected intermediate, isotope effects, or the effect of a catalyst.
 
 ### Ambiguities that no fit resolves
 
 - **Exchange of constants in A → B → C.** If the spectrum of B is unknown, a fast first step and a slow second give the same curves as a slow first and a fast second, with a different spectrum of B. HM Fit warns: *equivalent solutions*. Decide with chemistry: the spectrum of B must be reasonable.
 - **Only a ratio is determined.** For a reactive intermediate that does not accumulate, only $k_r/k_3$ can be found, not each constant. See [tutorial 12](tutorials/t12.md).
-- **A sum is determined.** The decay of A in parallel reactions gives $k_1+k_2$.
+- **A sum is determined.** The decay of A in parallel reactions gives $k_1+k_2$ ({ref}`tutorial 21 <tutorial-21>`).
 
 ## Practical advice
 

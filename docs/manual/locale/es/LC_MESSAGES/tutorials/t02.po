@@ -8,12 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -32,181 +33,269 @@ msgid "Chemistry"
 msgstr "Química"
 
 #: ../../tutorials/t02.md:8
-msgid "The host has two sites. The second guest binds more weakly. G does not absorb."
-msgstr "El anfitrión tiene dos sitios. El segundo huésped se une con menos fuerza. G no absorbe."
+msgid ""
+"The host has two sites. The second guest binds more weakly. G does not "
+"absorb."
+msgstr ""
+"El anfitrión tiene dos sitios. El segundo huésped se une con menos "
+"fuerza. G no absorbe."
 
 #: ../../tutorials/t02.md:10
 msgid "Data"
 msgstr "Datos"
 
 #: ../../tutorials/t02.md:12
-msgid "**Simulated data**, calculated with a solver independent of HM Fit and a fixed random seed (`tools/make_data.py`). True values: log β₁₁ = 4.80 and log β₁₂ = 8.60; 24 samples, 41 wavelengths, noise 0.0008."
-msgstr "**Datos simulados**, calculados con un programa independiente de HM Fit y una semilla fija (`tools/make_data.py`). Valores verdaderos: log β₁₁ = 4.80 y log β₁₂ = 8.60; 24 muestras, 41 longitudes de onda, ruido 0.0008."
+msgid ""
+"**Simulated data**, calculated with a solver independent of HM Fit and a "
+"fixed random seed (`tools/make_data.py`). True values: log β₁₁ = 4.80 and"
+" log β₁₂ = 8.60; 24 samples, 41 wavelengths, noise 0.0008."
+msgstr ""
+"**Datos simulados**, calculados con un programa independiente de HM Fit y"
+" una semilla fija (`tools/make_data.py`). Valores verdaderos: log β₁₁ = "
+"4.80 y log β₁₂ = 8.60; 24 muestras, 41 longitudes de onda, ruido 0.0008."
 
 #: ../../tutorials/t02.md:14
-#, python-brace-format
-msgid "Files: {download}`T02_uvvis_1_2.xlsx <../data/tutorials/T02_uvvis_1_2.xlsx>`."
-msgstr "Archivos: {download}`T02_uvvis_1_2.xlsx <../data/tutorials/T02_uvvis_1_2.xlsx>`."
+msgid ""
+"**Conditions and layout.** Total H: 5.0×10⁻⁵ M. Total G: 0 to 1.0×10⁻³ M "
+"(20 equivalents). 300–500 nm, path 1 cm."
+msgstr ""
 
 #: ../../tutorials/t02.md:16
+#, python-brace-format
+msgid ""
+"Files: {download}`T02_uvvis_1_2.xlsx "
+"<../data/tutorials/T02_uvvis_1_2.xlsx>`."
+msgstr ""
+"Archivos: {download}`T02_uvvis_1_2.xlsx "
+"<../data/tutorials/T02_uvvis_1_2.xlsx>`."
+
+#: ../../tutorials/t02.md:18
 msgid "Model"
 msgstr "Modelo"
 
-#: ../../tutorials/t02.md:18
+#: ../../tutorials/t02.md:20
 #, python-brace-format
 msgid "H + G ⇌ HG ($\\beta_{11}$) and H + 2 G ⇌ HG₂ ($\\beta_{12}$)."
 msgstr "H + G ⇌ HG ($\\beta_{11}$) y H + 2 G ⇌ HG₂ ($\\beta_{12}$)."
 
-#: ../../tutorials/t02.md:20
+#: ../../tutorials/t02.md:22
 msgid "H"
 msgstr ""
 
-#: ../../tutorials/t02.md:20
+#: ../../tutorials/t02.md:22
 msgid "G"
 msgstr ""
 
-#: ../../tutorials/t02.md:22
+#: ../../tutorials/t02.md:24
 msgid "Sp1 (H)"
 msgstr ""
 
-#: ../../tutorials/t02.md:22 ../../tutorials/t02.md:23
 #: ../../tutorials/t02.md:24 ../../tutorials/t02.md:25
+#: ../../tutorials/t02.md:26 ../../tutorials/t02.md:27
 msgid "1"
 msgstr ""
 
-#: ../../tutorials/t02.md:22 ../../tutorials/t02.md:23
+#: ../../tutorials/t02.md:24 ../../tutorials/t02.md:25
 msgid "0"
 msgstr ""
 
-#: ../../tutorials/t02.md:23
+#: ../../tutorials/t02.md:25
 msgid "Sp2 (G)"
 msgstr ""
 
-#: ../../tutorials/t02.md:23
+#: ../../tutorials/t02.md:25
 msgid "silent"
 msgstr "silenciosa"
 
-#: ../../tutorials/t02.md:24
+#: ../../tutorials/t02.md:26
 msgid "Sp3 (HG)"
 msgstr ""
 
-#: ../../tutorials/t02.md:24
+#: ../../tutorials/t02.md:26
 msgid "K1 = log β₁₁"
 msgstr ""
 
-#: ../../tutorials/t02.md:25
+#: ../../tutorials/t02.md:27
 msgid "Sp4 (HG₂)"
 msgstr ""
 
-#: ../../tutorials/t02.md:25
+#: ../../tutorials/t02.md:27
 msgid "2"
 msgstr ""
 
-#: ../../tutorials/t02.md:25
+#: ../../tutorials/t02.md:27
 msgid "K2 = log β₁₂"
 msgstr ""
 
-#: ../../tutorials/t02.md:27
+#: ../../tutorials/t02.md:29
 msgid "Starting values: 4 and 8."
 msgstr "Valores iniciales: 4 y 8."
 
-#: ../../tutorials/t02.md:29
+#: ../../tutorials/t02.md:31
 msgid "Settings in the program"
 msgstr "Configuración en el programa"
 
-#: ../../tutorials/t02.md:31
+#: ../../tutorials/t02.md:33
 msgid "Load the file as in tutorial 1."
 msgstr "Cargue el archivo como en el tutorial 1."
 
-#: ../../tutorials/t02.md:32
-msgid "*Model*: 2 components and **2** additional species. Fill the last two rows. Click the row `sp2` to mark G as non-absorbent."
-msgstr "*Model*: 2 componentes y **2** especies adicionales. Rellene las dos últimas filas. Haga clic en la fila `sp2` para marcar G como no absorbente."
+#: ../../tutorials/t02.md:34
+msgid ""
+"*Model*: 2 components and **2** additional species. Fill the last two "
+"rows. Click the row `sp2` to mark G as non-absorbent."
+msgstr ""
+"*Model*: 2 componentes y **2** especies adicionales. Rellene las dos "
+"últimas filas. Haga clic en la fila `sp2` para marcar G como no "
+"absorbente."
 
-#: ../../tutorials/t02.md:33
+#: ../../tutorials/t02.md:35
 msgid "*Optimization*: K1 = 4, K2 = 8."
 msgstr ""
 
-#: ../../tutorials/t02.md:35
-msgid "You may write the same model in the *Equation editor*: `H + G <=> HG ; 4` and `H + 2 G <=> HG2 ; 8`."
-msgstr "Puede escribir el mismo modelo en el *Equation editor*: `H + G <=> HG ; 4` y `H + 2 G <=> HG2 ; 8`."
-
 #: ../../tutorials/t02.md:37
-msgid "Tutorial 2: data panel after loading the file"
-msgstr "Tutorial 2: panel de datos después de cargar el archivo"
+msgid ""
+"You may write the same model in the *Equation editor*: `H + G <=> HG ; 4`"
+" and `H + 2 G <=> HG2 ; 8`."
+msgstr ""
+"Puede escribir el mismo modelo en el *Equation editor*: `H + G <=> HG ; "
+"4` y `H + 2 G <=> HG2 ; 8`."
 
-#: ../../tutorials/t02.md:42
-msgid "Tutorial 2: data panel after loading the file."
-msgstr "Tutorial 2: panel de datos después de cargar el archivo."
+#: ../../tutorials/t02.md:39
+msgid "Tutorial 2 (row sp2 is marked as silent): all the settings"
+msgstr ""
 
-#: ../../tutorials/t02.md:45
-msgid "Tutorial 2: *Model* tab with the matrix of this tutorial"
-msgstr "Tutorial 2: pestaña *Model* con la matriz de este tutorial"
+#: ../../tutorials/t02.md:43
+msgid ""
+"Tutorial 2 (row `sp2` is marked as silent): all the settings. 1: file. 2 "
+"and 3: sheets of spectra and concentrations. 4: components. 5 and 6: "
+"complexes and matrix. 7: starting values. 8: *Process Data*."
+msgstr ""
 
-#: ../../tutorials/t02.md:50
-msgid "Tutorial 2: *Model* tab with the matrix of this tutorial."
-msgstr "Tutorial 2: pestaña *Model* con la matriz de este tutorial."
-
-#: ../../tutorials/t02.md:53
-msgid "Tutorial 2: *Optimization* tab with the starting values"
-msgstr "Tutorial 2: pestaña *Optimization* con los valores iniciales"
-
-#: ../../tutorials/t02.md:58
-msgid "Tutorial 2: *Optimization* tab with the starting values."
-msgstr "Tutorial 2: pestaña *Optimization* con los valores iniciales."
-
-#: ../../tutorials/t02.md:62
+#: ../../tutorials/t02.md:46
 msgid "Run"
 msgstr "Ejecutar"
 
-#: ../../tutorials/t02.md:64
-msgid "Press *Process Data*. Then use *Next* to see the residuals and the species distribution."
-msgstr "Pulse *Process Data*. Después use *Next* para ver los residuos y la distribución de especies."
+#: ../../tutorials/t02.md:48
+msgid ""
+"Press *Process Data*. Then use *Next* to see the residuals and the "
+"species distribution."
+msgstr ""
+"Pulse *Process Data*. Después use *Next* para ver los residuos y la "
+"distribución de especies."
 
-#: ../../tutorials/t02.md:66
+#: ../../tutorials/t02.md:50
 msgid "Expected results"
 msgstr "Resultados esperados"
 
-#: ../../tutorials/t02.md:68
-msgid "RMS = 0.0007578 absorbance (a.u.); RSS = 0.0005651 absorbance (a.u.)²; observations = 984; degrees of freedom = 859."
-msgstr "RMS = 0.0007578 absorbancia (u.a.); RSS = 0.0005651 absorbancia (u.a.)²; observaciones = 984; grados de libertad = 859."
+#: ../../tutorials/t02.md:52
+msgid ""
+"RMS = 0.0007578 absorbance (a.u.); RSS = 0.0005651 absorbance (a.u.)²; "
+"observations = 984; degrees of freedom = 859."
+msgstr ""
+"RMS = 0.0007578 absorbancia (u.a.); RSS = 0.0005651 absorbancia (u.a.)²; "
+"observaciones = 984; grados de libertad = 859."
+
+#: ../../tutorials/t02.md:55
+#, fuzzy
+msgid "Tutorial 2: the result in the window"
+msgstr "Tutorial 2: panel de datos después de cargar el archivo"
+
+#: ../../tutorials/t02.md:59
+#, fuzzy
+msgid "Tutorial 2: the result in the window."
+msgstr "Tutorial 2: panel de datos después de cargar el archivo."
+
+#: ../../tutorials/t02.md:62
+msgid "Tutorial 2: data, residuals and species"
+msgstr ""
+
+#: ../../tutorials/t02.md:66
+msgid ""
+"Tutorial 2: data, residuals and species. Left: data and fit. Centre: "
+"residuals. Right: distribution of the species."
+msgstr ""
+
+#: ../../tutorials/t02.md:69
+msgid "Uncertainty"
+msgstr ""
 
 #: ../../tutorials/t02.md:71
-msgid "Result of tutorial 2"
-msgstr "Resultado del tutorial 2"
+msgid ""
+"Relative SE of β₁₂: 0.41 %. Because the data are simulated, the real "
+"error can be calculated: 0.21 %. The correlation of the two constants is "
+"in the sheet *Correlation*."
+msgstr ""
 
-#: ../../tutorials/t02.md:75
-msgid "Result of tutorial 2."
-msgstr "Resultado del tutorial 2."
-
-#: ../../tutorials/t02.md:79
+#: ../../tutorials/t02.md:73
 msgid "Interpretation"
 msgstr "Interpretación"
 
-#: ../../tutorials/t02.md:81
-msgid "The true values are recovered within one standard error, and the RMS equals the noise put into the data. Stepwise: log K₂ = 8.601 − 4.802 = 3.799, so K₂ = 6300 M⁻¹. The statistical value would be log K₁ − 0.60 = 4.20: the second step is negatively cooperative."
-msgstr "Los valores verdaderos se recuperan dentro de un error estándar, y el RMS es igual al ruido puesto en los datos. Por pasos: log K₂ = 8.601 − 4.802 = 3.799, así que K₂ = 6300 M⁻¹. El valor estadístico sería log K₁ − 0.60 = 4.20: el segundo paso tiene cooperatividad negativa."
+#: ../../tutorials/t02.md:75
+#, fuzzy, python-brace-format
+msgid ""
+"The true values are recovered within one standard error, and the RMS "
+"equals the noise put into the data. Stepwise: log K₂ = 8.601 − 4.802 = "
+"3.799, so K₂ = 6300 M⁻¹. For two equal sites the statistical value would "
+"be log K₁ − 0.60 = 4.20. The second step is weaker than that by 0.40 in "
+"log K: negative cooperativity ({numref}`tab-constants` explains the "
+"scales)."
+msgstr ""
+"Los valores verdaderos se recuperan dentro de un error estándar, y el RMS"
+" es igual al ruido puesto en los datos. Por pasos: log K₂ = 8.601 − 4.802"
+" = 3.799, así que K₂ = 6300 M⁻¹. El valor estadístico sería log K₁ − 0.60"
+" = 4.20: el segundo paso tiene cooperatividad negativa."
 
-#: ../../tutorials/t02.md:83
+#: ../../tutorials/t02.md:77
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
-#: ../../tutorials/t02.md:85
+#: ../../tutorials/t02.md:79
 msgid "Reading 8.60 as the constant of the second step."
 msgstr "Leer 8.60 como la constante del segundo paso."
 
-#: ../../tutorials/t02.md:86
+#: ../../tutorials/t02.md:80
 msgid "Setting *Number of additional species* to 4: it counts complexes only."
 msgstr "Poner 4 en *Number of additional species*: solo cuenta los complejos."
 
-#: ../../tutorials/t02.md:87
+#: ../../tutorials/t02.md:81
 msgid "Exchanging the last two rows without exchanging the starting values."
 msgstr "Intercambiar las dos últimas filas sin intercambiar los valores iniciales."
 
-#: ../../tutorials/t02.md:89
+#: ../../tutorials/t02.md:83
 msgid "Exercise"
 msgstr "Ejercicio"
 
-#: ../../tutorials/t02.md:91
-msgid "Change *Model settings* to *Step by step* and start from 4 and 4. Check that log K₂ is the difference calculated above and that the RMS does not change. Then try the 1:1 model. How large does the RMS become, and what shape do the residuals have?"
-msgstr "Cambie *Model settings* a *Step by step* y empiece desde 4 y 4. Compruebe que log K₂ es la diferencia calculada arriba y que el RMS no cambia. Después pruebe el modelo 1:1. ¿Cuánto crece el RMS, y qué forma tienen los residuos?"
+#: ../../tutorials/t02.md:85
+msgid ""
+"Change *Model settings* to *Step by step* and start from 4 and 4. Check "
+"that log K₂ is the difference calculated above and that the RMS does not "
+"change. Then try the 1:1 model. How large does the RMS become, and what "
+"shape do the residuals have?"
+msgstr ""
+"Cambie *Model settings* a *Step by step* y empiece desde 4 y 4. Compruebe"
+" que log K₂ es la diferencia calculada arriba y que el RMS no cambia. "
+"Después pruebe el modelo 1:1. ¿Cuánto crece el RMS, y qué forma tienen "
+"los residuos?"
+
+#: ../../tutorials/t02.md:87
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-2)."
+msgstr ""
+
+#~ msgid "Tutorial 2: *Model* tab with the matrix of this tutorial"
+#~ msgstr "Tutorial 2: pestaña *Model* con la matriz de este tutorial"
+
+#~ msgid "Tutorial 2: *Model* tab with the matrix of this tutorial."
+#~ msgstr "Tutorial 2: pestaña *Model* con la matriz de este tutorial."
+
+#~ msgid "Tutorial 2: *Optimization* tab with the starting values"
+#~ msgstr "Tutorial 2: pestaña *Optimization* con los valores iniciales"
+
+#~ msgid "Tutorial 2: *Optimization* tab with the starting values."
+#~ msgstr "Tutorial 2: pestaña *Optimization* con los valores iniciales."
+
+#~ msgid "Result of tutorial 2"
+#~ msgstr "Resultado del tutorial 2"
+
+#~ msgid "Result of tutorial 2."
+#~ msgstr "Resultado del tutorial 2."
 

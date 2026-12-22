@@ -8,12 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -24,8 +25,16 @@ msgid "Part IV · The interface, control by control"
 msgstr "Parte IV · La interfaz, control por control"
 
 #: ../../04-interface.md:3
-msgid "This part describes the controls shared by several modules and those of Spectroscopy and NMR. The controls that exist only in Acid–base or Kinetics are at the end. The numbers in the pictures match the numbers in the tables. Names are written as on screen."
-msgstr "Esta parte describe los controles comunes a varios módulos y los de Spectroscopy y NMR. Los que solo existen en Acid–base o Kinetics están al final. Los números de las imágenes coinciden con los de las tablas. Los nombres se escriben como en la pantalla, en inglés."
+msgid ""
+"This part describes the controls shared by several modules and those of "
+"Spectroscopy and NMR. The controls that exist only in Acid–base or "
+"Kinetics are at the end. The numbers in the pictures match the numbers in"
+" the tables. Names are written as on screen."
+msgstr ""
+"Esta parte describe los controles comunes a varios módulos y los de "
+"Spectroscopy y NMR. Los que solo existen en Acid–base o Kinetics están al"
+" final. Los números de las imágenes coinciden con los de las tablas. Los "
+"nombres se escriben como en la pantalla, en inglés."
 
 #: ../../04-interface.md:5
 msgid "Menus"
@@ -36,8 +45,12 @@ msgid "Help menu"
 msgstr "Menú Help"
 
 #: ../../04-interface.md:12
-msgid "The *Help* menu. The first group opens this manual from the local disk; no network is used."
-msgstr "El menú *Help*. El primer grupo abre este manual desde el disco local; no usa la red."
+msgid ""
+"The *Help* menu. The first group opens this manual from the local disk; "
+"no network is used."
+msgstr ""
+"El menú *Help*. El primer grupo abre este manual desde el disco local; no"
+" usa la red."
 
 #: ../../04-interface.md:15
 msgid "Entry"
@@ -53,10 +66,14 @@ msgstr ""
 
 #: ../../04-interface.md:17
 msgid "*Follow system*, *Light* or *Dark*. Exported plots keep a white background"
-msgstr "*Follow system*, *Light* o *Dark*. Las gráficas exportadas conservan el fondo blanco"
+msgstr ""
+"*Follow system*, *Light* o *Dark*. Las gráficas exportadas conservan el "
+"fondo blanco"
 
 #: ../../04-interface.md:18
-msgid "Help → User Manual, Quick Start, Tutorials, Scientific Reference, Troubleshooting"
+msgid ""
+"Help → User Manual, Quick Start, Tutorials, Scientific Reference, "
+"Troubleshooting"
 msgstr ""
 
 #: ../../04-interface.md:18
@@ -108,33 +125,33 @@ msgid "*DATA / INPUT* in Spectroscopy."
 msgstr "*DATA / INPUT* en Spectroscopy."
 
 #: ../../04-interface.md:34 ../../04-interface.md:61 ../../04-interface.md:80
-#: ../../04-interface.md:129 ../../04-interface.md:182
-#: ../../04-interface.md:205 ../../04-interface.md:235
+#: ../../04-interface.md:129 ../../04-interface.md:196
+#: ../../04-interface.md:219 ../../04-interface.md:249
 msgid "No."
 msgstr ""
 
 #: ../../04-interface.md:34 ../../04-interface.md:61 ../../04-interface.md:80
-#: ../../04-interface.md:129 ../../04-interface.md:182
-#: ../../04-interface.md:205 ../../04-interface.md:235
-#: ../../04-interface.md:309 ../../04-interface.md:355
+#: ../../04-interface.md:129 ../../04-interface.md:196
+#: ../../04-interface.md:219 ../../04-interface.md:249
+#: ../../04-interface.md:326 ../../04-interface.md:373
 msgid "Control"
 msgstr "Control"
 
 #: ../../04-interface.md:34 ../../04-interface.md:61 ../../04-interface.md:129
-#: ../../04-interface.md:205 ../../04-interface.md:309
-#: ../../04-interface.md:355
+#: ../../04-interface.md:219 ../../04-interface.md:326
+#: ../../04-interface.md:373
 msgid "Default"
 msgstr "Valor inicial"
 
 #: ../../04-interface.md:34 ../../04-interface.md:61 ../../04-interface.md:80
-#: ../../04-interface.md:182 ../../04-interface.md:205
-#: ../../04-interface.md:235 ../../04-interface.md:355
+#: ../../04-interface.md:196 ../../04-interface.md:219
+#: ../../04-interface.md:249 ../../04-interface.md:373
 msgid "Use"
 msgstr "Use"
 
 #: ../../04-interface.md:36 ../../04-interface.md:63 ../../04-interface.md:82
-#: ../../04-interface.md:131 ../../04-interface.md:184
-#: ../../04-interface.md:207 ../../04-interface.md:237
+#: ../../04-interface.md:131 ../../04-interface.md:198
+#: ../../04-interface.md:221 ../../04-interface.md:251
 msgid "1"
 msgstr ""
 
@@ -144,10 +161,10 @@ msgstr ""
 
 #: ../../04-interface.md:36 ../../04-interface.md:37 ../../04-interface.md:63
 #: ../../04-interface.md:66 ../../04-interface.md:67 ../../04-interface.md:137
-#: ../../04-interface.md:138 ../../04-interface.md:213
-#: ../../04-interface.md:214 ../../04-interface.md:357
-#: ../../04-interface.md:362 ../../04-interface.md:363
-#: ../../04-interface.md:364
+#: ../../04-interface.md:138 ../../04-interface.md:227
+#: ../../04-interface.md:228 ../../04-interface.md:375
+#: ../../04-interface.md:380 ../../04-interface.md:381
+#: ../../04-interface.md:382
 msgid "—"
 msgstr ""
 
@@ -156,8 +173,8 @@ msgid "opens the `.xlsx` with spectra and concentrations"
 msgstr "abre el `.xlsx` con espectros y concentraciones"
 
 #: ../../04-interface.md:37 ../../04-interface.md:64 ../../04-interface.md:83
-#: ../../04-interface.md:132 ../../04-interface.md:185
-#: ../../04-interface.md:208 ../../04-interface.md:238
+#: ../../04-interface.md:132 ../../04-interface.md:199
+#: ../../04-interface.md:222 ../../04-interface.md:252
 msgid "2"
 msgstr ""
 
@@ -170,8 +187,8 @@ msgid "sends the same file to the Acid–base module, for spectra at known pH"
 msgstr "envía el mismo archivo al módulo Acid–base, para espectros a pH conocido"
 
 #: ../../04-interface.md:38 ../../04-interface.md:65 ../../04-interface.md:84
-#: ../../04-interface.md:133 ../../04-interface.md:186
-#: ../../04-interface.md:209 ../../04-interface.md:239
+#: ../../04-interface.md:133 ../../04-interface.md:200
+#: ../../04-interface.md:223 ../../04-interface.md:253
 msgid "3"
 msgstr ""
 
@@ -180,7 +197,7 @@ msgid "Spectra Sheet Name"
 msgstr ""
 
 #: ../../04-interface.md:38 ../../04-interface.md:39 ../../04-interface.md:64
-#: ../../04-interface.md:65 ../../04-interface.md:209
+#: ../../04-interface.md:65 ../../04-interface.md:223
 msgid "empty"
 msgstr "vacío"
 
@@ -189,8 +206,8 @@ msgid "wavelengths in the first column, one column per sample"
 msgstr "longitudes de onda en la primera columna, una columna por muestra"
 
 #: ../../04-interface.md:39 ../../04-interface.md:67 ../../04-interface.md:85
-#: ../../04-interface.md:134 ../../04-interface.md:187
-#: ../../04-interface.md:210 ../../04-interface.md:240
+#: ../../04-interface.md:134 ../../04-interface.md:201
+#: ../../04-interface.md:224 ../../04-interface.md:254
 msgid "4"
 msgstr ""
 
@@ -199,12 +216,16 @@ msgid "Concentration Sheet Name"
 msgstr ""
 
 #: ../../04-interface.md:39
-msgid "total concentrations. Tick below, in *Column names*, the columns that are components"
-msgstr "concentraciones totales. Marque debajo, en *Column names*, las columnas que son componentes"
+msgid ""
+"total concentrations. Tick below, in *Column names*, the columns that are"
+" components"
+msgstr ""
+"concentraciones totales. Marque debajo, en *Column names*, las columnas "
+"que son componentes"
 
 #: ../../04-interface.md:40 ../../04-interface.md:68 ../../04-interface.md:86
-#: ../../04-interface.md:135 ../../04-interface.md:188
-#: ../../04-interface.md:211 ../../04-interface.md:241
+#: ../../04-interface.md:135 ../../04-interface.md:202
+#: ../../04-interface.md:225 ../../04-interface.md:255
 msgid "5"
 msgstr ""
 
@@ -218,11 +239,13 @@ msgstr ""
 
 #: ../../04-interface.md:40
 msgid "*All* uses every wavelength. *Custom* enables the box beside it"
-msgstr "*All* usa todas las longitudes de onda. *Custom* activa la casilla de al lado"
+msgstr ""
+"*All* usa todas las longitudes de onda. *Custom* activa la casilla de al "
+"lado"
 
 #: ../../04-interface.md:41 ../../04-interface.md:87 ../../04-interface.md:136
-#: ../../04-interface.md:189 ../../04-interface.md:212
-#: ../../04-interface.md:242
+#: ../../04-interface.md:203 ../../04-interface.md:226
+#: ../../04-interface.md:256
 msgid "6"
 msgstr ""
 
@@ -235,8 +258,8 @@ msgid "ranges and values, for example `250-400, 485, 510-520`; then *Apply*"
 msgstr "intervalos y valores, por ejemplo `250-400, 485, 510-520`; después *Apply*"
 
 #: ../../04-interface.md:42 ../../04-interface.md:88 ../../04-interface.md:137
-#: ../../04-interface.md:190 ../../04-interface.md:213
-#: ../../04-interface.md:243
+#: ../../04-interface.md:204 ../../04-interface.md:227
+#: ../../04-interface.md:257
 msgid "7"
 msgstr ""
 
@@ -244,17 +267,24 @@ msgstr ""
 msgid "EFA"
 msgstr ""
 
-#: ../../04-interface.md:42 ../../04-interface.md:134 ../../04-interface.md:359
-#: ../../04-interface.md:360
+#: ../../04-interface.md:42 ../../04-interface.md:134 ../../04-interface.md:377
+#: ../../04-interface.md:378
 msgid "off"
 msgstr ""
 
 #: ../../04-interface.md:42
-msgid "replaces the data by its reconstruction with the number of singular values written beside it. Needs 10 channels. It removes noise *and* any small real signal, so it is not recommended for constants to be published"
-msgstr "sustituye los datos por su reconstrucción con el número de valores singulares escrito al lado. Necesita 10 canales. Elimina ruido *y* cualquier señal real pequeña, así que no se recomienda para constantes que se vayan a publicar"
+msgid ""
+"replaces the data by its reconstruction with the number of singular "
+"values written beside it. Needs 10 channels. It removes noise *and* any "
+"small real signal, so it is not recommended for constants to be published"
+msgstr ""
+"sustituye los datos por su reconstrucción con el número de valores "
+"singulares escrito al lado. Necesita 10 canales. Elimina ruido *y* "
+"cualquier señal real pequeña, así que no se recomienda para constantes "
+"que se vayan a publicar"
 
-#: ../../04-interface.md:43 ../../04-interface.md:138 ../../04-interface.md:191
-#: ../../04-interface.md:214
+#: ../../04-interface.md:43 ../../04-interface.md:138 ../../04-interface.md:205
+#: ../../04-interface.md:228
 msgid "8"
 msgstr ""
 
@@ -267,8 +297,14 @@ msgid "Off"
 msgstr ""
 
 #: ../../04-interface.md:43
-msgid "*Range* subtracts from each spectrum its mean between *Start* and *End* (nm); choose a region where nothing absorbs. *Auto* uses the fraction *q* of wavelengths that change least"
-msgstr "*Range* resta a cada espectro su media entre *Start* y *End* (nm); elija una región donde nada absorba. *Auto* usa la fracción *q* de longitudes de onda que menos cambian"
+msgid ""
+"*Range* subtracts from each spectrum its mean between *Start* and *End* "
+"(nm); choose a region where nothing absorbs. *Auto* uses the fraction *q*"
+" of wavelengths that change least"
+msgstr ""
+"*Range* resta a cada espectro su media entre *Start* y *End* (nm); elija "
+"una región donde nada absorba. *Auto* usa la fracción *q* de longitudes "
+"de onda que menos cambian"
 
 #: ../../04-interface.md:44
 msgid "9"
@@ -283,8 +319,14 @@ msgid "none"
 msgstr ""
 
 #: ../../04-interface.md:44
-msgid "*std* or *max* give more weight to the channels that change more or are larger. *Power* is the exponent, *Normalize* scales the largest weight to 1. They are not estimates of the noise"
-msgstr "*std* o *max* dan más peso a los canales que más cambian o son mayores. *Power* es el exponente, *Normalize* lleva el peso mayor a 1. No son estimaciones del ruido"
+msgid ""
+"*std* or *max* give more weight to the channels that change more or are "
+"larger. *Power* is the exponent, *Normalize* scales the largest weight to"
+" 1. They are not estimates of the noise"
+msgstr ""
+"*std* o *max* dan más peso a los canales que más cambian o son mayores. "
+"*Power* es el exponente, *Normalize* lleva el peso mayor a 1. No son "
+"estimaciones del ruido"
 
 #: ../../04-interface.md:45
 msgid "10"
@@ -299,16 +341,36 @@ msgid "Unconstrained (OLS/WLS)"
 msgstr ""
 
 #: ../../04-interface.md:45
-msgid "how the molar responses are found. *Soft penalty* (*mu*), *Soft bound* (*delta_rel*) and *NNLS (hard)* discourage or forbid negative values, and **change the constants**. See [Part V](05-spectroscopy.md#constraints-on-the-responses)"
-msgstr "cómo se hallan las respuestas molares. *Soft penalty* (*mu*), *Soft bound* (*delta_rel*) y *NNLS (hard)* desaconsejan o prohíben los valores negativos, y **cambian las constantes**. Vea la [Parte V](05-spectroscopy.md#constraints-on-the-responses)"
+msgid ""
+"how the molar responses are found. *Soft penalty* (*mu*), *Soft bound* "
+"(*delta_rel*) and *NNLS (hard)* discourage or forbid negative values, and"
+" **change the constants**. See [Part V](05-spectroscopy.md#constraints-"
+"on-the-responses)"
+msgstr ""
+"cómo se hallan las respuestas molares. *Soft penalty* (*mu*), *Soft "
+"bound* (*delta_rel*) y *NNLS (hard)* desaconsejan o prohíben los valores "
+"negativos, y **cambian las constantes**. Vea la [Parte "
+"V](05-spectroscopy.md#constraints-on-the-responses)"
 
 #: ../../04-interface.md:47
-msgid "*alpha_smooth* penalizes the curvature of the resolved spectra. The default is 0: no smoothing."
-msgstr "*alpha_smooth* penaliza la curvatura de los espectros resueltos. El valor inicial es 0: sin suavizado."
+msgid ""
+"*alpha_smooth* penalizes the curvature of the resolved spectra. The "
+"default is 0: no smoothing."
+msgstr ""
+"*alpha_smooth* penaliza la curvatura de los espectros resueltos. El valor"
+" inicial es 0: sin suavizado."
 
 #: ../../04-interface.md:49
-msgid "*When to select wavelengths.* Leave out regions where the detector is saturated (absorbance above 2–3), where the solvent absorbs, or where there is only noise. Do not select the channels that fit best: that hides the failure of a model."
-msgstr "*Cuándo seleccionar longitudes de onda.* Deje fuera las regiones donde el detector está saturado (absorbancia mayor que 2–3), donde absorbe el disolvente o donde solo hay ruido. No seleccione los canales que mejor ajustan: eso oculta el fallo de un modelo."
+msgid ""
+"*When to select wavelengths.* Leave out regions where the detector is "
+"saturated (absorbance above 2–3), where the solvent absorbs, or where "
+"there is only noise. Do not select the channels that fit best: that hides"
+" the failure of a model."
+msgstr ""
+"*Cuándo seleccionar longitudes de onda.* Deje fuera las regiones donde el"
+" detector está saturado (absorbancia mayor que 2–3), donde absorbe el "
+"disolvente o donde solo hay ruido. No seleccione los canales que mejor "
+"ajustan: eso oculta el fallo de un modelo."
 
 #: ../../04-interface.md:51
 msgid "Data: NMR"
@@ -347,8 +409,12 @@ msgid "unassigned"
 msgstr "sin asignar"
 
 #: ../../04-interface.md:66
-msgid "tick a signal and choose the component that carries the nucleus. The fit does not start while a ticked signal has none"
-msgstr "marque una señal y elija el componente que lleva el núcleo. El ajuste no empieza mientras una señal marcada no tenga ninguno"
+msgid ""
+"tick a signal and choose the component that carries the nucleus. The fit "
+"does not start while a ticked signal has none"
+msgstr ""
+"marque una señal y elija el componente que lleva el núcleo. El ajuste no "
+"empieza mientras una señal marcada no tenga ninguno"
 
 #: ../../04-interface.md:67
 msgid "Select all, Select none, Assign all to…"
@@ -367,8 +433,13 @@ msgid "Unit"
 msgstr "Unidad"
 
 #: ../../04-interface.md:68
-msgid "*Unit*: all signals count the same. *Per signal (IRLS)*: each signal is weighted by the inverse of its own residual spread, in at most 5 cycles"
-msgstr "*Unit*: todas las señales cuentan igual. *Per signal (IRLS)*: cada señal se pondera con la inversa de la dispersión de sus propios residuos, en 5 ciclos como máximo"
+msgid ""
+"*Unit*: all signals count the same. *Per signal (IRLS)*: each signal is "
+"weighted by the inverse of its own residual spread, in at most 5 cycles"
+msgstr ""
+"*Unit*: todas las señales cuentan igual. *Per signal (IRLS)*: cada señal "
+"se pondera con la inversa de la dispersión de sus propios residuos, en 5 "
+"ciclos como máximo"
 
 #: ../../04-interface.md:70
 msgid "Model"
@@ -379,8 +450,12 @@ msgid "Model tab with the stoichiometric matrix"
 msgstr "Pestaña Model con la matriz estequiométrica"
 
 #: ../../04-interface.md:77
-msgid "The *Model* tab with the matrix of HG + HG₂. The row `sp2` is selected: free G does not absorb."
-msgstr "La pestaña *Model* con la matriz de HG + HG₂. La fila `sp2` está seleccionada: G libre no absorbe."
+msgid ""
+"The *Model* tab with the matrix of HG + HG₂. The row `sp2` is selected: "
+"free G does not absorb."
+msgstr ""
+"La pestaña *Model* con la matriz de HG + HG₂. La fila `sp2` está "
+"seleccionada: G libre no absorbe."
 
 #: ../../04-interface.md:82
 msgid "Stoichiometric matrix"
@@ -403,8 +478,12 @@ msgid "Number of Components"
 msgstr ""
 
 #: ../../04-interface.md:84
-msgid "independent substances. It must equal the number of ticked concentration columns"
-msgstr "sustancias independientes. Debe ser igual al número de columnas de concentración marcadas"
+msgid ""
+"independent substances. It must equal the number of ticked concentration "
+"columns"
+msgstr ""
+"sustancias independientes. Debe ser igual al número de columnas de "
+"concentración marcadas"
 
 #: ../../04-interface.md:85
 msgid "Number of additional species"
@@ -435,12 +514,24 @@ msgid "the matrix"
 msgstr "la matriz"
 
 #: ../../04-interface.md:88
-msgid "rows `sp1…` are species, columns `C1…` are components in the order of the concentration columns"
-msgstr "las filas `sp1…` son especies, las columnas `C1…` son componentes en el orden de las columnas de concentración"
+msgid ""
+"rows `sp1…` are species, columns `C1…` are components in the order of the"
+" concentration columns"
+msgstr ""
+"las filas `sp1…` son especies, las columnas `C1…` son componentes en el "
+"orden de las columnas de concentración"
 
 #: ../../04-interface.md:90
-msgid "**Silent species.** In Spectroscopy, click a row to mark it as non-absorbent: it takes part in the equilibria but gives no signal. Click again to unmark it. Mark a species only when you know that it does not absorb at the wavelengths used."
-msgstr "**Especies silenciosas.** En Spectroscopy, haga clic en una fila para marcarla como no absorbente: participa en los equilibrios pero no da señal. Haga clic otra vez para desmarcarla. Marque una especie solo cuando sepa que no absorbe en las longitudes de onda usadas."
+msgid ""
+"**Silent species.** In Spectroscopy, click a row to mark it as non-"
+"absorbent: it takes part in the equilibria but gives no signal. Click "
+"again to unmark it. Mark a species only when you know that it does not "
+"absorb at the wavelengths used."
+msgstr ""
+"**Especies silenciosas.** En Spectroscopy, haga clic en una fila para "
+"marcarla como no absorbente: participa en los equilibrios pero no da "
+"señal. Haga clic otra vez para desmarcarla. Marque una especie solo "
+"cuando sepa que no absorbe en las longitudes de onda usadas."
 
 #: ../../04-interface.md:92
 msgid "Expanded matrix editor"
@@ -456,15 +547,29 @@ msgstr "Editor ampliado de ecuaciones con el ejemplo de la sintaxis"
 
 #: ../../04-interface.md:107
 msgid "The equation editor, empty. The grey text is an example of the syntax."
-msgstr "El editor de ecuaciones, vacío. El texto gris es un ejemplo de la sintaxis."
+msgstr ""
+"El editor de ecuaciones, vacío. El texto gris es un ejemplo de la "
+"sintaxis."
 
 #: ../../04-interface.md:110
-msgid "One equilibrium per line. After a semicolon you may write the starting value of log β:"
-msgstr "Un equilibrio por línea. Después de un punto y coma puede escribir el valor inicial de log β:"
+msgid ""
+"One equilibrium per line. After a semicolon you may write the starting "
+"value of log β:"
+msgstr ""
+"Un equilibrio por línea. Después de un punto y coma puede escribir el "
+"valor inicial de log β:"
 
 #: ../../04-interface.md:117
-msgid "HM Fit reads the components from the equations and matches them with the concentration columns. If the names differ, *Component assignment* asks which is which. Check the matrix after writing equations: switch to *Stoichiometric matrix* and read it."
-msgstr "HM Fit lee los componentes en las ecuaciones y los empareja con las columnas de concentración. Si los nombres difieren, *Component assignment* pregunta cuál es cuál. Compruebe la matriz después de escribir ecuaciones: cambie a *Stoichiometric matrix* y léala."
+msgid ""
+"HM Fit reads the components from the equations and matches them with the "
+"concentration columns. If the names differ, *Component assignment* asks "
+"which is which. Check the matrix after writing equations: switch to "
+"*Stoichiometric matrix* and read it."
+msgstr ""
+"HM Fit lee los componentes en las ecuaciones y los empareja con las "
+"columnas de concentración. Si los nombres difieren, *Component "
+"assignment* pregunta cuál es cuál. Compruebe la matriz después de "
+"escribir ecuaciones: cambie a *Stoichiometric matrix* y léala."
 
 #: ../../04-interface.md:119
 msgid "Optimization"
@@ -486,13 +591,21 @@ msgstr "Valores permitidos y uso"
 msgid "Model settings"
 msgstr ""
 
-#: ../../04-interface.md:131
+#: ../../04-interface.md:131 ../../04-interface.md:154
+#: ../../04-interface.md:155
 msgid "Free"
 msgstr ""
 
 #: ../../04-interface.md:131
-msgid "*Free*: one log β per complex. *Step by step*: log K of each step. *Non-cooperative*: one constant with statistical factors (two components, 1:N or N:1)"
-msgstr "*Free*: un log β por complejo. *Step by step*: log K de cada paso. *Non-cooperative*: una constante con factores estadísticos (dos componentes, 1:N o N:1)"
+#, fuzzy
+msgid ""
+"decides **what K1, K2… mean**. *Free*: one log β per complex. *Step by "
+"step*: log K of each step. *Non-cooperative*: one constant with "
+"statistical factors (two components, 1:N or N:1)"
+msgstr ""
+"*Free*: un log β por complejo. *Step by step*: log K de cada paso. *Non-"
+"cooperative*: una constante con factores estadísticos (dos componentes, "
+"1:N o N:1)"
 
 #: ../../04-interface.md:132
 msgid "Optimizer"
@@ -503,8 +616,16 @@ msgid "trf"
 msgstr ""
 
 #: ../../04-interface.md:132
-msgid "`trf` uses derivatives and suits nearly every case. `powell` and `nelder-mead` use none and are slower. `differential_evolution`, `dual_annealing` and `global_local` search the whole range between the bounds. The others are kept for comparison"
-msgstr "`trf` usa derivadas y sirve en casi todos los casos. `powell` y `nelder-mead` no las usan y son más lentos. `differential_evolution`, `dual_annealing` y `global_local` buscan en todo el intervalo entre los límites. Los demás se conservan para comparar"
+msgid ""
+"`trf` uses derivatives and suits nearly every case. `powell` and `nelder-"
+"mead` use none and are slower. `differential_evolution`, `dual_annealing`"
+" and `global_local` search the whole range between the bounds. The others"
+" are kept for comparison"
+msgstr ""
+"`trf` usa derivadas y sirve en casi todos los casos. `powell` y `nelder-"
+"mead` no las usan y son más lentos. `differential_evolution`, "
+"`dual_annealing` y `global_local` buscan en todo el intervalo entre los "
+"límites. Los demás se conservan para comparar"
 
 #: ../../04-interface.md:133
 msgid "Optimization strategy"
@@ -515,16 +636,30 @@ msgid "Local refinement"
 msgstr ""
 
 #: ../../04-interface.md:133
-msgid "*Local refinement* starts once, from your values. *Multi-start* starts from several points. *Global search* explores the bounds. *Profile search* scans one free constant. *Auto (Experimental)* chooses. In NMR prefer the box *Multi-start* below"
-msgstr "*Local refinement* empieza una vez, desde sus valores. *Multi-start* empieza desde varios puntos. *Global search* explora los límites. *Profile search* recorre una constante libre. *Auto (Experimental)* elige. En NMR prefiera la casilla *Multi-start* de abajo"
+msgid ""
+"*Local refinement* starts once, from your values. *Multi-start* starts "
+"from several points. *Global search* explores the bounds. *Profile "
+"search* scans one free constant. *Auto (Experimental)* chooses. In NMR "
+"prefer the box *Multi-start* below"
+msgstr ""
+"*Local refinement* empieza una vez, desde sus valores. *Multi-start* "
+"empieza desde varios puntos. *Global search* explora los límites. "
+"*Profile search* recorre una constante libre. *Auto (Experimental)* "
+"elige. En NMR prefiera la casilla *Multi-start* de abajo"
 
-#: ../../04-interface.md:134 ../../04-interface.md:360
+#: ../../04-interface.md:134 ../../04-interface.md:378
 msgid "Multi-start"
 msgstr ""
 
 #: ../../04-interface.md:134
-msgid "several runs from random starts. Write a number of runs (`10`), a range of seeds (`1-10`) or seeds (`3, 7, 11`). The best run is reported and the seeds are stored"
-msgstr "varios ajustes desde inicios aleatorios. Escriba un número de ajustes (`10`), un intervalo de semillas (`1-10`) o semillas (`3, 7, 11`). Se informa del mejor y se guardan las semillas"
+msgid ""
+"several runs from random starts. Write a number of runs (`10`), a range "
+"of seeds (`1-10`) or seeds (`3, 7, 11`). The best run is reported and the"
+" seeds are stored"
+msgstr ""
+"varios ajustes desde inicios aleatorios. Escriba un número de ajustes "
+"(`10`), un intervalo de semillas (`1-10`) o semillas (`3, 7, 11`). Se "
+"informa del mejor y se guardan las semillas"
 
 #: ../../04-interface.md:135
 msgid "Advanced options"
@@ -548,7 +683,9 @@ msgstr ""
 
 #: ../../04-interface.md:136
 msgid "*Levenberg-Marquardt* gives the same concentrations; kept for old projects"
-msgstr "*Levenberg-Marquardt* da las mismas concentraciones; se conserva para proyectos antiguos"
+msgstr ""
+"*Levenberg-Marquardt* da las mismas concentraciones; se conserva para "
+"proyectos antiguos"
 
 #: ../../04-interface.md:137
 msgid "Suggest initial values"
@@ -556,7 +693,9 @@ msgstr ""
 
 #: ../../04-interface.md:137
 msgid "proposes starting constants from the model and the totals. It runs no fit"
-msgstr "propone constantes iniciales a partir del modelo y de los totales. No ejecuta ningún ajuste"
+msgstr ""
+"propone constantes iniciales a partir del modelo y de los totales. No "
+"ejecuta ningún ajuste"
 
 #: ../../04-interface.md:138
 msgid "Parameters (Initial Estimates)"
@@ -574,7 +713,7 @@ msgstr "**Tabla de parámetros.**"
 msgid "Column"
 msgstr "Columna"
 
-#: ../../04-interface.md:142 ../../04-interface.md:309
+#: ../../04-interface.md:142 ../../04-interface.md:326
 msgid "Meaning"
 msgstr "Significado"
 
@@ -583,10 +722,13 @@ msgid "Parameter"
 msgstr "Parámetro"
 
 #: ../../04-interface.md:144
-msgid "K1, K2… in the order of the complexes in the matrix"
+#, fuzzy
+msgid ""
+"K1, K2… in the order of the complexes in the matrix. **In *Free*, `K2` is"
+" log β, not log K₂**"
 msgstr "K1, K2… en el orden de los complejos de la matriz"
 
-#: ../../04-interface.md:145
+#: ../../04-interface.md:145 ../../04-interface.md:152
 msgid "Value"
 msgstr "Valor"
 
@@ -600,681 +742,949 @@ msgstr ""
 
 #: ../../04-interface.md:146
 #, python-brace-format
-msgid "{index}`bounds`. The fit never leaves them. Default: −2 and 15 in log₁₀ units, wide enough for most systems"
-msgstr "{index}`límites`. El ajuste nunca los pasa. Valor inicial: −2 y 15 en unidades de log₁₀, bastante amplio para la mayoría de los sistemas"
+msgid ""
+"{index}`bounds`. The fit never leaves them. Default: −2 and 15 in log₁₀ "
+"units, wide enough for most systems"
+msgstr ""
+"{index}`límites`. El ajuste nunca los pasa. Valor inicial: −2 y 15 en "
+"unidades de log₁₀, bastante amplio para la mayoría de los sistemas"
 
 #: ../../04-interface.md:147
 msgid "Fixed"
 msgstr ""
 
 #: ../../04-interface.md:147
-msgid "keeps the value. Use it for a constant known from another experiment. A fixed constant has no error, and the errors of the others do not include its uncertainty"
-msgstr "conserva el valor. Úselo para una constante conocida por otro experimento. Una constante fija no tiene error, y los errores de las demás no incluyen su incertidumbre"
+msgid ""
+"keeps the value. Use it for a constant known from another experiment. A "
+"fixed constant has no error, and the errors of the others do not include "
+"its uncertainty"
+msgstr ""
+"conserva el valor. Úselo para una constante conocida por otro "
+"experimento. Una constante fija no tiene error, y los errores de las "
+"demás no incluyen su incertidumbre"
 
 #: ../../04-interface.md:149
-msgid "*Example.* To check whether HG₂ is needed, fit with and without it and compare the residuals. Do not fix log β₁₂ at an invented value."
-msgstr "*Ejemplo.* Para comprobar si hace falta HG₂, ajuste con él y sin él y compare los residuos. No fije log β₁₂ en un valor inventado."
+msgid "The same row in the two tabs, for HG and HG₂ (tutorials 4 and 17)"
+msgstr ""
 
-#: ../../04-interface.md:151
-msgid "*Consequence of narrow bounds.* A constant that ends on a bound is not a result. HM Fit marks it. Widen the bound, or reconsider the model."
-msgstr "*Consecuencia de unos límites estrechos.* Una constante que acaba en un límite no es un resultado. HM Fit la marca. Amplíe el límite o reconsidere el modelo."
+#: ../../04-interface.md:152
+msgid "*Model settings*"
+msgstr ""
 
-#: ../../04-interface.md:153
+#: ../../04-interface.md:152
+#, fuzzy
+msgid "Row in *Optimization*"
+msgstr "Optimización"
+
+#: ../../04-interface.md:152
+#, fuzzy
+msgid "Scale"
+msgstr "Valor"
+
+#: ../../04-interface.md:152
+#, fuzzy
+msgid "Row in *Results*"
+msgstr "Resultados"
+
+#: ../../04-interface.md:152
+msgid "Equilibrium"
+msgstr ""
+
+#: ../../04-interface.md:154 ../../04-interface.md:156
+#: ../../04-interface.md:158
+msgid "`K1`"
+msgstr ""
+
+#: ../../04-interface.md:154
+msgid "log₁₀ β₁₁"
+msgstr ""
+
+#: ../../04-interface.md:154 ../../04-interface.md:156
+msgid "2.516"
+msgstr ""
+
+#: ../../04-interface.md:154 ../../04-interface.md:156
+msgid "H + G ⇌ HG"
+msgstr ""
+
+#: ../../04-interface.md:155 ../../04-interface.md:157
+msgid "`K2`"
+msgstr ""
+
+#: ../../04-interface.md:155
+msgid "log₁₀ β₁₂"
+msgstr ""
+
+#: ../../04-interface.md:155
+msgid "`β12`"
+msgstr ""
+
+#: ../../04-interface.md:155
+msgid "4.541"
+msgstr ""
+
+#: ../../04-interface.md:155
+msgid "H + 2 G ⇌ HG₂"
+msgstr ""
+
+#: ../../04-interface.md:156 ../../04-interface.md:157
+msgid "Step by step"
+msgstr ""
+
+#: ../../04-interface.md:156 ../../04-interface.md:158
+msgid "log₁₀ K₁"
+msgstr ""
+
+#: ../../04-interface.md:157
+msgid "log₁₀ K₂"
+msgstr ""
+
+#: ../../04-interface.md:157
+msgid "2.025"
+msgstr ""
+
+#: ../../04-interface.md:157
+msgid "HG + G ⇌ HG₂"
+msgstr ""
+
+#: ../../04-interface.md:158
+msgid "Non-cooperative"
+msgstr ""
+
+#: ../../04-interface.md:158
+msgid "`K1`; `K2` *Derived*"
+msgstr ""
+
+#: ../../04-interface.md:158
+msgid "2.474; 1.872"
+msgstr ""
+
+#: ../../04-interface.md:158
+msgid "both steps, K₂ = K₁/4"
+msgstr ""
+
+#: ../../04-interface.md:161
+#, python-brace-format
+msgid ""
+"[Part II](02-fundamentals.md#which-constant) explains the three options, "
+"and {ref}`tutorial 17 <tutorial-17>` runs them."
+msgstr ""
+
+#: ../../04-interface.md:163
+msgid ""
+"*Example.* To check whether HG₂ is needed, fit with and without it and "
+"compare the residuals. Do not fix log β₁₂ at an invented value."
+msgstr ""
+"*Ejemplo.* Para comprobar si hace falta HG₂, ajuste con él y sin él y "
+"compare los residuos. No fije log β₁₂ en un valor inventado."
+
+#: ../../04-interface.md:165
+msgid ""
+"*Consequence of narrow bounds.* A constant that ends on a bound is not a "
+"result. HM Fit marks it. Widen the bound, or reconsider the model."
+msgstr ""
+"*Consecuencia de unos límites estrechos.* Una constante que acaba en un "
+"límite no es un resultado. HM Fit la marca. Amplíe el límite o "
+"reconsidere el modelo."
+
+#: ../../04-interface.md:167
 msgid "Running"
 msgstr "Ejecutar"
 
-#: ../../04-interface.md:155
+#: ../../04-interface.md:169
 msgid "Button"
 msgstr "Botón"
 
-#: ../../04-interface.md:155
+#: ../../04-interface.md:169
 msgid "Effect"
 msgstr "Efecto"
 
-#: ../../04-interface.md:157
+#: ../../04-interface.md:171
 msgid "Process Data"
 msgstr ""
 
-#: ../../04-interface.md:157
+#: ../../04-interface.md:171
 msgid "checks the input and runs the fit. The window stays usable"
 msgstr "comprueba la entrada y ejecuta el ajuste. La ventana sigue disponible"
 
-#: ../../04-interface.md:158
+#: ../../04-interface.md:172
 msgid "Cancel"
 msgstr ""
 
-#: ../../04-interface.md:158
+#: ../../04-interface.md:172
 msgid "stops the calculation. The previous results stay"
 msgstr "detiene el cálculo. Los resultados anteriores permanecen"
 
-#: ../../04-interface.md:159
+#: ../../04-interface.md:173
 msgid "Reset Calculation"
 msgstr ""
 
-#: ../../04-interface.md:159
+#: ../../04-interface.md:173
 msgid "empties the module: data, model, settings and results"
 msgstr "vacía el módulo: datos, modelo, configuración y resultados"
 
-#: ../../04-interface.md:160
+#: ../../04-interface.md:174
 msgid "Import Config"
 msgstr ""
 
-#: ../../04-interface.md:160
+#: ../../04-interface.md:174
 msgid "opens a JSON configuration or a results workbook"
 msgstr "abre una configuración JSON o un libro de resultados"
 
-#: ../../04-interface.md:161
+#: ../../04-interface.md:175
 msgid "Export Config"
 msgstr ""
 
-#: ../../04-interface.md:161
-msgid "writes the settings to JSON. It stores the path of the data file, not the data"
-msgstr "escribe la configuración en JSON. Guarda la ruta del archivo de datos, no los datos"
+#: ../../04-interface.md:175
+msgid ""
+"writes the settings to JSON. It stores the path of the data file, not the"
+" data"
+msgstr ""
+"escribe la configuración en JSON. Guarda la ruta del archivo de datos, no"
+" los datos"
 
-#: ../../04-interface.md:162
+#: ../../04-interface.md:176
 msgid "Save results"
 msgstr ""
 
-#: ../../04-interface.md:162
+#: ../../04-interface.md:176
 msgid "writes the workbook. Active after a successful fit"
 msgstr "escribe el libro. Activo después de un ajuste correcto"
 
-#: ../../04-interface.md:163
+#: ../../04-interface.md:177
 msgid "Render graphs (Spectroscopy)"
 msgstr ""
 
-#: ../../04-interface.md:163
+#: ../../04-interface.md:177
 msgid "draws again without fitting"
 msgstr "dibuja otra vez sin ajustar"
 
-#: ../../04-interface.md:165
+#: ../../04-interface.md:179
 msgid "Plots"
 msgstr "Gráficas"
 
-#: ../../04-interface.md:167
+#: ../../04-interface.md:181
 msgid "Window after a fit with seven numbered areas"
 msgstr "Ventana después de un ajuste con siete zonas numeradas"
 
-#: ../../04-interface.md:171
-msgid "After a fit. (1, 2) *Prev* and *Next* go through the plots. (3) Zoom, pan, axes and *Save*. (4) Results, diagnostics and console. (5) *Plot* enlarges the plot. (6) *Results* enlarges the results. (7) *Restore layout* returns every panel to its default size."
-msgstr "Después de un ajuste. (1, 2) *Prev* y *Next* recorren las gráficas. (3) Zoom, desplazamiento, ejes y *Save*. (4) Resultados, diagnósticos y consola. (5) *Plot* amplía la gráfica. (6) *Results* amplía los resultados. (7) *Restore layout* devuelve cada panel a su tamaño inicial."
+#: ../../04-interface.md:185
+msgid ""
+"After a fit. (1, 2) *Prev* and *Next* go through the plots. (3) Zoom, "
+"pan, axes and *Save*. (4) Results, diagnostics and console. (5) *Plot* "
+"enlarges the plot. (6) *Results* enlarges the results. (7) *Restore "
+"layout* returns every panel to its default size."
+msgstr ""
+"Después de un ajuste. (1, 2) *Prev* y *Next* recorren las gráficas. (3) "
+"Zoom, desplazamiento, ejes y *Save*. (4) Resultados, diagnósticos y "
+"consola. (5) *Plot* amplía la gráfica. (6) *Results* amplía los "
+"resultados. (7) *Restore layout* devuelve cada panel a su tamaño inicial."
 
-#: ../../04-interface.md:174
+#: ../../04-interface.md:188
 msgid "Plots tab"
 msgstr "Pestaña Plots"
 
-#: ../../04-interface.md:179
+#: ../../04-interface.md:193
 msgid "The *Plots* tab."
 msgstr "La pestaña *Plots*."
 
-#: ../../04-interface.md:184
+#: ../../04-interface.md:198
 msgid "Preset"
 msgstr ""
 
-#: ../../04-interface.md:184
-msgid "the plot: fitted signals, residuals, species distribution, resolved spectra…"
-msgstr "la gráfica: señales ajustadas, residuos, distribución de especies, espectros resueltos…"
+#: ../../04-interface.md:198
+msgid ""
+"the plot: fitted signals, residuals, species distribution, resolved "
+"spectra…"
+msgstr ""
+"la gráfica: señales ajustadas, residuos, distribución de especies, "
+"espectros resueltos…"
 
-#: ../../04-interface.md:185
+#: ../../04-interface.md:199
 msgid "X axis"
 msgstr ""
 
-#: ../../04-interface.md:185
+#: ../../04-interface.md:199
 msgid "quantity on the horizontal axis, when the preset allows it"
 msgstr "magnitud del eje horizontal, cuando la gráfica lo permite"
 
-#: ../../04-interface.md:186
+#: ../../04-interface.md:200
 msgid "Vary along"
 msgstr ""
 
-#: ../../04-interface.md:186
+#: ../../04-interface.md:200
 msgid "for models with three components, which one changes"
 msgstr "en modelos con tres componentes, cuál cambia"
 
-#: ../../04-interface.md:187
+#: ../../04-interface.md:201
 msgid "Title, X and Y axis label"
 msgstr ""
 
-#: ../../04-interface.md:187
+#: ../../04-interface.md:201
 msgid "texts of the plot"
 msgstr "textos de la gráfica"
 
-#: ../../04-interface.md:188
+#: ../../04-interface.md:202
 msgid "Trace, New trace name"
 msgstr ""
 
-#: ../../04-interface.md:188
+#: ../../04-interface.md:202
 msgid "rename a curve in the legend"
 msgstr "cambiar el nombre de una curva en la leyenda"
 
-#: ../../04-interface.md:189
+#: ../../04-interface.md:203
 msgid "Apply, Reset"
 msgstr ""
 
-#: ../../04-interface.md:189
+#: ../../04-interface.md:203
 msgid "apply or discard the changes"
 msgstr "aplicar o descartar los cambios"
 
-#: ../../04-interface.md:190
+#: ../../04-interface.md:204
 msgid "Export PNG"
 msgstr ""
 
-#: ../../04-interface.md:190
+#: ../../04-interface.md:204
 msgid "saves the picture"
 msgstr "guarda la imagen"
 
-#: ../../04-interface.md:191
+#: ../../04-interface.md:205
 msgid "Export CSV"
 msgstr ""
 
-#: ../../04-interface.md:191
+#: ../../04-interface.md:205
 msgid "saves the numbers, for your own plotting program"
 msgstr "guarda los números, para su propio programa de gráficas"
 
-#: ../../04-interface.md:193
+#: ../../04-interface.md:207
 msgid "These controls change only the drawing, never the result."
 msgstr "Estos controles cambian solo el dibujo, nunca el resultado."
 
-#: ../../04-interface.md:195
+#: ../../04-interface.md:209
 msgid "Errors"
 msgstr "Errores"
 
-#: ../../04-interface.md:197
+#: ../../04-interface.md:211
 msgid "Errors tab with the full refit bootstrap selected"
 msgstr "Pestaña Errors con el bootstrap completo seleccionado"
 
-#: ../../04-interface.md:202
+#: ../../04-interface.md:216
 msgid "The *Errors* tab with the full bootstrap selected."
 msgstr "La pestaña *Errors* con el bootstrap completo seleccionado."
 
-#: ../../04-interface.md:207
+#: ../../04-interface.md:221
 msgid "Error method"
 msgstr ""
 
-#: ../../04-interface.md:207 ../../04-interface.md:218
+#: ../../04-interface.md:221 ../../04-interface.md:232
 msgid "Analytical covariance"
 msgstr ""
 
-#: ../../04-interface.md:207
+#: ../../04-interface.md:221
 msgid "see the table below"
 msgstr "vea la tabla de abajo"
 
-#: ../../04-interface.md:208
+#: ../../04-interface.md:222
 msgid "B (replicates)"
 msgstr ""
 
-#: ../../04-interface.md:208
+#: ../../04-interface.md:222
 msgid "500, or 200 with full refit"
 msgstr "500, o 200 con reajuste completo"
 
-#: ../../04-interface.md:208
+#: ../../04-interface.md:222
 #, python-format
 msgid "50 to 5000. Use 1000 or more for a published 95 % interval"
 msgstr "50 a 5000. Use 1000 o más para publicar un intervalo del 95 %"
 
-#: ../../04-interface.md:209
+#: ../../04-interface.md:223
 msgid "Seed"
 msgstr ""
 
-#: ../../04-interface.md:209
-msgid "with a number the replicates are repeatable. If empty, HM Fit draws one and stores it"
-msgstr "con un número las réplicas son repetibles. Si está vacío, HM Fit elige uno y lo guarda"
+#: ../../04-interface.md:223
+msgid ""
+"with a number the replicates are repeatable. If empty, HM Fit draws one "
+"and stores it"
+msgstr ""
+"con un número las réplicas son repetibles. Si está vacío, HM Fit elige "
+"uno y lo guarda"
 
-#: ../../04-interface.md:210
+#: ../../04-interface.md:224
 msgid "Resample by"
 msgstr ""
 
-#: ../../04-interface.md:210
+#: ../../04-interface.md:224
 msgid "Titration point"
 msgstr ""
 
-#: ../../04-interface.md:210
-msgid "keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra"
-msgstr "mantiene juntos los errores de una muestra. *Data element* trata cada valor como independiente, lo que rara vez es cierto en los espectros"
+#: ../../04-interface.md:224
+msgid ""
+"keeps together the errors of one sample. *Data element* treats every "
+"value as independent, which is rarely true for spectra"
+msgstr ""
+"mantiene juntos los errores de una muestra. *Data element* trata cada "
+"valor como independiente, lo que rara vez es cierto en los espectros"
 
-#: ../../04-interface.md:211
+#: ../../04-interface.md:225
 msgid "Refit strategy"
 msgstr ""
 
-#: ../../04-interface.md:211
+#: ../../04-interface.md:225
 msgid "Standard (1 start)"
 msgstr ""
 
-#: ../../04-interface.md:211
-msgid "*Robust (5 starts)* also looks for other minima. Not available for NMR binding or kinetics"
-msgstr "*Robust (5 starts)* busca además otros mínimos. No disponible para uniones por NMR ni para cinética"
+#: ../../04-interface.md:225
+msgid ""
+"*Robust (5 starts)* also looks for other minima. Not available for NMR "
+"binding or kinetics"
+msgstr ""
+"*Robust (5 starts)* busca además otros mínimos. No disponible para "
+"uniones por NMR ni para cinética"
 
-#: ../../04-interface.md:212
+#: ../../04-interface.md:226
 msgid "Execution"
 msgstr ""
 
-#: ../../04-interface.md:212
+#: ../../04-interface.md:226
 msgid "Auto"
 msgstr ""
 
-#: ../../04-interface.md:212
+#: ../../04-interface.md:226
 msgid "number of processes. It does not change the numbers"
 msgstr "número de procesos. No cambia los números"
 
-#: ../../04-interface.md:213
+#: ../../04-interface.md:227
 msgid "Compute"
 msgstr ""
 
-#: ../../04-interface.md:213
+#: ../../04-interface.md:227
 msgid "starts the analysis. It never changes the fitted constants"
 msgstr "empieza el análisis. Nunca cambia las constantes ajustadas"
 
-#: ../../04-interface.md:214
+#: ../../04-interface.md:228
 msgid "Export XLSX"
 msgstr ""
 
-#: ../../04-interface.md:214
+#: ../../04-interface.md:228
 msgid "saves the analysis alone. *Save results* includes it too"
 msgstr "guarda solo el análisis. *Save results* también lo incluye"
 
-#: ../../04-interface.md:216
+#: ../../04-interface.md:230
 msgid "Method"
 msgstr "Método"
 
-#: ../../04-interface.md:216
+#: ../../04-interface.md:230
 msgid "Refits"
 msgstr "Reajustes"
 
-#: ../../04-interface.md:216
+#: ../../04-interface.md:230
 msgid "When"
 msgstr "Cuándo"
 
-#: ../../04-interface.md:218 ../../04-interface.md:219
+#: ../../04-interface.md:232 ../../04-interface.md:233
 msgid "no"
 msgstr ""
 
-#: ../../04-interface.md:218
+#: ../../04-interface.md:232
 msgid "always, first"
 msgstr "siempre, el primero"
 
-#: ../../04-interface.md:219
+#: ../../04-interface.md:233
 msgid "Bootstrap (linearized + wild)"
 msgstr ""
 
-#: ../../04-interface.md:219
+#: ../../04-interface.md:233
 msgid "errors that grow along the titration; a fast check"
 msgstr "errores que crecen a lo largo de la valoración; comprobación rápida"
 
-#: ../../04-interface.md:220
+#: ../../04-interface.md:234
 msgid "Bootstrap (one-step LM)"
 msgstr ""
 
-#: ../../04-interface.md:220
+#: ../../04-interface.md:234
 msgid "one step each"
 msgstr "un paso en cada uno"
 
-#: ../../04-interface.md:220
+#: ../../04-interface.md:234
 msgid "intermediate"
 msgstr "intermedio"
 
-#: ../../04-interface.md:221
+#: ../../04-interface.md:235
 msgid "Bootstrap (full refit, audit)"
 msgstr ""
 
-#: ../../04-interface.md:221
+#: ../../04-interface.md:235
 msgid "complete"
 msgstr "completo"
 
-#: ../../04-interface.md:221
+#: ../../04-interface.md:235
 msgid "final check of an important constant"
 msgstr "comprobación final de una constante importante"
 
-#: ../../04-interface.md:223
+#: ../../04-interface.md:237
 #, python-format
-msgid "*Wild type*, *LM lambda*, *Fail policy* and *Custom refit limits* are for specialists; keep the defaults. *Include 16/84 percentiles* adds the 68 % interval."
-msgstr "*Wild type*, *LM lambda*, *Fail policy* y *Custom refit limits* son para especialistas; conserve los valores iniciales. *Include 16/84 percentiles* añade el intervalo del 68 %."
+msgid ""
+"*Wild type*, *LM lambda*, *Fail policy* and *Custom refit limits* are for"
+" specialists; keep the defaults. *Include 16/84 percentiles* adds the 68 "
+"% interval."
+msgstr ""
+"*Wild type*, *LM lambda*, *Fail policy* y *Custom refit limits* son para "
+"especialistas; conserve los valores iniciales. *Include 16/84 "
+"percentiles* añade el intervalo del 68 %."
 
-#: ../../04-interface.md:225
+#: ../../04-interface.md:239
 msgid "Results"
 msgstr "Resultados"
 
-#: ../../04-interface.md:227
+#: ../../04-interface.md:241
 msgid "Results tab"
 msgstr "Pestaña Results"
 
-#: ../../04-interface.md:232
+#: ../../04-interface.md:246
 #, python-brace-format
-msgid "The *Results* tab. The labels above the table summarize the outcome, the {index}`stability` and the state of the uncertainty."
-msgstr "La pestaña *Results*. Las etiquetas sobre la tabla resumen el desenlace, la {index}`estabilidad` y el estado de la incertidumbre."
+msgid ""
+"The *Results* tab. The labels above the table summarize the outcome, the "
+"{index}`stability` and the state of the uncertainty."
+msgstr ""
+"La pestaña *Results*. Las etiquetas sobre la tabla resumen el desenlace, "
+"la {index}`estabilidad` y el estado de la incertidumbre."
 
-#: ../../04-interface.md:237
+#: ../../04-interface.md:251
 msgid "Results, Diagnostics, Console"
 msgstr ""
 
-#: ../../04-interface.md:237
+#: ../../04-interface.md:251
 msgid "the three views"
 msgstr "las tres vistas"
 
-#: ../../04-interface.md:238
+#: ../../04-interface.md:252
 msgid "the table"
 msgstr "la tabla"
 
-#: ../../04-interface.md:238
-msgid "species, parameter, log₁₀ value, its standard error, linear value, relative error and status"
-msgstr "especie, parámetro, valor log₁₀, su error estándar, valor lineal, error relativo y estado"
+#: ../../04-interface.md:252
+#, fuzzy
+msgid ""
+"species, parameter, log₁₀ value, its standard error, linear value, "
+"relative standard error and status"
+msgstr ""
+"especie, parámetro, valor log₁₀, su error estándar, valor lineal, error "
+"relativo y estado"
 
-#: ../../04-interface.md:239
+#: ../../04-interface.md:253
 msgid "Copy selected"
 msgstr ""
 
-#: ../../04-interface.md:239
+#: ../../04-interface.md:253
 msgid "copies cells with full precision (Ctrl+C)"
 msgstr "copia celdas con toda la precisión (Ctrl+C)"
 
-#: ../../04-interface.md:240
+#: ../../04-interface.md:254
 msgid "Copy table"
 msgstr ""
 
-#: ../../04-interface.md:240
+#: ../../04-interface.md:254
 msgid "copies everything, ready to paste in a spreadsheet"
 msgstr "copia todo, listo para pegar en una hoja de cálculo"
 
-#: ../../04-interface.md:241
+#: ../../04-interface.md:255
 msgid "Decimals"
 msgstr ""
 
-#: ../../04-interface.md:241
+#: ../../04-interface.md:255
 msgid "1 to 10, default 4. Only the display changes"
 msgstr "de 1 a 10, inicialmente 4. Solo cambia lo que se muestra"
 
-#: ../../04-interface.md:242
+#: ../../04-interface.md:256
 msgid "Full report…"
 msgstr ""
 
-#: ../../04-interface.md:242
+#: ../../04-interface.md:256
 msgid "the complete text report of the run"
 msgstr "el informe de texto completo del ajuste"
 
-#: ../../04-interface.md:243
+#: ../../04-interface.md:257
 msgid "Save results…"
 msgstr ""
 
-#: ../../04-interface.md:243
+#: ../../04-interface.md:257
 msgid "same as the button on the left"
 msgstr "igual que el botón de la izquierda"
 
-#: ../../04-interface.md:245
-msgid "After opening a workbook, *Use fitted values as initial estimates* also appears. It copies the fitted constants to the starting values. If you want an identical repetition, do not press it."
-msgstr "Después de abrir un libro aparece también *Use fitted values as initial estimates*. Copia las constantes ajustadas en los valores iniciales. Si quiere una repetición idéntica, no lo pulse."
+#: ../../04-interface.md:259
+msgid ""
+"After opening a workbook, *Use fitted values as initial estimates* also "
+"appears. It copies the fitted constants to the starting values. If you "
+"want an identical repetition, do not press it."
+msgstr ""
+"Después de abrir un libro aparece también *Use fitted values as initial "
+"estimates*. Copia las constantes ajustadas en los valores iniciales. Si "
+"quiere una repetición idéntica, no lo pulse."
 
-#: ../../04-interface.md:247
+#: ../../04-interface.md:261
 msgid "Diagnostics"
 msgstr "Diagnósticos"
 
-#: ../../04-interface.md:249
+#: ../../04-interface.md:263
 msgid "Diagnostics tab with ten sections"
 msgstr "Pestaña Diagnostics con diez secciones"
 
-#: ../../04-interface.md:254
-msgid "The *Diagnostics* tab. Each section opens. (1) *Technical details* adds the numbers behind each check. (2) *Expand all*."
-msgstr "La pestaña *Diagnostics*. Cada sección se despliega. (1) *Technical details* añade los números de cada comprobación. (2) *Expand all*."
+#: ../../04-interface.md:268
+msgid ""
+"The *Diagnostics* tab. Each section opens. (1) *Technical details* adds "
+"the numbers behind each check. (2) *Expand all*."
+msgstr ""
+"La pestaña *Diagnostics*. Cada sección se despliega. (1) *Technical "
+"details* añade los números de cada comprobación. (2) *Expand all*."
 
-#: ../../04-interface.md:257
-msgid "[Part XI](11-interpretation.md#dictionary-of-diagnostics) explains every entry."
-msgstr "La [Parte XI](11-interpretation.md#dictionary-of-diagnostics) explica todas las entradas."
+#: ../../04-interface.md:271
+msgid ""
+"[Part XI](11-interpretation.md#dictionary-of-diagnostics) explains every "
+"entry."
+msgstr ""
+"La [Parte XI](11-interpretation.md#dictionary-of-diagnostics) explica "
+"todas las entradas."
 
-#: ../../04-interface.md:259
+#: ../../04-interface.md:273
 msgid "Console"
 msgstr "Consola"
 
-#: ../../04-interface.md:261
+#: ../../04-interface.md:275
 msgid "Console tab"
 msgstr "Pestaña Console"
 
-#: ../../04-interface.md:266
-msgid "The *Console*: the log of the run. (1) follow the last line, (2) show technical messages, (3) copy, (4) save, (5) clear. Clearing the console does not delete results."
-msgstr "La *Console*: el registro del ajuste. (1) seguir la última línea, (2) mostrar mensajes técnicos, (3) copiar, (4) guardar, (5) vaciar. Vaciar la consola no borra los resultados."
+#: ../../04-interface.md:280
+msgid ""
+"The *Console*: the log of the run. (1) follow the last line, (2) show "
+"technical messages, (3) copy, (4) save, (5) clear. Clearing the console "
+"does not delete results."
+msgstr ""
+"La *Console*: el registro del ajuste. (1) seguir la última línea, (2) "
+"mostrar mensajes técnicos, (3) copiar, (4) guardar, (5) vaciar. Vaciar la"
+" consola no borra los resultados."
 
-#: ../../04-interface.md:269
-msgid "*Show timestamps*, *Show progress* and *Show iterations* choose which lines are visible. Warnings and errors are always shown."
-msgstr "*Show timestamps*, *Show progress* y *Show iterations* eligen qué líneas se ven. Los avisos y los errores se muestran siempre."
+#: ../../04-interface.md:283
+msgid ""
+"*Show timestamps*, *Show progress* and *Show iterations* choose which "
+"lines are visible. Warnings and errors are always shown."
+msgstr ""
+"*Show timestamps*, *Show progress* y *Show iterations* eligen qué líneas "
+"se ven. Los avisos y los errores se muestran siempre."
 
-#: ../../04-interface.md:271
+#: ../../04-interface.md:285
 msgid "Acid–base controls"
 msgstr "Controles de Acid–base"
 
-#: ../../04-interface.md:273
+#: ../../04-interface.md:287
 msgid "Start page of the acid-base module"
 msgstr "Página inicial del módulo ácido-base"
 
-#: ../../04-interface.md:277
-msgid "The start page of Acid–base. (1) Titration. (2) Spectra at known pH. (3) Shifts at known pH. (4) Simulation from known pKa. (5) Open a saved project. (6) The classic editor, for several components."
-msgstr "La página inicial de Acid–base. (1) Valoración. (2) Espectros a pH conocido. (3) Desplazamientos a pH conocido. (4) Simulación con pKa conocidos. (5) Abrir un proyecto guardado. (6) El editor clásico, para varios componentes."
+#: ../../04-interface.md:291
+msgid ""
+"The start page of Acid–base. (1) Titration. (2) Spectra at known pH. (3) "
+"Shifts at known pH. (4) Simulation from known pKa. (5) Open a saved "
+"project. (6) The classic editor, for several components."
+msgstr ""
+"La página inicial de Acid–base. (1) Valoración. (2) Espectros a pH "
+"conocido. (3) Desplazamientos a pH conocido. (4) Simulación con pKa "
+"conocidos. (5) Abrir un proyecto guardado. (6) El editor clásico, para "
+"varios componentes."
 
-#: ../../04-interface.md:280
+#: ../../04-interface.md:294
 msgid "Each path shows its stages at the top: click one to go to it."
 msgstr "Cada camino muestra sus etapas arriba: haga clic en una para ir a ella."
 
-#: ../../04-interface.md:282
+#: ../../04-interface.md:296
 msgid "Data page for spectra at known pH"
 msgstr "Página de datos para espectros a pH conocido"
 
-#: ../../04-interface.md:286
-msgid "Data at known pH. (1) Import. (2) Scale: *pH*, *pD* or *pH\\**; the values are used as given. (3) What each column holds. (4) *Concentrations…*, for samples of different concentration. (5) Samples; untick *Use* to leave one out."
-msgstr "Datos a pH conocido. (1) Importar. (2) Escala: *pH*, *pD* o *pH\\**; los valores se usan tal como se dan. (3) Qué contiene cada columna. (4) *Concentrations…*, para muestras de distinta concentración. (5) Muestras; desmarque *Use* para excluir una."
+#: ../../04-interface.md:301
+msgid ""
+"Data at known pH. (1) Import. (2) Scale: *pH*, *pD* or *pH\\**; the "
+"values are used as given. (3) What each column holds. (4) "
+"*Concentrations…*, for samples of different concentration. (5) Samples; "
+"untick *Use* to leave one out."
+msgstr ""
+"Datos a pH conocido. (1) Importar. (2) Escala: *pH*, *pD* o *pH\\**; los "
+"valores se usan tal como se dan. (3) Qué contiene cada columna. (4) "
+"*Concentrations…*, para muestras de distinta concentración. (5) Muestras;"
+" desmarque *Use* para excluir una."
 
-#: ../../04-interface.md:289
-msgid "*Signals included in the fit*: *All*, *None*, or *Largest changes*, which keeps the signals that change most with pH."
-msgstr "*Signals included in the fit*: *All*, *None* o *Largest changes*, que conserva las señales que más cambian con el pH."
+#: ../../04-interface.md:304
+msgid ""
+"*Signals included in the fit*: *All*, *None*, or *Largest changes*, which"
+" keeps the signals that change most with pH."
+msgstr ""
+"*Signals included in the fit*: *All*, *None* o *Largest changes*, que "
+"conserva las señales que más cambian con el pH."
 
-#: ../../04-interface.md:291
-msgid "**Concentrations…** offers four choices: the same in every sample; already corrected in the file; given for each sample; or calculated from the volumes added. The choice matters when a titrant was added: the signals fall by dilution as well as by protonation."
-msgstr "**Concentrations…** ofrece cuatro opciones: la misma en todas las muestras; ya corregida en el archivo; dada para cada muestra; o calculada con los volúmenes añadidos. La elección importa cuando se añadió un valorante: las señales bajan por la dilución además de por la protonación."
+#: ../../04-interface.md:306
+msgid ""
+"**Concentrations…** offers four choices: the same in every sample; "
+"already corrected in the file; given for each sample; or calculated from "
+"the volumes added. The choice matters when a titrant was added: the "
+"signals fall by dilution as well as by protonation."
+msgstr ""
+"**Concentrations…** ofrece cuatro opciones: la misma en todas las "
+"muestras; ya corregida en el archivo; dada para cada muestra; o calculada"
+" con los volúmenes añadidos. La elección importa cuando se añadió un "
+"valorante: las señales bajan por la dilución además de por la "
+"protonación."
 
-#: ../../04-interface.md:293
+#: ../../04-interface.md:308
 msgid "Equilibria page of the acid-base module"
 msgstr "Página de equilibrios del módulo ácido-base"
 
-#: ../../04-interface.md:297
-msgid "Definition of the acid. (1) *Start from an example*. (2) Symbol of the form without protons. (3) Its charge. (4) Number of protons it can take. (5) Constants; the last column gives the name used by the core."
-msgstr "Definición del ácido. (1) *Start from an example*. (2) Símbolo de la forma sin protones. (3) Su carga. (4) Número de protones que puede tomar. (5) Constantes; la última columna da el nombre que usa el núcleo."
+#: ../../04-interface.md:313
+msgid ""
+"Definition of the acid. (1) *Start from an example*. (2) Symbol of the "
+"form without protons. (3) Its charge. (4) Number of protons it can take. "
+"(5) Constants; the last column gives the name used by the core."
+msgstr ""
+"Definición del ácido. (1) *Start from an example*. (2) Símbolo de la "
+"forma sin protones. (3) Su carga. (4) Número de protones que puede tomar."
+" (5) Constantes; la última columna da el nombre que usa el núcleo."
 
-#: ../../04-interface.md:300
+#: ../../04-interface.md:316
 msgid "Simulation of a species distribution"
 msgstr "Simulación de una distribución de especies"
 
-#: ../../04-interface.md:304
-msgid "Simulation with two known pK<sub>a</sub> values. No data and no fit: the page says so, and gives no error."
-msgstr "Simulación con dos valores conocidos de pK<sub>a</sub>. Sin datos y sin ajuste: la página lo dice y no da ningún error."
+#: ../../04-interface.md:321
+msgid ""
+"Simulation with two known pK<sub>a</sub> values. No data and no fit: the "
+"page says so, and gives no error."
+msgstr ""
+"Simulación con dos valores conocidos de pK<sub>a</sub>. Sin datos y sin "
+"ajuste: la página lo dice y no da ningún error."
 
-#: ../../04-interface.md:307
+#: ../../04-interface.md:324
 msgid "**Potentiometry, page Conditions.**"
 msgstr "**Potenciometría, página Conditions.**"
 
-#: ../../04-interface.md:311
+#: ../../04-interface.md:328
 msgid "Sample volume V₀"
 msgstr ""
 
-#: ../../04-interface.md:311
+#: ../../04-interface.md:328
 msgid "20 mL"
 msgstr ""
 
-#: ../../04-interface.md:311
+#: ../../04-interface.md:328
 msgid "before any addition"
 msgstr "antes de cualquier adición"
 
-#: ../../04-interface.md:312
+#: ../../04-interface.md:329
 msgid "Analyte total concentration (M)"
 msgstr ""
 
-#: ../../04-interface.md:312
+#: ../../04-interface.md:329
 msgid "0.001"
 msgstr ""
 
-#: ../../04-interface.md:312
+#: ../../04-interface.md:329
 msgid "in the sample, all its forms"
 msgstr "en la muestra, todas sus formas"
 
-#: ../../04-interface.md:313
+#: ../../04-interface.md:330
 msgid "Strong acid added to the sample (M)"
 msgstr ""
 
-#: ../../04-interface.md:313 ../../04-interface.md:361
+#: ../../04-interface.md:330 ../../04-interface.md:379
 msgid "0"
 msgstr ""
 
-#: ../../04-interface.md:313
+#: ../../04-interface.md:330
 msgid "for example HCl. Write a negative number for an excess of strong base"
 msgstr "por ejemplo HCl. Escriba un número negativo si hay exceso de base fuerte"
 
-#: ../../04-interface.md:314
+#: ../../04-interface.md:331
 msgid "Titrant; Titrant concentration (M)"
 msgstr ""
 
-#: ../../04-interface.md:314
+#: ../../04-interface.md:331
 msgid "strong base; 0.1"
 msgstr "base fuerte; 0.1"
 
-#: ../../04-interface.md:314
+#: ../../04-interface.md:331
 msgid "*Strong base* or *Strong acid*"
 msgstr "*Strong base* o *Strong acid*"
 
-#: ../../04-interface.md:315
+#: ../../04-interface.md:332
 msgid "Temperature"
 msgstr ""
 
-#: ../../04-interface.md:315
+#: ../../04-interface.md:332
 msgid "25 °C"
 msgstr ""
 
-#: ../../04-interface.md:315
+#: ../../04-interface.md:332
 msgid "used for the Nernst slope and stored in the report"
 msgstr "se usa para la pendiente de Nernst y se guarda en el informe"
 
-#: ../../04-interface.md:316
+#: ../../04-interface.md:333
 msgid "pKw of the medium"
 msgstr ""
 
-#: ../../04-interface.md:316
+#: ../../04-interface.md:333
 msgid "14.00"
 msgstr ""
 
-#: ../../04-interface.md:316
+#: ../../04-interface.md:333
 msgid "enter the value of your medium"
 msgstr "introduzca el valor de su medio"
 
-#: ../../04-interface.md:317
+#: ../../04-interface.md:334
 msgid "Electrode"
 msgstr ""
 
-#: ../../04-interface.md:317
+#: ../../04-interface.md:334
 msgid "calibration fixed"
 msgstr "calibración fija"
 
-#: ../../04-interface.md:317
+#: ../../04-interface.md:334
 msgid "for data in mV: E₀ and slope, fixed or fitted with the pKa"
 msgstr "para datos en mV: E₀ y pendiente, fijas o ajustadas junto con el pKa"
 
-#: ../../04-interface.md:319
-msgid "**Results.** Buttons above the plot switch between *Data*, *Spectra*, *Fit*, *Residuals*, *Species vs pH* and *Species vs volume*. *Use fitted pKa as starting values* copies them for a new fit."
-msgstr "**Resultados.** Los botones sobre la gráfica cambian entre *Data*, *Spectra*, *Fit*, *Residuals*, *Species vs pH* y *Species vs volume*. *Use fitted pKa as starting values* los copia para un ajuste nuevo."
+#: ../../04-interface.md:336
+msgid ""
+"**Results.** Buttons above the plot switch between *Data*, *Spectra*, "
+"*Fit*, *Residuals*, *Species vs pH* and *Species vs volume*. *Use fitted "
+"pKa as starting values* copies them for a new fit."
+msgstr ""
+"**Resultados.** Los botones sobre la gráfica cambian entre *Data*, "
+"*Spectra*, *Fit*, *Residuals*, *Species vs pH* y *Species vs volume*. "
+"*Use fitted pKa as starting values* los copia para un ajuste nuevo."
 
-#: ../../04-interface.md:321
+#: ../../04-interface.md:338
 msgid "Classic acid-base editor"
 msgstr "Editor clásico de ácido-base"
 
-#: ../../04-interface.md:325
-msgid "The classic editor. It accepts several titratable components, some of them with constant pKa. *Acid–base workspace* returns to the guided pages."
-msgstr "El editor clásico. Acepta varios componentes valorables, algunos con pKa constante. *Acid–base workspace* vuelve a las páginas guiadas."
+#: ../../04-interface.md:342
+msgid ""
+"The classic editor. It accepts several titratable components, some of "
+"them with constant pKa. *Acid–base workspace* returns to the guided "
+"pages."
+msgstr ""
+"El editor clásico. Acepta varios componentes valorables, algunos con pKa "
+"constante. *Acid–base workspace* vuelve a las páginas guiadas."
 
-#: ../../04-interface.md:328
+#: ../../04-interface.md:345
 msgid "Kinetics controls"
 msgstr "Controles de Kinetics"
 
-#: ../../04-interface.md:330
+#: ../../04-interface.md:347
 msgid "Kinetics tab with a mechanism and data"
 msgstr "Pestaña Kinetics con un mecanismo y datos"
 
-#: ../../04-interface.md:334
-msgid "Kinetics with one run loaded. (1) *Import data…*. (2) *Signal species…*. (3) *Hypothesis*: several mechanisms on the same data. (4, 5) The mechanism as a table or as text. (6) *Add reaction*. (7) *Constant species*, not integrated. (8) *Validate*: shows the rate laws and equations that will be integrated."
-msgstr "Kinetics con un experimento cargado. (1) *Import data…*. (2) *Signal species…*. (3) *Hypothesis*: varios mecanismos sobre los mismos datos. (4, 5) El mecanismo como tabla o como texto. (6) *Add reaction*. (7) *Constant species*, no se integran. (8) *Validate*: muestra las leyes de velocidad y las ecuaciones que se integrarán."
+#: ../../04-interface.md:352
+msgid ""
+"Kinetics with one run loaded. (1) *Import data…*. (2) *Signal species…*. "
+"(3) *Hypothesis*: several mechanisms on the same data. (4, 5) The "
+"mechanism as a table or as text. (6) *Add reaction*. (7) *Constant "
+"species*, not integrated. (8) *Validate*: shows the rate laws and "
+"equations that will be integrated."
+msgstr ""
+"Kinetics con un experimento cargado. (1) *Import data…*. (2) *Signal "
+"species…*. (3) *Hypothesis*: varios mecanismos sobre los mismos datos. "
+"(4, 5) El mecanismo como tabla o como texto. (6) *Add reaction*. (7) "
+"*Constant species*, no se integran. (8) *Validate*: muestra las leyes de "
+"velocidad y las ecuaciones que se integrarán."
 
-#: ../../04-interface.md:337
+#: ../../04-interface.md:355
 msgid "Second page of the import wizard"
 msgstr "Segunda página del asistente de importación"
 
-#: ../../04-interface.md:342
-msgid "The import wizard, page 2 of 4. The table shows how the file is read; correct *Header row*, *Transpose*, *Time column* or *Delimiter* until it looks right. Empty cells are not accepted: put signals measured at different times in different files."
-msgstr "El asistente de importación, página 2 de 4. La tabla muestra cómo se lee el archivo; corrija *Header row*, *Transpose*, *Time column* o *Delimiter* hasta que se vea bien. No se aceptan celdas vacías: ponga en archivos distintos las señales medidas a tiempos distintos."
+#: ../../04-interface.md:360
+msgid ""
+"The import wizard, page 2 of 4. The table shows how the file is read; "
+"correct *Header row*, *Transpose*, *Time column* or *Delimiter* until it "
+"looks right. Empty cells are not accepted: put signals measured at "
+"different times in different files."
+msgstr ""
+"El asistente de importación, página 2 de 4. La tabla muestra cómo se lee "
+"el archivo; corrija *Header row*, *Transpose*, *Time column* o "
+"*Delimiter* hasta que se vea bien. No se aceptan celdas vacías: ponga en "
+"archivos distintos las señales medidas a tiempos distintos."
 
-#: ../../04-interface.md:345
-msgid "The four pages are *Kind of data*, *File*, *Channels* and *Details* (name, temperature and units)."
-msgstr "Las cuatro páginas son *Kind of data*, *File*, *Channels* y *Details* (nombre, temperatura y unidades)."
+#: ../../04-interface.md:363
+msgid ""
+"The four pages are *Kind of data*, *File*, *Channels* and *Details* "
+"(name, temperature and units)."
+msgstr ""
+"Las cuatro páginas son *Kind of data*, *File*, *Channels* y *Details* "
+"(nombre, temperatura y unidades)."
 
-#: ../../04-interface.md:347
+#: ../../04-interface.md:365
 msgid "Signal species dialog"
 msgstr "Diálogo Signal species"
 
-#: ../../04-interface.md:352
+#: ../../04-interface.md:370
 msgid "*Signal species…*. Here only A gives signal; B is silent."
 msgstr "*Signal species…*. Aquí solo A da señal; B es silenciosa."
 
-#: ../../04-interface.md:357
+#: ../../04-interface.md:375
 msgid "Parameters table"
 msgstr "Tabla de parámetros"
 
-#: ../../04-interface.md:357
-msgid "*Name, Value, Min, Max, Fixed, Log10, Units*. Values are in linear scale; *Log10* makes the optimizer work with the logarithm"
-msgstr "*Name, Value, Min, Max, Fixed, Log10, Units*. Los valores están en escala lineal; *Log10* hace que el optimizador trabaje con el logaritmo"
+#: ../../04-interface.md:375
+msgid ""
+"*Name, Value, Min, Max, Fixed, Log10, Units*. Values are in linear scale;"
+" *Log10* makes the optimizer work with the logarithm"
+msgstr ""
+"*Name, Value, Min, Max, Fixed, Log10, Units*. Los valores están en escala"
+" lineal; *Log10* hace que el optimizador trabaje con el logaritmo"
 
-#: ../../04-interface.md:358
+#: ../../04-interface.md:376
 msgid "Algorithm"
 msgstr "Algoritmo"
 
-#: ../../04-interface.md:358
+#: ../../04-interface.md:376
 msgid "Trust-region reflective"
 msgstr ""
 
-#: ../../04-interface.md:358
+#: ../../04-interface.md:376
 msgid "the only one offered"
 msgstr "el único que se ofrece"
 
-#: ../../04-interface.md:359
+#: ../../04-interface.md:377
 msgid "Responses: NNLS (A >= 0)"
 msgstr ""
 
-#: ../../04-interface.md:359
+#: ../../04-interface.md:377
 msgid "forbids negative response coefficients"
 msgstr "prohíbe coeficientes de respuesta negativos"
 
-#: ../../04-interface.md:360
+#: ../../04-interface.md:378
 msgid "several starts, as above"
 msgstr "varios inicios, como arriba"
 
-#: ../../04-interface.md:361
+#: ../../04-interface.md:379
 msgid "Initial conc."
 msgstr ""
 
-#: ../../04-interface.md:361
+#: ../../04-interface.md:379
 msgid "concentration of each species at the first time"
 msgstr "concentración de cada especie al primer tiempo"
 
-#: ../../04-interface.md:362
+#: ../../04-interface.md:380
 msgid "Fit selected"
 msgstr ""
 
-#: ../../04-interface.md:362
+#: ../../04-interface.md:380
 msgid "fits only the selected run"
 msgstr "ajusta solo el experimento seleccionado"
 
-#: ../../04-interface.md:363
+#: ../../04-interface.md:381
 msgid "Inspect residuals"
 msgstr ""
 
-#: ../../04-interface.md:363
+#: ../../04-interface.md:381
 msgid "residuals of every channel against time"
 msgstr "residuos de cada canal frente al tiempo"
 
-#: ../../04-interface.md:364
+#: ../../04-interface.md:382
 msgid "Uncertainty analysis…"
 msgstr ""
 
-#: ../../04-interface.md:364
+#: ../../04-interface.md:382
 msgid "opens the *Errors* tab"
 msgstr "abre la pestaña *Errors*"
 

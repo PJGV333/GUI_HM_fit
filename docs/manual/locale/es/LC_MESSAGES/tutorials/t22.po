@@ -1,0 +1,227 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.3.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t22.md:2
+msgid "Tutorial 22 · A pKa with dilution at known pH"
+msgstr ""
+
+#: ../../tutorials/t22.md:4
+msgid ""
+"**Objective:** declare the volumes added to a cuvette, and measure the "
+"damage of forgetting them."
+msgstr ""
+
+#: ../../tutorials/t22.md:6
+msgid "Chemistry"
+msgstr ""
+
+#: ../../tutorials/t22.md:8
+msgid ""
+"An acid HL is titrated with base in one cuvette, and the spectrum is "
+"recorded after each addition. The base is not concentrated enough: at the"
+" end the volume has grown by 43 %."
+msgstr ""
+
+#: ../../tutorials/t22.md:10
+msgid "Data"
+msgstr ""
+
+#: ../../tutorials/t22.md:12
+msgid ""
+"**Simulated data**, calculated with a solver independent of HM Fit and a "
+"fixed random seed (`tools/make_data.py`). True pK<sub>a</sub>: 7.20; "
+"1.00×10⁻⁴ M in 2.00 mL; up to 0.86 mL of base; 20 spectra from pH 4.5 to "
+"9.8; noise 0.0012. Columns: `volume_mL`, `pH` and 17 wavelengths."
+msgstr ""
+
+#: ../../tutorials/t22.md:14
+#, python-brace-format
+msgid ""
+"Files: {download}`T22_pka_dilution.csv "
+"<../data/tutorials/T22_pka_dilution.csv>`."
+msgstr ""
+
+#: ../../tutorials/t22.md:16
+msgid "Model"
+msgstr ""
+
+#: ../../tutorials/t22.md:18
+msgid ""
+"$A_{kw}=C_k\\left(\\alpha_{\\mathrm{HL}}\\varepsilon_{\\mathrm{HL}}+\\alpha_{\\mathrm"
+" L}\\varepsilon_{\\mathrm L}\\right)$ with $C_k=C_0V_0/(V_0+V_k)$. The pH"
+" was measured in each sample, so the dilution changes the amount of "
+"compound seen by the light, not the fractions. Starting value: 7.0."
+msgstr ""
+
+#: ../../tutorials/t22.md:20
+msgid "Settings in the program"
+msgstr ""
+
+#: ../../tutorials/t22.md:22
+msgid ""
+"*Acid–base* → *Start with UV-Vis spectra* → *Import data…*. The role of "
+"`volume_mL` is *Do not use*."
+msgstr ""
+
+#: ../../tutorials/t22.md:23
+msgid ""
+"*Concentrations…* → *from the volumes added*. V₀ = 2.0; initial "
+"concentration 1×10⁻⁴ M; concentration in the titrant 0. Fill the column "
+"*V added* from `volume_mL`."
+msgstr ""
+
+#: ../../tutorials/t22.md:24
+msgid "*Equilibria*: monoprotic acid. *Parameters*: 7.0."
+msgstr ""
+
+#: ../../tutorials/t22.md:26
+msgid "Tutorial 22: all the settings"
+msgstr ""
+
+#: ../../tutorials/t22.md:30
+msgid ""
+"Tutorial 22: all the settings. 1: import. 2: scale. 3: role of each "
+"column. 4: *Concentrations…*. 5: samples. 6: model of the acid. 7: its "
+"equilibria. 8: starting values. 9: *Process Data*."
+msgstr ""
+
+#: ../../tutorials/t22.md:33
+msgid "Tutorial 22: Concentrations…"
+msgstr ""
+
+#: ../../tutorials/t22.md:38
+msgid ""
+"Tutorial 22: *Concentrations…*. 1: how the concentration is known. 2: "
+"initial volume. 3: concentrations at the start and in the titrant. 4: "
+"copy a column of the file. 5: volumes and calculated concentrations."
+msgstr ""
+
+#: ../../tutorials/t22.md:41
+msgid "Run"
+msgstr ""
+
+#: ../../tutorials/t22.md:43
+msgid "Press *Process Data* once without step 2, and once with it."
+msgstr ""
+
+#: ../../tutorials/t22.md:45
+msgid "Expected results"
+msgstr ""
+
+#: ../../tutorials/t22.md:47
+msgid "**Volumes not declared**"
+msgstr ""
+
+#: ../../tutorials/t22.md:49
+msgid ""
+"RMS = 0.008374 absorbance (a.u.); RSS = 0.02384 absorbance (a.u.)²; "
+"observations = 340."
+msgstr ""
+
+#: ../../tutorials/t22.md:52
+msgid "**Volumes declared**"
+msgstr ""
+
+#: ../../tutorials/t22.md:54
+msgid ""
+"RMS = 0.00114 absorbance (a.u.); RSS = 0.0004421 absorbance (a.u.)²; "
+"observations = 340."
+msgstr ""
+
+#: ../../tutorials/t22.md:57
+msgid "Tutorial 22, volumes declared: the result in the window"
+msgstr ""
+
+#: ../../tutorials/t22.md:61
+msgid "Tutorial 22, volumes declared: the result in the window."
+msgstr ""
+
+#: ../../tutorials/t22.md:64
+msgid "Fits of tutorial 22 without and with the volumes"
+msgstr ""
+
+#: ../../tutorials/t22.md:68
+msgid ""
+"Tutorial 22: absorbance at one wavelength, residuals, and total "
+"concentration of the acid. Orange: volumes not declared. Blue: declared."
+msgstr ""
+
+#: ../../tutorials/t22.md:71
+msgid "Uncertainty"
+msgstr ""
+
+#: ../../tutorials/t22.md:73
+msgid ""
+"Without the volumes: 7.059 ± 0.006, and the true value is 7.20. The error"
+" is 0.14: more than twenty times the SE. With them: 7.1998 ± 0.0008."
+msgstr ""
+
+#: ../../tutorials/t22.md:75
+msgid "Interpretation"
+msgstr ""
+
+#: ../../tutorials/t22.md:77
+msgid ""
+"The absorbance of the basic form falls at high pH because the solution is"
+" diluted. The model without volumes has no way to say so, and moves the "
+"pK<sub>a</sub> instead. The curve looks acceptable. The RMS, 0.0084, is "
+"seven times the noise, and that is the only warning."
+msgstr ""
+
+#: ../../tutorials/t22.md:79
+#, python-format
+msgid "Dilution of 1–2 % can be ignored. Here it is 30 % of the concentration."
+msgstr ""
+
+#: ../../tutorials/t22.md:81
+msgid "Frequent errors"
+msgstr ""
+
+#: ../../tutorials/t22.md:83
+msgid ""
+"Correcting the absorbances in the spreadsheet *and* declaring the "
+"volumes: the correction is applied twice."
+msgstr ""
+
+#: ../../tutorials/t22.md:84
+msgid "Entering the total volume in place of the volume added."
+msgstr ""
+
+#: ../../tutorials/t22.md:85
+msgid "Forgetting the compound in the titrant when it contains some."
+msgstr ""
+
+#: ../../tutorials/t22.md:87
+msgid "Exercise"
+msgstr ""
+
+#: ../../tutorials/t22.md:89
+msgid ""
+"Which concentration has the last sample? By what factor is its absorbance"
+" lowered? How concentrated should the base be to keep the dilution below "
+"1 %?"
+msgstr ""
+
+#: ../../tutorials/t22.md:91
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-22)."
+msgstr ""
+

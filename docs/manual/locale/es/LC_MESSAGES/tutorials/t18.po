@@ -1,0 +1,233 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.3.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t18.md:2
+msgid "Tutorial 18 · A signal assigned to the wrong molecule"
+msgstr ""
+
+#: ../../tutorials/t18.md:4
+msgid ""
+"**Objective:** see that a wrong assignment gives a better fit, and learn "
+"how to notice it."
+msgstr ""
+
+#: ../../tutorials/t18.md:6
+msgid "Chemistry"
+msgstr ""
+
+#: ../../tutorials/t18.md:8
+msgid ""
+"The three protons NH and ArH belong to the host. In this tutorial you "
+"say, on purpose, that they belong to the guest."
+msgstr ""
+
+#: ../../tutorials/t18.md:10
+msgid "Data"
+msgstr ""
+
+#: ../../tutorials/t18.md:12
+#, python-brace-format
+msgid ""
+"**Real data** from the examples of Musketeer (MIT licence; article "
+"{ref}`[1] <ref-soloviev>`, CC BY). The titration of tutorial 3. Total H "
+"is constant, 2.08×10⁻⁴ M; total G goes from 0 to 3.08×10⁻² M."
+msgstr ""
+
+#: ../../tutorials/t18.md:14
+#, python-brace-format
+msgid ""
+"Files: {download}`T03_nmr_musketeer_H1.xlsx "
+"<../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+msgstr ""
+
+#: ../../tutorials/t18.md:16
+msgid "Model"
+msgstr ""
+
+#: ../../tutorials/t18.md:18
+#, python-brace-format
+msgid ""
+"The 1:1 matrix of tutorial 3. With the parent G, the program uses "
+"$\\delta_{obs}=\\dfrac{[\\mathrm "
+"G]}{G_t}\\delta_G+\\dfrac{[\\mathrm{HG}]}{G_t}\\delta_{HG}$ in place of "
+"the fractions of H. Starting value: 3."
+msgstr ""
+
+#: ../../tutorials/t18.md:20
+msgid "Settings in the program"
+msgstr ""
+
+#: ../../tutorials/t18.md:22
+msgid "Repeat tutorial 3, but choose *Assign all to…* → `G`."
+msgstr ""
+
+#: ../../tutorials/t18.md:24
+msgid "Tutorial 18 (the wrong choice is number 5): all the settings"
+msgstr ""
+
+#: ../../tutorials/t18.md:28
+msgid ""
+"Tutorial 18 (the wrong choice is number 5): all the settings. 1: file. 2 "
+"and 3: sheets of concentrations and shifts. 4: components. 5: signals and"
+" the component of each. 6: weights. 7 and 8: complexes and matrix. 9: "
+"starting values. 10: *Process Data*."
+msgstr ""
+
+#: ../../tutorials/t18.md:31
+msgid "Run"
+msgstr ""
+
+#: ../../tutorials/t18.md:33
+msgid "Press *Process Data*."
+msgstr ""
+
+#: ../../tutorials/t18.md:35
+msgid "Expected results"
+msgstr ""
+
+#: ../../tutorials/t18.md:37
+msgid ""
+"RMS = 0.004043 ppm; RSS = 0.0005885 ppm²; observations = 39; degrees of "
+"freedom = 32."
+msgstr ""
+
+#: ../../tutorials/t18.md:40
+msgid "Tutorial 18: the result in the window"
+msgstr ""
+
+#: ../../tutorials/t18.md:44
+msgid "Tutorial 18: the result in the window."
+msgstr ""
+
+#: ../../tutorials/t18.md:47
+msgid "Tutorial 18: the wrong assignment"
+msgstr ""
+
+#: ../../tutorials/t18.md:51
+msgid ""
+"Tutorial 18: data, residuals and species, the wrong assignment. Left: "
+"data and fit. Centre: residuals. Right: distribution of the species."
+msgstr ""
+
+#: ../../tutorials/t18.md:54
+msgid "Parent of the signals"
+msgstr ""
+
+#: ../../tutorials/t18.md:54
+msgid "log K"
+msgstr ""
+
+#: ../../tutorials/t18.md:54
+msgid "RMS (ppm)"
+msgstr ""
+
+#: ../../tutorials/t18.md:56
+msgid "H (right)"
+msgstr ""
+
+#: ../../tutorials/t18.md:56
+msgid "2.467 ± 0.010"
+msgstr ""
+
+#: ../../tutorials/t18.md:56
+msgid "0.00515"
+msgstr ""
+
+#: ../../tutorials/t18.md:57
+msgid "G (wrong)"
+msgstr ""
+
+#: ../../tutorials/t18.md:57
+msgid "2.523 ± 0.011"
+msgstr ""
+
+#: ../../tutorials/t18.md:57
+msgid "**0.00404**"
+msgstr ""
+
+#: ../../tutorials/t18.md:59
+msgid "Uncertainty"
+msgstr ""
+
+#: ../../tutorials/t18.md:61
+msgid ""
+"The two standard errors are equal in size. An SE is calculated *inside* "
+"the model and knows nothing about the assignment."
+msgstr ""
+
+#: ../../tutorials/t18.md:63
+msgid "Interpretation"
+msgstr ""
+
+#: ../../tutorials/t18.md:65
+msgid ""
+"The wrong model fits better. Three signs betray it, and none is a "
+"statistic:"
+msgstr ""
+
+#: ../../tutorials/t18.md:67
+msgid ""
+"**The first sample.** It has no guest, and the signals are there. A "
+"proton of G cannot appear without G. HM Fit has to leave that sample out "
+"of the balance of G, because $G_t=0$."
+msgstr ""
+
+#: ../../tutorials/t18.md:68
+msgid ""
+"**The limiting shift of \"G\".** The model needs free G to have the shift"
+" that you measure at the *end* of the titration. Compare it with the "
+"spectrum of pure G."
+msgstr ""
+
+#: ../../tutorials/t18.md:69
+msgid ""
+"**The direction.** With G in large excess, almost all G is free. Its "
+"observed shift could hardly move."
+msgstr ""
+
+#: ../../tutorials/t18.md:71
+msgid "Frequent errors"
+msgstr ""
+
+#: ../../tutorials/t18.md:73
+msgid "Choosing the parent by the RMS."
+msgstr ""
+
+#: ../../tutorials/t18.md:74
+msgid "Using *Assign all to…* when the list has signals of both molecules."
+msgstr ""
+
+#: ../../tutorials/t18.md:76
+msgid "Exercise"
+msgstr ""
+
+#: ../../tutorials/t18.md:78
+msgid ""
+"A titration has the signals `NH` (host), `CH3` (guest) and `CHCl3` "
+"(solvent). Which parent do you give to each? What happens if you tick "
+"`CHCl3` and assign it to H?"
+msgstr ""
+
+#: ../../tutorials/t18.md:80
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-18)."
+msgstr ""
+

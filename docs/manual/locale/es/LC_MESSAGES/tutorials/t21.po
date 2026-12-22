@@ -1,0 +1,231 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.3.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t21.md:2
+msgid "Tutorial 21 · Constants that the data cannot separate"
+msgstr ""
+
+#: ../../tutorials/t21.md:4
+msgid ""
+"**Objective:** recognize a non-identifiable model, and find what can be "
+"reported."
+msgstr ""
+
+#: ../../tutorials/t21.md:6
+msgid "Chemistry"
+msgstr ""
+
+#: ../../tutorials/t21.md:8
+msgid ""
+"A pesticide P is lost in two ways at the same time: P → M and P → S. It "
+"is the start of tutorial 13. Now you have only the measurements of P."
+msgstr ""
+
+#: ../../tutorials/t21.md:10
+msgid "Data"
+msgstr ""
+
+#: ../../tutorials/t21.md:12
+#, python-brace-format, python-format
+msgid ""
+"**Real data**: FOCUS data set D, distributed with mkin {ref}`[6] <ref-"
+"mkin>`; 9 mean values of P, in % of the applied amount, 0 to 75 days."
+msgstr ""
+
+#: ../../tutorials/t21.md:14
+#, python-brace-format
+msgid ""
+"Files: {download}`T13_focus_D_parent.csv "
+"<../data/tutorials/T13_focus_D_parent.csv>`."
+msgstr ""
+
+#: ../../tutorials/t21.md:16
+msgid "Model"
+msgstr ""
+
+#: ../../tutorials/t21.md:18
+msgid ""
+"P → M ($k_1$) and P → S ($k_2$). Only P is observed, with a known "
+"response of 1. P₀ = 100.75. The rate equation is"
+msgstr ""
+
+#: ../../tutorials/t21.md:20
+#, python-brace-format
+msgid ""
+"\\frac{d[\\mathrm P]}{dt}=-k_1[\\mathrm P]-k_2[\\mathrm "
+"P]=-(k_1+k_2)[\\mathrm P]."
+msgstr ""
+
+#: ../../tutorials/t21.md:22
+msgid "The constants appear only as a sum. Starting values: 0.05 and 0.05 d⁻¹."
+msgstr ""
+
+#: ../../tutorials/t21.md:24
+msgid "Settings in the program"
+msgstr ""
+
+#: ../../tutorials/t21.md:26
+msgid "As in tutorial 13, with the first file only and without the step M → S."
+msgstr ""
+
+#: ../../tutorials/t21.md:28
+msgid "Tutorial 21: all the settings"
+msgstr ""
+
+#: ../../tutorials/t21.md:32
+msgid ""
+"Tutorial 21: all the settings. 1: import. 2: *Signal species…*. 3: the "
+"mechanism as text. 4: *Validate*. 5: starting values. 6: *Process Data*."
+msgstr ""
+
+#: ../../tutorials/t21.md:35
+msgid "Run"
+msgstr ""
+
+#: ../../tutorials/t21.md:37
+msgid ""
+"Press *Process Data*. Then change the starting values to 0.09 and 0.01, "
+"and press it again."
+msgstr ""
+
+#: ../../tutorials/t21.md:39
+msgid "Expected results"
+msgstr ""
+
+#: ../../tutorials/t21.md:41
+msgid ""
+"RMS = 3.24545 % applied; RSS = 94.79648; observations = 9; degrees of "
+"freedom = 7."
+msgstr ""
+
+#: ../../tutorials/t21.md:44
+msgid "Tutorial 21: the result in the window"
+msgstr ""
+
+#: ../../tutorials/t21.md:48
+msgid "Tutorial 21: the result in the window."
+msgstr ""
+
+#: ../../tutorials/t21.md:51
+msgid "Start ($k_1$, $k_2$)"
+msgstr ""
+
+#: ../../tutorials/t21.md:51
+msgid "Result ($k_1$, $k_2$)"
+msgstr ""
+
+#: ../../tutorials/t21.md:51
+msgid "Sum"
+msgstr ""
+
+#: ../../tutorials/t21.md:53
+msgid "0.05, 0.05"
+msgstr ""
+
+#: ../../tutorials/t21.md:53
+msgid "0.0499, 0.0499"
+msgstr ""
+
+#: ../../tutorials/t21.md:53 ../../tutorials/t21.md:54
+msgid "**0.0998**"
+msgstr ""
+
+#: ../../tutorials/t21.md:54
+msgid "0.09, 0.01"
+msgstr ""
+
+#: ../../tutorials/t21.md:54
+msgid "0.0815, 0.0183"
+msgstr ""
+
+#: ../../tutorials/t21.md:56
+msgid ""
+"The individual values depend on the start and on details of the "
+"calculation; yours may differ. The sum does not."
+msgstr ""
+
+#: ../../tutorials/t21.md:58
+msgid "Uncertainty"
+msgstr ""
+
+#: ../../tutorials/t21.md:60
+msgid ""
+"HM Fit gives no standard error and writes *Ill-conditioned (Singular)*. "
+"The two columns of the Jacobian are equal: rank 1 for two constants. The "
+"covariance matrix does not exist."
+msgstr ""
+
+#: ../../tutorials/t21.md:62
+msgid "Interpretation"
+msgstr ""
+
+#: ../../tutorials/t21.md:64
+msgid ""
+"The fit is excellent, and the two numbers in the table mean nothing "
+"separately. This is **structural** non-identifiability: more points of P,"
+" or better ones, would not help. What helps is another *kind* of "
+"measurement. In tutorial 13 the measurements of M separate the two "
+"constants."
+msgstr ""
+
+#: ../../tutorials/t21.md:66
+msgid ""
+"Report $k_1+k_2=0.0998$ d⁻¹, that is a half-life of 6.9 days. To obtain "
+"its error, fit P → products with one constant."
+msgstr ""
+
+#: ../../tutorials/t21.md:68
+msgid "Frequent errors"
+msgstr ""
+
+#: ../../tutorials/t21.md:70
+msgid "Copying the two values because \"it converged\"."
+msgstr ""
+
+#: ../../tutorials/t21.md:71
+msgid ""
+"Fixing $k_2$ at an invented value to obtain an error for $k_1$. The error"
+" is then conditional on the invention."
+msgstr ""
+
+#: ../../tutorials/t21.md:72
+msgid ""
+"Believing that *Multi-start* solves it. Ten starts give ten pairs with "
+"the same sum."
+msgstr ""
+
+#: ../../tutorials/t21.md:74
+msgid "Exercise"
+msgstr ""
+
+#: ../../tutorials/t21.md:76
+#, python-brace-format
+msgid ""
+"For A ⇌ B with only A measured, and the response of A unknown, which "
+"combinations of $k_1$ and $k_{-1}$ can be found? And if the response of A"
+" is known?"
+msgstr ""
+
+#: ../../tutorials/t21.md:78
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-21)."
+msgstr ""
+

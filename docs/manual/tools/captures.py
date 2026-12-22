@@ -41,6 +41,20 @@ def on_dialog(a, name, click, marks=lambda d: ()):
     assert done, name
 
 
+def left(a, last, top=None):
+    """Rectangle of the panel at the left of the plot, down to ``last``."""
+    from PySide6.QtCore import QPoint, QRect
+    from PySide6.QtWidgets import QSplitter
+
+    pos = lambda w: w.mapTo(a.win, QPoint(0, 0))
+    split = last.parentWidget()
+    while not (isinstance(split, QSplitter) and split.orientation().name == "Horizontal"):
+        split = split.parentWidget()
+    side = next(split.widget(i) for i in range(split.count()) if split.widget(i).isAncestorOf(last))
+    y = pos(top or side).y() - (12 if top else 0)
+    return QRect(pos(side).x(), y, side.width(), min(pos(last).y() + last.height() + 14, a.win.height()) - y)
+
+
 def by_text(root, cls, text):
     return next(w for w in root.findChildren(cls) if w.text() == text)
 
@@ -48,10 +62,11 @@ def by_text(root, cls, text):
 def spectroscopy():
     from hmfit_gui_qt.widgets.results_workspace import ResultsWorkspace
 
-    a = App()
+    a = App((1240, 860))
     t = a.module(0)
     ws = t.findChildren(ResultsWorkspace)[0]
     a.shot("ui_empty", marks=[a.tabs.tabBar(), t._data_group, t.model_opt_plots, t.btn_process, ws])
+    a.win.resize(1440, 1000)
     t.load_config(UV())
     a.pump(0.4)
     m = t.model_opt_plots
@@ -76,8 +91,11 @@ def spectroscopy():
     m.chk_multistart.setChecked(False)
     a.win.resize(1440, 1000)
     a.run(t)
+    a.win.resize(1240, 900)
+    a.pump(0.5)
     a.shot("ui_after_fit", marks=[t.btn_plot_prev, t.btn_plot_next, *[w for w in t.findChildren(__import__("matplotlib.backends.backend_qtagg", fromlist=["x"]).NavigationToolbar2QT)][:1],
                                   ws.tabs.tabBar(), ws.btn_max_plot, ws.btn_max_results, ws.btn_restore_layout])
+    a.win.resize(1440, 1000)
     m.tabs.setCurrentIndex(2)
     a.pump()
     a.shot("ui_plots", widget=m, marks=[m.combo_preset, m.combo_x_axis, m.combo_vary_along, m.edit_title, m.combo_trace, m.btn_apply_plot_edit, m.btn_export_png, m.btn_export_csv])
@@ -92,7 +110,7 @@ def spectroscopy():
 
 
 def results():
-    a = App((1440, 760))
+    a = App((1180, 620))
     t = a.module(1)
     t.load_config(equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [3.0, 4.0], signals=H11))
     a.run(t)
@@ -129,9 +147,9 @@ def nmr():
 
 
 def acid_base():
-    a = App()
+    a = App((1180, 860))
     ws = a.module(2)
-    a.shot("ui_ab_start", marks=[ws.btn_start_titration, ws.btn_start_uvvis, ws.btn_start_nmr, ws.btn_start_simulation, ws.btn_start_open, ws.lbl_classic])
+    a.shot("ui_ab_start", crop=[ws.btn_start_titration.parentWidget(), ws.btn_start_nmr.parentWidget(), ws.btn_start_simulation.parentWidget(), ws.btn_start_open, ws.lbl_classic], pad=14, marks=[ws.btn_start_titration, ws.btn_start_uvvis, ws.btn_start_nmr, ws.btn_start_simulation, ws.btn_start_open, ws.lbl_classic])
     ws.btn_start_uvvis.click()
     a.pump()
     ws.load_known_ph_file("uvvis", str(WORK / "T07_pka_uvvis.csv"))
@@ -139,7 +157,7 @@ def acid_base():
     from hmfit_gui_qt.widgets.known_ph_data import KnownPHDataPanel
 
     k = ws.findChildren(KnownPHDataPanel)[0]
-    a.shot("ui_ab_known_ph", marks=[w for w in (k.btn_import, k.combo_scale, k.table_columns, k.btn_concentrations, k.table_samples) if w.isVisibleTo(a.win)])
+    a.shot("ui_ab_known_ph", crop=[left(a, k.table_samples, k.btn_import)], marks=[w for w in (k.btn_import, k.combo_scale, k.table_columns, k.btn_concentrations, k.table_samples) if w.isVisibleTo(a.win)])
     on_dialog(a, "ui_ab_concentrations", k.btn_concentrations.click)
     ws.open_classic_editor()
     a.pump(0.5)
@@ -153,10 +171,10 @@ def acid_base_simulation():
     a.pump(0.3)
     if ws.btn_process.isEnabled():
         a.run(ws)
-    a.shot("ui_ab_simulation")
+    a.result("ui_ab_simulation", ws, height=640, plot=400)
     ws._go_to_step("chemistry")
     a.pump(0.3)
-    a.shot("ui_ab_equilibria", marks=[ws.btn_template, ws.edit_name, ws.spin_charge, ws.spin_protons, ws.table_eq])
+    a.shot("ui_ab_equilibria", crop=[left(a, ws.table_eq, ws.btn_template)], marks=[ws.btn_template, ws.edit_name, ws.spin_charge, ws.spin_protons, ws.table_eq])
 
 
 def kinetics():
@@ -191,7 +209,7 @@ def kinetics():
     t._update_fit_state()
     a.pump(0.4)
     b = m.mechanism_builder if hasattr(m, "mechanism_builder") else m.builder
-    a.shot("ui_kin_main", marks=[t.btn_import_dataset, t.btn_signal_species, m.combo_hypothesis, b.btn_view_table, b.btn_view_text, b.btn_add_reaction, b.edit_fixed, b.btn_validate])
+    a.shot("ui_kin_main", crop=[left(a, b.btn_validate, t.btn_import_dataset)], marks=[t.btn_import_dataset, t.btn_signal_species, m.combo_hypothesis, b.btn_view_table, b.btn_view_text, b.btn_add_reaction, b.edit_fixed, b.btn_validate])
     on_dialog(a, "ui_kin_signal_species", t.btn_signal_species.click)
 
 
