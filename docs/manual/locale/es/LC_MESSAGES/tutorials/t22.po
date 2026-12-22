@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,206 +21,163 @@ msgstr ""
 
 #: ../../tutorials/t22.md:2
 msgid "Tutorial 22 · A pKa with dilution at known pH"
-msgstr ""
+msgstr "Tutorial 22 · Un pKa con dilución a pH conocido"
 
 #: ../../tutorials/t22.md:4
-msgid ""
-"**Objective:** declare the volumes added to a cuvette, and measure the "
-"damage of forgetting them."
-msgstr ""
+msgid "**Objective:** declare the volumes added to a cuvette, and measure the damage of forgetting them."
+msgstr "**Objetivo:** declarar los volúmenes añadidos a una cubeta, y medir el daño de olvidarlos."
 
 #: ../../tutorials/t22.md:6
 msgid "Chemistry"
-msgstr ""
+msgstr "Química"
 
 #: ../../tutorials/t22.md:8
-msgid ""
-"An acid HL is titrated with base in one cuvette, and the spectrum is "
-"recorded after each addition. The base is not concentrated enough: at the"
-" end the volume has grown by 43 %."
-msgstr ""
+msgid "An acid HL is titrated with base in one cuvette, and the spectrum is recorded after each addition. The base is not concentrated enough: at the end the volume has grown by 43 %."
+msgstr "Un ácido HL se valora con base en una sola cubeta, y se registra el espectro después de cada adición. La base no está lo bastante concentrada: al final el volumen ha crecido un 43 %."
 
 #: ../../tutorials/t22.md:10
 msgid "Data"
-msgstr ""
+msgstr "Datos"
 
 #: ../../tutorials/t22.md:12
-msgid ""
-"**Simulated data**, calculated with a solver independent of HM Fit and a "
-"fixed random seed (`tools/make_data.py`). True pK<sub>a</sub>: 7.20; "
-"1.00×10⁻⁴ M in 2.00 mL; up to 0.86 mL of base; 20 spectra from pH 4.5 to "
-"9.8; noise 0.0012. Columns: `volume_mL`, `pH` and 17 wavelengths."
-msgstr ""
+msgid "**Simulated data**, calculated with a solver independent of HM Fit and a fixed random seed (`tools/make_data.py`). True pK<sub>a</sub>: 7.20; 1.00×10⁻⁴ M in 2.00 mL; up to 0.86 mL of base; 20 spectra from pH 4.5 to 9.8; noise 0.0012. Columns: `volume_mL`, `pH` and 17 wavelengths."
+msgstr "**Datos simulados**, calculados con un programa independiente de HM Fit y una semilla aleatoria fija (`tools/make_data.py`). pK<sub>a</sub> verdadero: 7.20; 1.00×10⁻⁴ M en 2.00 mL; hasta 0.86 mL de base; 20 espectros de pH 4.5 a 9.8; ruido 0.0012. Columnas: `volume_mL`, `pH` y 17 longitudes de onda."
 
 #: ../../tutorials/t22.md:14
 #, python-brace-format
-msgid ""
-"Files: {download}`T22_pka_dilution.csv "
-"<../data/tutorials/T22_pka_dilution.csv>`."
-msgstr ""
+msgid "Files: {download}`T22_pka_dilution.csv <../data/tutorials/T22_pka_dilution.csv>`."
+msgstr "Archivos: {download}`T22_pka_dilution.csv <../data/tutorials/T22_pka_dilution.csv>`."
 
 #: ../../tutorials/t22.md:16
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #: ../../tutorials/t22.md:18
-msgid ""
-"$A_{kw}=C_k\\left(\\alpha_{\\mathrm{HL}}\\varepsilon_{\\mathrm{HL}}+\\alpha_{\\mathrm"
-" L}\\varepsilon_{\\mathrm L}\\right)$ with $C_k=C_0V_0/(V_0+V_k)$. The pH"
-" was measured in each sample, so the dilution changes the amount of "
-"compound seen by the light, not the fractions. Starting value: 7.0."
-msgstr ""
+msgid "$A_{kw}=C_k\\left(\\alpha_{\\mathrm{HL}}\\varepsilon_{\\mathrm{HL}}+\\alpha_{\\mathrm L}\\varepsilon_{\\mathrm L}\\right)$ with $C_k=C_0V_0/(V_0+V_k)$. The pH was measured in each sample, so the dilution changes the amount of compound seen by the light, not the fractions. Starting value: 7.0."
+msgstr "$A_{kw}=C_k\\left(\\alpha_{\\mathrm{HL}}\\varepsilon_{\\mathrm{HL}}+\\alpha_{\\mathrm L}\\varepsilon_{\\mathrm L}\\right)$ con $C_k=C_0V_0/(V_0+V_k)$. El pH se midió en cada muestra, así que la dilución cambia la cantidad de compuesto que ve la luz, no las fracciones. Valor inicial: 7.0."
 
 #: ../../tutorials/t22.md:20
 msgid "Settings in the program"
-msgstr ""
+msgstr "Configuración en el programa"
 
 #: ../../tutorials/t22.md:22
-msgid ""
-"*Acid–base* → *Start with UV-Vis spectra* → *Import data…*. The role of "
-"`volume_mL` is *Do not use*."
-msgstr ""
+msgid "*Acid–base* → *Start with UV-Vis spectra* → *Import data…*. The role of `volume_mL` is *Do not use*."
+msgstr "*Acid–base* → *Start with UV-Vis spectra* → *Import data…*. La función de `volume_mL` es *Do not use*."
 
 #: ../../tutorials/t22.md:23
-msgid ""
-"*Concentrations…* → *from the volumes added*. V₀ = 2.0; initial "
-"concentration 1×10⁻⁴ M; concentration in the titrant 0. Fill the column "
-"*V added* from `volume_mL`."
-msgstr ""
+msgid "*Concentrations…* → *from the volumes added*. V₀ = 2.0; initial concentration 1×10⁻⁴ M; concentration in the titrant 0. Fill the column *V added* from `volume_mL`."
+msgstr "*Concentrations…* → *from the volumes added*. V₀ = 2.0; concentración inicial 1×10⁻⁴ M; concentración en el valorante 0. Rellene la columna *V added* a partir de `volume_mL`."
 
 #: ../../tutorials/t22.md:24
 msgid "*Equilibria*: monoprotic acid. *Parameters*: 7.0."
-msgstr ""
+msgstr "*Equilibria*: ácido monoprótico. *Parameters*: 7.0."
 
 #: ../../tutorials/t22.md:26
 msgid "Tutorial 22: all the settings"
-msgstr ""
+msgstr "Tutorial 22: todos los ajustes"
 
 #: ../../tutorials/t22.md:30
-msgid ""
-"Tutorial 22: all the settings. 1: import. 2: scale. 3: role of each "
-"column. 4: *Concentrations…*. 5: samples. 6: model of the acid. 7: its "
-"equilibria. 8: starting values. 9: *Process Data*."
-msgstr ""
+msgid "Tutorial 22: all the settings. 1: import. 2: scale. 3: role of each column. 4: *Concentrations…*. 5: samples. 6: model of the acid. 7: its equilibria. 8: starting values. 9: *Process Data*."
+msgstr "Tutorial 22: todos los ajustes. 1: importar. 2: escala. 3: función de cada columna. 4: *Concentrations…*. 5: muestras. 6: modelo del ácido. 7: sus equilibrios. 8: valores iniciales. 9: *Process Data*."
 
 #: ../../tutorials/t22.md:33
 msgid "Tutorial 22: Concentrations…"
-msgstr ""
+msgstr "Tutorial 22: Concentrations…"
 
 #: ../../tutorials/t22.md:38
-msgid ""
-"Tutorial 22: *Concentrations…*. 1: how the concentration is known. 2: "
-"initial volume. 3: concentrations at the start and in the titrant. 4: "
-"copy a column of the file. 5: volumes and calculated concentrations."
-msgstr ""
+msgid "Tutorial 22: *Concentrations…*. 1: how the concentration is known. 2: initial volume. 3: concentrations at the start and in the titrant. 4: copy a column of the file. 5: volumes and calculated concentrations."
+msgstr "Tutorial 22: *Concentrations…*. 1: cómo se conoce la concentración. 2: volumen inicial. 3: concentraciones al inicio y en el valorante. 4: copiar una columna del archivo. 5: volúmenes y concentraciones calculadas."
 
 #: ../../tutorials/t22.md:41
 msgid "Run"
-msgstr ""
+msgstr "Ejecutar"
 
 #: ../../tutorials/t22.md:43
 msgid "Press *Process Data* once without step 2, and once with it."
-msgstr ""
+msgstr "Pulse *Process Data* una vez sin el paso 2, y otra con él."
 
 #: ../../tutorials/t22.md:45
 msgid "Expected results"
-msgstr ""
+msgstr "Resultados esperados"
 
 #: ../../tutorials/t22.md:47
 msgid "**Volumes not declared**"
-msgstr ""
+msgstr "**Volúmenes no declarados**"
 
 #: ../../tutorials/t22.md:49
-msgid ""
-"RMS = 0.008374 absorbance (a.u.); RSS = 0.02384 absorbance (a.u.)²; "
-"observations = 340."
-msgstr ""
+msgid "RMS = 0.008374 absorbance (a.u.); RSS = 0.02384 absorbance (a.u.)²; observations = 340."
+msgstr "RMS = 0.008374 absorbancia (u.a.); RSS = 0.02384 absorbancia (u.a.)²; observaciones = 340."
 
 #: ../../tutorials/t22.md:52
 msgid "**Volumes declared**"
-msgstr ""
+msgstr "**Volúmenes declarados**"
 
 #: ../../tutorials/t22.md:54
-msgid ""
-"RMS = 0.00114 absorbance (a.u.); RSS = 0.0004421 absorbance (a.u.)²; "
-"observations = 340."
-msgstr ""
+msgid "RMS = 0.00114 absorbance (a.u.); RSS = 0.0004421 absorbance (a.u.)²; observations = 340."
+msgstr "RMS = 0.00114 absorbancia (u.a.); RSS = 0.0004421 absorbancia (u.a.)²; observaciones = 340."
 
 #: ../../tutorials/t22.md:57
 msgid "Tutorial 22, volumes declared: the result in the window"
-msgstr ""
+msgstr "Tutorial 22, volúmenes declarados: el resultado en la ventana"
 
 #: ../../tutorials/t22.md:61
 msgid "Tutorial 22, volumes declared: the result in the window."
-msgstr ""
+msgstr "Tutorial 22, volúmenes declarados: el resultado en la ventana."
 
 #: ../../tutorials/t22.md:64
 msgid "Fits of tutorial 22 without and with the volumes"
-msgstr ""
+msgstr "Ajustes del tutorial 22 sin y con los volúmenes"
 
 #: ../../tutorials/t22.md:68
-msgid ""
-"Tutorial 22: absorbance at one wavelength, residuals, and total "
-"concentration of the acid. Orange: volumes not declared. Blue: declared."
-msgstr ""
+msgid "Tutorial 22: absorbance at one wavelength, residuals, and total concentration of the acid. Orange: volumes not declared. Blue: declared."
+msgstr "Tutorial 22: absorbancia a una longitud de onda, residuos y concentración total del ácido. Naranja: volúmenes no declarados. Azul: declarados."
 
 #: ../../tutorials/t22.md:71
 msgid "Uncertainty"
-msgstr ""
+msgstr "Uncertainty"
 
 #: ../../tutorials/t22.md:73
-msgid ""
-"Without the volumes: 7.059 ± 0.006, and the true value is 7.20. The error"
-" is 0.14: more than twenty times the SE. With them: 7.1998 ± 0.0008."
-msgstr ""
+msgid "Without the volumes: 7.059 ± 0.006, and the true value is 7.20. The error is 0.14: more than twenty times the SE. With them: 7.1998 ± 0.0008."
+msgstr "Sin los volúmenes: 7.059 ± 0.006, y el valor verdadero es 7.20. El error es 0.14: más de veinte veces el SE. Con ellos: 7.1998 ± 0.0008."
 
 #: ../../tutorials/t22.md:75
 msgid "Interpretation"
-msgstr ""
+msgstr "Interpretación"
 
 #: ../../tutorials/t22.md:77
-msgid ""
-"The absorbance of the basic form falls at high pH because the solution is"
-" diluted. The model without volumes has no way to say so, and moves the "
-"pK<sub>a</sub> instead. The curve looks acceptable. The RMS, 0.0084, is "
-"seven times the noise, and that is the only warning."
-msgstr ""
+msgid "The absorbance of the basic form falls at high pH because the solution is diluted. The model without volumes has no way to say so, and moves the pK<sub>a</sub> instead. The curve looks acceptable. The RMS, 0.0084, is seven times the noise, and that is the only warning."
+msgstr "La absorbancia de la forma básica baja a pH alto porque la disolución se diluye. El modelo sin volúmenes no tiene forma de decirlo, y mueve en su lugar el pK<sub>a</sub>. La curva parece aceptable. El RMS, 0.0084, es siete veces el ruido, y ese es el único aviso."
 
 #: ../../tutorials/t22.md:79
 #, python-format
 msgid "Dilution of 1–2 % can be ignored. Here it is 30 % of the concentration."
-msgstr ""
+msgstr "Una dilución del 1–2 % puede ignorarse. Aquí es el 30 % de la concentración."
 
 #: ../../tutorials/t22.md:81
 msgid "Frequent errors"
-msgstr ""
+msgstr "Errores frecuentes"
 
 #: ../../tutorials/t22.md:83
-msgid ""
-"Correcting the absorbances in the spreadsheet *and* declaring the "
-"volumes: the correction is applied twice."
-msgstr ""
+msgid "Correcting the absorbances in the spreadsheet *and* declaring the volumes: the correction is applied twice."
+msgstr "Corregir las absorbancias en la hoja de cálculo *y además* declarar los volúmenes: la corrección se aplica dos veces."
 
 #: ../../tutorials/t22.md:84
 msgid "Entering the total volume in place of the volume added."
-msgstr ""
+msgstr "Introducir el volumen total en lugar del volumen añadido."
 
 #: ../../tutorials/t22.md:85
 msgid "Forgetting the compound in the titrant when it contains some."
-msgstr ""
+msgstr "Olvidar el compuesto del valorante cuando este lo contiene."
 
 #: ../../tutorials/t22.md:87
 msgid "Exercise"
-msgstr ""
+msgstr "Ejercicio"
 
 #: ../../tutorials/t22.md:89
-msgid ""
-"Which concentration has the last sample? By what factor is its absorbance"
-" lowered? How concentrated should the base be to keep the dilution below "
-"1 %?"
-msgstr ""
+msgid "Which concentration has the last sample? By what factor is its absorbance lowered? How concentrated should the base be to keep the dilution below 1 %?"
+msgstr "¿Qué concentración tiene la última muestra? ¿En qué factor baja su absorbancia? ¿Qué concentración debería tener la base para mantener la dilución por debajo del 1 %?"
 
 #: ../../tutorials/t22.md:91
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-22)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-22)."
 

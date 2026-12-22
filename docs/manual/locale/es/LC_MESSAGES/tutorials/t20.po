@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,281 +21,236 @@ msgstr ""
 
 #: ../../tutorials/t20.md:2
 msgid "Tutorial 20 · EFA and the reconstruction of the data"
-msgstr ""
+msgstr "Tutorial 20 · EFA y la reconstrucción de los datos"
 
 #: ../../tutorials/t20.md:4
-msgid ""
-"**Objective:** use the singular values to count species, and see what a "
-"reconstruction does to the errors."
-msgstr ""
+msgid "**Objective:** use the singular values to count species, and see what a reconstruction does to the errors."
+msgstr "**Objetivo:** usar los valores singulares para contar especies, y ver qué hace una reconstrucción con los errores."
 
 #: ../../tutorials/t20.md:6
 msgid "Chemistry"
-msgstr ""
+msgstr "Química"
 
 #: ../../tutorials/t20.md:8
-msgid ""
-"That of tutorial 2: H, HG and HG₂ absorb; G is silent. So there are "
-"**three** absorbing species."
-msgstr ""
+msgid "That of tutorial 2: H, HG and HG₂ absorb; G is silent. So there are **three** absorbing species."
+msgstr "La del tutorial 2: H, HG y HG₂ absorben; G es silenciosa. Hay, pues, **tres** especies absorbentes."
 
 #: ../../tutorials/t20.md:10
 msgid "Data"
-msgstr ""
+msgstr "Datos"
 
 #: ../../tutorials/t20.md:12
-msgid ""
-"**Simulated data** of tutorial 2 (true values 4.80 and 8.60; noise "
-"0.0008)."
-msgstr ""
+msgid "**Simulated data** of tutorial 2 (true values 4.80 and 8.60; noise 0.0008)."
+msgstr "**Datos simulados** del tutorial 2 (valores verdaderos 4.80 y 8.60; ruido 0.0008)."
 
 #: ../../tutorials/t20.md:14
 #, python-brace-format
-msgid ""
-"Files: {download}`T02_uvvis_1_2.xlsx "
-"<../data/tutorials/T02_uvvis_1_2.xlsx>`."
-msgstr ""
+msgid "Files: {download}`T02_uvvis_1_2.xlsx <../data/tutorials/T02_uvvis_1_2.xlsx>`."
+msgstr "Archivos: {download}`T02_uvvis_1_2.xlsx <../data/tutorials/T02_uvvis_1_2.xlsx>`."
 
 #: ../../tutorials/t20.md:16
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #: ../../tutorials/t20.md:18
 #, python-brace-format
-msgid ""
-"The model and the starting values of tutorial 2. Before the fit, *EFA* "
-"replaces the data **Y** by $\\mathbf U_k\\operatorname{diag}(s_k)\\mathbf"
-" V_k^{\\mathsf T}$, the best matrix of rank $k$."
-msgstr ""
+msgid "The model and the starting values of tutorial 2. Before the fit, *EFA* replaces the data **Y** by $\\mathbf U_k\\operatorname{diag}(s_k)\\mathbf V_k^{\\mathsf T}$, the best matrix of rank $k$."
+msgstr "El modelo y los valores iniciales del tutorial 2. Antes del ajuste, *EFA* sustituye los datos **Y** por $\\mathbf U_k\\operatorname{diag}(s_k)\\mathbf V_k^{\\mathsf T}$, la mejor matriz de rango $k$."
 
 #: ../../tutorials/t20.md:20
 msgid "Settings in the program"
-msgstr ""
+msgstr "Configuración en el programa"
 
 #: ../../tutorials/t20.md:22
-msgid ""
-"Load tutorial 2, tick *EFA* and write the number of values: first 2, then"
-" 3."
-msgstr ""
+msgid "Load tutorial 2, tick *EFA* and write the number of values: first 2, then 3."
+msgstr "Cargue el tutorial 2, marque *EFA* y escriba el número de valores: primero 2, después 3."
 
 #: ../../tutorials/t20.md:24
 msgid "Tutorial 20: all the settings"
-msgstr ""
+msgstr "Tutorial 20: todos los ajustes"
 
 #: ../../tutorials/t20.md:28
-msgid ""
-"Tutorial 20: all the settings. 1: file. 2 and 3: sheets. 4: components. "
-"5: *EFA*. 6: number of singular values. 7 and 8: complexes and matrix. 9:"
-" starting values. 10: *Process Data*."
-msgstr ""
+msgid "Tutorial 20: all the settings. 1: file. 2 and 3: sheets. 4: components. 5: *EFA*. 6: number of singular values. 7 and 8: complexes and matrix. 9: starting values. 10: *Process Data*."
+msgstr "Tutorial 20: todos los ajustes. 1: archivo. 2 y 3: hojas. 4: componentes. 5: *EFA*. 6: número de valores singulares. 7 y 8: complejos y matriz. 9: valores iniciales. 10: *Process Data*."
 
 #: ../../tutorials/t20.md:31
 msgid "Run"
-msgstr ""
+msgstr "Ejecutar"
 
 #: ../../tutorials/t20.md:33
 msgid "Press *Process Data* with 2 and with 3."
-msgstr ""
+msgstr "Pulse *Process Data* con 2 y con 3."
 
 #: ../../tutorials/t20.md:35
 msgid "Expected results"
-msgstr ""
+msgstr "Resultados esperados"
 
 #: ../../tutorials/t20.md:37
 msgid "**Three values**"
-msgstr ""
+msgstr "**Tres valores**"
 
 #: ../../tutorials/t20.md:39
-msgid ""
-"RMS = 0.0001941 absorbance (a.u.); RSS = 3.706·10⁻⁵ absorbance (a.u.)²; "
-"observations = 984; degrees of freedom = 859."
-msgstr ""
+msgid "RMS = 0.0001941 absorbance (a.u.); RSS = 3.706·10⁻⁵ absorbance (a.u.)²; observations = 984; degrees of freedom = 859."
+msgstr "RMS = 0.0001941 absorbancia (u.a.); RSS = 3.706·10⁻⁵ absorbancia (u.a.)²; observaciones = 984; grados de libertad = 859."
 
 #: ../../tutorials/t20.md:42
 msgid "Values kept"
-msgstr ""
+msgstr "Valores conservados"
 
 #: ../../tutorials/t20.md:42
 msgid "log β₁₁"
-msgstr ""
+msgstr "log β₁₁"
 
 #: ../../tutorials/t20.md:42
 msgid "log β₁₂"
-msgstr ""
+msgstr "log β₁₂"
 
 #: ../../tutorials/t20.md:42
 msgid "SE"
-msgstr ""
+msgstr "SE"
 
 #: ../../tutorials/t20.md:42
 msgid "RMS shown"
-msgstr ""
+msgstr "RMS mostrado"
 
 #: ../../tutorials/t20.md:44
 msgid "all (EFA off)"
-msgstr ""
+msgstr "todos (EFA desactivada)"
 
 #: ../../tutorials/t20.md:44 ../../tutorials/t20.md:45
 msgid "4.8016"
-msgstr ""
+msgstr "4.8016"
 
 #: ../../tutorials/t20.md:44 ../../tutorials/t20.md:45
 msgid "8.6009"
-msgstr ""
+msgstr "8.6009"
 
 #: ../../tutorials/t20.md:44
 msgid "0.0018"
-msgstr ""
+msgstr "0.0018"
 
 #: ../../tutorials/t20.md:44
 msgid "0.00076"
-msgstr ""
+msgstr "0.00076"
 
 #: ../../tutorials/t20.md:45
 msgid "3"
-msgstr ""
+msgstr "3"
 
 #: ../../tutorials/t20.md:45
 msgid "**0.00046**"
-msgstr ""
+msgstr "**0.00046**"
 
 #: ../../tutorials/t20.md:45
 msgid "**0.00019**"
-msgstr ""
+msgstr "**0.00019**"
 
 #: ../../tutorials/t20.md:46
 msgid "2"
-msgstr ""
+msgstr "2"
 
 #: ../../tutorials/t20.md:46
 msgid "4.8034"
-msgstr ""
+msgstr "4.8034"
 
 #: ../../tutorials/t20.md:46
 msgid "8.6027"
-msgstr ""
+msgstr "8.6027"
 
 #: ../../tutorials/t20.md:46
 msgid "0.0024 / 0.0026"
-msgstr ""
+msgstr "0.0024 / 0.0026"
 
 #: ../../tutorials/t20.md:46
 msgid "0.00015"
-msgstr ""
+msgstr "0.00015"
 
 #: ../../tutorials/t20.md:47
 msgid "1"
-msgstr ""
+msgstr "1"
 
 #: ../../tutorials/t20.md:47
 msgid "4.875"
-msgstr ""
+msgstr "4.875"
 
 #: ../../tutorials/t20.md:47
 msgid "8.690"
-msgstr ""
+msgstr "8.690"
 
 #: ../../tutorials/t20.md:47
 msgid "0.0089 / 0.0105"
-msgstr ""
+msgstr "0.0089 / 0.0105"
 
 #: ../../tutorials/t20.md:47
 msgid "0.00011"
-msgstr ""
+msgstr "0.00011"
 
 #: ../../tutorials/t20.md:49
 msgid "Tutorial 20, three values: the result in the window"
-msgstr ""
+msgstr "Tutorial 20, tres valores: el resultado en la ventana"
 
 #: ../../tutorials/t20.md:53
 msgid "Tutorial 20, three values: the result in the window."
-msgstr ""
+msgstr "Tutorial 20, tres valores: el resultado en la ventana."
 
 #: ../../tutorials/t20.md:56
 msgid "Singular values of tutorials 1 and 2"
-msgstr ""
+msgstr "Valores singulares de los tutoriales 1 y 2"
 
 #: ../../tutorials/t20.md:60
-msgid ""
-"Singular values and their effect. Left: values of the data of tutorials 1"
-" and 2, on a logarithmic scale; those of the species stand above the "
-"floor of the noise. Centre: error of the constants of tutorial 2 with "
-"each number of values kept. Right: the RMS that the program shows, "
-"against the noise that was put into the data."
-msgstr ""
+msgid "Singular values and their effect. Left: values of the data of tutorials 1 and 2, on a logarithmic scale; those of the species stand above the floor of the noise. Centre: error of the constants of tutorial 2 with each number of values kept. Right: the RMS that the program shows, against the noise that was put into the data."
+msgstr "Los valores singulares y su efecto. Izquierda: valores de los datos de los tutoriales 1 y 2, en escala logarítmica; los de las especies destacan sobre el suelo del ruido. Centro: error de las constantes del tutorial 2 con cada número de valores conservados. Derecha: el RMS que muestra el programa, frente al ruido introducido en los datos."
 
 #: ../../tutorials/t20.md:63
-msgid ""
-"The RMS falls as fewer values are kept, because less signal remains to be"
-" explained. Here a low RMS is no merit."
-msgstr ""
+msgid "The RMS falls as fewer values are kept, because less signal remains to be explained. Here a low RMS is no merit."
+msgstr "El RMS baja al conservar menos valores, porque queda menos señal por explicar. Aquí un RMS bajo no es ningún mérito."
 
 #: ../../tutorials/t20.md:65
 msgid "Uncertainty"
-msgstr ""
+msgstr "Uncertainty"
 
 #: ../../tutorials/t20.md:67
-msgid ""
-"With three values the constants do not change and the SE becomes *four "
-"times smaller*. Nothing was measured better. The reconstruction removed "
-"the noise, and the program then compares the model with clean data. "
-"**Take the SE from the fit without EFA.**"
-msgstr ""
+msgid "With three values the constants do not change and the SE becomes *four times smaller*. Nothing was measured better. The reconstruction removed the noise, and the program then compares the model with clean data. **Take the SE from the fit without EFA.**"
+msgstr "Con tres valores las constantes no cambian y el SE se hace *cuatro veces menor*. Nada se midió mejor. La reconstrucción eliminó el ruido, y el programa compara después el modelo con datos limpios. **Tome el SE del ajuste sin EFA.**"
 
 #: ../../tutorials/t20.md:69
 msgid "Interpretation"
-msgstr ""
+msgstr "Interpretación"
 
 #: ../../tutorials/t20.md:71
-msgid ""
-"The singular values of tutorial 2 are 8.21, 4.39, 1.49, 0.0087… Three "
-"stand out: at least three independent spectra. In tutorial 1 they are "
-"20.4, 1.02, 0.339, 0.020…: again three, H, G and HG."
-msgstr ""
+msgid "The singular values of tutorial 2 are 8.21, 4.39, 1.49, 0.0087… Three stand out: at least three independent spectra. In tutorial 1 they are 20.4, 1.02, 0.339, 0.020…: again three, H, G and HG."
+msgstr "Los valores singulares del tutorial 2 son 8.21, 4.39, 1.49, 0.0087… Destacan tres: al menos tres espectros independientes. En el tutorial 1 son 20.4, 1.02, 0.339, 0.020…: otra vez tres, H, G y HG."
 
 #: ../../tutorials/t20.md:73
-msgid ""
-"The count is a lower limit. Here a model with 2 values still gives good "
-"constants, by luck: the third value is small beside the others, but it is"
-" real chemistry, 170 times above the noise. With 1 value the constants "
-"are wrong."
-msgstr ""
+msgid "The count is a lower limit. Here a model with 2 values still gives good constants, by luck: the third value is small beside the others, but it is real chemistry, 170 times above the noise. With 1 value the constants are wrong."
+msgstr "El recuento es un límite inferior. Aquí un modelo con 2 valores todavía da buenas constantes, por suerte: el tercer valor es pequeño al lado de los otros, pero es química real, 170 veces por encima del ruido. Con 1 valor las constantes son erróneas."
 
 #: ../../tutorials/t20.md:75
 #, python-brace-format
-msgid ""
-"The name comes from evolving factor analysis {ref}`[34] <ref-maeder87>`, "
-"in which the values are followed as samples are added. HM Fit makes one "
-"global decomposition."
-msgstr ""
+msgid "The name comes from evolving factor analysis {ref}`[34] <ref-maeder87>`, in which the values are followed as samples are added. HM Fit makes one global decomposition."
+msgstr "El nombre viene del análisis factorial evolutivo {ref}`[34] <ref-maeder87>`, en el que se siguen los valores a medida que se añaden muestras. HM Fit hace una sola descomposición global."
 
 #: ../../tutorials/t20.md:77
 msgid "Frequent errors"
-msgstr ""
+msgstr "Errores frecuentes"
 
 #: ../../tutorials/t20.md:79
-msgid ""
-"Reading the number of singular values as the number of complexes. It "
-"counts *absorbing* species, H and G included, and a drift of the baseline"
-" too."
-msgstr ""
+msgid "Reading the number of singular values as the number of complexes. It counts *absorbing* species, H and G included, and a drift of the baseline too."
+msgstr "Leer el número de valores singulares como el número de complejos. Cuenta especies *absorbentes*, incluidas H y G, y también una deriva de la línea base."
 
 #: ../../tutorials/t20.md:80
 msgid "Reporting the RMS of a fit with EFA as the noise of the instrument."
-msgstr ""
+msgstr "Dar el RMS de un ajuste con EFA como ruido del instrumento."
 
 #: ../../tutorials/t20.md:82
 msgid "Exercise"
-msgstr ""
+msgstr "Ejercicio"
 
 #: ../../tutorials/t20.md:84
-msgid ""
-"A titration of a silent host with a silent guest gives one coloured "
-"complex, and the baseline moves up and down. How many singular values do "
-"you expect?"
-msgstr ""
+msgid "A titration of a silent host with a silent guest gives one coloured complex, and the baseline moves up and down. How many singular values do you expect?"
+msgstr "Una valoración de un anfitrión silencioso con un huésped silencioso da un complejo coloreado, y la línea base sube y baja. ¿Cuántos valores singulares espera?"
 
 #: ../../tutorials/t20.md:86
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-20)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-20)."
 

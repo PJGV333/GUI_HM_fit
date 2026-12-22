@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,14 +32,8 @@ msgid "Chemistry"
 msgstr "Química"
 
 #: ../../tutorials/t09.md:8
-msgid ""
-"Germanic acid, Ge(OH)₄, is a weak acid. The solution has an excess of "
-"strong base and is titrated with strong acid. First the free base is "
-"neutralized, then the germanate, and finally acid is in excess."
-msgstr ""
-"El ácido germánico, Ge(OH)₄, es un ácido débil. La disolución tiene un "
-"exceso de base fuerte y se valora con ácido fuerte. Primero se neutraliza"
-" la base libre, después el germanato, y al final hay exceso de ácido."
+msgid "Germanic acid, Ge(OH)₄, is a weak acid. The solution has an excess of strong base and is titrated with strong acid. First the free base is neutralized, then the germanate, and finally acid is in excess."
+msgstr "El ácido germánico, Ge(OH)₄, es un ácido débil. La disolución tiene un exceso de base fuerte y se valora con ácido fuerte. Primero se neutraliza la base libre, después el germanato, y al final hay exceso de ácido."
 
 #: ../../tutorials/t09.md:10
 msgid "Data"
@@ -48,25 +41,13 @@ msgstr "Datos"
 
 #: ../../tutorials/t09.md:12
 #, python-brace-format
-msgid ""
-"**Real data** by M. Biver {ref}`[5] <ref-biver>` (CC BY 4.0), 73 points. "
-"Conditions given by the author: 114 mL of solution with 0.00842 M "
-"germanium and 0.0326 M excess of strong base; titrant 0.5022 M strong "
-"acid; pKw 13.78."
-msgstr ""
-"**Datos reales** de M. Biver {ref}`[5] <ref-biver>` (CC BY 4.0), 73 "
-"puntos. Condiciones dadas por el autor: 114 mL de disolución con germanio"
-" 0.00842 M y un exceso de base fuerte 0.0326 M; valorante, ácido fuerte "
-"0.5022 M; pKw 13.78."
+msgid "**Real data** by M. Biver {ref}`[5] <ref-biver>` (CC BY 4.0), 73 points. Conditions given by the author: 114 mL of solution with 0.00842 M germanium and 0.0326 M excess of strong base; titrant 0.5022 M strong acid; pKw 13.78."
+msgstr "**Datos reales** de M. Biver {ref}`[5] <ref-biver>` (CC BY 4.0), 73 puntos. Condiciones dadas por el autor: 114 mL de disolución con germanio 0.00842 M y un exceso de base fuerte 0.0326 M; valorante, ácido fuerte 0.5022 M; pKw 13.78."
 
 #: ../../tutorials/t09.md:14
 #, python-brace-format
-msgid ""
-"Files: {download}`T09_germanic_acid.csv "
-"<../data/tutorials/T09_germanic_acid.csv>`."
-msgstr ""
-"Archivos: {download}`T09_germanic_acid.csv "
-"<../data/tutorials/T09_germanic_acid.csv>`."
+msgid "Files: {download}`T09_germanic_acid.csv <../data/tutorials/T09_germanic_acid.csv>`."
+msgstr "Archivos: {download}`T09_germanic_acid.csv <../data/tutorials/T09_germanic_acid.csv>`."
 
 #: ../../tutorials/t09.md:16
 msgid "Model"
@@ -74,34 +55,20 @@ msgstr "Modelo"
 
 #: ../../tutorials/t09.md:18
 #, python-brace-format
-msgid ""
-"HL ⇌ L⁻ + H⁺. The pH of each point is the solution of the charge balance "
-"{eq}`eq-charge` with dilution. The sample has an excess of base, so "
-"*Strong acid added* is negative: −0.0326422. Starting value: 9.5."
-msgstr ""
-"HL ⇌ L⁻ + H⁺. El pH de cada punto es la solución del balance de carga {eq"
-"}`eq-charge` con dilución. La muestra tiene exceso de base, así que "
-"*Strong acid added* es negativo: −0.0326422. Valor inicial: 9.5."
+msgid "HL ⇌ L⁻ + H⁺. The pH of each point is the solution of the charge balance {eq}`eq-charge` with dilution. The sample has an excess of base, so *Strong acid added* is negative: −0.0326422. Starting value: 9.5."
+msgstr "HL ⇌ L⁻ + H⁺. El pH de cada punto es la solución del balance de carga {eq}`eq-charge` con dilución. La muestra tiene exceso de base, así que *Strong acid added* es negativo: −0.0326422. Valor inicial: 9.5."
 
 #: ../../tutorials/t09.md:20
 msgid "Settings in the program"
 msgstr "Configuración en el programa"
 
 #: ../../tutorials/t09.md:22
-msgid ""
-"*Start with a titration* → *Import data…*. Volume: `volume_mL`. Response:"
-" `pH`."
-msgstr ""
-"*Start with a titration* → *Import data…*. Volumen: `volume_mL`. "
-"Respuesta: `pH`."
+msgid "*Start with a titration* → *Import data…*. Volume: `volume_mL`. Response: `pH`."
+msgstr "*Start with a titration* → *Import data…*. Volumen: `volume_mL`. Respuesta: `pH`."
 
 #: ../../tutorials/t09.md:23
-msgid ""
-"*Conditions*: V₀ = 114; analyte 0.00842053; strong acid −0.0326422; "
-"titrant *Strong acid (e.g. HCl)*, 0.5022; pKw 13.78."
-msgstr ""
-"*Conditions*: V₀ = 114; analito 0.00842053; ácido fuerte −0.0326422; "
-"valorante *Strong acid (e.g. HCl)*, 0.5022; pKw 13.78."
+msgid "*Conditions*: V₀ = 114; analyte 0.00842053; strong acid −0.0326422; titrant *Strong acid (e.g. HCl)*, 0.5022; pKw 13.78."
+msgstr "*Conditions*: V₀ = 114; analito 0.00842053; ácido fuerte −0.0326422; valorante *Strong acid (e.g. HCl)*, 0.5022; pKw 13.78."
 
 #: ../../tutorials/t09.md:24
 msgid "*Equilibria*: monoprotic acid. *Parameters*: 9.5."
@@ -109,14 +76,11 @@ msgstr "*Equilibria*: ácido monoprótico. *Parameters*: 9.5."
 
 #: ../../tutorials/t09.md:26
 msgid "Tutorial 9: all the settings"
-msgstr ""
+msgstr "Tutorial 9: todos los ajustes"
 
 #: ../../tutorials/t09.md:30
-msgid ""
-"Tutorial 9: all the settings. 1: import. 2: V₀. 3: analyte. 4: strong "
-"acid in the sample. 5: titrant. 6: its concentration. 7: pK<sub>w</sub>. "
-"8: starting value. 9: *Process Data*."
-msgstr ""
+msgid "Tutorial 9: all the settings. 1: import. 2: V₀. 3: analyte. 4: strong acid in the sample. 5: titrant. 6: its concentration. 7: pK<sub>w</sub>. 8: starting value. 9: *Process Data*."
+msgstr "Tutorial 9: todos los ajustes. 1: importar. 2: V₀. 3: analito. 4: ácido fuerte en la muestra. 5: valorante. 6: su concentración. 7: pK<sub>w</sub>. 8: valor inicial. 9: *Process Data*."
 
 #: ../../tutorials/t09.md:33
 msgid "Run"
@@ -131,109 +95,68 @@ msgid "Expected results"
 msgstr "Resultados esperados"
 
 #: ../../tutorials/t09.md:39
-msgid ""
-"RMS = 0.03915 pH; RSS = 0.11191 pH²; observations = 73; degrees of "
-"freedom = 72."
-msgstr ""
-"RMS = 0.03915 pH; RSS = 0.11191 pH²; observaciones = 73; grados de "
-"libertad = 72."
+msgid "RMS = 0.03915 pH; RSS = 0.11191 pH²; observations = 73; degrees of freedom = 72."
+msgstr "RMS = 0.03915 pH; RSS = 0.11191 pH²; observaciones = 73; grados de libertad = 72."
 
 #: ../../tutorials/t09.md:42
-#, fuzzy
 msgid "Tutorial 9: the result in the window"
-msgstr "Tutorial 9: residuos en unidades de pH"
+msgstr "Tutorial 9: el resultado en la ventana"
 
 #: ../../tutorials/t09.md:46
-#, fuzzy
 msgid "Tutorial 9: the result in the window."
-msgstr "Tutorial 9: residuos en unidades de pH."
+msgstr "Tutorial 9: el resultado en la ventana."
 
 #: ../../tutorials/t09.md:49
-#, fuzzy
 msgid "Tutorial 9: data, residuals and species"
-msgstr "Tutorial 9: residuos en unidades de pH"
+msgstr "Tutorial 9: datos, residuos y especies"
 
 #: ../../tutorials/t09.md:53
-msgid ""
-"Tutorial 9: data, residuals and species. Left: data and fit. Centre: "
-"residuals. Right: distribution of the species."
-msgstr ""
+msgid "Tutorial 9: data, residuals and species. Left: data and fit. Centre: residuals. Right: distribution of the species."
+msgstr "Tutorial 9: datos, residuos y especies. Izquierda: datos y ajuste. Centro: residuos. Derecha: distribución de las especies."
 
 #: ../../tutorials/t09.md:56
 msgid "Uncertainty"
-msgstr ""
+msgstr "Uncertainty"
 
 #: ../../tutorials/t09.md:58
-msgid ""
-"SE 0.010. The model takes volumes, concentrations and pK<sub>w</sub> as "
-"exact. The exercise shows how much pK<sub>w</sub> alone can move the "
-"result."
-msgstr ""
+msgid "SE 0.010. The model takes volumes, concentrations and pK<sub>w</sub> as exact. The exercise shows how much pK<sub>w</sub> alone can move the result."
+msgstr "SE 0.010. El modelo toma como exactos los volúmenes, las concentraciones y pK<sub>w</sub>. El ejercicio muestra cuánto puede mover el resultado pK<sub>w</sub> por sí solo."
 
 #: ../../tutorials/t09.md:60
 msgid "Interpretation"
 msgstr "Interpretación"
 
 #: ../../tutorials/t09.md:62
-#, fuzzy
-msgid ""
-"pKa = 9.112 ± 0.010. The author obtained 9.130 with Hyperquad, which "
-"reduces the weight of the points in steep regions. HM Fit gives them all "
-"the same weight. The largest residual, −0.17, is precisely on the steep "
-"part near 7.3 mL, where 0.01 mL changes the pH very much. The slow drift "
-"before 5 mL is compatible with a small error in the base concentration, "
-"in pKw or in the calibration of the electrode; this fit cannot tell "
-"which. Two treatments of the same points differ by 0.018, twice the "
-"standard error. A repeated titration would show the rest of the "
-"uncertainty."
-msgstr ""
-"pKa = 9.112 ± 0.010. El autor obtuvo 9.130 con Hyperquad, que reduce el "
-"peso de los puntos en las zonas de mucha pendiente. HM Fit da a todos el "
-"mismo peso. El residuo mayor, −0.17, está precisamente en la zona de "
-"mucha pendiente cerca de 7.3 mL, donde 0.01 mL cambia mucho el pH. La "
-"deriva lenta antes de 5 mL sugiere un pequeño error en la concentración "
-"de base o en pKw. La diferencia de 0.018 entre los dos programas es una "
-"medida realista de la incertidumbre; el error estándar no lo es."
+msgid "pKa = 9.112 ± 0.010. The author obtained 9.130 with Hyperquad, which reduces the weight of the points in steep regions. HM Fit gives them all the same weight. The largest residual, −0.17, is precisely on the steep part near 7.3 mL, where 0.01 mL changes the pH very much. The slow drift before 5 mL is compatible with a small error in the base concentration, in pKw or in the calibration of the electrode; this fit cannot tell which. Two treatments of the same points differ by 0.018, twice the standard error. A repeated titration would show the rest of the uncertainty."
+msgstr "pKa = 9.112 ± 0.010. El autor obtuvo 9.130 con Hyperquad, que reduce el peso de los puntos en zonas empinadas. HM Fit les da a todos el mismo peso. El residuo mayor, −0.17, está precisamente en la parte empinada, cerca de 7.3 mL, donde 0.01 mL cambia mucho el pH. La deriva lenta antes de 5 mL es compatible con un pequeño error en la concentración de base, en pKw o en la calibración del electrodo; este ajuste no puede decir cuál. Dos tratamientos de los mismos puntos difieren en 0.018, el doble del error estándar. Una valoración repetida mostraría el resto de la incertidumbre."
 
 #: ../../tutorials/t09.md:64
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
 #: ../../tutorials/t09.md:66
-msgid ""
-"Leaving pKw at 14.00: the pKa moves, because this titration starts in "
-"strong base."
-msgstr ""
-"Dejar pKw en 14.00: el pKa se mueve, porque esta valoración empieza en "
-"base fuerte."
+msgid "Leaving pKw at 14.00: the pKa moves, because this titration starts in strong base."
+msgstr "Dejar pKw en 14.00: el pKa se mueve, porque esta valoración empieza en base fuerte."
 
 #: ../../tutorials/t09.md:67
 msgid "Forgetting the sign of the excess base."
 msgstr "Olvidar el signo del exceso de base."
 
 #: ../../tutorials/t09.md:68
-msgid ""
-"Confusing the concentration in the sample with that after dilution. Give "
-"the initial one."
-msgstr ""
-"Confundir la concentración en la muestra con la que hay después de la "
-"dilución. Dé la inicial."
+msgid "Confusing the concentration in the sample with that after dilution. Give the initial one."
+msgstr "Confundir la concentración en la muestra con la que hay después de la dilución. Dé la inicial."
 
 #: ../../tutorials/t09.md:70
 msgid "Exercise"
 msgstr "Ejercicio"
 
 #: ../../tutorials/t09.md:72
-msgid ""
-"Repeat with pKw = 14.00 and with 13.70. By how much does the pKa change? "
-"How well do you need to know pKw?"
-msgstr ""
-"Repita con pKw = 14.00 y con 13.70. ¿Cuánto cambia el pKa? ¿Con qué "
-"precisión necesita conocer pKw?"
+msgid "Repeat with pKw = 14.00 and with 13.70. By how much does the pKa change? How well do you need to know pKw?"
+msgstr "Repita con pKw = 14.00 y con 13.70. ¿Cuánto cambia el pKa? ¿Con qué precisión necesita conocer pKw?"
 
 #: ../../tutorials/t09.md:74
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-9)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-9)."
 
 #~ msgid "Tutorial 9: *Conditions* of the titration"
 #~ msgstr "Tutorial 9: *Conditions* de la valoración"

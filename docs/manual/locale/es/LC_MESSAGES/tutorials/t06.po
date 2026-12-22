@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,41 +32,25 @@ msgid "Chemistry"
 msgstr "Química"
 
 #: ../../tutorials/t06.md:8
-msgid ""
-"G and X compete for H. X is always present at 2 mM. A signal of H and one"
-" of X are followed."
-msgstr ""
-"G y X compiten por H. X está siempre presente a 2 mM. Se siguen una señal"
-" de H y una de X."
+msgid "G and X compete for H. X is always present at 2 mM. A signal of H and one of X are followed."
+msgstr "G y X compiten por H. X está siempre presente a 2 mM. Se siguen una señal de H y una de X."
 
 #: ../../tutorials/t06.md:10
 msgid "Data"
 msgstr "Datos"
 
 #: ../../tutorials/t06.md:12
-msgid ""
-"**Simulated data**, calculated with a solver independent of HM Fit and a "
-"fixed random seed (`tools/make_data.py`). True values: log K(HG) = 4.20, "
-"log K(HX) = 3.00; H = 1 mM; 20 samples; noise 0.001 ppm."
-msgstr ""
-"**Datos simulados**, calculados con un programa independiente de HM Fit y"
-" una semilla fija (`tools/make_data.py`). Valores verdaderos: log K(HG) ="
-" 4.20, log K(HX) = 3.00; H = 1 mM; 20 muestras; ruido 0.001 ppm."
+msgid "**Simulated data**, calculated with a solver independent of HM Fit and a fixed random seed (`tools/make_data.py`). True values: log K(HG) = 4.20, log K(HX) = 3.00; H = 1 mM; 20 samples; noise 0.001 ppm."
+msgstr "**Datos simulados**, calculados con un programa independiente de HM Fit y una semilla fija (`tools/make_data.py`). Valores verdaderos: log K(HG) = 4.20, log K(HX) = 3.00; H = 1 mM; 20 muestras; ruido 0.001 ppm."
 
 #: ../../tutorials/t06.md:14
-msgid ""
-"**Conditions and layout.** Total H: 1.0×10⁻³ M. Total X: 2.0×10⁻³ M. "
-"Total G: 0 to 4.0×10⁻³ M. One sheet with three concentration columns."
-msgstr ""
+msgid "**Conditions and layout.** Total H: 1.0×10⁻³ M. Total X: 2.0×10⁻³ M. Total G: 0 to 4.0×10⁻³ M. One sheet with three concentration columns."
+msgstr "**Condiciones y formato.** H total: 1.0×10⁻³ M. X total: 2.0×10⁻³ M. G total: 0 a 4.0×10⁻³ M. Una hoja con tres columnas de concentración."
 
 #: ../../tutorials/t06.md:16
 #, python-brace-format
-msgid ""
-"Files: {download}`T06_nmr_competition.xlsx "
-"<../data/tutorials/T06_nmr_competition.xlsx>`."
-msgstr ""
-"Archivos: {download}`T06_nmr_competition.xlsx "
-"<../data/tutorials/T06_nmr_competition.xlsx>`."
+msgid "Files: {download}`T06_nmr_competition.xlsx <../data/tutorials/T06_nmr_competition.xlsx>`."
+msgstr "Archivos: {download}`T06_nmr_competition.xlsx <../data/tutorials/T06_nmr_competition.xlsx>`."
 
 #: ../../tutorials/t06.md:18
 msgid "Model"
@@ -79,47 +62,47 @@ msgstr "H + G ⇌ HG y H + X ⇌ HX."
 
 #: ../../tutorials/t06.md:22
 msgid "H"
-msgstr ""
+msgstr "H"
 
 #: ../../tutorials/t06.md:22
 msgid "G"
-msgstr ""
+msgstr "G"
 
 #: ../../tutorials/t06.md:22
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #: ../../tutorials/t06.md:24
 msgid "Sp1 (H)"
-msgstr ""
+msgstr "Sp1 (H)"
 
 #: ../../tutorials/t06.md:24 ../../tutorials/t06.md:25
 #: ../../tutorials/t06.md:26 ../../tutorials/t06.md:27
 #: ../../tutorials/t06.md:28
 msgid "1"
-msgstr ""
+msgstr "1"
 
 #: ../../tutorials/t06.md:24 ../../tutorials/t06.md:25
 #: ../../tutorials/t06.md:26 ../../tutorials/t06.md:27
 #: ../../tutorials/t06.md:28
 msgid "0"
-msgstr ""
+msgstr "0"
 
 #: ../../tutorials/t06.md:25
 msgid "Sp2 (G)"
-msgstr ""
+msgstr "Sp2 (G)"
 
 #: ../../tutorials/t06.md:26
 msgid "Sp3 (X)"
-msgstr ""
+msgstr "Sp3 (X)"
 
 #: ../../tutorials/t06.md:27
 msgid "Sp4 (HG)"
-msgstr ""
+msgstr "Sp4 (HG)"
 
 #: ../../tutorials/t06.md:28
 msgid "Sp5 (HX)"
-msgstr ""
+msgstr "Sp5 (HX)"
 
 #: ../../tutorials/t06.md:30
 msgid "Starting values: 3.5 and 2.5."
@@ -143,91 +126,68 @@ msgstr "*Model*: 3 componentes, 2 especies adicionales."
 
 #: ../../tutorials/t06.md:37
 msgid "*Optimization*: K1 = 3.5, K2 = 2.5."
-msgstr ""
+msgstr "*Optimization*: K1 = 3.5, K2 = 2.5."
 
 #: ../../tutorials/t06.md:39
-#, fuzzy
 msgid "Tutorial 6: all the settings"
-msgstr "Tutorial 6: pestaña *Optimization* con los valores iniciales"
+msgstr "Tutorial 6: todos los ajustes"
 
 #: ../../tutorials/t06.md:43
-msgid ""
-"Tutorial 6: all the settings. 1: file. 2 and 3: sheets of concentrations "
-"and shifts. 4: components. 5: signals and the component of each. 6: "
-"weights. 7 and 8: complexes and matrix. 9: starting values. 10: *Process "
-"Data*."
-msgstr ""
+msgid "Tutorial 6: all the settings. 1: file. 2 and 3: sheets of concentrations and shifts. 4: components. 5: signals and the component of each. 6: weights. 7 and 8: complexes and matrix. 9: starting values. 10: *Process Data*."
+msgstr "Tutorial 6: todos los ajustes. 1: archivo. 2 y 3: hojas de concentraciones y desplazamientos. 4: componentes. 5: señales y componente de cada una. 6: pesos. 7 y 8: complejos y matriz. 9: valores iniciales. 10: *Process Data*."
 
 #: ../../tutorials/t06.md:46
 msgid "Run"
 msgstr "Ejecutar"
 
 #: ../../tutorials/t06.md:48
-msgid ""
-"First press *Process Data* as it is. Then tick *Multi-start*, write `10`,"
-" set the bounds to 0 and 8, and press it again."
-msgstr ""
-"Primero pulse *Process Data* tal como está. Después marque *Multi-start*,"
-" escriba `10`, ponga los límites en 0 y 8, y púlselo otra vez."
+msgid "First press *Process Data* as it is. Then tick *Multi-start*, write `10`, set the bounds to 0 and 8, and press it again."
+msgstr "Primero pulse *Process Data* tal como está. Después marque *Multi-start*, escriba `10`, ponga los límites en 0 y 8, y púlselo otra vez."
 
 #: ../../tutorials/t06.md:50
 msgid "Expected results"
 msgstr "Resultados esperados"
 
 #: ../../tutorials/t06.md:52
-#, fuzzy
 msgid "**One start.** Nothing on the screen looks wrong."
-msgstr "Primer ajuste: un inicio. Nada en la pantalla parece incorrecto."
+msgstr "**Un solo punto de partida.** Nada en la pantalla parece mal."
 
 #: ../../tutorials/t06.md:54
-msgid ""
-"RMS = 0.0008941 ppm; RSS = 3.198·10⁻⁵ ppm²; observations = 40; degrees of"
-" freedom = 33."
-msgstr ""
-"RMS = 0.0008941 ppm; RSS = 3.198·10⁻⁵ ppm²; observaciones = 40; grados de"
-" libertad = 33."
+msgid "RMS = 0.0008941 ppm; RSS = 3.198·10⁻⁵ ppm²; observations = 40; degrees of freedom = 33."
+msgstr "RMS = 0.0008941 ppm; RSS = 3.198·10⁻⁵ ppm²; observaciones = 40; grados de libertad = 33."
 
 #: ../../tutorials/t06.md:57
 msgid "**Ten starts**"
 msgstr "**Diez inicios**"
 
 #: ../../tutorials/t06.md:59
-msgid ""
-"RMS = 0.0008344 ppm; RSS = 2.785·10⁻⁵ ppm²; observations = 40; degrees of"
-" freedom = 33."
-msgstr ""
-"RMS = 0.0008344 ppm; RSS = 2.785·10⁻⁵ ppm²; observaciones = 40; grados de"
-" libertad = 33."
+msgid "RMS = 0.0008344 ppm; RSS = 2.785·10⁻⁵ ppm²; observations = 40; degrees of freedom = 33."
+msgstr "RMS = 0.0008344 ppm; RSS = 2.785·10⁻⁵ ppm²; observaciones = 40; grados de libertad = 33."
 
 #: ../../tutorials/t06.md:62
 msgid "Tutorial 6, ten starts: the result in the window"
-msgstr ""
+msgstr "Tutorial 6, diez puntos de partida: el resultado en la ventana"
 
 #: ../../tutorials/t06.md:66
 msgid "Tutorial 6, ten starts: the result in the window."
-msgstr ""
+msgstr "Tutorial 6, diez puntos de partida: el resultado en la ventana."
 
 #: ../../tutorials/t06.md:69
-#, fuzzy
 msgid "Tutorial 6: ten starts"
-msgstr "Segundo ajuste: diez inicios"
+msgstr "Tutorial 6: diez puntos de partida"
 
 #: ../../tutorials/t06.md:73
-msgid ""
-"Tutorial 6: data, residuals and species, ten starts. Left: data and fit. "
-"Centre: residuals. Right: distribution of the species."
-msgstr ""
+msgid "Tutorial 6: data, residuals and species, ten starts. Left: data and fit. Centre: residuals. Right: distribution of the species."
+msgstr "Tutorial 6: datos, residuos y especies, diez puntos de partida. Izquierda: datos y ajuste. Centro: residuos. Derecha: distribución de las especies."
 
 #: ../../tutorials/t06.md:76
 msgid "Uncertainty"
-msgstr ""
+msgstr "Uncertainty"
 
 #: ../../tutorials/t06.md:78
 #, python-brace-format
-msgid ""
-"The individual constants have SE near 0.1, and their difference has an SE"
-" of 0.03. Equation {eq}`eq-varK2` with $r=0.998$ shows why."
-msgstr ""
+msgid "The individual constants have SE near 0.1, and their difference has an SE of 0.03. Equation {eq}`eq-varK2` with $r=0.998$ shows why."
+msgstr "Las constantes individuales tienen SE cercanos a 0.1, y su diferencia un SE de 0.03. La ecuación {eq}`eq-varK2` con $r=0.998$ muestra por qué."
 
 #: ../../tutorials/t06.md:80
 msgid "Interpretation"
@@ -235,32 +195,12 @@ msgstr "Interpretación"
 
 #: ../../tutorials/t06.md:82
 #, python-brace-format
-msgid ""
-"The first fit converged with an RSS of 3.198×10⁻⁵ and constants far from "
-"the truth: 3.81 and 2.08. With ten starts the RSS is 2.785×10⁻⁵, and the "
-"constants are 4.30 ± 0.08 and 3.14 ± 0.11, within two standard errors of "
-"the true 4.20 and 3.00. The first answer was a {index}`local minimum`, "
-"drawn in {numref}`fig-two-minima`."
-msgstr ""
-"El primer ajuste convergió con un RSS de 3.198×10⁻⁵ y constantes lejos de"
-" la verdad: 3.81 y 2.08. Con diez inicios el RSS es 2.785×10⁻⁵, y las "
-"constantes son 4.30 ± 0.08 y 3.14 ± 0.11, a menos de dos errores estándar"
-" de los valores verdaderos, 4.20 y 3.00. La primera respuesta era un "
-"{index}`mínimo local`, dibujado en la {numref}`fig-two-minima`."
+msgid "The first fit converged with an RSS of 3.198×10⁻⁵ and constants far from the truth: 3.81 and 2.08. With ten starts the RSS is 2.785×10⁻⁵, and the constants are 4.30 ± 0.08 and 3.14 ± 0.11, within two standard errors of the true 4.20 and 3.00. The first answer was a {index}`local minimum`, drawn in {numref}`fig-two-minima`."
+msgstr "El primer ajuste convergió con un RSS de 3.198×10⁻⁵ y constantes lejos de la verdad: 3.81 y 2.08. Con diez inicios el RSS es 2.785×10⁻⁵, y las constantes son 4.30 ± 0.08 y 3.14 ± 0.11, a menos de dos errores estándar de los valores verdaderos, 4.20 y 3.00. La primera respuesta era un {index}`mínimo local`, dibujado en la {numref}`fig-two-minima`."
 
 #: ../../tutorials/t06.md:84
-msgid ""
-"The correlation is 0.998. The data determine well the *difference* log "
-"K(HG) − log K(HX), 1.16 (true value 1.20), and badly each constant. That "
-"is a property of the experiment: X was present in all the samples. A "
-"titration of H with X alone would determine log K(HX), which could then "
-"be fixed."
-msgstr ""
-"La correlación es 0.998. Los datos determinan bien la *diferencia* log "
-"K(HG) − log K(HX), 1.16 (valor verdadero 1.20), y mal cada constante. Es "
-"una propiedad del experimento: X estaba presente en todas las muestras. "
-"Una valoración de H solo con X determinaría log K(HX), que después se "
-"podría fijar."
+msgid "The correlation is 0.998. The data determine well the *difference* log K(HG) − log K(HX), 1.16 (true value 1.20), and badly each constant. That is a property of the experiment: X was present in all the samples. A titration of H with X alone would determine log K(HX), which could then be fixed."
+msgstr "La correlación es 0.998. Los datos determinan bien la *diferencia* log K(HG) − log K(HX), 1.16 (valor verdadero 1.20), y mal cada constante. Es una propiedad del experimento: X estaba presente en todas las muestras. Una valoración de H solo con X determinaría log K(HX), que después se podría fijar."
 
 #: ../../tutorials/t06.md:86
 msgid "Frequent errors"
@@ -283,16 +223,12 @@ msgid "Exercise"
 msgstr "Ejercicio"
 
 #: ../../tutorials/t06.md:94
-msgid ""
-"Fix K2 at 3.00, as if known from another experiment, and refit. How much "
-"does the error of K1 fall?"
-msgstr ""
-"Fije K2 en 3.00, como si se conociera por otro experimento, y reajuste. "
-"¿Cuánto baja el error de K1?"
+msgid "Fix K2 at 3.00, as if known from another experiment, and refit. How much does the error of K1 fall?"
+msgstr "Fije K2 en 3.00, como si se conociera por otro experimento, y reajuste. ¿Cuánto baja el error de K1?"
 
 #: ../../tutorials/t06.md:96
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-6)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-6)."
 
 #~ msgid "Tutorial 6: data panel after loading the file"
 #~ msgstr "Tutorial 6: panel de datos después de cargar el archivo"

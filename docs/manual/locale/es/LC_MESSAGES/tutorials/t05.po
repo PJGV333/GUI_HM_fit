@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,41 +32,25 @@ msgid "Chemistry"
 msgstr "Química"
 
 #: ../../tutorials/t05.md:8
-msgid ""
-"A guest with two sites binds two hosts. At the beginning of the titration"
-" H is in excess, so H₂G forms first; later G takes the hosts apart and HG"
-" dominates."
-msgstr ""
-"Un huésped con dos sitios une dos anfitriones. Al principio de la "
-"valoración H está en exceso, así que se forma primero H₂G; después G "
-"separa los anfitriones y predomina HG."
+msgid "A guest with two sites binds two hosts. At the beginning of the titration H is in excess, so H₂G forms first; later G takes the hosts apart and HG dominates."
+msgstr "Un huésped con dos sitios une dos anfitriones. Al principio de la valoración H está en exceso, así que se forma primero H₂G; después G separa los anfitriones y predomina HG."
 
 #: ../../tutorials/t05.md:10
 msgid "Data"
 msgstr "Datos"
 
 #: ../../tutorials/t05.md:12
-msgid ""
-"**Simulated data**, calculated with a solver independent of HM Fit and a "
-"fixed random seed (`tools/make_data.py`). True values: log β₁₁ = 3.40, "
-"log β₂₁ = 6.10; H = 2 mM; 22 samples; noise 0.001 ppm."
-msgstr ""
-"**Datos simulados**, calculados con un programa independiente de HM Fit y"
-" una semilla fija (`tools/make_data.py`). Valores verdaderos: log β₁₁ = "
-"3.40, log β₂₁ = 6.10; H = 2 mM; 22 muestras; ruido 0.001 ppm."
+msgid "**Simulated data**, calculated with a solver independent of HM Fit and a fixed random seed (`tools/make_data.py`). True values: log β₁₁ = 3.40, log β₂₁ = 6.10; H = 2 mM; 22 samples; noise 0.001 ppm."
+msgstr "**Datos simulados**, calculados con un programa independiente de HM Fit y una semilla fija (`tools/make_data.py`). Valores verdaderos: log β₁₁ = 3.40, log β₂₁ = 6.10; H = 2 mM; 22 muestras; ruido 0.001 ppm."
 
 #: ../../tutorials/t05.md:14
-msgid ""
-"**Conditions and layout.** Total H: 2.0×10⁻³ M. Total G: 0 to 1.2×10⁻² M "
-"(6 equivalents)."
-msgstr ""
+msgid "**Conditions and layout.** Total H: 2.0×10⁻³ M. Total G: 0 to 1.2×10⁻² M (6 equivalents)."
+msgstr "**Condiciones y formato.** H total: 2.0×10⁻³ M. G total: 0 a 1.2×10⁻² M (6 equivalentes)."
 
 #: ../../tutorials/t05.md:16
 #, python-brace-format
 msgid "Files: {download}`T05_nmr_2_1.xlsx <../data/tutorials/T05_nmr_2_1.xlsx>`."
-msgstr ""
-"Archivos: {download}`T05_nmr_2_1.xlsx "
-"<../data/tutorials/T05_nmr_2_1.xlsx>`."
+msgstr "Archivos: {download}`T05_nmr_2_1.xlsx <../data/tutorials/T05_nmr_2_1.xlsx>`."
 
 #: ../../tutorials/t05.md:18
 msgid "Model"
@@ -79,51 +62,45 @@ msgstr "H + G ⇌ HG y 2 H + G ⇌ H₂G."
 
 #: ../../tutorials/t05.md:22
 msgid "H"
-msgstr ""
+msgstr "H"
 
 #: ../../tutorials/t05.md:22
 msgid "G"
-msgstr ""
+msgstr "G"
 
 #: ../../tutorials/t05.md:24
 msgid "Sp1 (H)"
-msgstr ""
+msgstr "Sp1 (H)"
 
 #: ../../tutorials/t05.md:24 ../../tutorials/t05.md:25
 #: ../../tutorials/t05.md:26 ../../tutorials/t05.md:27
 msgid "1"
-msgstr ""
+msgstr "1"
 
 #: ../../tutorials/t05.md:24 ../../tutorials/t05.md:25
 msgid "0"
-msgstr ""
+msgstr "0"
 
 #: ../../tutorials/t05.md:25
 msgid "Sp2 (G)"
-msgstr ""
+msgstr "Sp2 (G)"
 
 #: ../../tutorials/t05.md:26
 msgid "Sp3 (HG)"
-msgstr ""
+msgstr "Sp3 (HG)"
 
 #: ../../tutorials/t05.md:27
 msgid "Sp4 (H₂G)"
-msgstr ""
+msgstr "Sp4 (H₂G)"
 
 #: ../../tutorials/t05.md:27
 msgid "**2**"
-msgstr ""
+msgstr "**2**"
 
 #: ../../tutorials/t05.md:29
 #, python-brace-format
-msgid ""
-"$\\delta_{obs}=\\left([\\mathrm "
-"H]\\delta_H+[\\mathrm{HG}]\\delta_{HG}+2[\\mathrm{H_2G}]\\delta_{H_2G}\\right)/H_t$."
-" Starting values: 3 and 6."
-msgstr ""
-"$\\delta_{obs}=\\left([\\mathrm "
-"H]\\delta_H+[\\mathrm{HG}]\\delta_{HG}+2[\\mathrm{H_2G}]\\delta_{H_2G}\\right)/H_t$."
-" Valores iniciales: 3 y 6."
+msgid "$\\delta_{obs}=\\left([\\mathrm H]\\delta_H+[\\mathrm{HG}]\\delta_{HG}+2[\\mathrm{H_2G}]\\delta_{H_2G}\\right)/H_t$. Starting values: 3 and 6."
+msgstr "$\\delta_{obs}=\\left([\\mathrm H]\\delta_H+[\\mathrm{HG}]\\delta_{HG}+2[\\mathrm{H_2G}]\\delta_{H_2G}\\right)/H_t$. Valores iniciales: 3 y 6."
 
 #: ../../tutorials/t05.md:31
 msgid "Settings in the program"
@@ -139,20 +116,15 @@ msgstr "*Model*: 2 componentes, 2 especies adicionales; última fila `2 1`."
 
 #: ../../tutorials/t05.md:35
 msgid "*Optimization*: K1 = 3, K2 = 6."
-msgstr ""
+msgstr "*Optimization*: K1 = 3, K2 = 6."
 
 #: ../../tutorials/t05.md:37
-#, fuzzy
 msgid "Tutorial 5: all the settings"
-msgstr "Tutorial 5: pestaña *Optimization* con los valores iniciales"
+msgstr "Tutorial 5: todos los ajustes"
 
 #: ../../tutorials/t05.md:41
-msgid ""
-"Tutorial 5: all the settings. 1: file. 2 and 3: sheets of concentrations "
-"and shifts. 4: components. 5: signals and the component of each. 6: "
-"weights. 7 and 8: complexes and matrix. 9: starting values. 10: *Process "
-"Data*."
-msgstr ""
+msgid "Tutorial 5: all the settings. 1: file. 2 and 3: sheets of concentrations and shifts. 4: components. 5: signals and the component of each. 6: weights. 7 and 8: complexes and matrix. 9: starting values. 10: *Process Data*."
+msgstr "Tutorial 5: todos los ajustes. 1: archivo. 2 y 3: hojas de concentraciones y desplazamientos. 4: componentes. 5: señales y componente de cada una. 6: pesos. 7 y 8: complejos y matriz. 9: valores iniciales. 10: *Process Data*."
 
 #: ../../tutorials/t05.md:44
 msgid "Run"
@@ -167,75 +139,49 @@ msgid "Expected results"
 msgstr "Resultados esperados"
 
 #: ../../tutorials/t05.md:50
-msgid ""
-"RMS = 0.0009309 ppm; RSS = 3.813·10⁻⁵ ppm²; observations = 44; degrees of"
-" freedom = 36."
-msgstr ""
-"RMS = 0.0009309 ppm; RSS = 3.813·10⁻⁵ ppm²; observaciones = 44; grados de"
-" libertad = 36."
+msgid "RMS = 0.0009309 ppm; RSS = 3.813·10⁻⁵ ppm²; observations = 44; degrees of freedom = 36."
+msgstr "RMS = 0.0009309 ppm; RSS = 3.813·10⁻⁵ ppm²; observaciones = 44; grados de libertad = 36."
 
 #: ../../tutorials/t05.md:53
-#, fuzzy
 msgid "Tutorial 5: the result in the window"
-msgstr "Tutorial 5: panel de datos después de cargar el archivo"
+msgstr "Tutorial 5: el resultado en la ventana"
 
 #: ../../tutorials/t05.md:57
-#, fuzzy
 msgid "Tutorial 5: the result in the window."
-msgstr "Tutorial 5: panel de datos después de cargar el archivo."
+msgstr "Tutorial 5: el resultado en la ventana."
 
 #: ../../tutorials/t05.md:60
 msgid "Tutorial 5: data, residuals and species"
-msgstr ""
+msgstr "Tutorial 5: datos, residuos y especies"
 
 #: ../../tutorials/t05.md:64
-msgid ""
-"Tutorial 5: data, residuals and species. Left: data and fit. Centre: "
-"residuals. Right: distribution of the species."
-msgstr ""
+msgid "Tutorial 5: data, residuals and species. Left: data and fit. Centre: residuals. Right: distribution of the species."
+msgstr "Tutorial 5: datos, residuos y especies. Izquierda: datos y ajuste. Centro: residuos. Derecha: distribución de las especies."
 
 #: ../../tutorials/t05.md:67
 msgid "Uncertainty"
-msgstr ""
+msgstr "Uncertainty"
 
 #: ../../tutorials/t05.md:69
-msgid ""
-"Both constants are recovered within their standard errors. The curve of "
-"ArH has a minimum, which fixes the ratio of the two complexes and keeps "
-"the errors small."
-msgstr ""
+msgid "Both constants are recovered within their standard errors. The curve of ArH has a minimum, which fixes the ratio of the two complexes and keeps the errors small."
+msgstr "Ambas constantes se recuperan dentro de sus errores estándar. La curva de ArH tiene un mínimo, que fija la relación entre los dos complejos y mantiene pequeños los errores."
 
 #: ../../tutorials/t05.md:71
 msgid "Interpretation"
 msgstr "Interpretación"
 
 #: ../../tutorials/t05.md:73
-#, fuzzy, python-brace-format
-msgid ""
-"The true values are recovered. The ArH signal goes down and then up "
-"({numref}`fig-h2g`): with a single complex a shift can only move in one "
-"direction. Such a minimum is strong evidence of at least two complexes, "
-"provided that the medium does not change along the titration. The same "
-"data with 1:1 give an RMS of 0.0217, and with HG + HG₂ 0.0124, against "
-"0.0009 for the right model."
-msgstr ""
-"Se recuperan los valores verdaderos. La señal ArH baja y después sube "
-"({numref}`fig-h2g`): con un solo complejo un desplazamiento solo puede "
-"moverse en un sentido. Un mínimo así es prueba directa de al menos dos "
-"complejos. Los mismos datos con 1:1 dan un RMS de 0.0217, y con HG + HG₂ "
-"de 0.0124, frente a 0.0009 con el modelo correcto."
+#, python-brace-format
+msgid "The true values are recovered. The ArH signal goes down and then up ({numref}`fig-h2g`): with a single complex a shift can only move in one direction. Such a minimum is strong evidence of at least two complexes, provided that the medium does not change along the titration. The same data with 1:1 give an RMS of 0.0217, and with HG + HG₂ 0.0124, against 0.0009 for the right model."
+msgstr "Se recuperan los valores verdaderos. La señal ArH baja y después sube ({numref}`fig-h2g`): con un solo complejo un desplazamiento solo puede moverse en una dirección. Un mínimo así es una prueba fuerte de que hay al menos dos complejos, siempre que el medio no cambie durante la valoración. Los mismos datos con 1:1 dan un RMS de 0.0217, y con HG + HG₂ de 0.0124, frente a 0.0009 con el modelo correcto."
 
 #: ../../tutorials/t05.md:75
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
 #: ../../tutorials/t05.md:77
-msgid ""
-"Writing `1 2` for `2 1`. The columns are H and G, in the order of the "
-"concentration sheet."
-msgstr ""
-"Escribir `1 2` en lugar de `2 1`. Las columnas son H y G, en el orden de "
-"la hoja de concentraciones."
+msgid "Writing `1 2` for `2 1`. The columns are H and G, in the order of the concentration sheet."
+msgstr "Escribir `1 2` en lugar de `2 1`. Las columnas son H y G, en el orden de la hoja de concentraciones."
 
 #: ../../tutorials/t05.md:78
 msgid "Having too few points before one equivalent, where H₂G exists."
@@ -246,16 +192,12 @@ msgid "Exercise"
 msgstr "Ejercicio"
 
 #: ../../tutorials/t05.md:82
-msgid ""
-"Remove the samples with less than one equivalent of G and fit again. What"
-" happens to log β₂₁?"
-msgstr ""
-"Quite las muestras con menos de un equivalente de G y ajuste otra vez. "
-"¿Qué ocurre con log β₂₁?"
+msgid "Remove the samples with less than one equivalent of G and fit again. What happens to log β₂₁?"
+msgstr "Quite las muestras con menos de un equivalente de G y ajuste otra vez. ¿Qué ocurre con log β₂₁?"
 
 #: ../../tutorials/t05.md:84
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-5)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-5)."
 
 #~ msgid "Tutorial 5: *Model* tab with the matrix of this tutorial"
 #~ msgstr "Tutorial 5: pestaña *Model* con la matriz de este tutorial"

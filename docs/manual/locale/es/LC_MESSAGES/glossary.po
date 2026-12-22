@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -26,13 +25,11 @@ msgstr "Glosario"
 
 #: ../../glossary.md
 msgid "Activity"
-msgstr ""
+msgstr "Actividad"
 
 #: ../../glossary.md:5
-msgid ""
-"Effective concentration of a species, relative to a standard state. It "
-"has no unit."
-msgstr ""
+msgid "Effective concentration of a species, relative to a standard state. It has no unit."
+msgstr "Concentración efectiva de una especie, relativa a un estado estándar. No tiene unidad."
 
 #: ../../glossary.md:3
 msgid "Analytical concentration"
@@ -48,29 +45,23 @@ msgstr "Constante de unión"
 
 #: ../../glossary.md:11
 msgid "Formation constant of a complex. Also called association constant."
-msgstr ""
-"Constante de formación de un complejo. También se llama constante de "
-"asociación."
+msgstr "Constante de formación de un complejo. También se llama constante de asociación."
 
 #: ../../glossary.md:9
 msgid "Bootstrap"
-msgstr ""
+msgstr "Bootstrap"
 
 #: ../../glossary.md:14
-msgid ""
-"Estimate of the uncertainty from many artificial data sets built with the"
-" residuals."
-msgstr ""
+msgid "Estimate of the uncertainty from many artificial data sets built with the residuals."
+msgstr "Estimación de la incertidumbre a partir de muchos conjuntos de datos artificiales construidos con los residuos."
 
 #: ../../glossary.md:12
 msgid "Boundary (of a parameter)"
-msgstr ""
+msgstr "Frontera (de un parámetro)"
 
 #: ../../glossary.md:17
-msgid ""
-"Limit of its possible values, for example a constant of zero. Usual tests"
-" are not exact there."
-msgstr ""
+msgid "Limit of its possible values, for example a constant of zero. Usual tests are not exact there."
+msgstr "Límite de sus valores posibles, por ejemplo una constante nula. Las pruebas habituales no son exactas ahí."
 
 #: ../../glossary.md:15
 msgid "Component"
@@ -85,33 +76,24 @@ msgid "Conditional constant"
 msgstr "Constante condicional"
 
 #: ../../glossary.md:23
-msgid ""
-"Constant written with concentrations, valid for one medium and "
-"temperature."
-msgstr ""
-"Constante escrita con concentraciones, válida para un medio y una "
-"temperatura."
+msgid "Constant written with concentrations, valid for one medium and temperature."
+msgstr "Constante escrita con concentraciones, válida para un medio y una temperatura."
 
 #: ../../glossary.md:21
-#, fuzzy
 msgid "Conditional uncertainty"
-msgstr "Constante condicional"
+msgstr "Incertidumbre condicional"
 
 #: ../../glossary.md:26
 msgid "Uncertainty calculated while something else is taken as exact."
-msgstr ""
+msgstr "Incertidumbre calculada mientras otra cosa se toma como exacta."
 
 #: ../../glossary.md:24
 msgid "Constraint"
 msgstr "Restricción"
 
 #: ../../glossary.md:29
-msgid ""
-"Rule that forbids or penalizes some values, for example negative "
-"absorptivities."
-msgstr ""
-"Regla que prohíbe o penaliza algunos valores, por ejemplo absortividades "
-"negativas."
+msgid "Rule that forbids or penalizes some values, for example negative absorptivities."
+msgstr "Regla que prohíbe o penaliza algunos valores, por ejemplo absortividades negativas."
 
 #: ../../glossary.md:27
 msgid "Convergence"
@@ -123,11 +105,11 @@ msgstr "Final de un cálculo iterativo porque ya no mejora."
 
 #: ../../glossary.md:30
 msgid "Cooperativity"
-msgstr ""
+msgstr "Cooperatividad"
 
 #: ../../glossary.md:35
 msgid "Deviation of the successive constants from the statistical ratio."
-msgstr ""
+msgstr "Desviación de las constantes sucesivas respecto a la relación estadística."
 
 #: ../../glossary.md:33
 msgid "Covariance matrix"
@@ -147,23 +129,19 @@ msgstr "Valores medidos menos incógnitas determinadas."
 
 #: ../../glossary.md:39
 msgid "Electroneutrality"
-msgstr ""
+msgstr "Electroneutralidad"
 
 #: ../../glossary.md:44
 msgid "Balance of charges of a solution."
-msgstr ""
+msgstr "Balance de cargas de una disolución."
 
 #: ../../glossary.md:42
 msgid "Fast exchange"
 msgstr "Intercambio rápido"
 
 #: ../../glossary.md:47
-msgid ""
-"Exchange between environments much faster than their separation in Hz; "
-"one average signal is seen."
-msgstr ""
-"Intercambio entre entornos mucho más rápido que su separación en Hz; se "
-"ve una señal media."
+msgid "Exchange between environments much faster than their separation in Hz; one average signal is seen."
+msgstr "Intercambio entre entornos mucho más rápido que su separación en Hz; se ve una señal media."
 
 #: ../../glossary.md:45
 msgid "Global fit"
@@ -186,12 +164,8 @@ msgid "Isosbestic point"
 msgstr "Punto isosbéstico"
 
 #: ../../glossary.md:56
-msgid ""
-"Wavelength at which the absorbance does not change during a titration; "
-"suggests only two absorbing forms."
-msgstr ""
-"Longitud de onda en la que la absorbancia no cambia durante una "
-"valoración; sugiere solo dos formas que absorben."
+msgid "Wavelength at which the absorbance does not change during a titration; suggests only two absorbing forms."
+msgstr "Longitud de onda en la que la absorbancia no cambia durante una valoración; sugiere solo dos formas que absorben."
 
 #: ../../glossary.md:54
 msgid "Jacobian"
@@ -222,30 +196,24 @@ msgid "Mixed constant"
 msgstr "Constante mixta"
 
 #: ../../glossary.md:68
-msgid ""
-"Acidity constant with activity of H⁺ and concentrations of the other "
-"species."
-msgstr ""
-"Constante de acidez con la actividad de H⁺ y las concentraciones de las "
-"demás especies."
+msgid "Acidity constant with activity of H⁺ and concentrations of the other species."
+msgstr "Constante de acidez con la actividad de H⁺ y las concentraciones de las demás especies."
 
 #: ../../glossary.md:66
 msgid "Nested models"
-msgstr ""
+msgstr "Modelos anidados"
 
 #: ../../glossary.md:71
 msgid "Two models, one of which is the other with a restriction."
-msgstr ""
+msgstr "Dos modelos, uno de los cuales es el otro con una restricción."
 
 #: ../../glossary.md:69
 msgid "Not located"
-msgstr ""
+msgstr "No localizada"
 
 #: ../../glossary.md:74
-msgid ""
-"Constant whose value could change by orders of magnitude without a "
-"clearly worse fit."
-msgstr ""
+msgid "Constant whose value could change by orders of magnitude without a clearly worse fit."
+msgstr "Constante cuyo valor podría cambiar en órdenes de magnitud sin empeorar claramente el ajuste."
 
 #: ../../glossary.md:72
 msgid "Objective function"
@@ -253,9 +221,7 @@ msgstr "Función objetivo"
 
 #: ../../glossary.md:77
 msgid "Quantity that the fit minimizes; here a sum of squared weighted residuals."
-msgstr ""
-"Cantidad que el ajuste minimiza; aquí, una suma de residuos ponderados al"
-" cuadrado."
+msgstr "Cantidad que el ajuste minimiza; aquí, una suma de residuos ponderados al cuadrado."
 
 #: ../../glossary.md:75
 msgid "Parent component"
@@ -266,27 +232,20 @@ msgid "Component that carries the nucleus of an NMR signal."
 msgstr "Componente que lleva el núcleo de una señal de RMN."
 
 #: ../../glossary.md:78
-#, fuzzy
 msgid "Relative standard error"
-msgstr "Error estándar"
+msgstr "Error estándar relativo"
 
 #: ../../glossary.md:83
-msgid ""
-"Standard error divided by the value. It is not the distance to the true "
-"value."
-msgstr ""
+msgid "Standard error divided by the value. It is not the distance to the true value."
+msgstr "Error estándar dividido por el valor. No es la distancia al valor verdadero."
 
 #: ../../glossary.md:81
 msgid "Response"
 msgstr "Respuesta"
 
 #: ../../glossary.md:86
-msgid ""
-"Signal per unit of concentration of a species: absorptivity, limiting "
-"shift or response factor."
-msgstr ""
-"Señal por unidad de concentración de una especie: absortividad, "
-"desplazamiento límite o factor de respuesta."
+msgid "Signal per unit of concentration of a species: absorptivity, limiting shift or response factor."
+msgstr "Señal por unidad de concentración de una especie: absortividad, desplazamiento límite o factor de respuesta."
 
 #: ../../glossary.md:84
 msgid "Silent species"
@@ -313,13 +272,12 @@ msgid "Estimated standard deviation of a fitted constant."
 msgstr "Desviación estándar estimada de una constante ajustada."
 
 #: ../../glossary.md:93
-#, fuzzy
 msgid "Standard state"
-msgstr "Error estándar"
+msgstr "Estado estándar"
 
 #: ../../glossary.md:98
 msgid "Reference for the activities; in solution, 1 mol/L."
-msgstr ""
+msgstr "Referencia de las actividades; en disolución, 1 mol/L."
 
 #: ../../glossary.md:96
 msgid "Stiff system"
@@ -330,15 +288,12 @@ msgid "Differential equations with very fast and very slow processes together."
 msgstr "Ecuaciones diferenciales con procesos muy rápidos y muy lentos a la vez."
 
 #: ../../glossary.md:99
-#, fuzzy
 msgid "Thermodynamic constant"
-msgstr "Constante condicional"
+msgstr "Constante termodinámica"
 
 #: ../../glossary.md:104
-msgid ""
-"Constant written with activities; it has no unit and does not depend on "
-"the medium."
-msgstr ""
+msgid "Constant written with activities; it has no unit and does not depend on the medium."
+msgstr "Constante escrita con actividades; no tiene unidad y no depende del medio."
 
 #: ../../glossary.md:102
 msgid "Titrant"
@@ -353,8 +308,6 @@ msgid "Variable projection"
 msgstr "Proyección de variables"
 
 #: ../../glossary.md:110
-msgid ""
-"Method that eliminates the linear unknowns and searches only over the "
-"constants."
+msgid "Method that eliminates the linear unknowns and searches only over the constants."
 msgstr "Método que elimina las incógnitas lineales y busca solo en las constantes."
 

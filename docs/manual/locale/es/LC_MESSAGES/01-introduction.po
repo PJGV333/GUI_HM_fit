@@ -161,7 +161,7 @@ msgstr "Un ordenador de 64 bits con Windows 10 o posterior, o un escritorio Linu
 
 #: ../../01-introduction.md:40
 msgid "Windows"
-msgstr ""
+msgstr "Windows"
 
 #: ../../01-introduction.md:42
 msgid "Two files are offered with each release:"
@@ -185,7 +185,7 @@ msgstr "Use el nombre real del archivo que descargó."
 
 #: ../../01-introduction.md:55
 msgid "Linux"
-msgstr ""
+msgstr "Linux"
 
 #: ../../01-introduction.md:57
 msgid "**AppImage**: make the file executable (`chmod +x HMFit*.AppImage`) and run it."

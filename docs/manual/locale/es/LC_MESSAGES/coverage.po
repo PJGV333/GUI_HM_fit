@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -25,21 +24,8 @@ msgid "Coverage of the manual"
 msgstr "Cobertura del manual"
 
 #: ../../coverage.md:3
-#, fuzzy
-msgid ""
-"This table lets a maintainer see where each function is documented and "
-"checked. *Verified* means that the control was used in the real window "
-"while the manual was built, or that the number was compared with a stored"
-" run. *Verified without window* means that the same calculation was made "
-"with the calculation core, without the window. *Described* means that the"
-" text was checked against the code and the screen, without a worked "
-"example."
-msgstr ""
-"Esta tabla permite ver a quien mantenga el programa dónde está "
-"documentada y comprobada cada función. *Verificado* significa que el "
-"control se usó en la ventana real al construir el manual, o que el número"
-" se comparó con un ajuste guardado. *Descrito* significa que el texto se "
-"comprobó con el código y la pantalla, sin un ejemplo resuelto."
+msgid "This table lets a maintainer see where each function is documented and checked. *Verified* means that the control was used in the real window while the manual was built, or that the number was compared with a stored run. *Verified without window* means that the same calculation was made with the calculation core, without the window. *Described* means that the text was checked against the code and the screen, without a worked example."
+msgstr "Esta tabla permite a quien mantiene el programa ver dónde se documenta y se comprueba cada función. *Verificado* significa que el control se usó en la ventana real al construir el manual, o que el número se comparó con una ejecución guardada. *Verificado sin ventana* significa que el mismo cálculo se hizo con el núcleo de cálculo, sin la ventana. *Descrito* significa que el texto se contrastó con el código y la pantalla, sin un ejemplo resuelto."
 
 #: ../../coverage.md:5
 msgid "Functions, chapters, figures and examples"
@@ -76,20 +62,20 @@ msgstr "Cargar XLSX, elegir hojas y componentes"
 #: ../../coverage.md:10 ../../coverage.md:18 ../../coverage.md:19
 #: ../../coverage.md:20 ../../coverage.md:21 ../../coverage.md:24
 msgid "Spectroscopy, NMR"
-msgstr ""
+msgstr "Spectroscopy, NMR"
 
 #: ../../coverage.md:10
 msgid "[III](03-data.md), [IV](04-interface.md)"
-msgstr ""
+msgstr "[III](03-data.md), [IV](04-interface.md)"
 
 #: ../../coverage.md:10
 #, python-brace-format
 msgid "{numref}`fig-spec-data`, {numref}`fig-nmr-data`"
-msgstr ""
+msgstr "{numref}`fig-spec-data`, {numref}`fig-nmr-data`"
 
 #: ../../coverage.md:10
 msgid "T01–T06"
-msgstr ""
+msgstr "T01–T06"
 
 #: ../../coverage.md:10 ../../coverage.md:12 ../../coverage.md:14
 #: ../../coverage.md:15 ../../coverage.md:16 ../../coverage.md:18
@@ -115,12 +101,12 @@ msgstr "Espectroscopía"
 #: ../../coverage.md:24 ../../coverage.md:31 ../../coverage.md:32
 #: ../../coverage.md:39 ../../coverage.md:43 ../../coverage.md:46
 msgid "[IV](04-interface.md)"
-msgstr ""
+msgstr "[IV](04-interface.md)"
 
 #: ../../coverage.md:11 ../../coverage.md:13
 #, python-brace-format
 msgid "{numref}`fig-spec-data`"
-msgstr ""
+msgstr "{numref}`fig-spec-data`"
 
 #: ../../coverage.md:11
 msgid "exercise T01"
@@ -128,37 +114,36 @@ msgstr "ejercicio T01"
 
 #: ../../coverage.md:11
 msgid "Verified without window"
-msgstr ""
+msgstr "Verificado sin ventana"
 
 #: ../../coverage.md:12
 msgid "EFA"
-msgstr ""
+msgstr "EFA"
 
 #: ../../coverage.md:12 ../../coverage.md:13 ../../coverage.md:14
 #: ../../coverage.md:15
 msgid "[V](05-spectroscopy.md)"
-msgstr ""
+msgstr "[V](05-spectroscopy.md)"
 
 #: ../../coverage.md:12
 #, python-brace-format
 msgid "{numref}`fig-efa`"
-msgstr ""
+msgstr "{numref}`fig-efa`"
 
 #: ../../coverage.md:12
 msgid "T20"
-msgstr ""
+msgstr "T20"
 
 #: ../../coverage.md:13
-#, fuzzy
 msgid "Baseline, weights"
-msgstr "Línea base, EFA, pesos"
+msgstr "Línea base, pesos"
 
 #: ../../coverage.md:13 ../../coverage.md:17 ../../coverage.md:24
 #: ../../coverage.md:28 ../../coverage.md:30 ../../coverage.md:31
 #: ../../coverage.md:37 ../../coverage.md:38 ../../coverage.md:43
 #: ../../coverage.md:46
 msgid "—"
-msgstr ""
+msgstr "—"
 
 #: ../../coverage.md:13 ../../coverage.md:17 ../../coverage.md:19
 #: ../../coverage.md:24 ../../coverage.md:26 ../../coverage.md:28
@@ -173,11 +158,11 @@ msgstr "Método para ε: OLS, penalización, límite, NNLS"
 #: ../../coverage.md:14
 #, python-brace-format
 msgid "{numref}`fig-f01`"
-msgstr ""
+msgstr "{numref}`fig-f01`"
 
 #: ../../coverage.md:14
 msgid "T19"
-msgstr ""
+msgstr "T19"
 
 #: ../../coverage.md:15
 msgid "Silent species"
@@ -186,11 +171,11 @@ msgstr "Especie silenciosa"
 #: ../../coverage.md:15
 #, python-brace-format
 msgid "{numref}`fig-matrix-editor`"
-msgstr ""
+msgstr "{numref}`fig-matrix-editor`"
 
 #: ../../coverage.md:15 ../../coverage.md:19
 msgid "T02"
-msgstr ""
+msgstr "T02"
 
 #: ../../coverage.md:16
 msgid "Signal assignment"
@@ -202,16 +187,16 @@ msgstr "RMN"
 
 #: ../../coverage.md:16
 msgid "[VI](06-nmr.md)"
-msgstr ""
+msgstr "[VI](06-nmr.md)"
 
 #: ../../coverage.md:16
 #, python-brace-format
 msgid "{numref}`fig-wrong-parent`"
-msgstr ""
+msgstr "{numref}`fig-wrong-parent`"
 
 #: ../../coverage.md:16
 msgid "T03–T06, T18"
-msgstr ""
+msgstr "T03–T06, T18"
 
 #: ../../coverage.md:17
 msgid "Weights per signal (IRLS)"
@@ -219,12 +204,12 @@ msgstr "Pesos por señal (IRLS)"
 
 #: ../../coverage.md:17
 msgid "[VI](06-nmr.md), [IV](04-interface.md)"
-msgstr ""
+msgstr "[VI](06-nmr.md), [IV](04-interface.md)"
 
 #: ../../coverage.md:17
 #, python-brace-format
 msgid "{numref}`fig-nmr-data`"
-msgstr ""
+msgstr "{numref}`fig-nmr-data`"
 
 #: ../../coverage.md:18
 msgid "Matrix and its expanded editor"
@@ -232,38 +217,38 @@ msgstr "Matriz y su editor ampliado"
 
 #: ../../coverage.md:18 ../../coverage.md:20
 msgid "[II](02-fundamentals.md), [IV](04-interface.md)"
-msgstr ""
+msgstr "[II](02-fundamentals.md), [IV](04-interface.md)"
 
 #: ../../coverage.md:18
 #, python-brace-format
 msgid "{numref}`fig-model-matrix`"
-msgstr ""
+msgstr "{numref}`fig-model-matrix`"
 
 #: ../../coverage.md:18
 msgid "T01–T06, T24"
-msgstr ""
+msgstr "T01–T06, T24"
 
 #: ../../coverage.md:19
 msgid "Equation editor"
-msgstr ""
+msgstr "Equation editor"
 
 #: ../../coverage.md:19
 #, python-brace-format
 msgid "{numref}`fig-equation-editor`"
-msgstr ""
+msgstr "{numref}`fig-equation-editor`"
 
 #: ../../coverage.md:20
 msgid "Model settings"
-msgstr ""
+msgstr "Model settings"
 
 #: ../../coverage.md:20
 #, python-brace-format
 msgid "{numref}`fig-constants`"
-msgstr ""
+msgstr "{numref}`fig-constants`"
 
 #: ../../coverage.md:20
 msgid "T17"
-msgstr ""
+msgstr "T17"
 
 #: ../../coverage.md:21
 msgid "Optimizers and strategies"
@@ -271,16 +256,16 @@ msgstr "Optimizadores y estrategias"
 
 #: ../../coverage.md:21 ../../coverage.md:22
 msgid "[IX](09-numerics.md)"
-msgstr ""
+msgstr "[IX](09-numerics.md)"
 
 #: ../../coverage.md:21 ../../coverage.md:23 ../../coverage.md:24
 #, python-brace-format
 msgid "{numref}`fig-optimization`"
-msgstr ""
+msgstr "{numref}`fig-optimization`"
 
 #: ../../coverage.md:21 ../../coverage.md:22
 msgid "T06"
-msgstr ""
+msgstr "T06"
 
 #: ../../coverage.md:21
 msgid "TRF verified, others described"
@@ -288,7 +273,7 @@ msgstr "TRF verificado, los demás descritos"
 
 #: ../../coverage.md:22
 msgid "Multi-start"
-msgstr ""
+msgstr "Multi-start"
 
 #: ../../coverage.md:22
 msgid "all but Acid–base"
@@ -297,7 +282,7 @@ msgstr "todos menos Acid–base"
 #: ../../coverage.md:22
 #, python-brace-format
 msgid "{numref}`fig-two-minima`"
-msgstr ""
+msgstr "{numref}`fig-two-minima`"
 
 #: ../../coverage.md:22 ../../coverage.md:42 ../../coverage.md:45
 msgid "Verified in NMR"
@@ -315,11 +300,11 @@ msgstr "todos"
 
 #: ../../coverage.md:23
 msgid "T06, T12, T17"
-msgstr ""
+msgstr "T06, T12, T17"
 
 #: ../../coverage.md:24
 msgid "Suggest initial values"
-msgstr ""
+msgstr "Suggest initial values"
 
 #: ../../coverage.md:25
 msgid "pKa from spectra at known pH"
@@ -333,16 +318,16 @@ msgstr "Ácido–base"
 #: ../../coverage.md:25 ../../coverage.md:26 ../../coverage.md:27
 #: ../../coverage.md:28 ../../coverage.md:29 ../../coverage.md:30
 msgid "[VII](07-acid-base.md)"
-msgstr ""
+msgstr "[VII](07-acid-base.md)"
 
 #: ../../coverage.md:25
 #, python-brace-format
 msgid "{numref}`fig-ab-known`"
-msgstr ""
+msgstr "{numref}`fig-ab-known`"
 
 #: ../../coverage.md:25
 msgid "T07, T08"
-msgstr ""
+msgstr "T07, T08"
 
 #: ../../coverage.md:26
 msgid "pKa from shifts at known pH"
@@ -351,11 +336,11 @@ msgstr "pKa con desplazamientos a pH conocido"
 #: ../../coverage.md:26
 #, python-brace-format
 msgid "{numref}`fig-ab-start`"
-msgstr ""
+msgstr "{numref}`fig-ab-start`"
 
 #: ../../coverage.md:26
 msgid "`examples/`"
-msgstr ""
+msgstr "`examples/`"
 
 #: ../../coverage.md:27
 msgid "Potentiometry"
@@ -364,11 +349,11 @@ msgstr "Potenciometría"
 #: ../../coverage.md:27
 #, python-brace-format
 msgid "{numref}`fig-titration`"
-msgstr ""
+msgstr "{numref}`fig-titration`"
 
 #: ../../coverage.md:27
 msgid "T09"
-msgstr ""
+msgstr "T09"
 
 #: ../../coverage.md:28
 msgid "Electrode calibration (E₀, slope)"
@@ -381,11 +366,11 @@ msgstr "Concentraciones de las muestras y dilución"
 #: ../../coverage.md:29
 #, python-brace-format
 msgid "{numref}`fig-T22-dialog`"
-msgstr ""
+msgstr "{numref}`fig-T22-dialog`"
 
 #: ../../coverage.md:29
 msgid "T22"
-msgstr ""
+msgstr "T22"
 
 #: ../../coverage.md:30
 msgid "Several components"
@@ -398,7 +383,7 @@ msgstr "Acid–base, clásico"
 #: ../../coverage.md:30
 #, python-brace-format
 msgid "{numref}`fig-ab-classic`"
-msgstr ""
+msgstr "{numref}`fig-ab-classic`"
 
 #: ../../coverage.md:31
 msgid "Simulation with known pKa"
@@ -407,7 +392,7 @@ msgstr "Simulación con pKa conocidos"
 #: ../../coverage.md:31
 #, python-brace-format
 msgid "{numref}`fig-ab-sim`"
-msgstr ""
+msgstr "{numref}`fig-ab-sim`"
 
 #: ../../coverage.md:32
 msgid "Import wizard"
@@ -421,11 +406,11 @@ msgstr "Cinética"
 #: ../../coverage.md:32
 #, python-brace-format
 msgid "{numref}`fig-kin-wizard`"
-msgstr ""
+msgstr "{numref}`fig-kin-wizard`"
 
 #: ../../coverage.md:32
 msgid "T10"
-msgstr ""
+msgstr "T10"
 
 #: ../../coverage.md:33
 msgid "Mechanism: text, table, validation"
@@ -434,38 +419,37 @@ msgstr "Mecanismo: texto, tabla, validación"
 #: ../../coverage.md:33 ../../coverage.md:35 ../../coverage.md:36
 #: ../../coverage.md:37 ../../coverage.md:38
 msgid "[VIII](08-kinetics.md)"
-msgstr ""
+msgstr "[VIII](08-kinetics.md)"
 
 #: ../../coverage.md:33
 #, python-brace-format
 msgid "{numref}`fig-kin-main`"
-msgstr ""
+msgstr "{numref}`fig-kin-main`"
 
 #: ../../coverage.md:33
 msgid "T10–T13"
-msgstr ""
+msgstr "T10–T13"
 
 #: ../../coverage.md:34
 msgid "Constants not determined, singular case"
-msgstr ""
+msgstr "Constantes no determinadas, caso singular"
 
 #: ../../coverage.md:34 ../../coverage.md:40
 msgid "[XI](11-interpretation.md)"
-msgstr ""
+msgstr "[XI](11-interpretation.md)"
 
 #: ../../coverage.md:34
 #, python-brace-format
 msgid "{numref}`fig-T21-result`"
-msgstr ""
+msgstr "{numref}`fig-T21-result`"
 
 #: ../../coverage.md:34
 msgid "T21"
-msgstr ""
+msgstr "T21"
 
 #: ../../coverage.md:34
-#, fuzzy
 msgid "Verified in Kinetics"
-msgstr "Verificado en NMR"
+msgstr "Verificado en Kinetics"
 
 #: ../../coverage.md:35
 msgid "Observed and silent species"
@@ -474,11 +458,11 @@ msgstr "Especies observadas y silenciosas"
 #: ../../coverage.md:35
 #, python-brace-format
 msgid "{numref}`fig-s03`"
-msgstr ""
+msgstr "{numref}`fig-s03`"
 
 #: ../../coverage.md:35
 msgid "T10, T12, T13, T21"
-msgstr ""
+msgstr "T10, T12, T13, T21"
 
 #: ../../coverage.md:36
 msgid "Known responses"
@@ -487,11 +471,11 @@ msgstr "Respuestas conocidas"
 #: ../../coverage.md:36
 #, python-brace-format
 msgid "{numref}`fig-t12`"
-msgstr ""
+msgstr "{numref}`fig-t12`"
 
 #: ../../coverage.md:36
 msgid "T12, T13"
-msgstr ""
+msgstr "T12, T13"
 
 #: ../../coverage.md:37
 msgid "Several runs together"
@@ -499,7 +483,7 @@ msgstr "Varios experimentos juntos"
 
 #: ../../coverage.md:37
 msgid "T13"
-msgstr ""
+msgstr "T13"
 
 #: ../../coverage.md:38
 msgid "Arrhenius and Eyring laws"
@@ -516,7 +500,7 @@ msgstr "Resultados, decimales, copiar"
 #: ../../coverage.md:39
 #, python-brace-format
 msgid "{numref}`fig-results`"
-msgstr ""
+msgstr "{numref}`fig-results`"
 
 #: ../../coverage.md:40
 msgid "Diagnostics"
@@ -525,7 +509,7 @@ msgstr "Diagnósticos"
 #: ../../coverage.md:40
 #, python-brace-format
 msgid "{numref}`fig-diagnostics`"
-msgstr ""
+msgstr "{numref}`fig-diagnostics`"
 
 #: ../../coverage.md:41
 msgid "Analytical errors"
@@ -533,12 +517,12 @@ msgstr "Errores analíticos"
 
 #: ../../coverage.md:41 ../../coverage.md:42
 msgid "[X](10-statistics.md)"
-msgstr ""
+msgstr "[X](10-statistics.md)"
 
 #: ../../coverage.md:41
 #, python-brace-format
 msgid "{numref}`fig-errors`"
-msgstr ""
+msgstr "{numref}`fig-errors`"
 
 #: ../../coverage.md:42
 msgid "Bootstrap, full refit"
@@ -547,11 +531,11 @@ msgstr "Bootstrap, reajuste completo"
 #: ../../coverage.md:42
 #, python-brace-format
 msgid "{numref}`fig-T14-result`"
-msgstr ""
+msgstr "{numref}`fig-T14-result`"
 
 #: ../../coverage.md:42
 msgid "T14"
-msgstr ""
+msgstr "T14"
 
 #: ../../coverage.md:43
 msgid "Plots and export"
@@ -560,20 +544,20 @@ msgstr "Gráficas y exportación"
 #: ../../coverage.md:43
 #, python-brace-format
 msgid "{numref}`fig-plots`"
-msgstr ""
+msgstr "{numref}`fig-plots`"
 
 #: ../../coverage.md:44
 msgid "Save results"
-msgstr ""
+msgstr "Save results"
 
 #: ../../coverage.md:44 ../../coverage.md:45
 msgid "[XII](12-reports.md)"
-msgstr ""
+msgstr "[XII](12-reports.md)"
 
 #: ../../coverage.md:44
 #, python-brace-format
 msgid "{numref}`fig-xlsx-summary`"
-msgstr ""
+msgstr "{numref}`fig-xlsx-summary`"
 
 #: ../../coverage.md:45
 msgid "Reopen and repeat"
@@ -582,11 +566,11 @@ msgstr "Abrir otra vez y repetir"
 #: ../../coverage.md:45
 #, python-brace-format
 msgid "{numref}`fig-T16-re`"
-msgstr ""
+msgstr "{numref}`fig-T16-re`"
 
 #: ../../coverage.md:45
 msgid "T16"
-msgstr ""
+msgstr "T16"
 
 #: ../../coverage.md:46
 msgid "Help menu and F1"
@@ -599,14 +583,11 @@ msgstr "ventana"
 #: ../../coverage.md:46
 #, python-brace-format
 msgid "{numref}`fig-help-menu`"
-msgstr ""
+msgstr "{numref}`fig-help-menu`"
 
 #: ../../coverage.md:49
-msgid ""
-"The tests and the source files behind each row are in "
-"`docs/manual/traceability.yml`, which the automatic check of every change"
-" reads."
-msgstr ""
+msgid "The tests and the source files behind each row are in `docs/manual/traceability.yml`, which the automatic check of every change reads."
+msgstr "Las pruebas y los archivos fuente de cada fila están en `docs/manual/traceability.yml`, que lee la comprobación automática de cada cambio."
 
 #~ msgid "F01"
 #~ msgstr ""

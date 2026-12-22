@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,26 +32,16 @@ msgid "Why does my constant change when I change the starting value?"
 msgstr "¿Por qué cambia mi constante cuando cambio el valor inicial?"
 
 #: ../../13-troubleshooting.md:7
-msgid ""
-"Either there are several minima, or the data do not determine the "
-"constant."
+msgid "Either there are several minima, or the data do not determine the constant."
 msgstr "O hay varios mínimos, o los datos no determinan la constante."
 
 #: ../../13-troubleshooting.md:9
-msgid ""
-"Compare the RMS of the two results. If they differ, the lower one wins: "
-"use *Multi-start* with 10 runs."
-msgstr ""
-"Compare el RMS de los dos resultados. Si difieren, gana el menor: use "
-"*Multi-start* con 10 ajustes."
+msgid "Compare the RMS of the two results. If they differ, the lower one wins: use *Multi-start* with 10 runs."
+msgstr "Compare el RMS de los dos resultados. Si difieren, gana el menor: use *Multi-start* con 10 ajustes."
 
 #: ../../13-troubleshooting.md:10
-msgid ""
-"If the RMS is the same and the constants differ, they are not determined."
-" Look at the correlation and at section 5 of *Diagnostics*."
-msgstr ""
-"Si el RMS es igual y las constantes difieren, no están determinadas. Mire"
-" la correlación y la sección 5 de *Diagnostics*."
+msgid "If the RMS is the same and the constants differ, they are not determined. Look at the correlation and at section 5 of *Diagnostics*."
+msgstr "Si el RMS es igual y las constantes difieren, no están determinadas. Mire la correlación y la sección 5 de *Diagnostics*."
 
 #: ../../13-troubleshooting.md:11
 msgid "If it happens only with extreme starts, use *Suggest initial values*."
@@ -64,26 +53,13 @@ msgid "See {numref}`fig-two-minima` and {ref}`tutorial 6 <tutorial-6>`."
 msgstr "Vea la {numref}`fig-two-minima` y el {ref}`tutorial 6 <tutorial-6>`."
 
 #: ../../13-troubleshooting.md:15
-#, fuzzy
 msgid "Why is the relative SE larger than 100 %?"
-msgstr "¿Por qué el error es mayor del 100 %?"
+msgstr "¿Por qué el SE relativo es mayor del 100 %?"
 
 #: ../../13-troubleshooting.md:17
-#, fuzzy, python-brace-format
-msgid ""
-"The relative *standard* error is $2.303\\times\\mathrm{SE}(\\log K)$. It "
-"passes 100 % when SE(log K) is above 0.43. The constant is known only "
-"within a factor of 3 or worse. Usual causes: the species hardly forms, "
-"the titration stopped too early, or the model has too many species. "
-"Simulate the distribution of species with your constants: is the species "
-"ever above 10 %?"
-msgstr ""
-"El error relativo es $2.303\\times\\mathrm{SE}(\\log K)$. Pasa del 100 % "
-"cuando SE(log K) es mayor de 0.43. La constante se conoce solo dentro de "
-"un factor de 3 o peor. Causas habituales: la especie apenas se forma, la "
-"valoración terminó demasiado pronto o el modelo tiene demasiadas "
-"especies. Simule la distribución de especies con sus constantes: ¿pasa la"
-" especie alguna vez del 10 %?"
+#, python-brace-format
+msgid "The relative *standard* error is $2.303\\times\\mathrm{SE}(\\log K)$. It passes 100 % when SE(log K) is above 0.43. The constant is known only within a factor of 3 or worse. Usual causes: the species hardly forms, the titration stopped too early, or the model has too many species. Simulate the distribution of species with your constants: is the species ever above 10 %?"
+msgstr "El error *estándar* relativo es $2.303\\times\\mathrm{SE}(\\log K)$. Supera el 100 % cuando SE(log K) pasa de 0.43. La constante solo se conoce dentro de un factor de 3 o peor. Causas habituales: la especie apenas se forma, la valoración terminó demasiado pronto o el modelo tiene demasiadas especies. Simule la distribución de especies con sus constantes: ¿llega la especie alguna vez al 10 %?"
 
 #: ../../13-troubleshooting.md:19
 msgid "Why does it converge, and the constant is wrong?"
@@ -91,45 +67,24 @@ msgstr "¿Por qué converge y la constante está mal?"
 
 #: ../../13-troubleshooting.md:21
 #, python-brace-format
-msgid ""
-"Convergence speaks about the calculation only. Check, in this order: unit"
-" of the concentrations (an error of exactly 3 in log K); definition (β or"
-" K); dilution applied twice; assignment of signals; stock concentrations;"
-" model. No statistic detects the first five. See {numref}`tab-mistakes`."
-msgstr ""
-"La convergencia habla solo del cálculo. Compruebe, en este orden: unidad "
-"de las concentraciones (un error de exactamente 3 en log K); definición "
-"(β o K); dilución aplicada dos veces; asignación de señales; "
-"concentración de las disoluciones madre; modelo. Ninguna estadística "
-"detecta las cinco primeras. Vea la {numref}`tab-mistakes`."
+msgid "Convergence speaks about the calculation only. Check, in this order: unit of the concentrations (an error of exactly 3 in log K); definition (β or K); dilution applied twice; assignment of signals; stock concentrations; model. No statistic detects the first five. See {numref}`tab-mistakes`."
+msgstr "La convergencia habla solo del cálculo. Compruebe, en este orden: unidad de las concentraciones (un error de exactamente 3 en log K); definición (β o K); dilución aplicada dos veces; asignación de señales; concentración de las disoluciones madre; modelo. Ninguna estadística detecta las cinco primeras. Vea la {numref}`tab-mistakes`."
 
 #: ../../13-troubleshooting.md:23
 msgid "My constant is at the limit. What do I do?"
 msgstr "Mi constante está en el límite. ¿Qué hago?"
 
 #: ../../13-troubleshooting.md:25
-msgid ""
-"Widen the bound and repeat. If the constant follows the bound, the data "
-"give only a limit: for example, \"log K > 6\". Use a competition "
-"titration for very strong binding, or higher concentrations for weak "
-"binding. Do not report the value of the bound."
-msgstr ""
-"Amplíe el límite y repita. Si la constante sigue al límite, los datos "
-"solo dan una cota: por ejemplo, «log K > 6». Use una valoración de "
-"competencia para una unión muy fuerte, o concentraciones mayores para una"
-" débil. No comunique el valor del límite."
+msgid "Widen the bound and repeat. If the constant follows the bound, the data give only a limit: for example, \"log K > 6\". Use a competition titration for very strong binding, or higher concentrations for weak binding. Do not report the value of the bound."
+msgstr "Amplíe el límite y repita. Si la constante sigue al límite, los datos solo dan una cota: por ejemplo, «log K > 6». Use una valoración de competencia para una unión muy fuerte, o concentraciones mayores para una débil. No comunique el valor del límite."
 
 #: ../../13-troubleshooting.md:27
 msgid "Can I trust a constant without error?"
 msgstr "¿Puedo fiarme de una constante sin error?"
 
 #: ../../13-troubleshooting.md:29
-msgid ""
-"No. *not located* or *not identifiable* means that many other values fit "
-"equally well. You may say which values the data exclude."
-msgstr ""
-"No. *not located* o *not identifiable* significa que muchos otros valores"
-" ajustan igual de bien. Puede decir qué valores excluyen los datos."
+msgid "No. *not located* or *not identifiable* means that many other values fit equally well. You may say which values the data exclude."
+msgstr "No. *not located* o *not identifiable* significa que muchos otros valores ajustan igual de bien. Puede decir qué valores excluyen los datos."
 
 #: ../../13-troubleshooting.md:31
 msgid "Why can I not determine all the pKa values?"
@@ -137,39 +92,25 @@ msgstr "¿Por qué no puedo determinar todos los valores de pKa?"
 
 #: ../../13-troubleshooting.md:33
 #, python-brace-format
-msgid ""
-"A pK<sub>a</sub> needs data on both sides, a signal that changes with "
-"that step, and enough distance from the others. If the pK<sub>a</sub> is "
-"12 and you stopped at pH 10, no program can find it. See {numref}`fig-"
-"pka-range`."
-msgstr ""
-"Un pK<sub>a</sub> necesita datos a los dos lados, una señal que cambie "
-"con ese paso y distancia suficiente a los demás. Si el pK<sub>a</sub> es "
-"12 y usted se detuvo en pH 10, ningún programa puede encontrarlo. Vea la "
-"{numref}`fig-pka-range`."
+msgid "A pK<sub>a</sub> needs data on both sides, a signal that changes with that step, and enough distance from the others. If the pK<sub>a</sub> is 12 and you stopped at pH 10, no program can find it. See {numref}`fig-pka-range`."
+msgstr "Un pK<sub>a</sub> necesita datos a los dos lados, una señal que cambie con ese paso y distancia suficiente a los demás. Si el pK<sub>a</sub> es 12 y usted se detuvo en pH 10, ningún programa puede encontrarlo. Vea la {numref}`fig-pka-range`."
 
 #: ../../13-troubleshooting.md:35
 msgid "I typed K₂ and *Results* shows β₁₂"
-msgstr ""
+msgstr "Escribí K₂ y *Results* muestra β₁₂"
 
 #: ../../13-troubleshooting.md:37
 #, python-brace-format
-msgid ""
-"With *Free*, the rows `K1`, `K2` of *Optimization* are log β. To enter "
-"and read stepwise constants choose *Step by step*. See {numref}`tab-"
-"entry`."
-msgstr ""
+msgid "With *Free*, the rows `K1`, `K2` of *Optimization* are log β. To enter and read stepwise constants choose *Step by step*. See {numref}`tab-entry`."
+msgstr "Con *Free*, las filas `K1`, `K2` de *Optimization* son log β. Para introducir y leer constantes sucesivas elija *Step by step*. Vea la {numref}`tab-entry`."
 
 #: ../../13-troubleshooting.md:39
 msgid "Two methods give different errors. Is my model wrong?"
-msgstr ""
+msgstr "Dos métodos dan errores distintos. ¿Está mal mi modelo?"
 
 #: ../../13-troubleshooting.md:41
-msgid ""
-"Not necessarily. Analytical and bootstrap errors differ when the noise is"
-" not equal everywhere, when the values are not independent, or when the "
-"model is strongly non-linear. Look at the residuals to judge the model."
-msgstr ""
+msgid "Not necessarily. Analytical and bootstrap errors differ when the noise is not equal everywhere, when the values are not independent, or when the model is strongly non-linear. Look at the residuals to judge the model."
+msgstr "No necesariamente. Los errores analítico y por bootstrap difieren cuando el ruido no es igual en todas partes, cuando los valores no son independientes o cuando el modelo es muy no lineal. Para juzgar el modelo, mire los residuos."
 
 #: ../../13-troubleshooting.md:43
 msgid "About the model"
@@ -188,74 +129,37 @@ msgid "Start with the simplest model."
 msgstr "Empiece con el modelo más simple."
 
 #: ../../13-troubleshooting.md:50
-msgid ""
-"Look at the residuals. If they have a pattern larger than the noise, add "
-"*one* species suggested by the chemistry."
-msgstr ""
-"Mire los residuos. Si tienen una pauta mayor que el ruido, añada *una* "
-"especie que la química sugiera."
+msgid "Look at the residuals. If they have a pattern larger than the noise, add *one* species suggested by the chemistry."
+msgstr "Mire los residuos. Si tienen una pauta mayor que el ruido, añada *una* especie que la química sugiera."
 
 #: ../../13-troubleshooting.md:51
-msgid ""
-"Keep it only if the residuals lose the pattern, its constant has a "
-"reasonable error, and it is found again in a second titration."
-msgstr ""
-"Consérvela solo si los residuos pierden la pauta, su constante tiene un "
-"error razonable y aparece otra vez en una segunda valoración."
+msgid "Keep it only if the residuals lose the pattern, its constant has a reasonable error, and it is found again in a second titration."
+msgstr "Consérvela solo si los residuos pierden la pauta, su constante tiene un error razonable y aparece otra vez en una segunda valoración."
 
 #: ../../13-troubleshooting.md:53
 msgid "How do I choose between 1:1 and 1:2?"
 msgstr "¿Cómo elijo entre 1:1 y 1:2?"
 
 #: ../../13-troubleshooting.md:55
-#, fuzzy, python-brace-format
-msgid ""
-"Fit both to the same data. Compare residuals, RSS with equation {eq}`eq-"
-"ftest` (and [its limits](10-statistics.md#what-f-68-does-not-say)), the "
-"error of the second constant, and the limiting shifts or spectra. Then "
-"look outside the fit: is there room for a second guest? A Job plot is not"
-" reliable evidence for weak complexes {ref}`[40] <ref-hibbert>`. The best"
-" test is a titration at another host concentration: only the right model "
-"gives the same constants in both. Example: {ref}`tutorial 4 "
-"<tutorial-4>`."
-msgstr ""
-"Ajuste los dos a los mismos datos. Compare los residuos, el RSS con la "
-"ecuación {eq}`eq-ftest`, el error de la segunda constante y los "
-"desplazamientos límite o los espectros. Después mire fuera del ajuste: "
-"¿hay sitio para un segundo huésped? Un gráfico de Job no es una prueba "
-"fiable para complejos débiles. La mejor prueba es una valoración a otra "
-"concentración de anfitrión: solo el modelo correcto da las mismas "
-"constantes en las dos. Ejemplo: {ref}`tutorial 4 <tutorial-4>`."
+#, python-brace-format
+msgid "Fit both to the same data. Compare residuals, RSS with equation {eq}`eq-ftest` (and [its limits](10-statistics.md#what-f-68-does-not-say)), the error of the second constant, and the limiting shifts or spectra. Then look outside the fit: is there room for a second guest? A Job plot is not reliable evidence for weak complexes {ref}`[40] <ref-hibbert>`. The best test is a titration at another host concentration: only the right model gives the same constants in both. Example: {ref}`tutorial 4 <tutorial-4>`."
+msgstr "Ajuste ambos a los mismos datos. Compare los residuos, el RSS con la ecuación {eq}`eq-ftest` (y [sus límites](10-statistics.md#what-f-68-does-not-say)), el error de la segunda constante y los desplazamientos o espectros límite. Después mire fuera del ajuste: ¿hay sitio para un segundo huésped? Un gráfico de Job no es una prueba fiable para complejos débiles {ref}`[40] <ref-hibbert>`. La mejor prueba es una valoración con otra concentración de anfitrión: solo el modelo correcto da las mismas constantes en ambas. Ejemplo: {ref}`tutorial 4 <tutorial-4>`."
 
 #: ../../13-troubleshooting.md:57
 msgid "How do I know if a species does not absorb?"
 msgstr "¿Cómo sé si una especie no absorbe?"
 
 #: ../../13-troubleshooting.md:59
-msgid ""
-"Measure it alone, in the same solvent, at the highest concentration of "
-"the titration. If you cannot, fit with the species absorbing. If its "
-"spectrum is zero within noise at all wavelengths, mark it as silent and "
-"check that the constant hardly changes."
-msgstr ""
-"Mídala sola, en el mismo disolvente, a la mayor concentración de la "
-"valoración. Si no puede, ajuste con la especie como absorbente. Si su "
-"espectro es cero dentro del ruido en todas las longitudes de onda, "
-"márquela como silenciosa y compruebe que la constante apenas cambia."
+msgid "Measure it alone, in the same solvent, at the highest concentration of the titration. If you cannot, fit with the species absorbing. If its spectrum is zero within noise at all wavelengths, mark it as silent and check that the constant hardly changes."
+msgstr "Mídala sola, en el mismo disolvente, a la mayor concentración de la valoración. Si no puede, ajuste con la especie como absorbente. Si su espectro es cero dentro del ruido en todas las longitudes de onda, márquela como silenciosa y compruebe que la constante apenas cambia."
 
 #: ../../13-troubleshooting.md:61
 msgid "Why is an absorptivity negative?"
 msgstr "¿Por qué es negativa una absortividad?"
 
 #: ../../13-troubleshooting.md:63
-msgid ""
-"Read [the list of causes](05-spectroscopy.md#what-a-negative-"
-"absorptivity-is-telling-you). Is your signal a difference spectrum or "
-"circular dichroism? Then it is normal."
-msgstr ""
-"Lea [la lista de causas](05-spectroscopy.md#what-a-negative-absorptivity-"
-"is-telling-you). ¿Su señal es un espectro diferencia o dicroísmo "
-"circular? Entonces es normal."
+msgid "Read [the list of causes](05-spectroscopy.md#what-a-negative-absorptivity-is-telling-you). Is your signal a difference spectrum or circular dichroism? Then it is normal."
+msgstr "Lea [la lista de causas](05-spectroscopy.md#what-a-negative-absorptivity-is-telling-you). ¿Su señal es un espectro diferencia o dicroísmo circular? Entonces es normal."
 
 #: ../../13-troubleshooting.md:65
 msgid "Which species does my NMR signal belong to?"
@@ -263,12 +167,8 @@ msgstr "¿A qué especie pertenece mi señal de RMN?"
 
 #: ../../13-troubleshooting.md:67
 #, python-brace-format
-msgid ""
-"To the molecule that has the nucleus. Compare with the spectra of the "
-"pure components. Never decide by the RMS ({numref}`fig-wrong-parent`)."
-msgstr ""
-"A la molécula que tiene el núcleo. Compare con los espectros de los "
-"componentes puros. Nunca decida por el RMS ({numref}`fig-wrong-parent`)."
+msgid "To the molecule that has the nucleus. Compare with the spectra of the pure components. Never decide by the RMS ({numref}`fig-wrong-parent`)."
+msgstr "A la molécula que tiene el núcleo. Compare con los espectros de los componentes puros. Nunca decida por el RMS ({numref}`fig-wrong-parent`)."
 
 #: ../../13-troubleshooting.md:69
 msgid "About the calculation"
@@ -279,50 +179,24 @@ msgid "When should I use TRF, and when another optimizer?"
 msgstr "¿Cuándo debo usar TRF y cuándo otro optimizador?"
 
 #: ../../13-troubleshooting.md:73
-msgid ""
-"TRF always, first. If you doubt the result, use *Multi-start* with TRF "
-"rather than another optimizer. `differential_evolution` is an option when"
-" you have no idea of the constants and can give sensible bounds. If TRF "
-"and `powell` give different results with the same model, there are two "
-"minima or a flat valley."
-msgstr ""
-"TRF siempre, primero. Si duda del resultado, use *Multi-start* con TRF "
-"antes que otro optimizador. `differential_evolution` es una opción cuando"
-" no tiene idea de las constantes y puede dar límites sensatos. Si TRF y "
-"`powell` dan resultados distintos con el mismo modelo, hay dos mínimos o "
-"un valle plano."
+msgid "TRF always, first. If you doubt the result, use *Multi-start* with TRF rather than another optimizer. `differential_evolution` is an option when you have no idea of the constants and can give sensible bounds. If TRF and `powell` give different results with the same model, there are two minima or a flat valley."
+msgstr "TRF siempre, primero. Si duda del resultado, use *Multi-start* con TRF antes que otro optimizador. `differential_evolution` es una opción cuando no tiene idea de las constantes y puede dar límites sensatos. Si TRF y `powell` dan resultados distintos con el mismo modelo, hay dos mínimos o un valle plano."
 
 #: ../../13-troubleshooting.md:75
 msgid "When should I use bootstrap?"
 msgstr "¿Cuándo debo usar el bootstrap?"
 
 #: ../../13-troubleshooting.md:77
-msgid ""
-"When the residuals are larger in one part of the titration, when the "
-"model is strongly non-linear (error above 20 %), or as a check of an "
-"important constant. Not to rescue a bad model, nor in place of repeating "
-"the experiment."
-msgstr ""
-"Cuando los residuos son mayores en una parte de la valoración, cuando el "
-"modelo es muy no lineal (error mayor del 20 %), o para comprobar una "
-"constante importante. No para salvar un modelo malo ni en lugar de "
-"repetir el experimento."
+msgid "When the residuals are larger in one part of the titration, when the model is strongly non-linear (error above 20 %), or as a check of an important constant. Not to rescue a bad model, nor in place of repeating the experiment."
+msgstr "Cuando los residuos son mayores en una parte de la valoración, cuando el modelo es muy no lineal (error mayor del 20 %), o para comprobar una constante importante. No para salvar un modelo malo ni en lugar de repetir el experimento."
 
 #: ../../13-troubleshooting.md:79
 msgid "The fit does not start"
 msgstr "El ajuste no empieza"
 
 #: ../../13-troubleshooting.md:81
-msgid ""
-"The button says why when the pointer rests on it. Usual reasons: no file,"
-" an NMR signal without component, number of components different from the"
-" ticked columns, an empty starting value, or an unfinished step (marked "
-"`!`)."
-msgstr ""
-"El botón dice por qué al dejar el puntero sobre él. Razones habituales: "
-"no hay archivo, una señal de RMN sin componente, un número de componentes"
-" distinto del de columnas marcadas, un valor inicial vacío o una etapa "
-"sin terminar (marcada con `!`)."
+msgid "The button says why when the pointer rests on it. Usual reasons: no file, an NMR signal without component, number of components different from the ticked columns, an empty starting value, or an unfinished step (marked `!`)."
+msgstr "El botón dice por qué al dejar el puntero sobre él. Razones habituales: no hay archivo, una señal de RMN sin componente, un número de componentes distinto del de columnas marcadas, un valor inicial vacío o una etapa sin terminar (marcada con `!`)."
 
 #: ../../13-troubleshooting.md:83
 msgid "The calculation is slow"
@@ -330,9 +204,7 @@ msgstr "El cálculo es lento"
 
 #: ../../13-troubleshooting.md:85
 msgid "Kinetics: is there a very fast step? Give bounds; start nearer; simplify."
-msgstr ""
-"Cinética: ¿hay un paso muy rápido? Dé límites; empiece más cerca; "
-"simplifique."
+msgstr "Cinética: ¿hay un paso muy rápido? Dé límites; empiece más cerca; simplifique."
 
 #: ../../13-troubleshooting.md:86
 msgid "Bootstrap with full refit: reduce B while you explore."
@@ -355,12 +227,8 @@ msgid "Why does my plot look like a vertical line?"
 msgstr "¿Por qué mi gráfica parece una línea vertical?"
 
 #: ../../13-troubleshooting.md:94
-msgid ""
-"One value is far from the rest and stretches the axis, or the X axis is "
-"not what you think. Check:"
-msgstr ""
-"Un valor está lejos del resto y estira el eje, o el eje X no es el que "
-"usted cree. Compruebe:"
+msgid "One value is far from the rest and stretches the axis, or the X axis is not what you think. Check:"
+msgstr "Un valor está lejos del resto y estira el eje, o el eje X no es el que usted cree. Compruebe:"
 
 #: ../../13-troubleshooting.md:96
 msgid "a concentration typed in another unit in one row;"
@@ -371,26 +239,16 @@ msgid "a 0 or a missing decimal point in a signal;"
 msgstr "un 0 o un punto decimal que falta en una señal;"
 
 #: ../../13-troubleshooting.md:98
-msgid ""
-"*X axis* in the *Plots* tab: with a host of constant concentration, the "
-"total of H is the same in every sample, and all the points fall on one "
-"vertical line. Choose the guest."
-msgstr ""
-"*X axis* en la pestaña *Plots*: con un anfitrión de concentración "
-"constante, el total de H es igual en todas las muestras y todos los "
-"puntos caen en una vertical. Elija el huésped."
+msgid "*X axis* in the *Plots* tab: with a host of constant concentration, the total of H is the same in every sample, and all the points fall on one vertical line. Choose the guest."
+msgstr "*X axis* en la pestaña *Plots*: con un anfitrión de concentración constante, el total de H es igual en todas las muestras y todos los puntos caen en una vertical. Elija el huésped."
 
 #: ../../13-troubleshooting.md:100
 msgid "The plot is empty"
 msgstr "La gráfica está vacía"
 
 #: ../../13-troubleshooting.md:102
-msgid ""
-"Press *Process Data*, or choose a *Preset*. In Kinetics, choose *All "
-"channels* in *Channels drawn*."
-msgstr ""
-"Pulse *Process Data*, o elija un *Preset*. En Kinetics, elija *All "
-"channels* en *Channels drawn*."
+msgid "Press *Process Data*, or choose a *Preset*. In Kinetics, choose *All channels* in *Channels drawn*."
+msgstr "Pulse *Process Data*, o elija un *Preset*. En Kinetics, elija *All channels* en *Channels drawn*."
 
 #: ../../13-troubleshooting.md:104
 msgid "The panels have disappeared or are tiny"
@@ -398,7 +256,7 @@ msgstr "Los paneles han desaparecido o son diminutos"
 
 #: ../../13-troubleshooting.md:106
 msgid "*Restore layout*."
-msgstr ""
+msgstr "*Restore layout*."
 
 #: ../../13-troubleshooting.md:108
 msgid "About comparison and publication"
@@ -413,12 +271,8 @@ msgid "Make the two problems equal before comparing the answers:"
 msgstr "Iguale los dos problemas antes de comparar las respuestas:"
 
 #: ../../13-troubleshooting.md:114
-msgid ""
-"the same species and the same definition (log β in HypNMR and Hyperquad; "
-"look at the definition in others);"
-msgstr ""
-"las mismas especies y la misma definición (log β en HypNMR e Hyperquad; "
-"mire la definición en los demás);"
+msgid "the same species and the same definition (log β in HypNMR and Hyperquad; look at the definition in others);"
+msgstr "las mismas especies y la misma definición (log β en HypNMR e Hyperquad; mire la definición en los demás);"
 
 #: ../../13-troubleshooting.md:115
 msgid "the same points and signals;"
@@ -437,16 +291,8 @@ msgid "no constraints on the responses."
 msgstr "ninguna restricción sobre las respuestas."
 
 #: ../../13-troubleshooting.md:120
-msgid ""
-"Then compare log K *and* RMS. Equal RMS and different constants: not "
-"determined. Different RMS: different problems, or one is in a local "
-"minimum. The published Musketeer value of tutorial 3 (293 M⁻¹) is "
-"reproduced exactly."
-msgstr ""
-"Después compare log K *y* RMS. RMS igual y constantes distintas: no "
-"determinadas. RMS distinto: problemas distintos, o uno está en un mínimo "
-"local. El valor publicado de Musketeer del tutorial 3 (293 M⁻¹) se "
-"reproduce exactamente."
+msgid "Then compare log K *and* RMS. Equal RMS and different constants: not determined. Different RMS: different problems, or one is in a local minimum. The published Musketeer value of tutorial 3 (293 M⁻¹) is reproduced exactly."
+msgstr "Después compare log K *y* RMS. RMS igual y constantes distintas: no determinadas. RMS distinto: problemas distintos, o uno está en un mínimo local. El valor publicado de Musketeer del tutorial 3 (293 M⁻¹) se reproduce exactamente."
 
 #: ../../13-troubleshooting.md:122
 msgid "How many replicates do I need?"
@@ -454,17 +300,8 @@ msgstr "¿Cuántas réplicas necesito?"
 
 #: ../../13-troubleshooting.md:124
 #, python-brace-format
-msgid ""
-"At least three independent titrations with new stock solutions for a "
-"constant to be published. Three give a rough idea of the spread; its own "
-"uncertainty is about 50 %. More points in one titration do not replace "
-"them ({numref}`fig-coverage`)."
-msgstr ""
-"Al menos tres valoraciones independientes con disoluciones madre nuevas "
-"para una constante que se va a publicar. Tres dan una idea aproximada de "
-"la dispersión, que se conoce ella misma con una incertidumbre cercana al "
-"50 %. Más puntos en una valoración no las sustituyen ({numref}`fig-"
-"coverage`)."
+msgid "At least three independent titrations with new stock solutions for a constant to be published. Three give a rough idea of the spread; its own uncertainty is about 50 %. More points in one titration do not replace them ({numref}`fig-coverage`)."
+msgstr "Al menos tres valoraciones independientes con disoluciones madre nuevas para una constante que se va a publicar. Tres dan una idea aproximada de la dispersión, que se conoce ella misma con una incertidumbre cercana al 50 %. Más puntos en una valoración no las sustituyen ({numref}`fig-coverage`)."
 
 #: ../../13-troubleshooting.md:126
 msgid "What must I report in an article?"
@@ -479,16 +316,8 @@ msgid "How do I reproduce a calculation from months ago?"
 msgstr "¿Cómo reproduzco un cálculo de hace meses?"
 
 #: ../../13-troubleshooting.md:132
-msgid ""
-"If you kept the results workbook: *Import Config*, choose it, *Process "
-"Data*. If you kept only the `.json`, you also need the data file. If you "
-"kept only a picture, repeat the fit: from today, use *Save results*. See "
-"[Part XII](12-reports.md#opening-a-workbook-again)."
-msgstr ""
-"Si conservó el libro de resultados: *Import Config*, elíjalo, *Process "
-"Data*. Si conservó solo el `.json`, necesita también el archivo de datos."
-" Si conservó solo una imagen, repita el ajuste: desde hoy, use *Save "
-"results*. Vea la [Parte XII](12-reports.md#opening-a-workbook-again)."
+msgid "If you kept the results workbook: *Import Config*, choose it, *Process Data*. If you kept only the `.json`, you also need the data file. If you kept only a picture, repeat the fit: from today, use *Save results*. See [Part XII](12-reports.md#opening-a-workbook-again)."
+msgstr "Si conservó el libro de resultados: *Import Config*, elíjalo, *Process Data*. Si conservó solo el `.json`, necesita también el archivo de datos. Si conservó solo una imagen, repita el ajuste: desde hoy, use *Save results*. Vea la [Parte XII](12-reports.md#opening-a-workbook-again)."
 
 #: ../../13-troubleshooting.md:134
 msgid "About files and installation"
@@ -499,16 +328,8 @@ msgid "HM Fit does not read my file"
 msgstr "HM Fit no lee mi archivo"
 
 #: ../../13-troubleshooting.md:138
-msgid ""
-"Check decimal commas, headers in the first row, text in number cells, "
-"merged cells and empty rows at the end. If the file came from an "
-"instrument, copy the *values* to the template of [Part "
-"III](03-data.md#templates)."
-msgstr ""
-"Compruebe las comas decimales, los encabezados en la primera fila, el "
-"texto en celdas numéricas, las celdas combinadas y las filas vacías al "
-"final. Si el archivo viene de un instrumento, copie los *valores* a la "
-"plantilla de la [Parte III](03-data.md#templates)."
+msgid "Check decimal commas, headers in the first row, text in number cells, merged cells and empty rows at the end. If the file came from an instrument, copy the *values* to the template of [Part III](03-data.md#templates)."
+msgstr "Compruebe las comas decimales, los encabezados en la primera fila, el texto en celdas numéricas, las celdas combinadas y las filas vacías al final. Si el archivo viene de un instrumento, copie los *valores* a la plantilla de la [Parte III](03-data.md#templates)."
 
 #: ../../13-troubleshooting.md:140
 msgid "Kinetics refuses my file with \"missing\" values"
@@ -516,64 +337,38 @@ msgstr "Kinetics rechaza mi archivo por valores que faltan («missing»)"
 
 #: ../../13-troubleshooting.md:142
 #, python-brace-format
-msgid ""
-"Every row needs a value in every channel. If two compounds were measured "
-"at different times, save them in two files, import both, and give each "
-"one its species. {ref}`Tutorial 13 <tutorial-13>` does so."
-msgstr ""
-"Cada fila necesita un valor en cada canal. Si dos compuestos se midieron "
-"a tiempos distintos, guárdelos en dos archivos, importe los dos y dé a "
-"cada uno su especie. El {ref}`tutorial 13 <tutorial-13>` lo hace."
+msgid "Every row needs a value in every channel. If two compounds were measured at different times, save them in two files, import both, and give each one its species. {ref}`Tutorial 13 <tutorial-13>` does so."
+msgstr "Cada fila necesita un valor en cada canal. Si dos compuestos se midieron a tiempos distintos, guárdelos en dos archivos, importe los dos y dé a cada uno su especie. El {ref}`tutorial 13 <tutorial-13>` lo hace."
 
 #: ../../13-troubleshooting.md:144
 msgid "The rate constant says \"time unit unspecified\""
 msgstr "La constante de velocidad dice «time unit unspecified»"
 
 #: ../../13-troubleshooting.md:146
-msgid ""
-"The unit written in the file is not one that HM Fit recognizes, for "
-"example days. The number is right, in the inverse of your unit."
-msgstr ""
-"La unidad escrita en el archivo no es una de las que reconoce HM Fit, por"
-" ejemplo días. El número es correcto, en la inversa de su unidad."
+msgid "The unit written in the file is not one that HM Fit recognizes, for example days. The number is right, in the inverse of your unit."
+msgstr "La unidad escrita en el archivo no es una de las que reconoce HM Fit, por ejemplo días. El número es correcto, en la inversa de su unidad."
 
 #: ../../13-troubleshooting.md:148
 msgid "The manual does not open from the Help menu"
 msgstr "El manual no se abre desde el menú Help"
 
 #: ../../13-troubleshooting.md:150
-msgid ""
-"A copy without the manual says so. If the browser shows a page without "
-"format, open *User Manual (PDF)* instead: some sandboxed browsers cannot "
-"read a folder of local files."
-msgstr ""
-"Una copia sin manual lo dice. Si el navegador muestra una página sin "
-"formato, abra *User Manual (PDF)*: algunos navegadores aislados no pueden"
-" leer una carpeta de archivos locales."
+msgid "A copy without the manual says so. If the browser shows a page without format, open *User Manual (PDF)* instead: some sandboxed browsers cannot read a folder of local files."
+msgstr "Una copia sin manual lo dice. Si el navegador muestra una página sin formato, abra *User Manual (PDF)*: algunos navegadores aislados no pueden leer una carpeta de archivos locales."
 
 #: ../../13-troubleshooting.md:152
 msgid "Windows warns about an unknown publisher"
 msgstr "Windows avisa de un editor desconocido"
 
 #: ../../13-troubleshooting.md:154
-msgid ""
-"The files are not signed. Compare the SHA-256 with the published one "
-"([Part I](01-introduction.md#windows))."
-msgstr ""
-"Los archivos no están firmados. Compare el SHA-256 con el publicado "
-"([Parte I](01-introduction.md#windows))."
+msgid "The files are not signed. Compare the SHA-256 with the published one ([Part I](01-introduction.md#windows))."
+msgstr "Los archivos no están firmados. Compare el SHA-256 con el publicado ([Parte I](01-introduction.md#windows))."
 
 #: ../../13-troubleshooting.md:156
 msgid "How do I report a problem?"
 msgstr "¿Cómo comunico un problema?"
 
 #: ../../13-troubleshooting.md:158
-msgid ""
-"Open an issue on the GitHub page of the project. Attach the results "
-"workbook, or a small example with invented data if yours are private, and"
-" the text of the *Console*."
-msgstr ""
-"Abra una incidencia (*issue*) en la página de GitHub del proyecto. "
-"Adjunte el libro de resultados, o un ejemplo pequeño con datos inventados"
-" si los suyos son privados, y el texto de la *Console*."
+msgid "Open an issue on the GitHub page of the project. Attach the results workbook, or a small example with invented data if yours are private, and the text of the *Console*."
+msgstr "Abra una incidencia (*issue*) en la página de GitHub del proyecto. Adjunte el libro de resultados, o un ejemplo pequeño con datos inventados si los suyos son privados, y el texto de la *Console*."
 

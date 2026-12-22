@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,212 +21,176 @@ msgstr ""
 
 #: ../../tutorials/t18.md:2
 msgid "Tutorial 18 · A signal assigned to the wrong molecule"
-msgstr ""
+msgstr "Tutorial 18 · Una señal asignada a la molécula equivocada"
 
 #: ../../tutorials/t18.md:4
-msgid ""
-"**Objective:** see that a wrong assignment gives a better fit, and learn "
-"how to notice it."
-msgstr ""
+msgid "**Objective:** see that a wrong assignment gives a better fit, and learn how to notice it."
+msgstr "**Objetivo:** ver que una asignación equivocada da un ajuste mejor, y aprender a notarlo."
 
 #: ../../tutorials/t18.md:6
 msgid "Chemistry"
-msgstr ""
+msgstr "Química"
 
 #: ../../tutorials/t18.md:8
-msgid ""
-"The three protons NH and ArH belong to the host. In this tutorial you "
-"say, on purpose, that they belong to the guest."
-msgstr ""
+msgid "The three protons NH and ArH belong to the host. In this tutorial you say, on purpose, that they belong to the guest."
+msgstr "Los tres protones NH y ArH pertenecen al anfitrión. En este tutorial se dice, a propósito, que pertenecen al huésped."
 
 #: ../../tutorials/t18.md:10
 msgid "Data"
-msgstr ""
+msgstr "Datos"
 
 #: ../../tutorials/t18.md:12
 #, python-brace-format
-msgid ""
-"**Real data** from the examples of Musketeer (MIT licence; article "
-"{ref}`[1] <ref-soloviev>`, CC BY). The titration of tutorial 3. Total H "
-"is constant, 2.08×10⁻⁴ M; total G goes from 0 to 3.08×10⁻² M."
-msgstr ""
+msgid "**Real data** from the examples of Musketeer (MIT licence; article {ref}`[1] <ref-soloviev>`, CC BY). The titration of tutorial 3. Total H is constant, 2.08×10⁻⁴ M; total G goes from 0 to 3.08×10⁻² M."
+msgstr "**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo {ref}`[1] <ref-soloviev>`, CC BY). La valoración del tutorial 3. H total es constante, 2.08×10⁻⁴ M; G total va de 0 a 3.08×10⁻² M."
 
 #: ../../tutorials/t18.md:14
 #, python-brace-format
-msgid ""
-"Files: {download}`T03_nmr_musketeer_H1.xlsx "
-"<../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
-msgstr ""
+msgid "Files: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+msgstr "Archivos: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
 
 #: ../../tutorials/t18.md:16
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #: ../../tutorials/t18.md:18
 #, python-brace-format
-msgid ""
-"The 1:1 matrix of tutorial 3. With the parent G, the program uses "
-"$\\delta_{obs}=\\dfrac{[\\mathrm "
-"G]}{G_t}\\delta_G+\\dfrac{[\\mathrm{HG}]}{G_t}\\delta_{HG}$ in place of "
-"the fractions of H. Starting value: 3."
-msgstr ""
+msgid "The 1:1 matrix of tutorial 3. With the parent G, the program uses $\\delta_{obs}=\\dfrac{[\\mathrm G]}{G_t}\\delta_G+\\dfrac{[\\mathrm{HG}]}{G_t}\\delta_{HG}$ in place of the fractions of H. Starting value: 3."
+msgstr "La matriz 1:1 del tutorial 3. Con G como componente de la señal, el programa usa $\\delta_{obs}=\\dfrac{[\\mathrm G]}{G_t}\\delta_G+\\dfrac{[\\mathrm{HG}]}{G_t}\\delta_{HG}$ en lugar de las fracciones de H. Valor inicial: 3."
 
 #: ../../tutorials/t18.md:20
 msgid "Settings in the program"
-msgstr ""
+msgstr "Configuración en el programa"
 
 #: ../../tutorials/t18.md:22
 msgid "Repeat tutorial 3, but choose *Assign all to…* → `G`."
-msgstr ""
+msgstr "Repita el tutorial 3, pero elija *Assign all to…* → `G`."
 
 #: ../../tutorials/t18.md:24
 msgid "Tutorial 18 (the wrong choice is number 5): all the settings"
-msgstr ""
+msgstr "Tutorial 18 (la elección equivocada es el número 5): todos los ajustes"
 
 #: ../../tutorials/t18.md:28
-msgid ""
-"Tutorial 18 (the wrong choice is number 5): all the settings. 1: file. 2 "
-"and 3: sheets of concentrations and shifts. 4: components. 5: signals and"
-" the component of each. 6: weights. 7 and 8: complexes and matrix. 9: "
-"starting values. 10: *Process Data*."
-msgstr ""
+msgid "Tutorial 18 (the wrong choice is number 5): all the settings. 1: file. 2 and 3: sheets of concentrations and shifts. 4: components. 5: signals and the component of each. 6: weights. 7 and 8: complexes and matrix. 9: starting values. 10: *Process Data*."
+msgstr "Tutorial 18 (la elección equivocada es el número 5): todos los ajustes. 1: archivo. 2 y 3: hojas de concentraciones y desplazamientos. 4: componentes. 5: señales y componente de cada una. 6: pesos. 7 y 8: complejos y matriz. 9: valores iniciales. 10: *Process Data*."
 
 #: ../../tutorials/t18.md:31
 msgid "Run"
-msgstr ""
+msgstr "Ejecutar"
 
 #: ../../tutorials/t18.md:33
 msgid "Press *Process Data*."
-msgstr ""
+msgstr "Pulse *Process Data*."
 
 #: ../../tutorials/t18.md:35
 msgid "Expected results"
-msgstr ""
+msgstr "Resultados esperados"
 
 #: ../../tutorials/t18.md:37
-msgid ""
-"RMS = 0.004043 ppm; RSS = 0.0005885 ppm²; observations = 39; degrees of "
-"freedom = 32."
-msgstr ""
+msgid "RMS = 0.004043 ppm; RSS = 0.0005885 ppm²; observations = 39; degrees of freedom = 32."
+msgstr "RMS = 0.004043 ppm; RSS = 0.0005885 ppm²; observaciones = 39; grados de libertad = 32."
 
 #: ../../tutorials/t18.md:40
 msgid "Tutorial 18: the result in the window"
-msgstr ""
+msgstr "Tutorial 18: el resultado en la ventana"
 
 #: ../../tutorials/t18.md:44
 msgid "Tutorial 18: the result in the window."
-msgstr ""
+msgstr "Tutorial 18: el resultado en la ventana."
 
 #: ../../tutorials/t18.md:47
 msgid "Tutorial 18: the wrong assignment"
-msgstr ""
+msgstr "Tutorial 18: la asignación equivocada"
 
 #: ../../tutorials/t18.md:51
-msgid ""
-"Tutorial 18: data, residuals and species, the wrong assignment. Left: "
-"data and fit. Centre: residuals. Right: distribution of the species."
-msgstr ""
+msgid "Tutorial 18: data, residuals and species, the wrong assignment. Left: data and fit. Centre: residuals. Right: distribution of the species."
+msgstr "Tutorial 18: datos, residuos y especies, con la asignación equivocada. Izquierda: datos y ajuste. Centro: residuos. Derecha: distribución de las especies."
 
 #: ../../tutorials/t18.md:54
 msgid "Parent of the signals"
-msgstr ""
+msgstr "Componente de las señales"
 
 #: ../../tutorials/t18.md:54
 msgid "log K"
-msgstr ""
+msgstr "log K"
 
 #: ../../tutorials/t18.md:54
 msgid "RMS (ppm)"
-msgstr ""
+msgstr "RMS (ppm)"
 
 #: ../../tutorials/t18.md:56
 msgid "H (right)"
-msgstr ""
+msgstr "H (correcto)"
 
 #: ../../tutorials/t18.md:56
 msgid "2.467 ± 0.010"
-msgstr ""
+msgstr "2.467 ± 0.010"
 
 #: ../../tutorials/t18.md:56
 msgid "0.00515"
-msgstr ""
+msgstr "0.00515"
 
 #: ../../tutorials/t18.md:57
 msgid "G (wrong)"
-msgstr ""
+msgstr "G (equivocado)"
 
 #: ../../tutorials/t18.md:57
 msgid "2.523 ± 0.011"
-msgstr ""
+msgstr "2.523 ± 0.011"
 
 #: ../../tutorials/t18.md:57
 msgid "**0.00404**"
-msgstr ""
+msgstr "**0.00404**"
 
 #: ../../tutorials/t18.md:59
 msgid "Uncertainty"
-msgstr ""
+msgstr "Uncertainty"
 
 #: ../../tutorials/t18.md:61
-msgid ""
-"The two standard errors are equal in size. An SE is calculated *inside* "
-"the model and knows nothing about the assignment."
-msgstr ""
+msgid "The two standard errors are equal in size. An SE is calculated *inside* the model and knows nothing about the assignment."
+msgstr "Los dos errores estándar son del mismo tamaño. Un SE se calcula *dentro* del modelo y no sabe nada de la asignación."
 
 #: ../../tutorials/t18.md:63
 msgid "Interpretation"
-msgstr ""
+msgstr "Interpretación"
 
 #: ../../tutorials/t18.md:65
-msgid ""
-"The wrong model fits better. Three signs betray it, and none is a "
-"statistic:"
-msgstr ""
+msgid "The wrong model fits better. Three signs betray it, and none is a statistic:"
+msgstr "El modelo equivocado ajusta mejor. Tres señales lo delatan, y ninguna es un estadístico:"
 
 #: ../../tutorials/t18.md:67
-msgid ""
-"**The first sample.** It has no guest, and the signals are there. A "
-"proton of G cannot appear without G. HM Fit has to leave that sample out "
-"of the balance of G, because $G_t=0$."
-msgstr ""
+msgid "**The first sample.** It has no guest, and the signals are there. A proton of G cannot appear without G. HM Fit has to leave that sample out of the balance of G, because $G_t=0$."
+msgstr "**La primera muestra.** No tiene huésped, y las señales están ahí. Un protón de G no puede aparecer sin G. HM Fit tiene que dejar esa muestra fuera del balance de G, porque $G_t=0$."
 
 #: ../../tutorials/t18.md:68
-msgid ""
-"**The limiting shift of \"G\".** The model needs free G to have the shift"
-" that you measure at the *end* of the titration. Compare it with the "
-"spectrum of pure G."
-msgstr ""
+msgid "**The limiting shift of \"G\".** The model needs free G to have the shift that you measure at the *end* of the titration. Compare it with the spectrum of pure G."
+msgstr "**El desplazamiento límite de «G».** El modelo necesita que G libre tenga el desplazamiento que se mide al *final* de la valoración. Compárelo con el espectro de G puro."
 
 #: ../../tutorials/t18.md:69
-msgid ""
-"**The direction.** With G in large excess, almost all G is free. Its "
-"observed shift could hardly move."
-msgstr ""
+msgid "**The direction.** With G in large excess, almost all G is free. Its observed shift could hardly move."
+msgstr "**La dirección.** Con G en gran exceso, casi todo G está libre. Su desplazamiento observado apenas podría moverse."
 
 #: ../../tutorials/t18.md:71
 msgid "Frequent errors"
-msgstr ""
+msgstr "Errores frecuentes"
 
 #: ../../tutorials/t18.md:73
 msgid "Choosing the parent by the RMS."
-msgstr ""
+msgstr "Elegir el componente por el RMS."
 
 #: ../../tutorials/t18.md:74
 msgid "Using *Assign all to…* when the list has signals of both molecules."
-msgstr ""
+msgstr "Usar *Assign all to…* cuando la lista tiene señales de ambas moléculas."
 
 #: ../../tutorials/t18.md:76
 msgid "Exercise"
-msgstr ""
+msgstr "Ejercicio"
 
 #: ../../tutorials/t18.md:78
-msgid ""
-"A titration has the signals `NH` (host), `CH3` (guest) and `CHCl3` "
-"(solvent). Which parent do you give to each? What happens if you tick "
-"`CHCl3` and assign it to H?"
-msgstr ""
+msgid "A titration has the signals `NH` (host), `CH3` (guest) and `CHCl3` (solvent). Which parent do you give to each? What happens if you tick `CHCl3` and assign it to H?"
+msgstr "Una valoración tiene las señales `NH` (anfitrión), `CH3` (huésped) y `CHCl3` (disolvente). ¿Qué componente asigna a cada una? ¿Qué ocurre si marca `CHCl3` y la asigna a H?"
 
 #: ../../tutorials/t18.md:80
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-18)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-18)."
 

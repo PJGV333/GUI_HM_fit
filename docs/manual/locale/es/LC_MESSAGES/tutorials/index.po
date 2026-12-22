@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -25,21 +24,12 @@ msgid "Tutorials"
 msgstr "Tutoriales"
 
 #: ../../tutorials/index.md:3
-#, fuzzy
-msgid ""
-"Each tutorial has the data, the settings, pictures of every step, the "
-"expected result and an exercise with a [worked answer](../solutions.md). "
-"All of them, except number 23, were run in the real window of the "
-"program. The tables of results are written automatically from those runs."
-msgstr ""
-"Cada tutorial tiene los datos, la configuración, imágenes de cada paso, "
-"el resultado esperado y un ejercicio. Todos se ejecutaron en la ventana "
-"real del programa. Las tablas de resultados se escriben automáticamente a"
-" partir de esos ajustes."
+msgid "Each tutorial has the data, the settings, pictures of every step, the expected result and an exercise with a [worked answer](../solutions.md). All of them, except number 23, were run in the real window of the program. The tables of results are written automatically from those runs."
+msgstr "Cada tutorial tiene los datos, los ajustes, imágenes de cada paso, el resultado esperado y un ejercicio con una [respuesta resuelta](../solutions.md). Todos, salvo el número 23, se ejecutaron en la ventana real del programa. Las tablas de resultados se escriben automáticamente a partir de esas ejecuciones."
 
 #: ../../tutorials/index.md:5
 msgid "No."
-msgstr ""
+msgstr "No."
 
 #: ../../tutorials/index.md:5
 msgid "Subject"
@@ -51,7 +41,7 @@ msgstr "Datos"
 
 #: ../../tutorials/index.md:7
 msgid "[1](t01.md)"
-msgstr ""
+msgstr "[1](t01.md)"
 
 #: ../../tutorials/index.md:7
 msgid "UV-Vis, 1:1 complex"
@@ -69,7 +59,7 @@ msgstr "reales"
 
 #: ../../tutorials/index.md:8
 msgid "[2](t02.md)"
-msgstr ""
+msgstr "[2](t02.md)"
 
 #: ../../tutorials/index.md:8
 msgid "UV-Vis, two complexes"
@@ -85,7 +75,7 @@ msgstr "simulados"
 
 #: ../../tutorials/index.md:9
 msgid "[3](t03.md)"
-msgstr ""
+msgstr "[3](t03.md)"
 
 #: ../../tutorials/index.md:9
 msgid "NMR, 1:1 complex"
@@ -93,7 +83,7 @@ msgstr "RMN, complejo 1:1"
 
 #: ../../tutorials/index.md:10
 msgid "[4](t04.md)"
-msgstr ""
+msgstr "[4](t04.md)"
 
 #: ../../tutorials/index.md:10
 msgid "NMR, 1:2 complex"
@@ -101,7 +91,7 @@ msgstr "RMN, complejo 1:2"
 
 #: ../../tutorials/index.md:11
 msgid "[5](t05.md)"
-msgstr ""
+msgstr "[5](t05.md)"
 
 #: ../../tutorials/index.md:11
 msgid "NMR, 2:1 complex"
@@ -109,7 +99,7 @@ msgstr "RMN, complejo 2:1"
 
 #: ../../tutorials/index.md:12
 msgid "[6](t06.md)"
-msgstr ""
+msgstr "[6](t06.md)"
 
 #: ../../tutorials/index.md:12
 msgid "Competition between two guests"
@@ -117,7 +107,7 @@ msgstr "Competencia entre dos huéspedes"
 
 #: ../../tutorials/index.md:13
 msgid "[7](t07.md)"
-msgstr ""
+msgstr "[7](t07.md)"
 
 #: ../../tutorials/index.md:13
 msgid "One pKa from UV-Vis spectra"
@@ -125,7 +115,7 @@ msgstr "Un pKa a partir de espectros UV-Vis"
 
 #: ../../tutorials/index.md:14
 msgid "[8](t08.md)"
-msgstr ""
+msgstr "[8](t08.md)"
 
 #: ../../tutorials/index.md:14
 msgid "Several pKa values"
@@ -133,7 +123,7 @@ msgstr "Varios valores de pKa"
 
 #: ../../tutorials/index.md:15
 msgid "[9](t09.md)"
-msgstr ""
+msgstr "[9](t09.md)"
 
 #: ../../tutorials/index.md:15
 msgid "Potentiometric titration"
@@ -141,7 +131,7 @@ msgstr "Valoración potenciométrica"
 
 #: ../../tutorials/index.md:16
 msgid "[10](t10.md)"
-msgstr ""
+msgstr "[10](t10.md)"
 
 #: ../../tutorials/index.md:16
 msgid "First-order kinetics"
@@ -149,7 +139,7 @@ msgstr "Cinética de primer orden"
 
 #: ../../tutorials/index.md:17
 msgid "[11](t11.md)"
-msgstr ""
+msgstr "[11](t11.md)"
 
 #: ../../tutorials/index.md:17
 msgid "Consecutive reactions"
@@ -157,7 +147,7 @@ msgstr "Reacciones consecutivas"
 
 #: ../../tutorials/index.md:18
 msgid "[12](t12.md)"
-msgstr ""
+msgstr "[12](t12.md)"
 
 #: ../../tutorials/index.md:18
 msgid "Kinetics from NMR integrals"
@@ -165,7 +155,7 @@ msgstr "Cinética con integrales de RMN"
 
 #: ../../tutorials/index.md:19
 msgid "[13](t13.md)"
-msgstr ""
+msgstr "[13](t13.md)"
 
 #: ../../tutorials/index.md:19
 msgid "Silent species and two data files"
@@ -173,7 +163,7 @@ msgstr "Especies silenciosas y dos archivos de datos"
 
 #: ../../tutorials/index.md:20
 msgid "[14](t14.md)"
-msgstr ""
+msgstr "[14](t14.md)"
 
 #: ../../tutorials/index.md:20
 msgid "Bootstrap and uncertainty"
@@ -181,7 +171,7 @@ msgstr "Bootstrap e incertidumbre"
 
 #: ../../tutorials/index.md:21
 msgid "[15](t15.md)"
-msgstr ""
+msgstr "[15](t15.md)"
 
 #: ../../tutorials/index.md:21
 msgid "An inadequate chemical model"
@@ -189,7 +179,7 @@ msgstr "Un modelo químico inadecuado"
 
 #: ../../tutorials/index.md:22
 msgid "[16](t16.md)"
-msgstr ""
+msgstr "[16](t16.md)"
 
 #: ../../tutorials/index.md:22
 msgid "Recovering a calculation from its workbook"
@@ -197,88 +187,78 @@ msgstr "Recuperar un cálculo desde su libro"
 
 #: ../../tutorials/index.md:23
 msgid "[17](t17.md)"
-msgstr ""
+msgstr "[17](t17.md)"
 
 #: ../../tutorials/index.md:23
 msgid "The same data, three sets of constants"
-msgstr ""
+msgstr "Los mismos datos, tres juegos de constantes"
 
 #: ../../tutorials/index.md:24
 msgid "[18](t18.md)"
-msgstr ""
+msgstr "[18](t18.md)"
 
 #: ../../tutorials/index.md:24
 msgid "A signal assigned to the wrong molecule"
-msgstr ""
+msgstr "Una señal asignada a la molécula equivocada"
 
 #: ../../tutorials/index.md:25
 msgid "[19](t19.md)"
-msgstr ""
+msgstr "[19](t19.md)"
 
 #: ../../tutorials/index.md:25
 msgid "Unconstrained, penalty or NNLS"
-msgstr ""
+msgstr "Sin restricción, penalización o NNLS"
 
 #: ../../tutorials/index.md:26
 msgid "[20](t20.md)"
-msgstr ""
+msgstr "[20](t20.md)"
 
 #: ../../tutorials/index.md:26
 msgid "EFA and the reconstruction of the data"
-msgstr ""
+msgstr "EFA y la reconstrucción de los datos"
 
 #: ../../tutorials/index.md:27
 msgid "[21](t21.md)"
-msgstr ""
+msgstr "[21](t21.md)"
 
 #: ../../tutorials/index.md:27
 msgid "Constants that the data cannot separate"
-msgstr ""
+msgstr "Constantes que los datos no pueden separar"
 
 #: ../../tutorials/index.md:28
 msgid "[22](t22.md)"
-msgstr ""
+msgstr "[22](t22.md)"
 
 #: ../../tutorials/index.md:28
 msgid "A pKa with dilution at known pH"
-msgstr ""
+msgstr "Un pKa con dilución a pH conocido"
 
 #: ../../tutorials/index.md:29
 msgid "[23](t23.md)"
-msgstr ""
+msgstr "[23](t23.md)"
 
 #: ../../tutorials/index.md:29
 msgid "Two published ion-pair systems"
-msgstr ""
+msgstr "Dos sistemas publicados de pares iónicos"
 
 #: ../../tutorials/index.md:29
 msgid "not distributed"
-msgstr ""
+msgstr "no se distribuyen"
 
 #: ../../tutorials/index.md:30
 msgid "[24](t24.md)"
-msgstr ""
+msgstr "[24](t24.md)"
 
 #: ../../tutorials/index.md:30
 msgid "A dye that dimerizes"
-msgstr ""
+msgstr "Un colorante que dimeriza"
 
 #: ../../tutorials/index.md:32
 #, python-brace-format
-msgid ""
-"*Simulated* data have a known true value, so you can see whether the "
-"method recovers it. *Real* data show the difficulties of experiments. "
-"Their origin and licences are in {download}`PROVENANCE.md "
-"<../data/PROVENANCE.md>`."
-msgstr ""
-"Los datos *simulados* tienen un valor verdadero conocido, así que se ve "
-"si el método lo recupera. Los datos *reales* muestran las dificultades de"
-" los experimentos. Su origen y sus licencias están en "
-"{download}`PROVENANCE.md <../data/PROVENANCE.md>`."
+msgid "*Simulated* data have a known true value, so you can see whether the method recovers it. *Real* data show the difficulties of experiments. Their origin and licences are in {download}`PROVENANCE.md <../data/PROVENANCE.md>`."
+msgstr "Los datos *simulados* tienen un valor verdadero conocido, así que se ve si el método lo recupera. Los datos *reales* muestran las dificultades de los experimentos. Su origen y sus licencias están en {download}`PROVENANCE.md <../data/PROVENANCE.md>`."
 
 #: ../../tutorials/index.md:34
-msgid ""
-"**Where to begin.** Equilibria: 1, 3, 4, 17. pK<sub>a</sub>: 7, 9, 22. "
-"Kinetics: 10, 11, 13, 21. Judging a result: 14, 15, 18, 19, 21."
-msgstr ""
+msgid "**Where to begin.** Equilibria: 1, 3, 4, 17. pK<sub>a</sub>: 7, 9, 22. Kinetics: 10, 11, 13, 21. Judging a result: 14, 15, 18, 19, 21."
+msgstr "**Por dónde empezar.** Equilibrios: 1, 3, 4, 17. pK<sub>a</sub>: 7, 9, 22. Cinética: 10, 11, 13, 21. Juzgar un resultado: 14, 15, 18, 19, 21."
 

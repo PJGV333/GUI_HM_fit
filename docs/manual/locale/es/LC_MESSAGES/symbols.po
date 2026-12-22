@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -42,7 +41,7 @@ msgstr "Unidad"
 
 #: ../../symbols.md:8
 msgid "$A$"
-msgstr ""
+msgstr "$A$"
 
 #: ../../symbols.md:8
 msgid "absorbance"
@@ -54,31 +53,31 @@ msgstr "absorbancia"
 #: ../../symbols.md:31 ../../symbols.md:32 ../../symbols.md:33
 #: ../../symbols.md:37 ../../symbols.md:38 ../../symbols.md:40
 msgid "—"
-msgstr ""
+msgstr "—"
 
 #: ../../symbols.md:9
 msgid "$a_j$, $\\gamma_j$, $c^\\circ$"
-msgstr ""
+msgstr "$a_j$, $\\gamma_j$, $c^\\circ$"
 
 #: ../../symbols.md:9
 msgid "activity, activity coefficient, standard concentration (1 M)"
-msgstr ""
+msgstr "actividad, coeficiente de actividad, concentración estándar (1 M)"
 
 #: ../../symbols.md:9
 msgid "—, —, M"
-msgstr ""
+msgstr "—, —, M"
 
 #: ../../symbols.md:10
 msgid "$\\alpha$"
-msgstr ""
+msgstr "$\\alpha$"
 
 #: ../../symbols.md:10
 msgid "cooperativity factor, $4K_2/K_1$ for two sites"
-msgstr ""
+msgstr "factor de cooperatividad, $4K_2/K_1$ para dos sitios"
 
 #: ../../symbols.md:11
 msgid "$\\alpha_n$"
-msgstr ""
+msgstr "$\\alpha_n$"
 
 #: ../../symbols.md:11
 msgid "fraction of the form with $n$ protons"
@@ -87,7 +86,7 @@ msgstr "fracción de la forma con $n$ protones"
 #: ../../symbols.md:12
 #, python-brace-format
 msgid "$a_{iw}$"
-msgstr ""
+msgstr "$a_{iw}$"
 
 #: ../../symbols.md:12
 msgid "response factor of species $i$ in channel $w$"
@@ -99,7 +98,7 @@ msgstr "señal por concentración"
 
 #: ../../symbols.md:13
 msgid "$\\beta_j$"
-msgstr ""
+msgstr "$\\beta_j$"
 
 #: ../../symbols.md:13
 msgid "overall formation constant of species $j$"
@@ -107,11 +106,11 @@ msgstr "constante global de formación de la especie $j$"
 
 #: ../../symbols.md:13
 msgid "M^(1−n)"
-msgstr ""
+msgstr "M^(1−n)"
 
 #: ../../symbols.md:14
 msgid "$\\mathbf C$, $c_j$"
-msgstr ""
+msgstr "$\\mathbf C$, $c_j$"
 
 #: ../../symbols.md:14
 msgid "concentrations of the species"
@@ -119,11 +118,11 @@ msgstr "concentraciones de las especies"
 
 #: ../../symbols.md:14 ../../symbols.md:19
 msgid "M"
-msgstr ""
+msgstr "M"
 
 #: ../../symbols.md:15
 msgid "$\\delta$, $\\delta_j$"
-msgstr ""
+msgstr "$\\delta$, $\\delta_j$"
 
 #: ../../symbols.md:15
 msgid "chemical shift; limiting shift of species $j$"
@@ -131,11 +130,11 @@ msgstr "desplazamiento químico; desplazamiento límite de la especie $j$"
 
 #: ../../symbols.md:15
 msgid "ppm"
-msgstr ""
+msgstr "ppm"
 
 #: ../../symbols.md:16
 msgid "$\\mathbf E$, $\\varepsilon$"
-msgstr ""
+msgstr "$\\mathbf E$, $\\varepsilon$"
 
 #: ../../symbols.md:16
 msgid "responses; molar absorptivity"
@@ -143,11 +142,11 @@ msgstr "respuestas; absortividad molar"
 
 #: ../../symbols.md:16
 msgid "M⁻¹ cm⁻¹"
-msgstr ""
+msgstr "M⁻¹ cm⁻¹"
 
 #: ../../symbols.md:17
 msgid "$E$, $E_0$, $s$"
-msgstr ""
+msgstr "$E$, $E_0$, $s$"
 
 #: ../../symbols.md:17
 msgid "electrode potential, its standard value, slope"
@@ -155,11 +154,11 @@ msgstr "potencial del electrodo, su valor estándar, pendiente"
 
 #: ../../symbols.md:17
 msgid "mV"
-msgstr ""
+msgstr "mV"
 
 #: ../../symbols.md:18
 msgid "$F$"
-msgstr ""
+msgstr "$F$"
 
 #: ../../symbols.md:18
 msgid "potential of the mass balances; ratio of the F test"
@@ -167,11 +166,11 @@ msgstr "potencial de los balances de masa; cociente de la prueba F"
 
 #: ../../symbols.md:18
 msgid "M; —"
-msgstr ""
+msgstr "M; —"
 
 #: ../../symbols.md:19
 msgid "$H_t$, $G_t$, $T_i$"
-msgstr ""
+msgstr "$H_t$, $G_t$, $T_i$"
 
 #: ../../symbols.md:19
 msgid "total concentrations"
@@ -179,7 +178,7 @@ msgstr "concentraciones totales"
 
 #: ../../symbols.md:20
 msgid "$\\mathbf J$"
-msgstr ""
+msgstr "$\\mathbf J$"
 
 #: ../../symbols.md:20
 msgid "Jacobian of the residuals"
@@ -187,7 +186,7 @@ msgstr "jacobiano de los residuos"
 
 #: ../../symbols.md:21
 msgid "$k$"
-msgstr ""
+msgstr "$k$"
 
 #: ../../symbols.md:21
 msgid "rate constant"
@@ -195,11 +194,11 @@ msgstr "constante de velocidad"
 
 #: ../../symbols.md:21
 msgid "s⁻¹, M⁻¹ s⁻¹…"
-msgstr ""
+msgstr "s⁻¹, M⁻¹ s⁻¹…"
 
 #: ../../symbols.md:22
 msgid "$K$"
-msgstr ""
+msgstr "$K$"
 
 #: ../../symbols.md:22
 msgid "equilibrium constant"
@@ -207,31 +206,31 @@ msgstr "constante de equilibrio"
 
 #: ../../symbols.md:22
 msgid "M⁻¹ (1:1)"
-msgstr ""
+msgstr "M⁻¹ (1:1)"
 
 #: ../../symbols.md:23
 msgid "$K^\\circ$"
-msgstr ""
+msgstr "$K^\\circ$"
 
 #: ../../symbols.md:23
 msgid "thermodynamic constant, written with activities"
-msgstr ""
+msgstr "constante termodinámica, escrita con actividades"
 
 #: ../../symbols.md:24
 msgid "$\\kappa$"
-msgstr ""
+msgstr "$\\kappa$"
 
 #: ../../symbols.md:24
 msgid "constant of one site"
-msgstr ""
+msgstr "constante de un sitio"
 
 #: ../../symbols.md:24
 msgid "M⁻¹"
-msgstr ""
+msgstr "M⁻¹"
 
 #: ../../symbols.md:25
 msgid "$K_a$, $K_w$"
-msgstr ""
+msgstr "$K_a$, $K_w$"
 
 #: ../../symbols.md:25
 msgid "acidity constant, ionic product of water"
@@ -239,11 +238,11 @@ msgstr "constante de acidez, producto iónico del agua"
 
 #: ../../symbols.md:25
 msgid "M, M²"
-msgstr ""
+msgstr "M, M²"
 
 #: ../../symbols.md:26
 msgid "$\\ell$"
-msgstr ""
+msgstr "$\\ell$"
 
 #: ../../symbols.md:26
 msgid "path length"
@@ -251,12 +250,12 @@ msgstr "paso óptico"
 
 #: ../../symbols.md:26
 msgid "cm"
-msgstr ""
+msgstr "cm"
 
 #: ../../symbols.md:27
 #, python-brace-format
 msgid "$\\mathbf M$, $M_{ij}$"
-msgstr ""
+msgstr "$\\mathbf M$, $M_{ij}$"
 
 #: ../../symbols.md:27
 msgid "stoichiometric matrix (units of $i$ in species $j$)"
@@ -264,7 +263,7 @@ msgstr "matriz estequiométrica (unidades de $i$ en la especie $j$)"
 
 #: ../../symbols.md:28
 msgid "$N$"
-msgstr ""
+msgstr "$N$"
 
 #: ../../symbols.md:28
 msgid "number of measured values"
@@ -272,7 +271,7 @@ msgstr "número de valores medidos"
 
 #: ../../symbols.md:29
 msgid "$\\mathbf N$"
-msgstr ""
+msgstr "$\\mathbf N$"
 
 #: ../../symbols.md:29
 msgid "matrix of net coefficients of the reactions"
@@ -280,7 +279,7 @@ msgstr "matriz de coeficientes netos de las reacciones"
 
 #: ../../symbols.md:30
 msgid "$\\nu$"
-msgstr ""
+msgstr "$\\nu$"
 
 #: ../../symbols.md:30
 msgid "degrees of freedom"
@@ -289,7 +288,7 @@ msgstr "grados de libertad"
 #: ../../symbols.md:31
 #, python-brace-format
 msgid "$\\nu_{pj}$"
-msgstr ""
+msgstr "$\\nu_{pj}$"
 
 #: ../../symbols.md:31
 msgid "units of component $p$ in species $j$"
@@ -297,7 +296,7 @@ msgstr "unidades del componente $p$ en la especie $j$"
 
 #: ../../symbols.md:32
 msgid "$\\bar n$"
-msgstr ""
+msgstr "$\\bar n$"
 
 #: ../../symbols.md:32
 msgid "mean number of bound protons"
@@ -305,7 +304,7 @@ msgstr "número medio de protones unidos"
 
 #: ../../symbols.md:33
 msgid "$p$"
-msgstr ""
+msgstr "$p$"
 
 #: ../../symbols.md:33
 msgid "number of refined constants"
@@ -313,7 +312,7 @@ msgstr "número de constantes refinadas"
 
 #: ../../symbols.md:34
 msgid "$\\mathbf R$, $r$"
-msgstr ""
+msgstr "$\\mathbf R$, $r$"
 
 #: ../../symbols.md:34
 msgid "residuals"
@@ -325,7 +324,7 @@ msgstr "señal"
 
 #: ../../symbols.md:35
 msgid "$r$"
-msgstr ""
+msgstr "$r$"
 
 #: ../../symbols.md:35
 msgid "also: rate; correlation"
@@ -333,11 +332,11 @@ msgstr "también: velocidad; correlación"
 
 #: ../../symbols.md:35
 msgid "M s⁻¹; —"
-msgstr ""
+msgstr "M s⁻¹; —"
 
 #: ../../symbols.md:36
 msgid "$s^2$"
-msgstr ""
+msgstr "$s^2$"
 
 #: ../../symbols.md:36
 msgid "residual variance"
@@ -349,7 +348,7 @@ msgstr "señal²"
 
 #: ../../symbols.md:37
 msgid "$\\theta$"
-msgstr ""
+msgstr "$\\theta$"
 
 #: ../../symbols.md:37
 msgid "refined constants"
@@ -357,7 +356,7 @@ msgstr "constantes refinadas"
 
 #: ../../symbols.md:38
 msgid "$u$"
-msgstr ""
+msgstr "$u$"
 
 #: ../../symbols.md:38
 msgid "natural logarithm of a free concentration"
@@ -365,19 +364,19 @@ msgstr "logaritmo natural de una concentración libre"
 
 #: ../../symbols.md:39
 msgid "$\\mu$"
-msgstr ""
+msgstr "$\\mu$"
 
 #: ../../symbols.md:39
 msgid "strength of the penalty on negative responses"
-msgstr ""
+msgstr "intensidad de la penalización sobre respuestas negativas"
 
 #: ../../symbols.md:39
 msgid "M²"
-msgstr ""
+msgstr "M²"
 
 #: ../../symbols.md:40
 msgid "$\\omega$, $\\mathbf W$"
-msgstr ""
+msgstr "$\\omega$, $\\mathbf W$"
 
 #: ../../symbols.md:40
 msgid "weights"
@@ -385,7 +384,7 @@ msgstr "pesos"
 
 #: ../../symbols.md:41
 msgid "$\\mathbf Y$"
-msgstr ""
+msgstr "$\\mathbf Y$"
 
 #: ../../symbols.md:41
 msgid "measured signals"

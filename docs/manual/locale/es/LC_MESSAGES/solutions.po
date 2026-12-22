@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,669 +21,519 @@ msgstr ""
 
 #: ../../solutions.md:1
 msgid "Solutions to the exercises"
-msgstr ""
+msgstr "Soluciones de los ejercicios"
 
 #: ../../solutions.md:3
-msgid ""
-"Try the exercise first. The numbers come from HM Fit or, where the text "
-"says *by hand*, from a calculator. The program that repeats them is "
-"`docs/manual/tools/solutions.py`."
-msgstr ""
+msgid "Try the exercise first. The numbers come from HM Fit or, where the text says *by hand*, from a calculator. The program that repeats them is `docs/manual/tools/solutions.py`."
+msgstr "Intente primero el ejercicio. Los números proceden de HM Fit o, donde el texto dice *a mano*, de una calculadora. El programa que los repite es `docs/manual/tools/solutions.py`."
 
 #: ../../solutions.md:5
 msgid "Part II"
-msgstr ""
+msgstr "Parte II"
 
 #: ../../solutions.md:7
-msgid ""
-"Rows `1 0`, `0 1`, `1 1`, `2 1`, `1 2`. Five species minus two "
-"components: **three** independent reactions, and three constants."
-msgstr ""
+msgid "Rows `1 0`, `0 1`, `1 1`, `2 1`, `1 2`. Five species minus two components: **three** independent reactions, and three constants."
+msgstr "Filas `1 0`, `0 1`, `1 1`, `2 1`, `1 2`. Cinco especies menos dos componentes: **tres** reacciones independientes, y tres constantes."
 
 #: ../../solutions.md:8
 #, python-brace-format
-msgid ""
-"log K₂ = 9.30 − 5.10 = 4.20. Two equal sites would give 5.10 − 0.60 = "
-"4.50. The factor is $\\alpha=10^{-0.30}=0.50$: mild **negative** "
-"cooperativity, if the errors of both constants are clearly below 0.3."
-msgstr ""
+msgid "log K₂ = 9.30 − 5.10 = 4.20. Two equal sites would give 5.10 − 0.60 = 4.50. The factor is $\\alpha=10^{-0.30}=0.50$: mild **negative** cooperativity, if the errors of both constants are clearly below 0.3."
+msgstr "log K₂ = 9.30 − 5.10 = 4.20. Dos sitios iguales darían 5.10 − 0.60 = 4.50. El factor es $\\alpha=10^{-0.30}=0.50$: cooperatividad **negativa** suave, si los errores de ambas constantes están claramente por debajo de 0.3."
 
 #: ../../solutions.md:9
 #, python-brace-format
-msgid ""
-"$1/K=10$ mM, so $b=1+2+10=13$ mM and "
-"$[\\mathrm{HG}]=(13-\\sqrt{169-8})/2=0.156$ mM: **16 %**."
-msgstr ""
+msgid "$1/K=10$ mM, so $b=1+2+10=13$ mM and $[\\mathrm{HG}]=(13-\\sqrt{169-8})/2=0.156$ mM: **16 %**."
+msgstr "$1/K=10$ mM, luego $b=1+2+10=13$ mM y $[\\mathrm{HG}]=(13-\\sqrt{169-8})/2=0.156$ mM: **16 %**."
 
 #: ../../solutions.md:10
-msgid ""
-"$K=2.5$ mM⁻¹ = 2500 M⁻¹; **log K = 3.40** and ΔG°′ = −5.708 × 3.398 = "
-"**−19.4 kJ/mol**, with 1 M as reference."
-msgstr ""
+msgid "$K=2.5$ mM⁻¹ = 2500 M⁻¹; **log K = 3.40** and ΔG°′ = −5.708 × 3.398 = **−19.4 kJ/mol**, with 1 M as reference."
+msgstr "$K=2.5$ mM⁻¹ = 2500 M⁻¹; **log K = 3.40** y ΔG°′ = −5.708 × 3.398 = **−19.4 kJ/mol**, con 1 M como referencia."
 
 #: ../../solutions.md:11
 #, python-brace-format
-msgid ""
-"Equation {eq}`eq-quadratic` with $1/K=0.1$ mM: at 1.0 mM, $b=2.1$ and "
-"**73 %** is bound; at 0.10 mM, $b=0.30$ and **38 %**. Dilution breaks "
-"complexes."
-msgstr ""
+msgid "Equation {eq}`eq-quadratic` with $1/K=0.1$ mM: at 1.0 mM, $b=2.1$ and **73 %** is bound; at 0.10 mM, $b=0.30$ and **38 %**. Dilution breaks complexes."
+msgstr "Ecuación {eq}`eq-quadratic` con $1/K=0.1$ mM: a 1.0 mM, $b=2.1$ y está unido el **73 %**; a 0.10 mM, $b=0.30$ y el **38 %**. La dilución rompe los complejos."
 
 #: ../../solutions.md:12
-msgid ""
-"***Step by step***. There the second parameter *is* log K₂. In *Free* you"
-" would fix log β₁₂, and log K₂ = log β₁₂ − log β₁₁ would change while β₁₁"
-" is refined."
-msgstr ""
+msgid "***Step by step***. There the second parameter *is* log K₂. In *Free* you would fix log β₁₂, and log K₂ = log β₁₂ − log β₁₁ would change while β₁₁ is refined."
+msgstr "***Step by step***. Ahí el segundo parámetro *es* log K₂. En *Free* se fijaría log β₁₂, y log K₂ = log β₁₂ − log β₁₁ cambiaría mientras se refina β₁₁."
 
 #: ../../solutions.md:14
 msgid "Part IX"
-msgstr ""
+msgstr "Parte IX"
 
 #: ../../solutions.md:16
 #, python-brace-format
 msgid "$b=1+4+0.631=5.631$ mM and $x=(5.631-\\sqrt{31.71-16})/2=$ **0.834**."
-msgstr ""
+msgstr "$b=1+4+0.631=5.631$ mM y $x=(5.631-\\sqrt{31.71-16})/2=$ **0.834**."
 
 #: ../../solutions.md:17
-msgid ""
-"$1.5-0.25/3=1.4167$; the exact value is 1.4142. Three digits are right. "
-"The next step, 1.414216, gives six."
-msgstr ""
+msgid "$1.5-0.25/3=1.4167$; the exact value is 1.4142. Three digits are right. The next step, 1.414216, gives six."
+msgstr "$1.5-0.25/3=1.4167$; el valor exacto es 1.4142. Hay tres cifras correctas. El paso siguiente, 1.414216, da seis."
 
 #: ../../solutions.md:18
-msgid ""
-"The second is 3 times the first: rank 1, so **one** combined spectrum. "
-"The data matrix cannot tell how it is shared."
-msgstr ""
+msgid "The second is 3 times the first: rank 1, so **one** combined spectrum. The data matrix cannot tell how it is shared."
+msgstr "La segunda es 3 veces la primera: rango 1, luego **un** solo espectro combinado. La matriz de datos no puede decir cómo se reparte."
 
 #: ../../solutions.md:19
 #, python-brace-format
-msgid ""
-"$\\sum c^2=20\\times10^{-6}=2\\times10^{-5}$. μ = 0.01 is 500 times "
-"larger: **not soft**."
-msgstr ""
+msgid "$\\sum c^2=20\\times10^{-6}=2\\times10^{-5}$. μ = 0.01 is 500 times larger: **not soft**."
+msgstr "$\\sum c^2=20\\times10^{-6}=2\\times10^{-5}$. μ = 0.01 es 500 veces mayor: **no es blanda**."
 
 #: ../../solutions.md:21
 msgid "Part X"
-msgstr ""
+msgstr "Parte X"
 
 #: ../../solutions.md:23
-msgid ""
-"$K=15\\,850$ M⁻¹; SE = 2.303 × 0.05 × 15 850 = 1825 M⁻¹; relative SE 11.5"
-" %. Interval in the logarithm, 4.102 to 4.298, so $K$ from **12 600 to 19"
-" 900**: not symmetric."
-msgstr ""
+msgid "$K=15\\,850$ M⁻¹; SE = 2.303 × 0.05 × 15 850 = 1825 M⁻¹; relative SE 11.5 %. Interval in the logarithm, 4.102 to 4.298, so $K$ from **12 600 to 19 900**: not symmetric."
+msgstr "$K=15\\,850$ M⁻¹; SE = 2.303 × 0.05 × 15 850 = 1825 M⁻¹; SE relativo 11.5 %. Intervalo en el logaritmo, 4.102 a 4.298, luego $K$ de **12 600 a 19 900**: no simétrico."
 
 #: ../../solutions.md:24
-msgid ""
-"log K₂ = 2.20. Variance = 0.0100 + 0.0016 − 2 × 0.90 × 0.10 × 0.04 = "
-"0.0044: SE **0.066**. With $r=-0.90$: 0.0188, SE **0.14**. The sign of "
-"the covariance matters."
-msgstr ""
+msgid "log K₂ = 2.20. Variance = 0.0100 + 0.0016 − 2 × 0.90 × 0.10 × 0.04 = 0.0044: SE **0.066**. With $r=-0.90$: 0.0188, SE **0.14**. The sign of the covariance matters."
+msgstr "log K₂ = 2.20. Varianza = 0.0100 + 0.0016 − 2 × 0.90 × 0.10 × 0.04 = 0.0044: SE **0.066**. Con $r=-0.90$: 0.0188, SE **0.14**. El signo de la covarianza importa."
 
 #: ../../solutions.md:25
 #, python-brace-format
-msgid ""
-"Three more unknowns (one constant, two limiting shifts), so ν₂ = 37. "
-"$F=(0.4\\times10^{-4}/3)/(3.6\\times10^{-4}/37)=$ **1.4**. The table "
-"gives 2.86 for 5 %. There is no evidence for the second complex. It is "
-"not evidence *against* it either."
-msgstr ""
+msgid "Three more unknowns (one constant, two limiting shifts), so ν₂ = 37. $F=(0.4\\times10^{-4}/3)/(3.6\\times10^{-4}/37)=$ **1.4**. The table gives 2.86 for 5 %. There is no evidence for the second complex. It is not evidence *against* it either."
+msgstr "Tres incógnitas más (una constante, dos desplazamientos límite), luego ν₂ = 37. $F=(0.4\\times10^{-4}/3)/(3.6\\times10^{-4}/37)=$ **1.4**. La tabla da 2.86 para el 5 %. No hay pruebas a favor del segundo complejo. Tampoco es una prueba *en contra*."
 
 #: ../../solutions.md:26
-msgid ""
-"The larger fit stopped in a local minimum; or a bound, a penalty or a "
-"changed weight makes the two objectives different."
-msgstr ""
+msgid "The larger fit stopped in a local minimum; or a bound, a penalty or a changed weight makes the two objectives different."
+msgstr "El ajuste mayor se detuvo en un mínimo local; o bien un límite, una penalización o un cambio de pesos hace que los dos objetivos sean distintos."
 
 #: ../../solutions.md:27
-msgid ""
-"Only **(b)**. The pattern of the residuals, not this ratio, speaks about "
-"the model. And the bootstrap knows nothing of the stock solutions."
-msgstr ""
+msgid "Only **(b)**. The pattern of the residuals, not this ratio, speaks about the model. And the bootstrap knows nothing of the stock solutions."
+msgstr "Solo **(b)**. Sobre el modelo habla el patrón de los residuos, no este cociente. Y el bootstrap no sabe nada de las disoluciones madre."
 
 #: ../../solutions.md:29
 msgid "Part XI"
-msgstr ""
+msgstr "Parte XI"
 
 #: ../../solutions.md:31
-msgid ""
-"log β₁₁ and its error, conditional on the model. For β₁₂, *not located*: "
-"widen the bound once; if it follows, say that the data do not determine "
-"it. The value 8 is yours."
-msgstr ""
+msgid "log β₁₁ and its error, conditional on the model. For β₁₂, *not located*: widen the bound once; if it follows, say that the data do not determine it. The value 8 is yours."
+msgstr "log β₁₁ y su error, condicionados al modelo. Para β₁₂, *no localizada*: amplíe el límite una vez; si lo sigue, diga que los datos no la determinan. El valor 8 lo puso usted."
 
 #: ../../solutions.md:32
-msgid ""
-"Model: a missing complex, or a wrong stoichiometry. Laboratory: the "
-"concentration of H or G is wrong; the medium changes along the titration "
-"(salt, water, pH)."
-msgstr ""
+msgid "Model: a missing complex, or a wrong stoichiometry. Laboratory: the concentration of H or G is wrong; the medium changes along the titration (salt, water, pH)."
+msgstr "Modelo: falta un complejo, o la estequiometría es errónea. Laboratorio: la concentración de H o de G es incorrecta; el medio cambia a lo largo de la valoración (sal, agua, pH)."
 
 #: ../../solutions.md:33
-msgid ""
-"No. *Stable* speaks about the correlation of the constants. An RMS five "
-"times the repeatability says that something is not described."
-msgstr ""
+msgid "No. *Stable* speaks about the correlation of the constants. An RMS five times the repeatability says that something is not described."
+msgstr "No. *Stable* habla de la correlación de las constantes. Un RMS de cinco veces la repetibilidad dice que algo no se describe."
 
 #: ../../solutions.md:36
 msgid "Tutorials"
-msgstr ""
+msgstr "Tutoriales"
 
 #: ../../solutions.md:38
 msgid "Tutorial 1"
-msgstr ""
+msgstr "Tutorial 1"
 
 #: ../../solutions.md:40
-msgid ""
-"With G silent: log K = **3.050 ± 0.015** and RMS 0.0078, against 3.580 "
-"and 0.00096. The RMS is eight times larger and K falls to 1/3. So **G "
-"absorbs enough to matter**: little per mole, but it is in large excess at"
-" the end."
-msgstr ""
+msgid "With G silent: log K = **3.050 ± 0.015** and RMS 0.0078, against 3.580 and 0.00096. The RMS is eight times larger and K falls to 1/3. So **G absorbs enough to matter**: little per mole, but it is in large excess at the end."
+msgstr "Con G silenciosa: log K = **3.050 ± 0.015** y RMS 0.0078, frente a 3.580 y 0.00096. El RMS es ocho veces mayor y K baja a 1/3. Luego **G absorbe lo bastante para importar**: poco por mol, pero está en gran exceso al final."
 
 #: ../../solutions.md:42
-msgid ""
-"With 250–300 nm: 3.5625 ± 0.0027. The SE is the same with one sixth of "
-"the data: neighbouring wavelengths repeat each other. The two results "
-"differ by 0.018, more than six SE. That is a first look at the real "
-"uncertainty."
-msgstr ""
+msgid "With 250–300 nm: 3.5625 ± 0.0027. The SE is the same with one sixth of the data: neighbouring wavelengths repeat each other. The two results differ by 0.018, more than six SE. That is a first look at the real uncertainty."
+msgstr "Con 250–300 nm: 3.5625 ± 0.0027. El SE es el mismo con la sexta parte de los datos: las longitudes de onda vecinas se repiten. Los dos resultados difieren en 0.018, más de seis SE. Es un primer vistazo a la incertidumbre real."
 
 #: ../../solutions.md:44
 msgid "Tutorial 2"
-msgstr ""
+msgstr "Tutorial 2"
 
 #: ../../solutions.md:46
-msgid ""
-"*Step by step*: log K₁ = 4.8016 and log K₂ = **3.7994**, as calculated, "
-"with the same RMS, 0.00076. The SE of log K₂ is 0.0008."
-msgstr ""
+msgid "*Step by step*: log K₁ = 4.8016 and log K₂ = **3.7994**, as calculated, with the same RMS, 0.00076. The SE of log K₂ is 0.0008."
+msgstr "*Step by step*: log K₁ = 4.8016 y log K₂ = **3.7994**, como se calculó, con el mismo RMS, 0.00076. El SE de log K₂ es 0.0008."
 
 #: ../../solutions.md:48
-msgid ""
-"With HG alone: log K = 3.872 and an RMS of **0.048**, 63 times larger. "
-"The residuals form one large arch: at 385 nm, −0.31 at the start, +0.13 "
-"near 2 equivalents and −0.10 at the end."
-msgstr ""
+msgid "With HG alone: log K = 3.872 and an RMS of **0.048**, 63 times larger. The residuals form one large arch: at 385 nm, −0.31 at the start, +0.13 near 2 equivalents and −0.10 at the end."
+msgstr "Solo con HG: log K = 3.872 y un RMS de **0.048**, 63 veces mayor. Los residuos forman un gran arco: a 385 nm, −0.31 al principio, +0.13 cerca de 2 equivalentes y −0.10 al final."
 
 #: ../../solutions.md:50
 msgid "Tutorial 3"
-msgstr ""
+msgstr "Tutorial 3"
 
 #: ../../solutions.md:52
-msgid ""
-"NH: 2.478 ± 0.017. ArH 1: 2.423 ± 0.010. ArH 2: 2.063 ± 0.046. They do "
-"**not** agree: NH and ArH 2 differ by eight times their combined SE. All "
-"the protons are on the same molecule, so a correct model must give one "
-"constant. Something is missing in the description."
-msgstr ""
+msgid "NH: 2.478 ± 0.017. ArH 1: 2.423 ± 0.010. ArH 2: 2.063 ± 0.046. They do **not** agree: NH and ArH 2 differ by eight times their combined SE. All the protons are on the same molecule, so a correct model must give one constant. Something is missing in the description."
+msgstr "NH: 2.478 ± 0.017. ArH 1: 2.423 ± 0.010. ArH 2: 2.063 ± 0.046. **No** coinciden: NH y ArH 2 difieren en ocho veces su SE combinado. Todos los protones están en la misma molécula, así que un modelo correcto debe dar una sola constante. Algo falta en la descripción."
 
 #: ../../solutions.md:54
 msgid "Tutorial 4"
-msgstr ""
+msgstr "Tutorial 4"
 
 #: ../../solutions.md:56
-msgid ""
-"log β₁₂ = 4.325 ± **0.042**. The RMS hardly rises, from 0.00157 to "
-"0.00161 ppm. The small error is false because it takes 2.467 as exact. "
-"That value came from a model *without* HG₂, and it is not even the K₁₁ of"
-" this model, 2.516. The free fit gives 0.130."
-msgstr ""
+msgid "log β₁₂ = 4.325 ± **0.042**. The RMS hardly rises, from 0.00157 to 0.00161 ppm. The small error is false because it takes 2.467 as exact. That value came from a model *without* HG₂, and it is not even the K₁₁ of this model, 2.516. The free fit gives 0.130."
+msgstr "log β₁₂ = 4.325 ± **0.042**. El RMS apenas sube, de 0.00157 a 0.00161 ppm. El error pequeño es falso porque toma 2.467 como exacto. Ese valor venía de un modelo *sin* HG₂, y ni siquiera es la K₁₁ de este modelo, 2.516. El ajuste libre da 0.130."
 
 #: ../../solutions.md:58
 msgid "Tutorial 5"
-msgstr ""
+msgstr "Tutorial 5"
 
 #: ../../solutions.md:60
-msgid ""
-"With the 10 samples that remain: 3.78 ± 0.61 and **6.97 ± 1.26**. The "
-"value is no longer known to one unit. H₂G exists mainly while H is in "
-"excess: the discarded samples had the information. The RMS is as good as "
-"before."
-msgstr ""
+msgid "With the 10 samples that remain: 3.78 ± 0.61 and **6.97 ± 1.26**. The value is no longer known to one unit. H₂G exists mainly while H is in excess: the discarded samples had the information. The RMS is as good as before."
+msgstr "Con las 10 muestras que quedan: 3.78 ± 0.61 y **6.97 ± 1.26**. El valor ya no se conoce ni a una unidad. H₂G existe sobre todo mientras H está en exceso: las muestras descartadas tenían la información. El RMS es tan bueno como antes."
 
 #: ../../solutions.md:62
 msgid "Tutorial 6"
-msgstr ""
+msgstr "Tutorial 6"
 
 #: ../../solutions.md:64
-msgid ""
-"log K(HG) = 4.201 ± **0.005**, against ± 0.08. The error falls by a "
-"factor of 15, because the well-known difference now rests on a fixed "
-"point. If the 3.00 were wrong by 0.05, the result would move by about "
-"0.05, ten times the SE."
-msgstr ""
+msgid "log K(HG) = 4.201 ± **0.005**, against ± 0.08. The error falls by a factor of 15, because the well-known difference now rests on a fixed point. If the 3.00 were wrong by 0.05, the result would move by about 0.05, ten times the SE."
+msgstr "log K(HG) = 4.201 ± **0.005**, frente a ± 0.08. El error baja en un factor de 15, porque la diferencia, bien conocida, se apoya ahora en un punto fijo. Si el 3.00 estuviera equivocado en 0.05, el resultado se movería alrededor de 0.05, diez veces el SE."
 
 #: ../../solutions.md:66
 msgid "Tutorial 7"
-msgstr ""
+msgstr "Tutorial 7"
 
 #: ../../solutions.md:68
 #, python-format
-msgid ""
-"Up to pH 7 (12 samples): 6.796 ± 0.0040, an error almost five times "
-"larger. Up to pH 5.5 (7 samples): the fit runs to 15.2, and HM Fit says "
-"**not located**. Only 5 % of the acid is deprotonated at pH 5.5, and the "
-"spectrum of L⁻ was never seen."
-msgstr ""
+msgid "Up to pH 7 (12 samples): 6.796 ± 0.0040, an error almost five times larger. Up to pH 5.5 (7 samples): the fit runs to 15.2, and HM Fit says **not located**. Only 5 % of the acid is deprotonated at pH 5.5, and the spectrum of L⁻ was never seen."
+msgstr "Hasta pH 7 (12 muestras): 6.796 ± 0.0040, un error casi cinco veces mayor. Hasta pH 5.5 (7 muestras): el ajuste se va a 15.2, y HM Fit dice **not located**. Solo el 5 % del ácido está desprotonado a pH 5.5, y el espectro de L⁻ nunca se vio."
 
 #: ../../solutions.md:70
 msgid "Tutorial 8"
-msgstr ""
+msgstr "Tutorial 8"
 
 #: ../../solutions.md:72
-msgid ""
-"One value, **8.16 ± 0.04**, near the second pK<sub>a</sub>, where the "
-"spectra change most. The residuals go from −0.3 to +0.2 absorbance on "
-"crossing pH 4.3: the model cannot follow the first deprotonation. The "
-"error is 34 times larger than with the right model, and it still does not"
-" include the true 4.20."
-msgstr ""
+msgid "One value, **8.16 ± 0.04**, near the second pK<sub>a</sub>, where the spectra change most. The residuals go from −0.3 to +0.2 absorbance on crossing pH 4.3: the model cannot follow the first deprotonation. The error is 34 times larger than with the right model, and it still does not include the true 4.20."
+msgstr "Un solo valor, **8.16 ± 0.04**, cerca del segundo pK<sub>a</sub>, donde más cambian los espectros. Los residuos van de −0.3 a +0.2 de absorbancia al cruzar pH 4.3: el modelo no puede seguir la primera desprotonación. El error es 34 veces mayor que con el modelo correcto, y aun así no incluye el 4.20 verdadero."
 
 #: ../../solutions.md:74
 msgid "Tutorial 9"
-msgstr ""
+msgstr "Tutorial 9"
 
 #: ../../solutions.md:76
 msgid "pK<sub>w</sub>"
-msgstr ""
+msgstr "pK<sub>w</sub>"
 
 #: ../../solutions.md:76
 msgid "pK<sub>a</sub>"
-msgstr ""
+msgstr "pK<sub>a</sub>"
 
 #: ../../solutions.md:76
 msgid "RMS (pH)"
-msgstr ""
+msgstr "RMS (pH)"
 
 #: ../../solutions.md:78
 msgid "13.70"
-msgstr ""
+msgstr "13.70"
 
 #: ../../solutions.md:78
 msgid "9.119 ± 0.012"
-msgstr ""
+msgstr "9.119 ± 0.012"
 
 #: ../../solutions.md:78
 msgid "0.048"
-msgstr ""
+msgstr "0.048"
 
 #: ../../solutions.md:79
 msgid "13.78"
-msgstr ""
+msgstr "13.78"
 
 #: ../../solutions.md:79
 msgid "9.112 ± 0.010"
-msgstr ""
+msgstr "9.112 ± 0.010"
 
 #: ../../solutions.md:79 ../../solutions.md:112
 msgid "0.039"
-msgstr ""
+msgstr "0.039"
 
 #: ../../solutions.md:80
 msgid "14.00"
-msgstr ""
+msgstr "14.00"
 
 #: ../../solutions.md:80
 msgid "9.097 ± 0.043"
-msgstr ""
+msgstr "9.097 ± 0.043"
 
 #: ../../solutions.md:80
 msgid "0.179"
-msgstr ""
+msgstr "0.179"
 
 #: ../../solutions.md:82
-msgid ""
-"The pK<sub>a</sub> moves by only 0.02, but the RMS says clearly that "
-"14.00 is wrong for this medium. In the basic part the pH *is* "
-"pK<sub>w</sub> plus the logarithm of the free base. Know pK<sub>w</sub> "
-"to about ±0.05, for the ionic strength used."
-msgstr ""
+msgid "The pK<sub>a</sub> moves by only 0.02, but the RMS says clearly that 14.00 is wrong for this medium. In the basic part the pH *is* pK<sub>w</sub> plus the logarithm of the free base. Know pK<sub>w</sub> to about ±0.05, for the ionic strength used."
+msgstr "El pK<sub>a</sub> se mueve solo 0.02, pero el RMS dice claramente que 14.00 es incorrecto para este medio. En la parte básica el pH *es* pK<sub>w</sub> más el logaritmo de la base libre. Conozca pK<sub>w</sub> con unos ±0.05, para la fuerza iónica empleada."
 
 #: ../../solutions.md:84
 msgid "Tutorial 10"
-msgstr ""
+msgstr "Tutorial 10"
 
 #: ../../solutions.md:86
-msgid ""
-"With 6 points: k = 0.419 ± 0.044 d⁻¹. It changes by 0.003, less than a "
-"tenth of the error. The last points hardly influence k; they influence "
-"what you *believe* about the end. To explain them, measure the products "
-"or the blank of the soil, and more points between 7 and 26 days."
-msgstr ""
+msgid "With 6 points: k = 0.419 ± 0.044 d⁻¹. It changes by 0.003, less than a tenth of the error. The last points hardly influence k; they influence what you *believe* about the end. To explain them, measure the products or the blank of the soil, and more points between 7 and 26 days."
+msgstr "Con 6 puntos: k = 0.419 ± 0.044 d⁻¹. Cambia 0.003, menos de una décima parte del error. Los últimos puntos apenas influyen en k; influyen en lo que usted *cree* sobre el final. Para explicarlos, mida los productos o el blanco del suelo, y más puntos entre 7 y 26 días."
 
 #: ../../solutions.md:88
 msgid "Tutorial 11"
-msgstr ""
+msgstr "Tutorial 11"
 
 #: ../../solutions.md:90
-msgid ""
-"The sum of squares is **the same**, 9.928×10⁻⁴, with the constants "
-"exchanged: k₁ = 0.00397, k₂ = 0.0501 s⁻¹. The spectrum of B decides:"
-msgstr ""
+msgid "The sum of squares is **the same**, 9.928×10⁻⁴, with the constants exchanged: k₁ = 0.00397, k₂ = 0.0501 s⁻¹. The spectrum of B decides:"
+msgstr "La suma de cuadrados es **la misma**, 9.928×10⁻⁴, con las constantes intercambiadas: k₁ = 0.00397, k₂ = 0.0501 s⁻¹. Decide el espectro de B:"
 
 #: ../../solutions.md:92
 msgid "λ (nm)"
-msgstr ""
+msgstr "λ (nm)"
 
 #: ../../solutions.md:92
 msgid "320"
-msgstr ""
+msgstr "320"
 
 #: ../../solutions.md:92
 msgid "360"
-msgstr ""
+msgstr "360"
 
 #: ../../solutions.md:92
 msgid "400"
-msgstr ""
+msgstr "400"
 
 #: ../../solutions.md:92
 msgid "440"
-msgstr ""
+msgstr "440"
 
 #: ../../solutions.md:92
 msgid "480"
-msgstr ""
+msgstr "480"
 
 #: ../../solutions.md:92
 msgid "520"
-msgstr ""
+msgstr "520"
 
 #: ../../solutions.md:94
 msgid "k₁ > k₂"
-msgstr ""
+msgstr "k₁ > k₂"
 
 #: ../../solutions.md:94
 msgid "140"
-msgstr ""
+msgstr "140"
 
 #: ../../solutions.md:94
 msgid "420"
-msgstr ""
+msgstr "420"
 
 #: ../../solutions.md:94
 msgid "780"
-msgstr ""
+msgstr "780"
 
 #: ../../solutions.md:94
 msgid "559"
-msgstr ""
+msgstr "559"
 
 #: ../../solutions.md:94
 msgid "211"
-msgstr ""
+msgstr "211"
 
 #: ../../solutions.md:94
 msgid "60"
-msgstr ""
+msgstr "60"
 
 #: ../../solutions.md:95
 msgid "exchanged"
-msgstr ""
+msgstr "intercambiadas"
 
 #: ../../solutions.md:95
 msgid "−7747"
-msgstr ""
+msgstr "−7747"
 
 #: ../../solutions.md:95
 msgid "−2139"
-msgstr ""
+msgstr "−2139"
 
 #: ../../solutions.md:95
 msgid "6960"
-msgstr ""
+msgstr "6960"
 
 #: ../../solutions.md:95
 msgid "6007"
-msgstr ""
+msgstr "6007"
 
 #: ../../solutions.md:95
 msgid "2319"
-msgstr ""
+msgstr "2319"
 
 #: ../../solutions.md:95
 msgid "625"
-msgstr ""
+msgstr "625"
 
 #: ../../solutions.md:97
-msgid ""
-"A negative absorptivity of −7747 M⁻¹ cm⁻¹ is impossible: discard the "
-"exchanged solution. When both spectra are possible, only another "
-"experiment can decide."
-msgstr ""
+msgid "A negative absorptivity of −7747 M⁻¹ cm⁻¹ is impossible: discard the exchanged solution. When both spectra are possible, only another experiment can decide."
+msgstr "Una absortividad negativa de −7747 M⁻¹ cm⁻¹ es imposible: descarte la solución intercambiada. Cuando ambos espectros son posibles, solo otro experimento puede decidir."
 
 #: ../../solutions.md:99
 msgid "Tutorial 12"
-msgstr ""
+msgstr "Tutorial 12"
 
 #: ../../solutions.md:101
-msgid ""
-"With k₃ = 1000: k₁ = 0.00721 (unchanged), k<sub>r</sub> = 135.1, ratio "
-"**0.1351** mM⁻¹ (unchanged), and the sum of squares 2.091. With k₃ free "
-"the fit goes to k<sub>r</sub> = 9091 and k₃ = 67 300, with standard "
-"errors of 10⁹: *not identifiable*. The ratio is still 0.135."
-msgstr ""
+msgid "With k₃ = 1000: k₁ = 0.00721 (unchanged), k<sub>r</sub> = 135.1, ratio **0.1351** mM⁻¹ (unchanged), and the sum of squares 2.091. With k₃ free the fit goes to k<sub>r</sub> = 9091 and k₃ = 67 300, with standard errors of 10⁹: *not identifiable*. The ratio is still 0.135."
+msgstr "Con k₃ = 1000: k₁ = 0.00721 (sin cambio), k<sub>r</sub> = 135.1, cociente **0.1351** mM⁻¹ (sin cambio) y suma de cuadrados 2.091. Con k₃ libre el ajuste va a k<sub>r</sub> = 9091 y k₃ = 67 300, con errores estándar de 10⁹: *no identificable*. El cociente sigue siendo 0.135."
 
 #: ../../solutions.md:103
 msgid "Tutorial 13"
-msgstr ""
+msgstr "Tutorial 13"
 
 #: ../../solutions.md:105
-msgid ""
-"The sum of squares rises from 167 to **1989**. All of P must now become "
-"M, so the calculated curve of M is too high. The fit compromises: P "
-"decays too slowly (k₁ = 0.071 in place of 0.10) and M disappears too fast"
-" (k₃ = 0.020). The measured P lies below the curve at nearly all times. "
-"The measured M lies below it until about 50 days and above it afterwards."
-msgstr ""
+msgid "The sum of squares rises from 167 to **1989**. All of P must now become M, so the calculated curve of M is too high. The fit compromises: P decays too slowly (k₁ = 0.071 in place of 0.10) and M disappears too fast (k₃ = 0.020). The measured P lies below the curve at nearly all times. The measured M lies below it until about 50 days and above it afterwards."
+msgstr "La suma de cuadrados sube de 167 a **1989**. Todo P debe ahora convertirse en M, así que la curva calculada de M es demasiado alta. El ajuste busca un compromiso: P decae demasiado despacio (k₁ = 0.071 en lugar de 0.10) y M desaparece demasiado rápido (k₃ = 0.020). El P medido queda por debajo de la curva en casi todos los tiempos. El M medido queda por debajo hasta unos 50 días y por encima después."
 
 #: ../../solutions.md:107
 msgid "Tutorial 14"
-msgstr ""
+msgstr "Tutorial 14"
 
 #: ../../solutions.md:109
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #: ../../solutions.md:109
 msgid "Constant"
-msgstr ""
+msgstr "Constante"
 
 #: ../../solutions.md:109
 msgid "Analytical"
-msgstr ""
+msgstr "Analítico"
 
 #: ../../solutions.md:109
 msgid "*Titration point*"
-msgstr ""
+msgstr "*Titration point*"
 
 #: ../../solutions.md:109
 msgid "*Data element*"
-msgstr ""
+msgstr "*Data element*"
 
 #: ../../solutions.md:111
 msgid "HG"
-msgstr ""
+msgstr "HG"
 
 #: ../../solutions.md:111
 msgid "log K"
-msgstr ""
+msgstr "log K"
 
 #: ../../solutions.md:111
 msgid "0.0101"
-msgstr ""
+msgstr "0.0101"
 
 #: ../../solutions.md:111
 msgid "0.0184"
-msgstr ""
+msgstr "0.0184"
 
 #: ../../solutions.md:111
 msgid "0.0163"
-msgstr ""
+msgstr "0.0163"
 
 #: ../../solutions.md:112 ../../solutions.md:113
 msgid "HG + HG₂"
-msgstr ""
+msgstr "HG + HG₂"
 
 #: ../../solutions.md:112
 msgid "log β₁₁"
-msgstr ""
+msgstr "log β₁₁"
 
 #: ../../solutions.md:112
 msgid "0.037"
-msgstr ""
+msgstr "0.037"
 
 #: ../../solutions.md:112
 msgid "0.031"
-msgstr ""
+msgstr "0.031"
 
 #: ../../solutions.md:113
 msgid "log β₁₂"
-msgstr ""
+msgstr "log β₁₂"
 
 #: ../../solutions.md:113
 msgid "0.130"
-msgstr ""
+msgstr "0.130"
 
 #: ../../solutions.md:113
 msgid "0.164"
-msgstr ""
+msgstr "0.164"
 
 #: ../../solutions.md:113
 msgid "0.122"
-msgstr ""
+msgstr "0.122"
 
 #: ../../solutions.md:115
-msgid ""
-"*Data element* gives a smaller error. *Titration point* is the right one:"
-" an error in the volume of a sample moves its three signals together. "
-"With the better model, the analytical and the bootstrap errors come "
-"closer, because the residuals no longer have a strong pattern."
-msgstr ""
+msgid "*Data element* gives a smaller error. *Titration point* is the right one: an error in the volume of a sample moves its three signals together. With the better model, the analytical and the bootstrap errors come closer, because the residuals no longer have a strong pattern."
+msgstr "*Data element* da un error menor. *Titration point* es la correcta: un error en el volumen de una muestra mueve sus tres señales a la vez. Con el modelo mejor, los errores analítico y por bootstrap se acercan, porque los residuos ya no tienen un patrón fuerte."
 
 #: ../../solutions.md:117
 msgid "Tutorial 15"
-msgstr ""
+msgstr "Tutorial 15"
 
 #: ../../solutions.md:119
-msgid ""
-"The RMS with H₂G is 0.00244 ppm (RSS 2.33×10⁻⁴): better than HG alone, "
-"worse than HG₂. But log β₂₁ is **on its lower bound**, −2, without error."
-" The complex practically does not exist. Its enormous \"limiting shift\","
-" multiplied by a tiny concentration, bends the curve. It is a "
-"mathematical patch, not a species."
-msgstr ""
+msgid "The RMS with H₂G is 0.00244 ppm (RSS 2.33×10⁻⁴): better than HG alone, worse than HG₂. But log β₂₁ is **on its lower bound**, −2, without error. The complex practically does not exist. Its enormous \"limiting shift\", multiplied by a tiny concentration, bends the curve. It is a mathematical patch, not a species."
+msgstr "El RMS con H₂G es 0.00244 ppm (RSS 2.33×10⁻⁴): mejor que HG solo, peor que HG₂. Pero log β₂₁ está **en su límite inferior**, −2, sin error. El complejo prácticamente no existe. Su enorme «desplazamiento límite», multiplicado por una concentración diminuta, curva los datos. Es un parche matemático, no una especie."
 
 #: ../../solutions.md:121
 msgid "Tutorial 16"
-msgstr ""
+msgstr "Tutorial 16"
 
 #: ../../solutions.md:123
-msgid ""
-"*Run_Info*: rows *HM Fit version* and the hash (SHA-256) of the input. "
-"The starting values are in *Init_guess_K* and in the column *Initial "
-"value* of *Parameters*."
-msgstr ""
+msgid "*Run_Info*: rows *HM Fit version* and the hash (SHA-256) of the input. The starting values are in *Init_guess_K* and in the column *Initial value* of *Parameters*."
+msgstr "*Run_Info*: filas *HM Fit version* y hash (SHA-256) de la entrada. Los valores iniciales están en *Init_guess_K* y en la columna *Initial value* de *Parameters*."
 
 #: ../../solutions.md:125
 msgid "Tutorial 17"
-msgstr ""
+msgstr "Tutorial 17"
 
 #: ../../solutions.md:127
-msgid ""
-"log β₁₂ = 2.5164 + 2.0248 = 4.5412. Now it is a *sum*, so the covariance "
-"is added: $0.0371^2+0.0943^2+2(0.9545)(0.0371)(0.0943)=0.01695$, and the "
-"SE is **0.130**. Both agree with tutorial 4."
-msgstr ""
+msgid "log β₁₂ = 2.5164 + 2.0248 = 4.5412. Now it is a *sum*, so the covariance is added: $0.0371^2+0.0943^2+2(0.9545)(0.0371)(0.0943)=0.01695$, and the SE is **0.130**. Both agree with tutorial 4."
+msgstr "log β₁₂ = 2.5164 + 2.0248 = 4.5412. Ahora es una *suma*, así que la covarianza se suma: $0.0371^2+0.0943^2+2(0.9545)(0.0371)(0.0943)=0.01695$, y el SE es **0.130**. Ambos coinciden con el tutorial 4."
 
 #: ../../solutions.md:129
 msgid "Tutorial 18"
-msgstr ""
+msgstr "Tutorial 18"
 
 #: ../../solutions.md:131
-msgid ""
-"`NH` → H. `CH3` → G. `CHCl3` → **do not tick it**: it belongs to no "
-"component. If you assign it to H, and its shift is constant, the model "
-"fits it with equal limiting shifts and the constant hardly moves. With "
-"*Per signal (IRLS)*, however, a signal that never moves has tiny "
-"residuals and receives a very large weight. If the reference drifts, that"
-" drift is then taken for binding."
-msgstr ""
+msgid "`NH` → H. `CH3` → G. `CHCl3` → **do not tick it**: it belongs to no component. If you assign it to H, and its shift is constant, the model fits it with equal limiting shifts and the constant hardly moves. With *Per signal (IRLS)*, however, a signal that never moves has tiny residuals and receives a very large weight. If the reference drifts, that drift is then taken for binding."
+msgstr "`NH` → H. `CH3` → G. `CHCl3` → **no la marque**: no pertenece a ningún componente. Si la asigna a H, y su desplazamiento es constante, el modelo la ajusta con desplazamientos límite iguales y la constante apenas se mueve. Con *Per signal (IRLS)*, en cambio, una señal que nunca se mueve tiene residuos diminutos y recibe un peso muy grande. Si la referencia deriva, esa deriva se toma entonces por unión."
 
 #: ../../solutions.md:133
 msgid "Tutorial 19"
-msgstr ""
+msgstr "Tutorial 19"
 
 #: ../../solutions.md:135
 #, python-brace-format
-msgid ""
-"$\\sum[\\mathrm{HG}]^2\\approx11\\times(5\\times10^{-6})^2=2.8\\times10^{-10}$"
-" M². The penalty begins to act near **μ = 10⁻¹⁰**. At 10⁻⁴ it is already "
-"a prohibition, as {numref}`tab-f01` shows."
-msgstr ""
+msgid "$\\sum[\\mathrm{HG}]^2\\approx11\\times(5\\times10^{-6})^2=2.8\\times10^{-10}$ M². The penalty begins to act near **μ = 10⁻¹⁰**. At 10⁻⁴ it is already a prohibition, as {numref}`tab-f01` shows."
+msgstr "$\\sum[\\mathrm{HG}]^2\\approx11\\times(5\\times10^{-6})^2=2.8\\times10^{-10}$ M². La penalización empieza a actuar cerca de **μ = 10⁻¹⁰**. A 10⁻⁴ ya es una prohibición, como muestra la {numref}`tab-f01`."
 
 #: ../../solutions.md:137
 msgid "Tutorial 20"
-msgstr ""
+msgstr "Tutorial 20"
 
 #: ../../solutions.md:139
-msgid ""
-"**Two**: the complex, and the baseline, which behaves as one more "
-"\"species\" with a flat spectrum. The baseline does not follow the "
-"equilibrium, and the model will not explain it. Correct it before the "
-"fit."
-msgstr ""
+msgid "**Two**: the complex, and the baseline, which behaves as one more \"species\" with a flat spectrum. The baseline does not follow the equilibrium, and the model will not explain it. Correct it before the fit."
+msgstr "**Dos**: el complejo, y la línea base, que se comporta como una «especie» más con un espectro plano. La línea base no sigue el equilibrio, y el modelo no la explicará. Corríjala antes del ajuste."
 
 #: ../../solutions.md:141
 msgid "Tutorial 21"
-msgstr ""
+msgstr "Tutorial 21"
 
 #: ../../solutions.md:143
-msgid ""
-"A follows $[\\mathrm A]=[\\mathrm "
-"A]_0\\left(k_{-1}+k_1e^{-(k_1+k_{-1})t}\\right)/(k_1+k_{-1})$. The rate "
-"gives the **sum**. The ratio of the plateau to the start gives "
-"$k_{-1}/(k_1+k_{-1})$, whatever the response. So **both** constants can "
-"be found, if the start and the plateau are measured. Knowing the response"
-" reduces the errors; it is not essential. The difference with the "
-"tutorial is that here A does not go to zero."
-msgstr ""
+msgid "A follows $[\\mathrm A]=[\\mathrm A]_0\\left(k_{-1}+k_1e^{-(k_1+k_{-1})t}\\right)/(k_1+k_{-1})$. The rate gives the **sum**. The ratio of the plateau to the start gives $k_{-1}/(k_1+k_{-1})$, whatever the response. So **both** constants can be found, if the start and the plateau are measured. Knowing the response reduces the errors; it is not essential. The difference with the tutorial is that here A does not go to zero."
+msgstr "A sigue $[\\mathrm A]=[\\mathrm A]_0\\left(k_{-1}+k_1e^{-(k_1+k_{-1})t}\\right)/(k_1+k_{-1})$. La velocidad da la **suma**. El cociente entre la meseta y el inicio da $k_{-1}/(k_1+k_{-1})$, sea cual sea la respuesta. Así que pueden hallarse **ambas** constantes, si se miden el inicio y la meseta. Conocer la respuesta reduce los errores; no es imprescindible. La diferencia con el tutorial es que aquí A no llega a cero."
 
 #: ../../solutions.md:145
 msgid "Tutorial 22"
-msgstr ""
+msgstr "Tutorial 22"
 
 #: ../../solutions.md:147
 #, python-brace-format
-msgid ""
-"$C=1.00\\times10^{-4}\\times2.00/2.86=$ **6.99×10⁻⁵ M**; the absorbance "
-"is lowered by a factor of 0.70. For 1 %, the volume must stay below 0.02 "
-"mL. The base must neutralize 0.2 µmol of acid and leave about 6×10⁻⁵ M "
-"free: 0.33 µmol in 0.02 mL, that is **0.017 M** or more."
-msgstr ""
+msgid "$C=1.00\\times10^{-4}\\times2.00/2.86=$ **6.99×10⁻⁵ M**; the absorbance is lowered by a factor of 0.70. For 1 %, the volume must stay below 0.02 mL. The base must neutralize 0.2 µmol of acid and leave about 6×10⁻⁵ M free: 0.33 µmol in 0.02 mL, that is **0.017 M** or more."
+msgstr "$C=1.00\\times10^{-4}\\times2.00/2.86=$ **6.99×10⁻⁵ M**; la absorbancia baja en un factor de 0.70. Para el 1 %, el volumen debe quedar por debajo de 0.02 mL. La base debe neutralizar 0.2 µmol de ácido y dejar unos 6×10⁻⁵ M libres: 0.33 µmol en 0.02 mL, es decir, **0.017 M** o más."
 
 #: ../../solutions.md:149
 msgid "Tutorial 23"
-msgstr ""
+msgstr "Tutorial 23"
 
 #: ../../solutions.md:151
-msgid ""
-"$\\log K=4.7668-1.3733=$ **3.394**. For free Q it is 4.0897. BQ binds X "
-"five times more weakly than free Q does: the receptor and the anion "
-"disturb each other on the cation."
-msgstr ""
+msgid "$\\log K=4.7668-1.3733=$ **3.394**. For free Q it is 4.0897. BQ binds X five times more weakly than free Q does: the receptor and the anion disturb each other on the cation."
+msgstr "$\\log K=4.7668-1.3733=$ **3.394**. Para Q libre es 4.0897. BQ une X cinco veces más débilmente que Q libre: el receptor y el anión se estorban sobre el catión."
 
 #: ../../solutions.md:153
 msgid "Tutorial 24"
-msgstr ""
+msgstr "Tutorial 24"
 
 #: ../../solutions.md:155
 #, python-brace-format
-msgid ""
-"$[\\mathrm D]=(\\sqrt{1+8\\beta D_t}-1)/(4\\beta)$ with β = 31 623 M⁻¹. "
-"Fraction as dimer: **10 %**, **50 %** and **82 %**."
-msgstr ""
+msgid "$[\\mathrm D]=(\\sqrt{1+8\\beta D_t}-1)/(4\\beta)$ with β = 31 623 M⁻¹. Fraction as dimer: **10 %**, **50 %** and **82 %**."
+msgstr "$[\\mathrm D]=(\\sqrt{1+8\\beta D_t}-1)/(4\\beta)$ con β = 31 623 M⁻¹. Fracción como dímero: **10 %**, **50 %** y **82 %**."
 

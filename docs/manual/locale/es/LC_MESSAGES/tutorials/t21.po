@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,210 +21,173 @@ msgstr ""
 
 #: ../../tutorials/t21.md:2
 msgid "Tutorial 21 · Constants that the data cannot separate"
-msgstr ""
+msgstr "Tutorial 21 · Constantes que los datos no pueden separar"
 
 #: ../../tutorials/t21.md:4
-msgid ""
-"**Objective:** recognize a non-identifiable model, and find what can be "
-"reported."
-msgstr ""
+msgid "**Objective:** recognize a non-identifiable model, and find what can be reported."
+msgstr "**Objetivo:** reconocer un modelo no identificable, y encontrar qué puede informarse."
 
 #: ../../tutorials/t21.md:6
 msgid "Chemistry"
-msgstr ""
+msgstr "Química"
 
 #: ../../tutorials/t21.md:8
-msgid ""
-"A pesticide P is lost in two ways at the same time: P → M and P → S. It "
-"is the start of tutorial 13. Now you have only the measurements of P."
-msgstr ""
+msgid "A pesticide P is lost in two ways at the same time: P → M and P → S. It is the start of tutorial 13. Now you have only the measurements of P."
+msgstr "Un pesticida P se pierde de dos maneras a la vez: P → M y P → S. Es el comienzo del tutorial 13. Ahora solo tiene las medidas de P."
 
 #: ../../tutorials/t21.md:10
 msgid "Data"
-msgstr ""
+msgstr "Datos"
 
 #: ../../tutorials/t21.md:12
 #, python-brace-format, python-format
-msgid ""
-"**Real data**: FOCUS data set D, distributed with mkin {ref}`[6] <ref-"
-"mkin>`; 9 mean values of P, in % of the applied amount, 0 to 75 days."
-msgstr ""
+msgid "**Real data**: FOCUS data set D, distributed with mkin {ref}`[6] <ref-mkin>`; 9 mean values of P, in % of the applied amount, 0 to 75 days."
+msgstr "**Datos reales**: conjunto D de FOCUS, distribuido con mkin {ref}`[6] <ref-mkin>`; 9 valores medios de P, en % de la cantidad aplicada, 0 a 75 días."
 
 #: ../../tutorials/t21.md:14
 #, python-brace-format
-msgid ""
-"Files: {download}`T13_focus_D_parent.csv "
-"<../data/tutorials/T13_focus_D_parent.csv>`."
-msgstr ""
+msgid "Files: {download}`T13_focus_D_parent.csv <../data/tutorials/T13_focus_D_parent.csv>`."
+msgstr "Archivos: {download}`T13_focus_D_parent.csv <../data/tutorials/T13_focus_D_parent.csv>`."
 
 #: ../../tutorials/t21.md:16
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #: ../../tutorials/t21.md:18
-msgid ""
-"P → M ($k_1$) and P → S ($k_2$). Only P is observed, with a known "
-"response of 1. P₀ = 100.75. The rate equation is"
-msgstr ""
+msgid "P → M ($k_1$) and P → S ($k_2$). Only P is observed, with a known response of 1. P₀ = 100.75. The rate equation is"
+msgstr "P → M ($k_1$) y P → S ($k_2$). Solo se observa P, con una respuesta conocida de 1. P₀ = 100.75. La ecuación de velocidad es"
 
 #: ../../tutorials/t21.md:20
 #, python-brace-format
-msgid ""
-"\\frac{d[\\mathrm P]}{dt}=-k_1[\\mathrm P]-k_2[\\mathrm "
-"P]=-(k_1+k_2)[\\mathrm P]."
-msgstr ""
+msgid "\\frac{d[\\mathrm P]}{dt}=-k_1[\\mathrm P]-k_2[\\mathrm P]=-(k_1+k_2)[\\mathrm P]."
+msgstr "\\frac{d[\\mathrm P]}{dt}=-k_1[\\mathrm P]-k_2[\\mathrm P]=-(k_1+k_2)[\\mathrm P]."
 
 #: ../../tutorials/t21.md:22
 msgid "The constants appear only as a sum. Starting values: 0.05 and 0.05 d⁻¹."
-msgstr ""
+msgstr "Las constantes aparecen solo como suma. Valores iniciales: 0.05 y 0.05 d⁻¹."
 
 #: ../../tutorials/t21.md:24
 msgid "Settings in the program"
-msgstr ""
+msgstr "Configuración en el programa"
 
 #: ../../tutorials/t21.md:26
 msgid "As in tutorial 13, with the first file only and without the step M → S."
-msgstr ""
+msgstr "Como en el tutorial 13, solo con el primer archivo y sin el paso M → S."
 
 #: ../../tutorials/t21.md:28
 msgid "Tutorial 21: all the settings"
-msgstr ""
+msgstr "Tutorial 21: todos los ajustes"
 
 #: ../../tutorials/t21.md:32
-msgid ""
-"Tutorial 21: all the settings. 1: import. 2: *Signal species…*. 3: the "
-"mechanism as text. 4: *Validate*. 5: starting values. 6: *Process Data*."
-msgstr ""
+msgid "Tutorial 21: all the settings. 1: import. 2: *Signal species…*. 3: the mechanism as text. 4: *Validate*. 5: starting values. 6: *Process Data*."
+msgstr "Tutorial 21: todos los ajustes. 1: importar. 2: *Signal species…*. 3: el mecanismo como texto. 4: *Validate*. 5: valores iniciales. 6: *Process Data*."
 
 #: ../../tutorials/t21.md:35
 msgid "Run"
-msgstr ""
+msgstr "Ejecutar"
 
 #: ../../tutorials/t21.md:37
-msgid ""
-"Press *Process Data*. Then change the starting values to 0.09 and 0.01, "
-"and press it again."
-msgstr ""
+msgid "Press *Process Data*. Then change the starting values to 0.09 and 0.01, and press it again."
+msgstr "Pulse *Process Data*. Después cambie los valores iniciales a 0.09 y 0.01, y vuelva a pulsarlo."
 
 #: ../../tutorials/t21.md:39
 msgid "Expected results"
-msgstr ""
+msgstr "Resultados esperados"
 
 #: ../../tutorials/t21.md:41
-msgid ""
-"RMS = 3.24545 % applied; RSS = 94.79648; observations = 9; degrees of "
-"freedom = 7."
-msgstr ""
+msgid "RMS = 3.24545 % applied; RSS = 94.79648; observations = 9; degrees of freedom = 7."
+msgstr "RMS = 3.24545 % aplicado; RSS = 94.79648; observaciones = 9; grados de libertad = 7."
 
 #: ../../tutorials/t21.md:44
 msgid "Tutorial 21: the result in the window"
-msgstr ""
+msgstr "Tutorial 21: el resultado en la ventana"
 
 #: ../../tutorials/t21.md:48
 msgid "Tutorial 21: the result in the window."
-msgstr ""
+msgstr "Tutorial 21: el resultado en la ventana."
 
 #: ../../tutorials/t21.md:51
 msgid "Start ($k_1$, $k_2$)"
-msgstr ""
+msgstr "Inicio ($k_1$, $k_2$)"
 
 #: ../../tutorials/t21.md:51
 msgid "Result ($k_1$, $k_2$)"
-msgstr ""
+msgstr "Resultado ($k_1$, $k_2$)"
 
 #: ../../tutorials/t21.md:51
 msgid "Sum"
-msgstr ""
+msgstr "Suma"
 
 #: ../../tutorials/t21.md:53
 msgid "0.05, 0.05"
-msgstr ""
+msgstr "0.05, 0.05"
 
 #: ../../tutorials/t21.md:53
 msgid "0.0499, 0.0499"
-msgstr ""
+msgstr "0.0499, 0.0499"
 
 #: ../../tutorials/t21.md:53 ../../tutorials/t21.md:54
 msgid "**0.0998**"
-msgstr ""
+msgstr "**0.0998**"
 
 #: ../../tutorials/t21.md:54
 msgid "0.09, 0.01"
-msgstr ""
+msgstr "0.09, 0.01"
 
 #: ../../tutorials/t21.md:54
 msgid "0.0815, 0.0183"
-msgstr ""
+msgstr "0.0815, 0.0183"
 
 #: ../../tutorials/t21.md:56
-msgid ""
-"The individual values depend on the start and on details of the "
-"calculation; yours may differ. The sum does not."
-msgstr ""
+msgid "The individual values depend on the start and on details of the calculation; yours may differ. The sum does not."
+msgstr "Los valores individuales dependen del punto de partida y de detalles del cálculo; los suyos pueden ser distintos. La suma no."
 
 #: ../../tutorials/t21.md:58
 msgid "Uncertainty"
-msgstr ""
+msgstr "Uncertainty"
 
 #: ../../tutorials/t21.md:60
-msgid ""
-"HM Fit gives no standard error and writes *Ill-conditioned (Singular)*. "
-"The two columns of the Jacobian are equal: rank 1 for two constants. The "
-"covariance matrix does not exist."
-msgstr ""
+msgid "HM Fit gives no standard error and writes *Ill-conditioned (Singular)*. The two columns of the Jacobian are equal: rank 1 for two constants. The covariance matrix does not exist."
+msgstr "HM Fit no da error estándar y escribe *Ill-conditioned (Singular)*. Las dos columnas del jacobiano son iguales: rango 1 para dos constantes. La matriz de covarianza no existe."
 
 #: ../../tutorials/t21.md:62
 msgid "Interpretation"
-msgstr ""
+msgstr "Interpretación"
 
 #: ../../tutorials/t21.md:64
-msgid ""
-"The fit is excellent, and the two numbers in the table mean nothing "
-"separately. This is **structural** non-identifiability: more points of P,"
-" or better ones, would not help. What helps is another *kind* of "
-"measurement. In tutorial 13 the measurements of M separate the two "
-"constants."
-msgstr ""
+msgid "The fit is excellent, and the two numbers in the table mean nothing separately. This is **structural** non-identifiability: more points of P, or better ones, would not help. What helps is another *kind* of measurement. In tutorial 13 the measurements of M separate the two constants."
+msgstr "El ajuste es excelente, y los dos números de la tabla no significan nada por separado. Es no identificabilidad **estructural**: más puntos de P, o mejores, no ayudarían. Lo que ayuda es otra *clase* de medida. En el tutorial 13 las medidas de M separan las dos constantes."
 
 #: ../../tutorials/t21.md:66
-msgid ""
-"Report $k_1+k_2=0.0998$ d⁻¹, that is a half-life of 6.9 days. To obtain "
-"its error, fit P → products with one constant."
-msgstr ""
+msgid "Report $k_1+k_2=0.0998$ d⁻¹, that is a half-life of 6.9 days. To obtain its error, fit P → products with one constant."
+msgstr "Indique $k_1+k_2=0.0998$ d⁻¹, es decir, una vida media de 6.9 días. Para obtener su error, ajuste P → productos con una sola constante."
 
 #: ../../tutorials/t21.md:68
 msgid "Frequent errors"
-msgstr ""
+msgstr "Errores frecuentes"
 
 #: ../../tutorials/t21.md:70
 msgid "Copying the two values because \"it converged\"."
-msgstr ""
+msgstr "Copiar los dos valores porque «convergió»."
 
 #: ../../tutorials/t21.md:71
-msgid ""
-"Fixing $k_2$ at an invented value to obtain an error for $k_1$. The error"
-" is then conditional on the invention."
-msgstr ""
+msgid "Fixing $k_2$ at an invented value to obtain an error for $k_1$. The error is then conditional on the invention."
+msgstr "Fijar $k_2$ en un valor inventado para obtener un error de $k_1$. El error queda condicionado al invento."
 
 #: ../../tutorials/t21.md:72
-msgid ""
-"Believing that *Multi-start* solves it. Ten starts give ten pairs with "
-"the same sum."
-msgstr ""
+msgid "Believing that *Multi-start* solves it. Ten starts give ten pairs with the same sum."
+msgstr "Creer que *Multi-start* lo resuelve. Diez puntos de partida dan diez parejas con la misma suma."
 
 #: ../../tutorials/t21.md:74
 msgid "Exercise"
-msgstr ""
+msgstr "Ejercicio"
 
 #: ../../tutorials/t21.md:76
 #, python-brace-format
-msgid ""
-"For A ⇌ B with only A measured, and the response of A unknown, which "
-"combinations of $k_1$ and $k_{-1}$ can be found? And if the response of A"
-" is known?"
-msgstr ""
+msgid "For A ⇌ B with only A measured, and the response of A unknown, which combinations of $k_1$ and $k_{-1}$ can be found? And if the response of A is known?"
+msgstr "Para A ⇌ B midiendo solo A, y con respuesta de A desconocida, ¿qué combinaciones de $k_1$ y $k_{-1}$ pueden hallarse? ¿Y si se conoce la respuesta de A?"
 
 #: ../../tutorials/t21.md:78
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-21)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-21)."
 

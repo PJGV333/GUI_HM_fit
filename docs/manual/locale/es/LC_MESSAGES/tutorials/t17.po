@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,275 +21,230 @@ msgstr ""
 
 #: ../../tutorials/t17.md:2
 msgid "Tutorial 17 · The same data, three sets of constants"
-msgstr ""
+msgstr "Tutorial 17 · Los mismos datos, tres juegos de constantes"
 
 #: ../../tutorials/t17.md:4
-msgid ""
-"**Objective:** enter and read constants with *Free*, *Step by step* and "
-"*Non-cooperative* without confusing them, and fix one of them."
-msgstr ""
+msgid "**Objective:** enter and read constants with *Free*, *Step by step* and *Non-cooperative* without confusing them, and fix one of them."
+msgstr "**Objetivo:** introducir y leer constantes con *Free*, *Step by step* y *Non-cooperative* sin confundirlas, y fijar una de ellas."
 
 #: ../../tutorials/t17.md:6
 msgid "Chemistry"
-msgstr ""
+msgstr "Química"
 
 #: ../../tutorials/t17.md:8
-msgid ""
-"H binds two G, as in tutorial 4. The chemistry does not change in this "
-"tutorial. What changes is the pair of numbers used to describe it."
-msgstr ""
+msgid "H binds two G, as in tutorial 4. The chemistry does not change in this tutorial. What changes is the pair of numbers used to describe it."
+msgstr "H une dos G, como en el tutorial 4. En este tutorial no cambia la química. Cambia el par de números con el que se describe."
 
 #: ../../tutorials/t17.md:10
 msgid "Data"
-msgstr ""
+msgstr "Datos"
 
 #: ../../tutorials/t17.md:12
 #, python-brace-format
-msgid ""
-"**Real data** from the examples of Musketeer (MIT licence; article "
-"{ref}`[1] <ref-soloviev>`, CC BY). The titration of tutorials 3 and 4."
-msgstr ""
+msgid "**Real data** from the examples of Musketeer (MIT licence; article {ref}`[1] <ref-soloviev>`, CC BY). The titration of tutorials 3 and 4."
+msgstr "**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo {ref}`[1] <ref-soloviev>`, CC BY). La valoración de los tutoriales 3 y 4."
 
 #: ../../tutorials/t17.md:14
 #, python-brace-format
-msgid ""
-"Files: {download}`T03_nmr_musketeer_H1.xlsx "
-"<../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
-msgstr ""
+msgid "Files: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+msgstr "Archivos: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
 
 #: ../../tutorials/t17.md:16
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #: ../../tutorials/t17.md:18
 #, python-brace-format
-msgid ""
-"H, G, HG, HG₂, with the matrix of tutorial 4. {numref}`tab-constants` "
-"says what `K1` and `K2` mean in each option."
-msgstr ""
+msgid "H, G, HG, HG₂, with the matrix of tutorial 4. {numref}`tab-constants` says what `K1` and `K2` mean in each option."
+msgstr "H, G, HG, HG₂, con la matriz del tutorial 4. La {numref}`tab-constants` dice qué significan `K1` y `K2` en cada opción."
 
 #: ../../tutorials/t17.md:20
 msgid "Option"
-msgstr ""
+msgstr "Opción"
 
 #: ../../tutorials/t17.md:20
 msgid "Starting values"
-msgstr ""
+msgstr "Valores iniciales"
 
 #: ../../tutorials/t17.md:20
 msgid "Free constants"
-msgstr ""
+msgstr "Constantes libres"
 
 #: ../../tutorials/t17.md:22
 msgid "*Free*"
-msgstr ""
+msgstr "*Free*"
 
 #: ../../tutorials/t17.md:22
 msgid "3 and 4 (log β₁₁, log β₁₂)"
-msgstr ""
+msgstr "3 y 4 (log β₁₁, log β₁₂)"
 
 #: ../../tutorials/t17.md:22 ../../tutorials/t17.md:23
 msgid "2"
-msgstr ""
+msgstr "2"
 
 #: ../../tutorials/t17.md:23
 msgid "*Step by step*"
-msgstr ""
+msgstr "*Step by step*"
 
 #: ../../tutorials/t17.md:23
 msgid "3 and 1 (log K₁, log K₂)"
-msgstr ""
+msgstr "3 y 1 (log K₁, log K₂)"
 
 #: ../../tutorials/t17.md:24
 msgid "*Non-cooperative*"
-msgstr ""
+msgstr "*Non-cooperative*"
 
 #: ../../tutorials/t17.md:24
 msgid "2.5 (log K₁)"
-msgstr ""
+msgstr "2.5 (log K₁)"
 
 #: ../../tutorials/t17.md:24 ../../tutorials/t17.md:25
 msgid "1"
-msgstr ""
+msgstr "1"
 
 #: ../../tutorials/t17.md:25
 msgid "*Free*, β₁₁ fixed"
-msgstr ""
+msgstr "*Free*, β₁₁ fija"
 
 #: ../../tutorials/t17.md:25
 msgid "2.467 *Fixed*, and 4"
-msgstr ""
+msgstr "2.467 *Fixed*, y 4"
 
 #: ../../tutorials/t17.md:27
 msgid "Settings in the program"
-msgstr ""
+msgstr "Configuración en el programa"
 
 #: ../../tutorials/t17.md:29
 msgid "Open tutorial 4, or load its results workbook with *Import Config*."
-msgstr ""
+msgstr "Abra el tutorial 4, o cargue su libro de resultados con *Import Config*."
 
 #: ../../tutorials/t17.md:30
-msgid ""
-"*Optimization* → *Model settings* → *Step by step*. **Change the starting"
-" value of K2 from 4 to 1**: it is now a stepwise constant."
-msgstr ""
+msgid "*Optimization* → *Model settings* → *Step by step*. **Change the starting value of K2 from 4 to 1**: it is now a stepwise constant."
+msgstr "*Optimization* → *Model settings* → *Step by step*. **Cambie el valor inicial de K2 de 4 a 1**: ahora es una constante sucesiva."
 
 #: ../../tutorials/t17.md:31
 msgid "For *Non-cooperative* the table keeps one row."
-msgstr ""
+msgstr "Con *Non-cooperative* la tabla conserva una sola fila."
 
 #: ../../tutorials/t17.md:32
 msgid "For the last case go back to *Free*, write 2.467 in K1 and tick *Fixed*."
-msgstr ""
+msgstr "Para el último caso vuelva a *Free*, escriba 2.467 en K1 y marque *Fixed*."
 
 #: ../../tutorials/t17.md:34
 msgid "Tutorial 17, Step by step: all the settings"
-msgstr ""
+msgstr "Tutorial 17, Step by step: todos los ajustes"
 
 #: ../../tutorials/t17.md:38
-msgid ""
-"Tutorial 17, *Step by step*: all the settings. 1: file. 2 and 3: sheets "
-"of concentrations and shifts. 4: components. 5: signals and the component"
-" of each. 6: weights. 7 and 8: complexes and matrix. 9: starting values. "
-"10: *Process Data*."
-msgstr ""
+msgid "Tutorial 17, *Step by step*: all the settings. 1: file. 2 and 3: sheets of concentrations and shifts. 4: components. 5: signals and the component of each. 6: weights. 7 and 8: complexes and matrix. 9: starting values. 10: *Process Data*."
+msgstr "Tutorial 17, *Step by step*: todos los ajustes. 1: archivo. 2 y 3: hojas de concentraciones y desplazamientos. 4: componentes. 5: señales y componente de cada una. 6: pesos. 7 y 8: complejos y matriz. 9: valores iniciales. 10: *Process Data*."
 
 #: ../../tutorials/t17.md:41
 msgid "Tutorial 17, Non-cooperative: one constant only"
-msgstr ""
+msgstr "Tutorial 17, Non-cooperative: una sola constante"
 
 #: ../../tutorials/t17.md:45
 msgid "Tutorial 17, *Non-cooperative*: one constant only."
-msgstr ""
+msgstr "Tutorial 17, *Non-cooperative*: una sola constante."
 
 #: ../../tutorials/t17.md:48
 msgid "Run"
-msgstr ""
+msgstr "Ejecutar"
 
 #: ../../tutorials/t17.md:50
-msgid ""
-"Press *Process Data* after each change. *Save results* keeps each one in "
-"its own workbook."
-msgstr ""
+msgid "Press *Process Data* after each change. *Save results* keeps each one in its own workbook."
+msgstr "Pulse *Process Data* después de cada cambio. *Save results* guarda cada uno en su propio libro."
 
 #: ../../tutorials/t17.md:52
 msgid "Expected results"
-msgstr ""
+msgstr "Resultados esperados"
 
 #: ../../tutorials/t17.md:54
 msgid "**Step by step**"
-msgstr ""
+msgstr "**Step by step**"
 
 #: ../../tutorials/t17.md:56
-msgid ""
-"RMS = 0.001568 ppm; RSS = 9.593·10⁻⁵ ppm²; observations = 39; degrees of "
-"freedom = 28."
-msgstr ""
+msgid "RMS = 0.001568 ppm; RSS = 9.593·10⁻⁵ ppm²; observations = 39; degrees of freedom = 28."
+msgstr "RMS = 0.001568 ppm; RSS = 9.593·10⁻⁵ ppm²; observaciones = 39; grados de libertad = 28."
 
 #: ../../tutorials/t17.md:59
 msgid "**Non-cooperative**"
-msgstr ""
+msgstr "**Non-cooperative**"
 
 #: ../../tutorials/t17.md:61
-msgid ""
-"RMS = 0.001603 ppm; RSS = 0.0001003 ppm²; observations = 39; degrees of "
-"freedom = 29."
-msgstr ""
+msgid "RMS = 0.001603 ppm; RSS = 0.0001003 ppm²; observations = 39; degrees of freedom = 29."
+msgstr "RMS = 0.001603 ppm; RSS = 0.0001003 ppm²; observaciones = 39; grados de libertad = 29."
 
 #: ../../tutorials/t17.md:64
 msgid "**Free, with log β₁₁ fixed at 2.467**"
-msgstr ""
+msgstr "**Free, con log β₁₁ fijada en 2.467**"
 
 #: ../../tutorials/t17.md:66
-msgid ""
-"RMS = 0.001612 ppm; RSS = 0.0001014 ppm²; observations = 39; degrees of "
-"freedom = 29."
-msgstr ""
+msgid "RMS = 0.001612 ppm; RSS = 0.0001014 ppm²; observations = 39; degrees of freedom = 29."
+msgstr "RMS = 0.001612 ppm; RSS = 0.0001014 ppm²; observaciones = 39; grados de libertad = 29."
 
 #: ../../tutorials/t17.md:69
 msgid "Tutorial 17, Step by step: the result in the window"
-msgstr ""
+msgstr "Tutorial 17, Step by step: el resultado en la ventana"
 
 #: ../../tutorials/t17.md:73
 msgid "Tutorial 17, *Step by step*: the result in the window."
-msgstr ""
+msgstr "Tutorial 17, *Step by step*: el resultado en la ventana."
 
 #: ../../tutorials/t17.md:76
 msgid "Uncertainty"
-msgstr ""
+msgstr "Uncertainty"
 
 #: ../../tutorials/t17.md:78
 #, python-brace-format
-msgid ""
-"*Step by step* gives directly the SE of log K₂, 0.0943. *Free* gives that"
-" of log β₁₂, 0.1302. They are not in conflict: equation {eq}`eq-varK2` "
-"converts one into the other."
-msgstr ""
+msgid "*Step by step* gives directly the SE of log K₂, 0.0943. *Free* gives that of log β₁₂, 0.1302. They are not in conflict: equation {eq}`eq-varK2` converts one into the other."
+msgstr "*Step by step* da directamente el SE de log K₂, 0.0943. *Free* da el de log β₁₂, 0.1302. No se contradicen: la ecuación {eq}`eq-varK2` convierte uno en otro."
 
 #: ../../tutorials/t17.md:80
-msgid ""
-"With β₁₁ fixed, the SE of log β₁₂ falls to 0.042. It is a **conditional**"
-" error: the uncertainty of 2.467 is not in it."
-msgstr ""
+msgid "With β₁₁ fixed, the SE of log β₁₂ falls to 0.042. It is a **conditional** error: the uncertainty of 2.467 is not in it."
+msgstr "Con β₁₁ fija, el SE de log β₁₂ baja a 0.042. Es un error **condicional**: no contiene la incertidumbre de 2.467."
 
 #: ../../tutorials/t17.md:82
 msgid "Interpretation"
-msgstr ""
+msgstr "Interpretación"
 
 #: ../../tutorials/t17.md:84
 #, python-brace-format
-msgid ""
-"*Free* and *Step by step* have the same RMS, 0.00157, because they are "
-"the same model. $\\log\\beta_{12}=2.516+2.025=4.541$ in both."
-msgstr ""
+msgid "*Free* and *Step by step* have the same RMS, 0.00157, because they are the same model. $\\log\\beta_{12}=2.516+2.025=4.541$ in both."
+msgstr "*Free* y *Step by step* tienen el mismo RMS, 0.00157, porque son el mismo modelo. $\\log\\beta_{12}=2.516+2.025=4.541$ en ambos."
 
 #: ../../tutorials/t17.md:86
-msgid ""
-"*Non-cooperative* gives log K₁ = 2.474 and an RMS of 0.00160 with one "
-"constant less. For these data two equal and independent sites are as good"
-" a description. That is a stronger statement than \"K₂ is smaller than "
-"K₁\"."
-msgstr ""
+msgid "*Non-cooperative* gives log K₁ = 2.474 and an RMS of 0.00160 with one constant less. For these data two equal and independent sites are as good a description. That is a stronger statement than \"K₂ is smaller than K₁\"."
+msgstr "*Non-cooperative* da log K₁ = 2.474 y un RMS de 0.00160 con una constante menos. Para estos datos, dos sitios iguales e independientes son una descripción igual de buena. Es una afirmación más fuerte que «K₂ es menor que K₁»."
 
 #: ../../tutorials/t17.md:88
-msgid ""
-"**There is a trap.** Start *Non-cooperative* from 3.0 instead of 2.5 and "
-"the fit converges to log K₁ = 3.014, with an RMS of 0.00229. It is a "
-"local minimum. One constant is no protection against it."
-msgstr ""
+msgid "**There is a trap.** Start *Non-cooperative* from 3.0 instead of 2.5 and the fit converges to log K₁ = 3.014, with an RMS of 0.00229. It is a local minimum. One constant is no protection against it."
+msgstr "**Hay una trampa.** Empiece *Non-cooperative* en 3.0 en vez de 2.5 y el ajuste converge a log K₁ = 3.014, con un RMS de 0.00229. Es un mínimo local. Tener una sola constante no protege de ellos."
 
 #: ../../tutorials/t17.md:90
 msgid "Frequent errors"
-msgstr ""
+msgstr "Errores frecuentes"
 
 #: ../../tutorials/t17.md:92
-msgid ""
-"Leaving K2 = 4 after changing to *Step by step*: the start is then K₂ = "
-"10⁴, larger than K₁. Here the fit recovers; often it does not."
-msgstr ""
+msgid "Leaving K2 = 4 after changing to *Step by step*: the start is then K₂ = 10⁴, larger than K₁. Here the fit recovers; often it does not."
+msgstr "Dejar K2 = 4 después de cambiar a *Step by step*: el punto de partida es entonces K₂ = 10⁴, mayor que K₁. Aquí el ajuste se recupera; a menudo no lo hace."
 
 #: ../../tutorials/t17.md:93
 msgid "Publishing `K2` of one option beside `β12` of another."
-msgstr ""
+msgstr "Publicar la `K2` de una opción junto a la `β12` de otra."
 
 #: ../../tutorials/t17.md:94
-msgid ""
-"Fixing `K2` = 2.0 in *Free* to impose log K₂ = 2: it imposes β₁₂ = 100 "
-"M⁻²."
-msgstr ""
+msgid "Fixing `K2` = 2.0 in *Free* to impose log K₂ = 2: it imposes β₁₂ = 100 M⁻²."
+msgstr "Fijar `K2` = 2.0 en *Free* para imponer log K₂ = 2: impone β₁₂ = 100 M⁻²."
 
 #: ../../tutorials/t17.md:96
 msgid "Exercise"
-msgstr ""
+msgstr "Ejercicio"
 
 #: ../../tutorials/t17.md:98
-msgid ""
-"Without the program, calculate log β₁₂ and its SE from the *Step by step*"
-" results: log K₁ = 2.5164 ± 0.0371, log K₂ = 2.0248 ± 0.0943, $r=0.9545$."
-" Compare with tutorial 4."
-msgstr ""
+msgid "Without the program, calculate log β₁₂ and its SE from the *Step by step* results: log K₁ = 2.5164 ± 0.0371, log K₂ = 2.0248 ± 0.0943, $r=0.9545$. Compare with tutorial 4."
+msgstr "Sin el programa, calcule log β₁₂ y su SE a partir de los resultados de *Step by step*: log K₁ = 2.5164 ± 0.0371, log K₂ = 2.0248 ± 0.0943, $r=0.9545$. Compare con el tutorial 4."
 
 #: ../../tutorials/t17.md:100
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-17)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-17)."
 

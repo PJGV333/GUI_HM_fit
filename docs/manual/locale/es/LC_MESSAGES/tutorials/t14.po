@@ -13,8 +13,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
 "Language-Team: es <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -33,12 +32,8 @@ msgid "Chemistry"
 msgstr "Química"
 
 #: ../../tutorials/t14.md:8
-msgid ""
-"The chemistry is that of tutorial 3. The question is now how well K is "
-"known."
-msgstr ""
-"La química es la del tutorial 3. La pregunta es ahora con qué precisión "
-"se conoce K."
+msgid "The chemistry is that of tutorial 3. The question is now how well K is known."
+msgstr "La química es la del tutorial 3. La pregunta es ahora con qué precisión se conoce K."
 
 #: ../../tutorials/t14.md:10
 msgid "Data"
@@ -46,35 +41,21 @@ msgstr "Datos"
 
 #: ../../tutorials/t14.md:12
 #, python-brace-format
-msgid ""
-"**Real data** from the examples of Musketeer (MIT licence; article "
-"{ref}`[1] <ref-soloviev>`, CC BY). The same file as tutorial 3."
-msgstr ""
-"**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo "
-"{ref}`[1] <ref-soloviev>`, CC BY). El mismo archivo que en el tutorial 3."
+msgid "**Real data** from the examples of Musketeer (MIT licence; article {ref}`[1] <ref-soloviev>`, CC BY). The same file as tutorial 3."
+msgstr "**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo {ref}`[1] <ref-soloviev>`, CC BY). El mismo archivo que en el tutorial 3."
 
 #: ../../tutorials/t14.md:14
 #, python-brace-format
-msgid ""
-"Files: {download}`T03_nmr_musketeer_H1.xlsx "
-"<../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
-msgstr ""
-"Archivos: {download}`T03_nmr_musketeer_H1.xlsx "
-"<../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+msgid "Files: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+msgstr "Archivos: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
 
 #: ../../tutorials/t14.md:16
 msgid "Model"
 msgstr "Modelo"
 
 #: ../../tutorials/t14.md:18
-msgid ""
-"The model, matrix and starting value of tutorial 3. The bootstrap makes "
-"200 new data sets from the residuals and fits each one. All the signals "
-"of a sample receive the same random sign."
-msgstr ""
-"El modelo, la matriz y el valor inicial del tutorial 3. El bootstrap crea"
-" 200 conjuntos de datos nuevos a partir de los residuos y ajusta cada "
-"uno. Todas las señales de una muestra reciben el mismo signo aleatorio."
+msgid "The model, matrix and starting value of tutorial 3. The bootstrap makes 200 new data sets from the residuals and fits each one. All the signals of a sample receive the same random sign."
+msgstr "El modelo, la matriz y el valor inicial del tutorial 3. El bootstrap crea 200 conjuntos de datos nuevos a partir de los residuos y ajusta cada uno. Todas las señales de una muestra reciben el mismo signo aleatorio."
 
 #: ../../tutorials/t14.md:20
 msgid "Settings in the program"
@@ -85,12 +66,8 @@ msgid "Complete tutorial 3."
 msgstr "Complete el tutorial 3."
 
 #: ../../tutorials/t14.md:23
-msgid ""
-"*Errors* → *Bootstrap (full refit, audit)*. B = 200. Seed = 1. *Resample "
-"by*: *Titration point*."
-msgstr ""
-"*Errors* → *Bootstrap (full refit, audit)*. B = 200. Semilla = 1. "
-"*Resample by*: *Titration point*."
+msgid "*Errors* → *Bootstrap (full refit, audit)*. B = 200. Seed = 1. *Resample by*: *Titration point*."
+msgstr "*Errors* → *Bootstrap (full refit, audit)*. B = 200. Semilla = 1. *Resample by*: *Titration point*."
 
 #: ../../tutorials/t14.md:25
 msgid "Tutorial 14: *Errors* tab before *Compute*"
@@ -122,15 +99,15 @@ msgstr "Analítico"
 
 #: ../../tutorials/t14.md:39
 msgid "Bootstrap"
-msgstr ""
+msgstr "Bootstrap"
 
 #: ../../tutorials/t14.md:41
 msgid "log K"
-msgstr ""
+msgstr "log K"
 
 #: ../../tutorials/t14.md:41
 msgid "2.4670"
-msgstr ""
+msgstr "2.4670"
 
 #: ../../tutorials/t14.md:41
 msgid "2.4670 (median 2.4677)"
@@ -142,11 +119,11 @@ msgstr "error estándar"
 
 #: ../../tutorials/t14.md:42
 msgid "0.0101"
-msgstr ""
+msgstr "0.0101"
 
 #: ../../tutorials/t14.md:42
 msgid "0.0184"
-msgstr ""
+msgstr "0.0184"
 
 #: ../../tutorials/t14.md:43
 #, python-format
@@ -155,24 +132,23 @@ msgstr "intervalo del 95 %"
 
 #: ../../tutorials/t14.md:43
 msgid "2.4465 to 2.4876"
-msgstr ""
+msgstr "2.4465 a 2.4876"
 
 #: ../../tutorials/t14.md:43
 msgid "2.4341 to 2.4973"
-msgstr ""
+msgstr "2.4341 a 2.4973"
 
 #: ../../tutorials/t14.md:44
-#, fuzzy
 msgid "relative SE of K"
-msgstr "error relativo de K"
+msgstr "SE relativo de K"
 
 #: ../../tutorials/t14.md:44
 msgid "2.3 %"
-msgstr ""
+msgstr "2.3 %"
 
 #: ../../tutorials/t14.md:44
 msgid "4.2 %"
-msgstr ""
+msgstr "4.2 %"
 
 #: ../../tutorials/t14.md:46
 msgid "Tutorial 14: bootstrap finished"
@@ -187,37 +163,16 @@ msgid "Interpretation"
 msgstr "Interpretación"
 
 #: ../../tutorials/t14.md:55
-#, fuzzy
-msgid ""
-"The bootstrap error is almost twice the analytical one. The analytical "
-"formula assumes the same noise everywhere and independent signals. Here "
-"the largest residuals are at the ends of the titration, where they "
-"influence K most, and the bootstrap keeps them there. The disagreement "
-"says that the assumptions of the formula matter for these data. It does "
-"not prove by itself that the model is wrong: the pattern of the residuals"
-" does that better. In K: from 272 to 314 M⁻¹. **Neither number includes "
-"the error of the model.** With HG₂ in the model, K₁₁ is 328 M⁻¹, outside "
-"both intervals. The choice of model is here the largest uncertainty."
-msgstr ""
-"El error del bootstrap es casi el doble del analítico. La fórmula "
-"analítica supone el mismo ruido en todas partes. Aquí los residuos "
-"mayores están en los extremos de la valoración, donde más influyen en K, "
-"y el bootstrap los conserva allí. En K: de 272 a 314 M⁻¹. **Ninguno de "
-"los dos números incluye el error del modelo.** Con HG₂ en el modelo, K₁₁ "
-"es 328 M⁻¹, fuera de los dos intervalos. La elección del modelo es aquí "
-"la mayor incertidumbre."
+msgid "The bootstrap error is almost twice the analytical one. The analytical formula assumes the same noise everywhere and independent signals. Here the largest residuals are at the ends of the titration, where they influence K most, and the bootstrap keeps them there. The disagreement says that the assumptions of the formula matter for these data. It does not prove by itself that the model is wrong: the pattern of the residuals does that better. In K: from 272 to 314 M⁻¹. **Neither number includes the error of the model.** With HG₂ in the model, K₁₁ is 328 M⁻¹, outside both intervals. The choice of model is here the largest uncertainty."
+msgstr "El error por bootstrap es casi el doble del analítico. La fórmula analítica supone el mismo ruido en todas partes y señales independientes. Aquí los residuos mayores están en los extremos de la valoración, donde más influyen en K, y el bootstrap los mantiene ahí. El desacuerdo dice que las suposiciones de la fórmula importan para estos datos. No prueba por sí solo que el modelo sea erróneo: eso lo hace mejor el patrón de los residuos. En K: de 272 a 314 M⁻¹. **Ninguno de los dos números incluye el error del modelo.** Con HG₂ en el modelo, K₁₁ es 328 M⁻¹, fuera de ambos intervalos. La elección del modelo es aquí la mayor incertidumbre."
 
 #: ../../tutorials/t14.md:57
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
 #: ../../tutorials/t14.md:59
-msgid ""
-"Leaving the seed empty and expecting the same digits. HM Fit stores the "
-"seed that it drew."
-msgstr ""
-"Dejar vacía la semilla y esperar las mismas cifras. HM Fit guarda la "
-"semilla que eligió."
+msgid "Leaving the seed empty and expecting the same digits. HM Fit stores the seed that it drew."
+msgstr "Dejar vacía la semilla y esperar las mismas cifras. HM Fit guarda la semilla que eligió."
 
 #: ../../tutorials/t14.md:60
 #, python-format
@@ -233,16 +188,10 @@ msgid "Exercise"
 msgstr "Ejercicio"
 
 #: ../../tutorials/t14.md:65
-msgid ""
-"Repeat with *Data element*. Is the error larger or smaller? Which option "
-"is right for these data? Then apply the bootstrap to the model of "
-"tutorial 4."
-msgstr ""
-"Repita con *Data element*. ¿El error es mayor o menor? ¿Qué opción es la "
-"correcta para estos datos? Después aplique el bootstrap al modelo del "
-"tutorial 4."
+msgid "Repeat with *Data element*. Is the error larger or smaller? Which option is right for these data? Then apply the bootstrap to the model of tutorial 4."
+msgstr "Repita con *Data element*. ¿El error es mayor o menor? ¿Qué opción es la correcta para estos datos? Después aplique el bootstrap al modelo del tutorial 4."
 
 #: ../../tutorials/t14.md:67
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-14)."
-msgstr ""
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-14)."
 
