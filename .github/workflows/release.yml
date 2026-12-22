@@ -18,9 +18,15 @@ on:
         description: "Version a publicar, por ejemplo 0.1.0 o 0.1.0-beta.2"
         required: true
         type: string
+      publish:
+        description: "Publicar un release. Sin marcar: solo artefactos de Actions, sin etiqueta ni release"
+        required: false
+        default: false
+        type: boolean
 
+# only the job that publishes may write
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   meta:
@@ -126,8 +132,39 @@ jobs:
         shell: bash
         run: python -m pytest -q -rfEsx
 
+  manual:
+    needs: meta
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Build and check the manual (HTML and PDF)
+        shell: bash
+        env:
+          HMFIT_MANUAL_VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-mono
+          python -m pip install -r docs/manual/requirements-docs.txt numpy
+          python docs/manual/tools/build.py html --strict
+          python docs/manual/tools/build.py pdf
+          python docs/manual/tools/check_manual.py
+
+      - name: Upload manual
+        uses: actions/upload-artifact@v7
+        with:
+          name: hmfit-manual
+          path: docs/manual/_build/html
+          if-no-files-found: error
+
   build-linux:
-    needs: [meta, tests]
+    needs: [meta, tests, manual]
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
@@ -136,9 +173,15 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Put the manual where the packaging scripts look for it
+        uses: actions/download-artifact@v8
+        with:
+          name: hmfit-manual
+          path: docs/manual/_build/html
+
       - name: Apply selected version
         shell: bash
-        run: python scripts/set_version.py --version "${{ needs.meta.outputs.version }}"
+        run: python scripts/set_version.py --version "${{ needs.meta.outputs.version }}" --commit "${{ github.sha }}"
 
       - name: Install Linux build dependencies
         shell: bash
@@ -154,11 +197,13 @@ jobs:
             libfuse2 \
             libgl1 \
             libxkbcommon-x11-0 \
-            patchelf
+            libxcb-cursor0 \
+            patchelf \
+            xvfb
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y flathub org.kde.Platform//6.7 org.kde.Sdk//6.7
           python -m pip install --upgrade pip
-          python -m pip install -r requirements_qt.txt -c constraints.txt pyinstaller
+          python -m pip install -r requirements_qt.txt -c constraints.txt "pyinstaller==6.22.3"
 
       - name: Build AppImage
         shell: bash
@@ -170,6 +215,7 @@ jobs:
             --out-file "dist/release/${{ needs.meta.outputs.asset_prefix }}-linux-x86_64.AppImage"
 
       - name: Build Flatpak bundle
+        id: flatpak
         shell: bash
         run: |
           python3 scripts/build_hmfit_flatpak.py \
@@ -177,7 +223,44 @@ jobs:
             --branch "${{ needs.meta.outputs.channel }}" \
             --dest "dist/release/${{ needs.meta.outputs.asset_prefix }}-linux-x86_64.flatpak"
 
+      - name: Test the AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x dist/release/*.AppImage
+          cd "$(mktemp -d)"
+          xvfb-run -a timeout 300 "$GITHUB_WORKSPACE"/dist/release/*.AppImage --self-test "$GITHUB_WORKSPACE/dist/self-test-appimage.json" || true
+          cat "$GITHUB_WORKSPACE/dist/self-test-appimage.json"
+          python -c "import json,sys; sys.exit(not json.load(open(sys.argv[1])).get('ok'))" "$GITHUB_WORKSPACE/dist/self-test-appimage.json"
+
+      - name: Test the Flatpak
+        if: ${{ !cancelled() && steps.flatpak.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          flatpak install --user -y --bundle dist/release/*.flatpak
+          mkdir -p "$HOME/hmfit-test" && cd "$HOME/hmfit-test"
+          xvfb-run -a dbus-run-session -- timeout 300 flatpak run --user org.hmfit.HMFit --self-test "$HOME/hmfit-test/self-test-flatpak.json" || true
+          cp self-test-flatpak.json "$GITHUB_WORKSPACE/dist/"
+          cat self-test-flatpak.json
+          python -c "import json,sys; sys.exit(not json.load(open(sys.argv[1])).get('ok'))" self-test-flatpak.json
+
+      - name: SHA-256
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          cd dist/release && sha256sum HMFit-* | tee SHA256SUMS-linux.txt
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: self-test-linux
+          path: dist/self-test-*.json
+          if-no-files-found: warn
+
       - name: Upload Linux artifacts
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: hmfit-linux-release
@@ -185,7 +268,7 @@ jobs:
           if-no-files-found: error
 
   build-windows:
-    needs: [meta, tests]
+    needs: [meta, tests, manual]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -194,16 +277,22 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Put the manual where the packaging scripts look for it
+        uses: actions/download-artifact@v8
+        with:
+          name: hmfit-manual
+          path: docs/manual/_build/html
+
       - name: Apply selected version
         shell: powershell
         run: |
-          python scripts/set_version.py --version "${{ needs.meta.outputs.version }}"
+          python scripts/set_version.py --version "${{ needs.meta.outputs.version }}" --commit "${{ github.sha }}"
 
       - name: Install Windows build dependencies
         shell: powershell
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements_qt.txt -c constraints.txt pyinstaller
+          python -m pip install -r requirements_qt.txt -c constraints.txt "pyinstaller==6.22.3"
           choco install innosetup --no-progress -y
 
       - name: Build portable exe and installer
@@ -215,7 +304,46 @@ jobs:
           Copy-Item dist\hmfit_pyside6_portable.exe "dist\release\${{ needs.meta.outputs.asset_prefix }}-windows-x64-portable.exe"
           Copy-Item dist\installer\hmfit_setup.exe "dist\release\${{ needs.meta.outputs.asset_prefix }}-windows-x64-setup.exe"
 
+      - name: Test the portable program and the installed one
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $failed = $false
+          function Test-HMFit([string]$Exe, [string]$Name) {
+              $report = Join-Path $env:GITHUB_WORKSPACE "dist\self-test-$Name.json"
+              $p = Start-Process -FilePath $Exe -ArgumentList '--self-test', $report -PassThru -WorkingDirectory $env:RUNNER_TEMP
+              if (-not $p.WaitForExit(300000)) { Write-Host "$Name did not finish"; $p.Kill() }
+              if (-not (Test-Path $report)) { Write-Host "$Name wrote no report"; return $false }
+              Get-Content $report -Encoding UTF8 | Write-Host
+              return [bool]((Get-Content $report -Raw -Encoding UTF8 | ConvertFrom-Json).ok)
+          }
+          $portable = (Get-ChildItem dist\release\*-portable.exe).FullName
+          if (-not (Test-HMFit $portable 'windows-portable')) { $failed = $true }
+          $setup = (Get-ChildItem dist\release\*-setup.exe).FullName
+          $dir = Join-Path $env:RUNNER_TEMP 'HM Fit test'
+          $i = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$dir`"" -PassThru -Wait
+          if ($i.ExitCode -ne 0) { throw "The installer ended with code $($i.ExitCode)" }
+          if (-not (Test-HMFit (Join-Path $dir 'hmfit_pyside6.exe') 'windows-installed')) { $failed = $true }
+          $u = Start-Process -FilePath (Join-Path $dir 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
+          Write-Host "Uninstaller: code $($u.ExitCode)"
+          if ($failed) { throw 'A packaged program failed its self-test' }
+
+      - name: SHA-256
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          cd dist/release && sha256sum HMFit-* | tee SHA256SUMS-windows.txt
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: self-test-windows
+          path: dist/self-test-*.json
+          if-no-files-found: warn
+
       - name: Upload Windows artifacts
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: hmfit-windows-release
@@ -223,6 +351,10 @@ jobs:
           if-no-files-found: error
 
   publish-release:
+    # a tag, or a manual run with "publish" ticked; every other run only leaves artifacts in Actions
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publish == true }}
+    permissions:
+      contents: write
     needs:
       - meta
       - build-linux
@@ -234,6 +366,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: release_artifacts
+          pattern: hmfit-*-release
 
       - name: Publish GitHub release
         env:
