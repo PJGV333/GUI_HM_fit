@@ -125,6 +125,8 @@ if ($Target -in @('All', 'Portable')) {
             '--clean',
             '--windowed',
             '--onefile',
+            '--add-data', 'LICENSE:.',
+            '--add-data', 'THIRD_PARTY_LICENSES.md:.',
             '--name', 'hmfit_pyside6_portable',
             'hmfit_pyside6_entry.py'
         )
@@ -165,6 +167,8 @@ if ($Target -in @('All', 'Installer')) {
         '--clean',
         '--windowed',
         '--onedir',
+        '--add-data', 'LICENSE:.',
+        '--add-data', 'THIRD_PARTY_LICENSES.md:.',
         '--name', 'hmfit_pyside6',
         'hmfit_pyside6_entry.py'
     )

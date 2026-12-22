@@ -23,6 +23,8 @@ modules:
       - install -Dm755 packaging/linux/flatpak/hmfit-pyside6-launch /app/bin/hmfit-pyside6-launch
       - install -Dm644 packaging/linux/flatpak/org.hmfit.HMFit.desktop /app/share/applications/org.hmfit.HMFit.desktop
       - install -Dm644 hmfit.svg /app/share/icons/hicolor/scalable/apps/org.hmfit.HMFit.svg
+      - install -Dm644 LICENSE /app/share/licenses/org.hmfit.HMFit/LICENSE
+      - install -Dm644 THIRD_PARTY_LICENSES.md /app/share/licenses/org.hmfit.HMFit/THIRD_PARTY_LICENSES.md
       - mkdir -p /app/share/hmfit
       - cp -a hmfit /app/share/hmfit/
       - cp -a hmfit_core /app/share/hmfit/
