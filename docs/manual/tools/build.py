@@ -175,7 +175,7 @@ caption {{ font-size: 8.6pt; text-align: left; padding: 1.5mm 0; font-weight: 60
 mjx-container svg {{ max-width: 100%; }} .math {{ overflow: visible; }} div.math {{ break-inside: avoid; }} span.eqno {{ float: right; }}
 body.pdf table p {{ margin: 0; }} table.keep {{ break-inside: avoid; }} .tutorial {{ break-before: page; }}
 ul.listof {{ margin: 0; font-size: 8.8pt; }} ul.listof li {{ display: block; margin: 0; break-inside: avoid; }} ul.listof li p {{ display: flex; gap: 3mm; margin: .4mm 0; }}
-ul.listof.index {{ columns: 3; column-gap: 7mm; font-size: 8.4pt; }}
+ul.listof.index {{ columns: 3; column-gap: 7mm; font-size: 8pt; line-height: 1.3; }}
 </style>
 <script>{(M / "tools/float.js").read_text()}</script>
 <script>const loaded=new Promise(r=>addEventListener("load",r));
