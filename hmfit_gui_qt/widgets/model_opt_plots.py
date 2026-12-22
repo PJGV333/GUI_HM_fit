@@ -39,7 +39,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget
+from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget, limitations_first
 from hmfit_gui_qt.widgets.equation_editor import EquationEditorWidget
 from hmfit_gui_qt.workers.errors_worker import ErrorsWorker
 
@@ -1719,8 +1719,7 @@ class ModelOptPlotsWidget(QWidget):
         else:
             self._clear_corr_table()
 
-        summary = str(output.get("summary") or "")
-        self.text_error_summary.setPlainText(summary)
+        self.text_error_summary.setPlainText(limitations_first(output.get("summary")))
 
         self._errors_last_output = output
         self.btn_error_export.setEnabled(True)

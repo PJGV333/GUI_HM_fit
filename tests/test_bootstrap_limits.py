@@ -185,8 +185,12 @@ def test_errors_diagnostics_workbook_report_and_reopening_agree(name, qapp, tmp_
         # what was resampled, and its limits, in the Errors tab ...
         assert a["resample_by"] in ("titration point", "pH point", "time point (spectrum)", "data element")
         assert f"Resampling unit={a['resample_by']} ({a['n_resampling_units']} units" in out["summary"]
+        shown = panel.text_error_summary.toPlainText()
+        assert sorted(shown.splitlines()) == sorted(out["summary"].splitlines())
         for note in a.get("notes") or []:
             assert note in out["summary"]
+            if name != "acid_base":                       # its diagnostics are listed in their own block
+                assert shown.startswith(("WARNING:", "NOTE:"))
         # ... with the numbers of the table: one row per constant
         names = [str(n) for n in out["param_names"]]
         assert [row["Parameter"] for row in a["parameters"]][:len(names)] == names or out.get("results_rows")

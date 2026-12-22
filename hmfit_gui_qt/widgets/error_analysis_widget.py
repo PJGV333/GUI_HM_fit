@@ -121,6 +121,13 @@ EXECUTION_TOOLTIP = (
 DEFAULT_RESULT_HEADERS = ["Parameter", "Estimate", "Median", "CI 2.5", "CI 97.5", "CI 16", "CI 84", "SE", "%err(K)"]
 
 
+def limitations_first(summary: Any) -> str:
+    """The summary as shown: warnings and notes on top, where they are read without scrolling."""
+    lines = str(summary or "").splitlines()
+    top = [ln for key in ("WARNING:", "NOTE:") for ln in lines if ln.strip().startswith(key)]
+    return "\n".join(top + [ln for ln in lines if ln not in top])
+
+
 class ErrorAnalysisWidget(QWidget):
     """Errors panel shared by every module.
 
@@ -798,7 +805,7 @@ class ErrorAnalysisWidget(QWidget):
 
         self._apply_result_states(output)
         self._render_extra_tables(list(output.get("extra_tables") or []))
-        self.text_error_summary.setPlainText(str(output.get("summary") or ""))
+        self.text_error_summary.setPlainText(limitations_first(output.get("summary")))
         self._errors_last_output = output
         self._refresh_idle_state()
         tagged = dict(output)
