@@ -154,8 +154,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-mono
           python -m pip install -r docs/manual/requirements-docs.txt numpy
+          python docs/manual/tools/build.py html --lang es --strict
           python docs/manual/tools/build.py html --strict
           python docs/manual/tools/build.py pdf
+          python docs/manual/tools/build.py pdf --lang es
           python docs/manual/tools/check_manual.py
 
       - name: Upload manual
