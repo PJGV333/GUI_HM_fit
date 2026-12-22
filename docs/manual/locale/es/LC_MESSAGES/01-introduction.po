@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-22 13:12-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -196,138 +196,162 @@ msgid "**Flatpak**: `flatpak install --user ./HMFit.flatpak`, then start it from
 msgstr "**Flatpak**: `flatpak install --user ./HMFit.flatpak`, y después ábralo desde el menú."
 
 #: ../../01-introduction.md:60
+msgid "To compare the SHA-256, put `SHA256SUMS.txt` in the same folder and run `sha256sum -c --ignore-missing SHA256SUMS.txt`."
+msgstr "Para comparar el SHA-256, ponga `SHA256SUMS.txt` en la misma carpeta y ejecute `sha256sum -c --ignore-missing SHA256SUMS.txt`."
+
+#: ../../01-introduction.md:62
+msgid "The Flatpak runs in a sandbox. It can read and write your home folder, because projects find their data files by path, and it uses the network only to ask for a newer version. It cannot run other programs of your computer, so it does not update itself: *Check for updates…* opens the download page. For files outside the home folder, give access to that folder only: `flatpak override --user --filesystem=/path/to/folder org.hmfit.HMFit`."
+msgstr "El Flatpak se ejecuta en un entorno aislado. Puede leer y escribir en su carpeta personal, porque los proyectos encuentran sus archivos de datos por la ruta, y usa la red solo para preguntar si hay una versión nueva. No puede ejecutar otros programas de su equipo, así que no se actualiza a sí mismo: *Check for updates…* abre la página de descarga. Para archivos fuera de la carpeta personal, dé acceso solo a esa carpeta: `flatpak override --user --filesystem=/path/to/folder org.hmfit.HMFit`."
+
+#: ../../01-introduction.md:64
 msgid "From source"
 msgstr "Desde el código fuente"
 
-#: ../../01-introduction.md:71
+#: ../../01-introduction.md:75
 msgid "`constraints.txt` pins the versions with which the tests pass. To check the installation run `python examples/run_examples.py`: it makes five short fits and compares them with the true values."
 msgstr "`constraints.txt` fija las versiones con las que pasan las pruebas. Para comprobar la instalación ejecute `python examples/run_examples.py`: hace cinco ajustes cortos y los compara con los valores verdaderos."
 
-#: ../../01-introduction.md:73
+#: ../../01-introduction.md:77
 msgid "Working offline"
 msgstr "Trabajar sin conexión"
 
-#: ../../01-introduction.md:75
+#: ../../01-introduction.md:79
 msgid "Fitting, opening, saving and this manual need no network. HM Fit makes one kind of connection: it asks the public GitHub page whether a newer version exists. No data and no results are sent."
 msgstr "Ajustar, abrir, guardar y leer este manual no necesita red. HM Fit hace un solo tipo de conexión: pregunta a la página pública de GitHub si hay una versión nueva. No envía datos ni resultados."
 
-#: ../../01-introduction.md:77
+#: ../../01-introduction.md:81
+msgid "This manual on the web"
+msgstr "Este manual en la web"
+
+#: ../../01-introduction.md:83
+msgid "The manual of every published version, from 0.3.0-beta.1 on, is also at <https://pjgv333.github.io/GUI_HM_fit/>, in English and Spanish, with the PDF files. Each version keeps its address. The copy that opens from the *Help* menu is always the one of your version."
+msgstr "El manual de cada versión publicada, desde la 0.3.0-beta.1, está también en <https://pjgv333.github.io/GUI_HM_fit/>, en español y en inglés, con los archivos PDF. Cada versión conserva su dirección. La copia que se abre desde el menú *Help* es siempre la de su versión."
+
+#: ../../01-introduction.md:85
+msgid "Citing HM Fit"
+msgstr "Citar HM Fit"
+
+#: ../../01-introduction.md:87
+msgid "Give the version you used. The file `CITATION.cff` of the repository has the authors and the data for reference managers; on GitHub, *Cite this repository* converts it. There is no DOI yet."
+msgstr "Indique la versión que usó. El archivo `CITATION.cff` del repositorio tiene los autores y los datos para los gestores de referencias; en GitHub, *Cite this repository* lo convierte. Todavía no hay DOI."
+
+#: ../../01-introduction.md:89
 msgid "The window"
 msgstr "La ventana"
 
-#: ../../01-introduction.md:79
+#: ../../01-introduction.md:91
 msgid "Main window with five numbered areas"
 msgstr "Ventana principal con cinco zonas numeradas"
 
-#: ../../01-introduction.md:83
+#: ../../01-introduction.md:95
 msgid "The window with the Spectroscopy tab open. (1) The four modules. (2) *DATA / INPUT*: file, sheets, signals and their treatment. (3) *Model*, *Optimization*, *Plots* and *Errors*. (4) *Process Data*, which runs the fit. (5) *Results*, *Diagnostics* and *Console*."
 msgstr "La ventana con la pestaña Spectroscopy abierta. (1) Los cuatro módulos. (2) *DATA / INPUT*: archivo, hojas, señales y su tratamiento. (3) *Model*, *Optimization*, *Plots* y *Errors*. (4) *Process Data*, que ejecuta el ajuste. (5) *Results*, *Diagnostics* y *Console*."
 
-#: ../../01-introduction.md:86
+#: ../../01-introduction.md:98
 msgid "The order of work is the same in the four modules:"
 msgstr "El orden de trabajo es el mismo en los cuatro módulos:"
 
-#: ../../01-introduction.md:88
+#: ../../01-introduction.md:100
 msgid "load the data;"
 msgstr "cargar los datos;"
 
-#: ../../01-introduction.md:89
+#: ../../01-introduction.md:101
 msgid "state the model;"
 msgstr "indicar el modelo;"
 
-#: ../../01-introduction.md:90
+#: ../../01-introduction.md:102
 msgid "give starting values;"
 msgstr "dar valores iniciales;"
 
-#: ../../01-introduction.md:91
+#: ../../01-introduction.md:103
 msgid "*Process Data*;"
 msgstr "*Process Data*;"
 
-#: ../../01-introduction.md:92
+#: ../../01-introduction.md:104
 msgid "look at the plot, the residuals and *Diagnostics*;"
 msgstr "mirar la gráfica, los residuos y *Diagnostics*;"
 
-#: ../../01-introduction.md:93
+#: ../../01-introduction.md:105
 msgid "save."
 msgstr "guardar."
 
-#: ../../01-introduction.md:95
+#: ../../01-introduction.md:107
 msgid "A button that is grey says why when the pointer rests on it."
 msgstr "Un botón gris explica el motivo al poner el puntero encima."
 
-#: ../../01-introduction.md:97
+#: ../../01-introduction.md:109
 msgid "Your first calculation"
 msgstr "Su primer cálculo"
 
-#: ../../01-introduction.md:99
+#: ../../01-introduction.md:111
 msgid "Follow the [Quick start](quick-start.md). It uses real data, and the expected result is written there."
 msgstr "Siga el [Inicio rápido](quick-start.md). Usa datos reales, y allí está escrito el resultado esperado."
 
-#: ../../01-introduction.md:101
+#: ../../01-introduction.md:113
 msgid "Save, recover, reproduce"
 msgstr "Guardar, recuperar, reproducir"
 
-#: ../../01-introduction.md:103
+#: ../../01-introduction.md:115
 msgid "You want to"
 msgstr "Usted quiere"
 
-#: ../../01-introduction.md:103
+#: ../../01-introduction.md:115
 msgid "Use"
 msgstr "Use"
 
-#: ../../01-introduction.md:103
+#: ../../01-introduction.md:115
 msgid "Result"
 msgstr "Resultado"
 
-#: ../../01-introduction.md:105
+#: ../../01-introduction.md:117
 msgid "keep the result"
 msgstr "conservar el resultado"
 
-#: ../../01-introduction.md:105
+#: ../../01-introduction.md:117
 msgid "*Save results*"
 msgstr "*Save results*"
 
-#: ../../01-introduction.md:105
+#: ../../01-introduction.md:117
 msgid "one `.xlsx` with report, data and settings"
 msgstr "un `.xlsx` con informe, datos y configuración"
 
-#: ../../01-introduction.md:106
+#: ../../01-introduction.md:118
 msgid "keep only the settings"
 msgstr "conservar solo la configuración"
 
-#: ../../01-introduction.md:106
+#: ../../01-introduction.md:118
 msgid "*Export Config* (*Save project* in Acid–base)"
 msgstr "*Export Config* (*Save project* en Acid–base)"
 
-#: ../../01-introduction.md:106
+#: ../../01-introduction.md:118
 msgid "a `.json` file"
 msgstr "un archivo `.json`"
 
-#: ../../01-introduction.md:107
+#: ../../01-introduction.md:119
 msgid "go back to a calculation"
 msgstr "volver a un cálculo"
 
-#: ../../01-introduction.md:107
+#: ../../01-introduction.md:119
 msgid "*Import Config* (*Open project* in Acid–base)"
 msgstr "*Import Config* (*Open project* en Acid–base)"
 
-#: ../../01-introduction.md:107
+#: ../../01-introduction.md:119
 msgid "the settings, and the stored results if the file is a workbook"
 msgstr "la configuración, y los resultados guardados si el archivo es un libro"
 
-#: ../../01-introduction.md:108
+#: ../../01-introduction.md:120
 msgid "repeat it"
 msgstr "repetirlo"
 
-#: ../../01-introduction.md:108
+#: ../../01-introduction.md:120
 msgid "*Process Data* after opening"
 msgstr "*Process Data* después de abrir"
 
-#: ../../01-introduction.md:108
+#: ../../01-introduction.md:120
 msgid "the same calculation from the same starting values"
 msgstr "el mismo cálculo desde los mismos valores iniciales"
 
-#: ../../01-introduction.md:110
+#: ../../01-introduction.md:122
 msgid "Nothing is recalculated when a file is opened. The program shows *Stored results* until you press *Process Data*. [Part XII](12-reports.md) explains the workbook, and [tutorial 16](tutorials/t16.md) repeats a calculation without the original data file."
 msgstr "Nada se recalcula al abrir un archivo. El programa muestra *Stored results* hasta que pulse *Process Data*. La [Parte XII](12-reports.md) explica el libro, y el [tutorial 16](tutorials/t16.md) repite un cálculo sin el archivo de datos original."
 

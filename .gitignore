@@ -35,6 +35,7 @@ ENV/
 !validation/results/analytical_varpro/**/*.xlsx
 *.png
 !docs/assets/*.png
+!docs/images/*.png
 # Figures of the audit campaigns
 !validation/results/unprocessed_spectroscopy/figures/*.png
 !validation/results/solver_optimizer_audit/figures/*.png

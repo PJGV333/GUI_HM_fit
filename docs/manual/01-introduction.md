@@ -57,6 +57,10 @@ Use the real name of the file you downloaded.
 - **AppImage**: make the file executable (`chmod +x HMFit*.AppImage`) and run it.
 - **Flatpak**: `flatpak install --user ./HMFit.flatpak`, then start it from the menu.
 
+To compare the SHA-256, put `SHA256SUMS.txt` in the same folder and run `sha256sum -c --ignore-missing SHA256SUMS.txt`.
+
+The Flatpak runs in a sandbox. It can read and write your home folder, because projects find their data files by path, and it uses the network only to ask for a newer version. It cannot run other programs of your computer, so it does not update itself: *Check for updates…* opens the download page. For files outside the home folder, give access to that folder only: `flatpak override --user --filesystem=/path/to/folder org.hmfit.HMFit`.
+
 ### From source
 
 ```bash
@@ -73,6 +77,14 @@ python -m hmfit_gui_qt
 ### Working offline
 
 Fitting, opening, saving and this manual need no network. HM Fit makes one kind of connection: it asks the public GitHub page whether a newer version exists. No data and no results are sent.
+
+### This manual on the web
+
+The manual of every published version, from 0.3.0-beta.1 on, is also at <https://pjgv333.github.io/GUI_HM_fit/>, in English and Spanish, with the PDF files. Each version keeps its address. The copy that opens from the *Help* menu is always the one of your version.
+
+### Citing HM Fit
+
+Give the version you used. The file `CITATION.cff` of the repository has the authors and the data for reference managers; on GitHub, *Cite this repository* converts it. There is no DOI yet.
 
 ## The window
 

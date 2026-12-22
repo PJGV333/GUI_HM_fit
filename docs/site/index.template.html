@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HM Fit · Manual</title>
+<meta name="description" content="Manuals of HM Fit, free software for the global fitting of chemical equilibria and kinetics. English and Spanish.">
+<link rel="icon" href="hmfit.svg" type="image/svg+xml">
+<style>
+:root { --bg: #fff; --fg: #1f2937; --soft: #55606e; --brand: #0b4f7c; --on: #fff; --line: #d5dbe1; --card: #f6f8fa; --beta: #8a4b00; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14181e; --fg: #e6eaef; --soft: #a9b4c0; --brand: #7cc4ee; --on: #10202c; --line: #333c47; --card: #1c222a; --beta: #f0b35e; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1.03rem/1.55 "Noto Sans", system-ui, sans-serif; }
+main, header, footer { max-width: 60rem; margin: 0 auto; padding: 0 1.1rem; }
+header { display: flex; gap: 1.1rem; align-items: center; padding-top: 2.2rem; }
+header img { width: 4.2rem; height: 4.2rem; flex: none; }
+h1 { font-size: 1.9rem; margin: 0; line-height: 1.2; }
+header p { margin: .25rem 0 0; color: var(--soft); }
+h2 { font-size: 1.3rem; margin: 2.2rem 0 .4rem; }
+h3 { margin: 0; font-size: 1.12rem; }
+a { color: var(--brand); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: .9rem; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.2rem; }
+article ul { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; padding: 0; margin: .9rem 0 0; }
+.main { display: inline-block; background: var(--brand); color: var(--on); text-decoration: none; font-weight: 600; padding: .55rem 1rem; border-radius: 7px; }
+a:focus-visible { outline: 3px solid var(--beta); outline-offset: 2px; }
+.tag { font-size: .78rem; font-weight: 600; border: 1px solid currentColor; border-radius: 5px; padding: .1rem .45rem; vertical-align: .15em; color: var(--brand); }
+.beta { color: var(--beta); }
+.note { color: var(--soft); margin: .2rem 0; }
+.shot { width: 100%; height: auto; max-width: 40rem; display: block; margin: 2.2rem auto .4rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+figure { margin: 0; } figcaption { text-align: center; color: var(--soft); font-size: .92rem; }
+footer { color: var(--soft); border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1rem; padding-bottom: 2.5rem; font-size: .95rem; }
+</style>
+</head>
+<body>
+<header>
+  <img src="hmfit.svg" alt="">
+  <div><h1>HM Fit</h1>
+  <p>Global fitting of chemical equilibria and kinetics. <span lang="es">Ajuste global de equilibrios químicos y cinética.</span></p></div>
+</header>
+<main>{{cards}}
+<figure><img class="shot" src="window.png" width="2208" height="1440" alt="HM Fit after the fit of an NMR titration: plot, constants with their errors, and warnings">
+<figcaption>NMR titration, tutorial 4. <span lang="es">Valoración por RMN, tutorial 4.</span></figcaption></figure>
+<h2>All versions · <span lang="es">Todas las versiones</span></h2>
+<ul>{{versions}}</ul>
+</main>
+<footer>
+  <p><a href="{{repo}}">Source code</a> · <a href="{{repo}}/releases">Downloads</a> · <a href="{{repo}}/issues">Report a problem · <span lang="es">Comunicar un problema</span></a></p>
+  <p>GPL-3.0-or-later. Third-party data keep their own licence, stated in each manual.</p>
+</footer>
+</body>
+</html>

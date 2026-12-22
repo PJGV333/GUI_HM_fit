@@ -1,10 +1,12 @@
 # Changelog
 
 All notable user-visible changes. Versions follow the GitHub releases
-(`v0.1.0-beta.1`, `v0.1.0-beta.2`, `v0.2.0`). Details, evidence and test references:
+(`v0.1.0-beta.1`, `v0.1.0-beta.2`, `v0.2.0`, `v0.3.0-beta.1`). Details, evidence and test references:
 `docs/STABILITY_PHASE1_REPORT.md`, `docs/STABILITY_PHASE2_REPORT.md`.
 
 ## [Unreleased]
+
+## [0.3.0-beta.1] - 2026-12-22
 
 ### Added
 - **The bootstrap says how far it can be trusted.** The *Errors* tab, *Diagnostics*, the full report, the workbook
@@ -23,7 +25,8 @@ All notable user-visible changes. Versions follow the GitHub releases
 - The manual is a permanent part of the repository: `CONTRIBUTING.md`, `AGENTS.md`, a pull request template,
   a matrix of functions, chapters, tutorials and tests, and a workflow that checks both editions, repeats the
   tutorials and asks for the manual when a documented function changes.
-- The packages include `LICENSE` and `THIRD_PARTY_LICENSES.md`.
+- The packages include `LICENSE`, `THIRD_PARTY_LICENSES.md` and the full licence text of each component.
+- The manuals of every version on the web, <https://pjgv333.github.io/GUI_HM_fit/>, and `CITATION.cff`.
 - **Acid–base at known pH: concentrations that change along the samples.** The totals of each
   sample can be declared constant, already corrected in the file, given per sample, or computed
   from the volumes added (dilution and titrant that carries a component), with an optional path
@@ -158,6 +161,8 @@ All notable user-visible changes. Versions follow the GitHub releases
   Details: `docs/BOOTSTRAP_STRATEGIES.md` §6.
 
 ### Changed
+- **Flatpak: fewer permissions.** It can no longer run programs of the computer outside its sandbox. For this reason
+  it does not install its own updates: *Check for updates…* opens the download page.
 - XLSX reports: the historical sheets `Constants`, `Report`, `Scientific_status`,
   `Optimization_validation` and `Stats` are consolidated into Parameters, Statistics,
   Diagnostics and Optimization after a field-by-field audit (see

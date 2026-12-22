@@ -12,7 +12,7 @@ Nothing here is done automatically. The authors decide the version, the tag and 
 - [ ] `python examples/run_examples.py` passes in a clean environment.
 
 **Trial with a beta version**
-- [ ] Run the release workflow by hand with a beta version. This publishes a pre-release.
+- [ ] Run the release workflow by hand, with `publish` ticked: it leaves a draft, not a release (see `build_all.md`).
 - [ ] Install the AppImage, the Flatpak, the Windows installer and the portable version on machines without Python.
 - [ ] In each one: start, run a fit per module, save, reopen the workbook, recompute.
 - [ ] Open a project saved with 0.2.0.
@@ -20,9 +20,9 @@ Nothing here is done automatically. The authors decide the version, the tag and 
 - [ ] Update from the previous version with the built-in updater.
 
 **Release**
-- [ ] Tag `vX.Y.Z` on the tested commit. The workflow refuses a tag that does not match the version.
+- [ ] Publish the draft. GitHub creates the tag `vX.Y.Z` on the tested commit, and the manual appears on the web pages.
 - [ ] Release notes: what changes in results, known limitations, defects of earlier versions.
-- [ ] Archive the version with a DOI, and add it to the article and to a `CITATION.cff` file.
+- [ ] Archive the version with a DOI, and add it to the article and to `CITATION.cff`.
 
 **After**
 - [ ] Download the published files and repeat one fit.

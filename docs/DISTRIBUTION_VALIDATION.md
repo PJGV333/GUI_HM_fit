@@ -8,7 +8,7 @@ Proposed version 0.3.0-beta.1. Nothing was published: no tag, no release. The pa
 
     gh workflow run release.yml --ref <branch> -f channel=beta -f version=0.3.0-beta.1 -f publish=false
 
-The jobs are `tests`, `manual` (HTML and PDF, English and Spanish, with all the checks of the manual), `build-linux` and `build-windows`. The job `publish-release` runs only for a `v*` tag or with `publish` ticked, and it is the only one with permission to write. The version is written into the copy that is built, not into the branch.
+The jobs are `tests`, `manual` (HTML and PDF, English and Spanish, with all the checks of the manual), `build-linux` and `build-windows`. The job `publish-release` runs only for a `v*` tag or with `publish` ticked, and it is the only one with permission to write. The version is written into the copy that is built, not into the branch. *(From 0.3.0-beta.1 on, `publish` leaves a draft and a tag starts nothing: see [build_all.md](../build_all.md).)*
 
 ## The self-test
 
@@ -57,7 +57,7 @@ A later build has other checksums: the packages are not reproducible byte by byt
 
 Not changed, for the owner to decide:
 
-- **Flatpak permissions.** `--filesystem=home` gives access to all the personal files. `--talk-name=org.freedesktop.Flatpak` lets the program run commands outside the sandbox; the updater uses it. Portals and updates through Flatpak itself would make both unnecessary, but that changes the updater.
+- **Flatpak permissions.** `--filesystem=home` gives access to all the personal files; the reason is in [build_all.md](../build_all.md#permissions-of-the-flatpak). The permission to run commands outside the sandbox was removed before 0.3.0-beta.1.
 - **Unsigned files.** Windows shows a warning for an unknown publisher. A certificate is needed.
 - **`appimagetool`** is downloaded from the moving `continuous` release, without a fixed checksum.
 - No AppStream file (`metainfo.xml`), which Flathub would require, and no `.ico` for the Windows program.

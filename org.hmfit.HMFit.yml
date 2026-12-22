@@ -9,10 +9,10 @@ finish-args:
   - --socket=fallback-x11
   - --socket=wayland
   - --device=dri
+  # only the update check of the Help menu
   - --share=network
+  # data files, projects and results are opened by their path, also from a saved project
   - --filesystem=home
-  - --talk-name=org.freedesktop.FileManager1
-  - --talk-name=org.freedesktop.Flatpak
   - --env=MPLBACKEND=QtAgg
 
 modules:
@@ -26,6 +26,7 @@ modules:
       - install -Dm644 hmfit.svg /app/share/icons/hicolor/scalable/apps/org.hmfit.HMFit.svg
       - install -Dm644 LICENSE /app/share/licenses/org.hmfit.HMFit/LICENSE
       - install -Dm644 THIRD_PARTY_LICENSES.md /app/share/licenses/org.hmfit.HMFit/THIRD_PARTY_LICENSES.md
+      - python3 scripts/collect_licenses.py --out /app/share/licenses/org.hmfit.HMFit/third-party --path $(ls -d /app/lib/python3*/site-packages)
       - mkdir -p /app/share/hmfit
       - cp -a hmfit /app/share/hmfit/
       - cp -a hmfit_core /app/share/hmfit/

@@ -3,7 +3,7 @@
 ## Before you start
 
 - Python 3.11 to 3.14. `python -m pip install -r requirements_qt.txt -r requirements-dev.txt -c constraints.txt`
-- Run the tests with `QT_QPA_PLATFORM=offscreen python -m pytest -q`. The slow campaigns are not part of a normal change.
+- Run the tests with `QT_QPA_PLATFORM=offscreen python -m pytest -q`. The slow campaigns are not part of a normal change. Use a clone: the source archives of the releases do not include the measurements transcribed from articles (`tests/data/literature`) nor the raw results of the campaigns.
 - Read [docs/SCIENTIFIC_DEVELOPMENT_GUIDE.md](docs/SCIENTIFIC_DEVELOPMENT_GUIDE.md) before changing a calculation, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the structure of the code.
 - Work on a branch and open a pull request. Merge only when all the checks are green.
 - Golden values and tolerances of the tests are not changed to make a test pass. If a result changes, explain why in the pull request.

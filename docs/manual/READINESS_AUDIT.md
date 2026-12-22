@@ -1,5 +1,7 @@
 # Readiness audit for a stable version
 
+> **22 December 2026, before 0.3.0-beta.1.** Closed since this audit: the packages are built and tested by the release workflow, carry the full licence texts, and the Flatpak cannot run commands outside its sandbox. Open: signature of the Windows files, tests on more computers, macOS.
+
 21 December 2026. *Blocker*: solve before publishing. *Important*: solve or state in the release notes. *Minor*: can wait.
 
 ## Pending
