@@ -1472,7 +1472,10 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
         method = str(self.model_opt_plots.combo_algorithm.currentData() or "trust-region")
         backend = str(self.model_opt_plots.combo_backend.currentData() or "scipy")
         nnls = self.model_opt_plots.chk_nnls.isChecked()
-        runs, seeds = self.model_opt_plots.get_multi_start()
+        # the seeds are fixed here, before the run, and stored with its configuration
+        from hmfit_core.optimization.multistart_seeds import resolve_multistart_seeds
+
+        ms = resolve_multistart_seeds(*self.model_opt_plots.get_multi_start())
         config = {
             "model": self._model,
             "datasets": list(datasets),
@@ -1484,8 +1487,9 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
             "method": method,
             "backend": backend,
             "nnls": nnls,
-            "multi_start_runs": runs,
-            "multi_start_seeds": seeds,
+            "multi_start_runs": ms["runs"],
+            "multi_start_seeds": ms["seeds"],
+            "multi_start_seed_source": ms["seed_source"],
             "show_stability_diagnostics": self.chk_show_diag.isChecked(),
             "auto_parameter_errors": bool(self._auto_parameter_errors),
             "error_condition_threshold": float(self._error_condition_threshold),
@@ -2001,7 +2005,7 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
             QMessageBox.critical(self, "Save error", str(exc))
 
     # ---- Results workspace: reproducible snapshot / stored results ----
-    def _results_project_snapshot(self, _runtime_config: dict[str, Any]) -> dict[str, Any]:
+    def _results_project_snapshot(self, runtime_config: dict[str, Any]) -> dict[str, Any]:
         """The module configuration with the fitted runs' data inline (no external file
         is needed to repeat the fit) and only the runs of this fit."""
         config = self._collect_config(base_dir=None)
@@ -2020,6 +2024,9 @@ QToolButton#plotTab:disabled {{ color: {c.border}; }}
                 entry["original_source_name"] = Path(str(ds.source_path)).name
             entries.append(entry)
         config["datasets"] = entries
+        for key in ("multi_start_runs", "multi_start_seeds", "multi_start_seed_source"):
+            if (runtime_config or {}).get(key) is not None:       # the seeds of this run, generated ones too
+                config[key] = runtime_config[key]
         from hmfit_core.reporting.project import strip_local_paths
 
         config = strip_local_paths(config)
@@ -3290,7 +3297,12 @@ def _run_kinetics_fit(
     condition_threshold = float(config.get("error_condition_threshold", 1.0e12))
     runs = int(config.get("multi_start_runs") or 1)
     seeds = config.get("multi_start_seeds")
-    seeds_list = list(seeds) if isinstance(seeds, (list, tuple)) else None
+    from hmfit_core.optimization.multistart_seeds import (
+        data_scale, multistart_record, record_selection, resolve_multistart_seeds, select_run)
+
+    ms_info = resolve_multistart_seeds(max(1, runs), list(seeds) if isinstance(seeds, (list, tuple)) and seeds else None)
+    if config.get("multi_start_seed_source") == "generated":
+        ms_info.update(seed_source="generated", seeds_requested=None)
 
     # Bounded trust-region reflective is the only algorithm the kinetics tab runs; legacy
     # method names ("least_squares", "multistart") map to it (they always did).
@@ -3330,23 +3342,18 @@ def _run_kinetics_fit(
         return payload
 
     best_payload = None
-    best_ssq = np.inf
-    total_runs = max(1, runs)
+    total_runs = int(ms_info["runs"])
+    payloads: dict[int, dict[str, Any]] = {}
     nfev_total = 0
     njev_total = 0
-    run_seeds: list[int | None] = []
-    if seeds_list:
-        run_seeds = list(seeds_list)
-    else:
-        run_seeds = [None] * total_runs
+    run_seeds: list[int] = list(ms_info["seeds"])
 
     log_mask = [name in log_params for name in param_names]
     failed_starts: list[str] = []
     for run_idx in range(total_runs):
         if cancel is not None and cancel():
             raise FitCancelled("Fit cancelled.")
-        seed = run_seeds[run_idx] if run_idx < len(run_seeds) else None
-        rng = np.random.default_rng(seed)
+        rng = np.random.default_rng(run_seeds[run_idx])
         x0 = params0 if run_idx == 0 else _randomize_params(params0, bounds, rng, fixed_mask, log_mask)
         if progress_cb is not None:
             progress_cb(f"Run {run_idx + 1}/{total_runs}...")
@@ -3370,12 +3377,19 @@ def _run_kinetics_fit(
             njev_total += int(payload.get("njev") or 0)
         except Exception:
             pass
-        # A later start replaces the best one only if it is really better: equivalent minima
-        # (same SSQ to round-off) keep the solution found from the user's own start, so the
-        # reported parameters do not flip between runs.
-        if best_payload is None or payload["ssq"] < best_ssq * (1.0 - 1e-9):
-            best_ssq = payload["ssq"]
-            best_payload = payload
+        payloads[run_idx] = payload
+
+    # chosen over all the runs (the lowest index among those equivalent to the minimum), so the
+    # reported parameters do not flip between equivalent minima
+    n_data = max(1, sum(int(np.isfinite(np.asarray(ds.D, dtype=float)).sum()) for ds in datasets if ds.D is not None))
+    selection = select_run(
+        {i: (np.sqrt(p["ssq"] / n_data) if p["ssq"] is not None and p["ssq"] >= 0 else np.nan,
+             (p.get("raw_result").x if p.get("raw_result") is not None else list(p["params"].values())))
+         for i, p in payloads.items()},
+        scale=data_scale(np.concatenate([np.asarray(ds.D, dtype=float).ravel() for ds in datasets if ds.D is not None]
+                                        or [np.zeros(1)])))
+    best_payload = payloads.get(selection["index"])
+    multistart = record_selection(multistart_record(ms_info), selection)
 
     if best_payload is None:
         raise RuntimeError("Fit failed.")
@@ -3693,6 +3707,7 @@ def _run_kinetics_fit(
         "njev_total": njev_total,
         "multi_start_runs": total_runs,
         "multi_start_seeds": run_seeds,
+        "multistart": multistart,
         "optimizer_method": ls_method,
         "optimizer_requested": method,
         "optimizer_backend": backend,

@@ -2287,8 +2287,14 @@ def process_spectroscopy_data(
     strategy_options = dict(strategy_options or {})
     # one seed per run, fixed before anything is read or dispatched: explicit seeds are used
     # exactly (invalid ones are an error), missing ones are generated here and recorded
-    from hmfit_core.optimization.multistart_seeds import improves as _ms_improves
-    from hmfit_core.optimization.multistart_seeds import multistart_record, resolve_multistart_seeds
+    from hmfit_core.optimization.multistart_seeds import (
+        data_scale,
+        multistart_record,
+        record_selection,
+        resolve_multistart_seeds,
+        select_run,
+        valid_run,
+    )
 
     ms_info = resolve_multistart_seeds(multi_start_runs, multi_start_seeds)
     if ms_info["duplicates"]:
@@ -2874,6 +2880,11 @@ def process_spectroscopy_data(
         "abs_group_map": onp.asarray(abs_group_map, dtype=float) if abs_group_map is not None else None,
     }
 
+    # every finished run; the reported one is chosen over all of them (select_run), the same for
+    # sequential and parallel runs
+    ms_results = {}
+    ms_scale = data_scale(Y)
+
     def _consume_run(ms_idx, run_result):
         nonlocal objective_eval_count, objective_error_count
         objective_eval_count += int(run_result.get("objective_evaluations", 0) or 0)
@@ -2885,8 +2896,12 @@ def process_spectroscopy_data(
                 log(line)
             run_rms = float(run_result.get("run_rms", float("inf")))
             run_k = onp.asarray(run_result.get("run_k", []), dtype=float).ravel()
-            if run_k.size > 0:
-                if _ms_improves(run_rms, run_k, best_result["rms"]):
+            if valid_run(run_rms, run_k):
+                ms_results[ms_idx] = (run_rms, run_k.copy(), run_result)
+                chosen = select_run({i: r[:2] for i, r in ms_results.items()}, scale=ms_scale)["index"]
+                if best_result.get("run") != chosen or chosen == ms_idx:
+                    run_rms, run_k, run_result = ms_results[chosen]
+                    best_result["run"] = chosen
                     best_result["rms"] = run_rms
                     best_result["k"] = run_k.copy()
                     optimizer_summary["success"] = bool(run_result.get("success", True))
@@ -2991,6 +3006,8 @@ def process_spectroscopy_data(
                 raise
             log_progress(f"[MS] parallel fallback to sequential: {parallel_exc}")
             parallel_enabled = False
+            ms_results.clear()
+            best_result.update(rms=float("inf"), run=None)
 
     if not parallel_enabled:
         for ms_idx, (start_k, seed) in enumerate(start_points):
@@ -3004,6 +3021,7 @@ def process_spectroscopy_data(
     if start_points and not onp.isfinite(best_result["rms"]):
         # every run failed or was invalid: never report the starting values as a fit
         raise RuntimeError("No optimization run produced a valid solution (finite objective and parameters).")
+    record_selection(multistart_info, select_run({i: r[:2] for i, r in ms_results.items()}, scale=ms_scale))
     k = np.ravel(best_result["k"])
     k_solver = expand_solver_params(k, solver_param_transform_arr)
 

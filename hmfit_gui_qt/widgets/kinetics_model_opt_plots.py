@@ -600,66 +600,29 @@ class KineticsModelOptPlotsWidget(QWidget):
 
     # ---- Multi-start ----
     def get_multi_start(self) -> tuple[int, list[int] | None]:
+        """Runs and seeds typed (None: generated and recorded). Text that is not a run count, a
+        seed range or a seed list is an error, never a silent default."""
+        from hmfit_core.optimization.multistart_seeds import parse_multistart_text
+
         if not self.chk_multistart.isChecked():
             return 1, None
         raw = (self.edit_multistart.text() or "").strip()
-        if not raw:
-            return 10, None
-        if "-" in raw:
-            try:
-                a_str, b_str = raw.split("-", 1)
-                a = int(a_str.strip())
-                b = int(b_str.strip())
-                if a > b:
-                    a, b = b, a
-                seeds = list(range(a, b + 1))
-                return len(seeds), seeds
-            except Exception:
-                pass
-        try:
-            runs = int(raw)
-            return max(1, runs), None
-        except Exception:
-            return 10, None
+        return parse_multistart_text(raw) if raw else (10, None)
 
     def set_multi_start(self, runs: int | None, seeds: list[int] | None = None) -> None:
-        runs_val = 1
+        from hmfit_core.optimization.multistart_seeds import MultiStartSeedError, format_multistart_text, parse_seed
+
         try:
-            if runs is not None:
-                runs_val = int(runs)
-        except Exception:
+            runs_val = max(1, int(runs or 1))
+        except (TypeError, ValueError):
             runs_val = 1
-
-        seeds_list: list[int] | None = None
-        if seeds is not None and isinstance(seeds, (list, tuple)):
-            tmp: list[int] = []
-            for s in seeds:
-                try:
-                    tmp.append(int(s))
-                except Exception:
-                    continue
-            if tmp:
-                seeds_list = tmp
-
-        if seeds_list:
-            seq = list(seeds_list)
-            is_range = len(seq) >= 2 and all(seq[i] + 1 == seq[i + 1] for i in range(len(seq) - 1))
-            if is_range:
-                text = f"{seq[0]}-{seq[-1]}"
-            elif len(seq) == 1:
-                text = str(seq[0])
-            else:
-                text = str(max(runs_val, len(seq)))
-            self.chk_multistart.setChecked(True)
-            self.edit_multistart.setText(text)
-            return
-
-        if runs_val > 1:
-            self.chk_multistart.setChecked(True)
-            self.edit_multistart.setText(str(runs_val))
-        else:
-            self.chk_multistart.setChecked(False)
-            self.edit_multistart.setText("")
+        try:                       # files of earlier versions may hold None: seeds that were not recorded
+            seq = [parse_seed(v) for v in seeds] if isinstance(seeds, (list, tuple)) else []
+        except MultiStartSeedError:
+            seq = []
+        on = runs_val > 1 or len(seq) > 1
+        self.chk_multistart.setChecked(on)
+        self.edit_multistart.setText(format_multistart_text(runs_val, seq if on else None) if on else "")
 
     # ---- Errors tab ----
     def _build_errors_tab(self, parent: QWidget) -> None:

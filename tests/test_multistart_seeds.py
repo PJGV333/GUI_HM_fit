@@ -204,7 +204,7 @@ def test_gui_field_records_seeds_and_restores_them(monkeypatch):
 
 
 def test_selection_rule_failed_nonfinite_invalid_ties_and_near_ties():
-    from hmfit_core.optimization.multistart_seeds import SELECTION_RTOL, best_run, improves
+    from hmfit_core.optimization.multistart_seeds import SELECTION_RTOL, best_run, select_run
 
     nan, inf = float("nan"), float("inf")
     # failed (None), NaN / inf objective and non-finite parameters are never selected
@@ -215,7 +215,16 @@ def test_selection_rule_failed_nonfinite_invalid_ties_and_near_ties():
     assert best_run({0: (0.1, [1.0]), 1: (0.1 * (1 - 0.1 * SELECTION_RTOL), [2.0])}) == 0
     # a real improvement wins wherever it is
     assert best_run({0: (0.1, [1.0]), 1: (0.1 * (1 - 1e-6), [2.0])}) == 1
-    assert improves(0.0, [1.0], inf) and not improves(0.0, [1.0], 0.0)
+    # the equivalence is measured from the real minimum: a chain of steps below the tolerance
+    # does not keep a run that is above it (the sequential comparison kept run 0 or 2)
+    step = 0.7 * SELECTION_RTOL
+    chain = {i: (0.1 * (1 - i * step), [float(i)]) for i in range(4)}
+    assert best_run(chain) == 2 and best_run(dict(reversed(list(chain.items())))) == 2
+    # objectives that are zero to round-off: a relative comparison would pick by noise
+    zero = {0: (3e-13, [1.0]), 1: (1e-16, [1.0]), 2: (0.0, [1.0])}
+    assert best_run(zero) == 2 and best_run(zero, scale=1.0) == 0
+    s = select_run({0: (0.1, [1.0]), 1: (0.1, [2.0]), 2: (0.2, [1.0])})
+    assert s == {"index": 0, "equivalent": [0, 1], "differ": True}
 
 
 @pytest.mark.parametrize("order,workers", [([0, 1, 2], 2), ([2, 1, 0], 3)])

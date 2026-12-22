@@ -10,8 +10,8 @@ be known:
 * without explicit seeds, one seed per run is generated here from operating-system entropy and
   recorded, so the run can be repeated with exactly the same starts;
 * seeds belong to the run index (run 0 is always the user's own starting point), assigned
-  before any worker starts; the best run is the lowest objective, ties going to the lowest run
-  index, whatever the order in which parallel workers finish.
+  before any worker starts; the result is the lowest run index among the runs that reach the
+  lowest objective (:func:`select_run`), whatever the order in which parallel workers finish.
 """
 from __future__ import annotations
 
@@ -159,6 +159,9 @@ def multistart_record(info: dict[str, Any], *, strategy: str = "local", parallel
         "random_starts_used": bool(local and int(info["runs"]) > 1),
         "parallel": bool(parallel),
         "selection": SELECTION_RULE,
+        "selected_run": None,          # filled by the fit (1-based), with the equivalent runs
+        "equivalent_runs": [],
+        "equivalent_runs_differ": None,
         "start_rule": "run 1 = the initial values; run i > 1 = default_rng(seed_i) inside the bounds",
     }
 
@@ -177,14 +180,20 @@ def apply_config_seed_source(result: Any, cfg: dict[str, Any]) -> Any:
     return result
 
 
-#: A later run replaces the current best only when its objective is lower by more than this
-#: relative amount: differences at round-off level (another platform, BLAS or summation order)
-#: do not change the chosen run, which stays the lowest index among equivalent ones.
+#: Two objectives (RMS) closer than this relative amount are the same minimum: differences at
+#: round-off level (another platform, BLAS or summation order) do not change the chosen run.
 SELECTION_RTOL = 1e-9
+#: Absolute floor, relative to the scale (RMS) of the data: below it an objective is zero to
+#: round-off (exact synthetic data) and a relative comparison means nothing.
+SELECTION_ATOL = 1e-12
+#: Parameters of equivalent runs that differ by more than this (in the refined scale, log10 for
+#: constants) are different solutions with the same objective, not one minimum reached twice.
+DISTINCT_THETA = 1e-2
 SELECTION_RULE = (
-    "valid runs only (finished, finite objective, finite parameters); lowest objective; a later run "
-    f"replaces the best only when lower by more than {SELECTION_RTOL:g} relative, so round-off ties go to "
-    "the lowest run index (independent of workers, completion order and platform round-off)")
+    "valid runs only (finished, finite objective, finite parameters); the minimum objective of all of them; "
+    f"runs within {SELECTION_RTOL:g} relative of it (or {SELECTION_ATOL:g} of the data scale) are equivalent, "
+    "and the lowest run index among them is taken (independent of workers, completion order and platform "
+    "round-off)")
 
 
 def valid_run(value: Any, params: Any) -> bool:
@@ -197,29 +206,52 @@ def valid_run(value: Any, params: Any) -> bool:
     return bool(np.isfinite(v) and p.size > 0 and np.all(np.isfinite(p)))
 
 
-def improves(value: Any, params: Any, best_value: float) -> bool:
-    """True when this run (taken in run order) becomes the best: valid, and lower than the
-    current best by more than SELECTION_RTOL relative (the first valid run always is)."""
-    if not valid_run(value, params):
-        return False
-    if not np.isfinite(best_value):
-        return True
-    return float(value) < float(best_value) - SELECTION_RTOL * abs(float(best_value))
+def data_scale(values: Any) -> float:
+    """RMS of the finite data, for the absolute floor of :func:`select_run`."""
+    v = np.asarray(values, dtype=float).ravel()
+    v = v[np.isfinite(v)]
+    return float(np.sqrt(np.mean(v ** 2))) if v.size else 0.0
 
 
-def best_run(results: dict[int, tuple[float, Any]]) -> int | None:
-    """Index of the best finished run under the selection rule (runs taken in index order);
-    ``results[i] = (objective, parameters)`` or None for a failed run."""
-    best_i, best_v = None, float("inf")
-    for i in sorted(results):
-        v = results[i]
-        if v is not None and improves(v[0], v[1], best_v):
-            best_i, best_v = int(i), float(v[0])
-    return best_i
+def select_run(results: dict[int, tuple[float, Any] | None], *, scale: float = 0.0) -> dict[str, Any]:
+    """The run a multi-start fit reports, from *all* its runs.
+
+    ``results[i] = (objective RMS, parameters)`` or None for a failed run. The minimum is found
+    first and equivalence is measured from it: comparing each run with the best so far lets a
+    chain of small steps drift away from the minimum and depends on the order.
+    Returns ``{"index", "equivalent", "differ"}`` (index None when no run is valid; ``differ``:
+    some equivalent run has other parameters)."""
+    ok = {int(i): (float(v[0]), np.asarray(v[1], dtype=float).ravel())
+          for i, v in results.items() if v is not None and valid_run(v[0], v[1])}
+    if not ok:
+        return {"index": None, "equivalent": [], "differ": False}
+    low = min(v for v, _ in ok.values())
+    floor = SELECTION_ATOL * abs(float(scale)) if np.isfinite(scale) else 0.0
+    limit = low + max(SELECTION_RTOL * abs(low), floor)
+    equivalent = sorted(i for i, (v, _) in ok.items() if v <= limit)
+    theta = ok[equivalent[0]][1]
+    differ = any(ok[i][1].shape == theta.shape and np.max(np.abs(ok[i][1] - theta)) > DISTINCT_THETA
+                 for i in equivalent[1:])
+    return {"index": equivalent[0], "equivalent": equivalent, "differ": bool(differ)}
+
+
+def best_run(results: dict[int, tuple[float, Any]], *, scale: float = 0.0) -> int | None:
+    """Index of the run :func:`select_run` takes, or None."""
+    return select_run(results, scale=scale)["index"]
+
+
+def record_selection(record: dict[str, Any], chosen: dict[str, Any]) -> dict[str, Any]:
+    """Selection of ``chosen`` (:func:`select_run`) in a :func:`multistart_record` (1-based runs)."""
+    if chosen.get("index") is not None:
+        record["selected_run"] = int(chosen["index"]) + 1
+        record["equivalent_runs"] = [int(i) + 1 for i in chosen["equivalent"]]
+        record["equivalent_runs_differ"] = bool(chosen["differ"])
+    return record
 
 
 __all__ = [
     "MultiStartSeedError", "parse_seed", "parse_runs", "duplicate_seeds", "generate_seeds",
     "resolve_multistart_seeds", "multistart_record", "apply_config_seed_source", "parse_multistart_text", "format_multistart_text", "best_run",
-    "valid_run", "improves", "SELECTION_RTOL", "SELECTION_RULE",
+    "valid_run", "select_run", "record_selection", "data_scale", "SELECTION_RTOL", "SELECTION_ATOL",
+    "SELECTION_RULE",
 ]
