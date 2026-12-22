@@ -132,4 +132,4 @@ Before you share a workbook, look at its `Exp_` sheets and at *Run_Info*. The fi
 
 ## Versions
 
-*Run_Info* stores the version of HM Fit, Python, NumPy and SciPy. For an article, quote the version of HM Fit and archive the workbook. If a later version gives another value, compare *Optimization* and *Statistics* of both files before concluding that something is wrong: a different default is the usual cause.
+*Run_Info* stores the version of HM Fit, Python, NumPy and SciPy. The installed packages also store the *commit*: the exact state of the source code from which they were built. For an article, quote the version of HM Fit and archive the workbook. If a later version gives another value, compare *Optimization* and *Statistics* of both files before concluding that something is wrong: a different default is the usual cause.
