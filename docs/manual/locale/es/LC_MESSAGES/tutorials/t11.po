@@ -158,7 +158,7 @@ msgstr "Tutorial 11: datos, residuos y especies. Izquierda: datos y ajuste. Cent
 
 #: ../../tutorials/t11.md:67
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t11.md:69
 msgid "The SE of each constant is valid for *this* of the two equivalent solutions. No SE describes the exchange."

@@ -176,7 +176,7 @@ msgstr "Tutorial 2: datos, residuos y especies. Izquierda: datos y ajuste. Centr
 
 #: ../../tutorials/t02.md:69
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t02.md:71
 msgid "Relative SE of β₁₂: 0.41 %. Because the data are simulated, the real error can be calculated: 0.21 %. The correlation of the two constants is in the sheet *Correlation*."

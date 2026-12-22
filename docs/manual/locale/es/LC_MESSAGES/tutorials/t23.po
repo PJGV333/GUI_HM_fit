@@ -209,7 +209,7 @@ msgstr "**El caso D no puede repetirse en HM Fit.** Los autores fijaron seis des
 
 #: ../../tutorials/t23.md:52
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t23.md:54
 msgid "The errors are conditional on log β(QX) = 4.0897. To see its influence, repeat the fit with the constant moved by its own standard error, 0.005."

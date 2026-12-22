@@ -182,7 +182,7 @@ msgstr "Tutorial 6: datos, residuos y especies, diez puntos de partida. Izquierd
 
 #: ../../tutorials/t06.md:76
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t06.md:78
 #, python-brace-format

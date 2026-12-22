@@ -128,7 +128,7 @@ msgstr "Tutorial 10: datos, residuos y especies. Izquierda: datos y ajuste. Cent
 
 #: ../../tutorials/t10.md:60
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t10.md:62
 #, python-format

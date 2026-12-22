@@ -141,7 +141,7 @@ msgstr "Tutorial 4: datos, residuos y especies, parte B. Izquierda: datos y ajus
 
 #: ../../tutorials/t04.md:74
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t04.md:76
 #, python-brace-format

@@ -188,7 +188,7 @@ msgstr "RMS, RSS, grados de libertad…, con unidad y definición"
 
 #: ../../12-reports.md:72
 msgid "Model"
-msgstr "Modelo"
+msgstr "Model"
 
 #: ../../12-reports.md:72
 msgid "the chemistry"
@@ -212,7 +212,7 @@ msgstr "entre las constantes refinadas"
 
 #: ../../12-reports.md:75
 msgid "Diagnostics"
-msgstr "Diagnósticos"
+msgstr "Diagnostics"
 
 #: ../../12-reports.md:75
 msgid "checks with their state"
@@ -220,7 +220,7 @@ msgstr "comprobaciones con su estado"
 
 #: ../../12-reports.md:76
 msgid "Optimization"
-msgstr "Optimización"
+msgstr "Optimization"
 
 #: ../../12-reports.md:76
 msgid "settings requested, and what the run did"

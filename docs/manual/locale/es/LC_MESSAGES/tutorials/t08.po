@@ -110,7 +110,7 @@ msgstr "Tutorial 8: datos, residuos y especies. Izquierda: datos y ajuste. Centr
 
 #: ../../tutorials/t08.md:56
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t08.md:58
 msgid "Each pK<sub>a</sub> has an SE of a few thousandths. The derived log β₂ is the sum of both and uses their covariance."

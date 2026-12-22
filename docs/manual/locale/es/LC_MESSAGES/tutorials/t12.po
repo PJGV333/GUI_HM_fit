@@ -151,7 +151,7 @@ msgstr "Tutorial 12: datos, residuos y especies. Izquierda: datos y ajuste. Cent
 
 #: ../../tutorials/t12.md:77
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t12.md:79
 msgid "Model 2: relative SE of $k_1$ 17 %. The error of $k_r$ is conditional on the fixed $k_3$."

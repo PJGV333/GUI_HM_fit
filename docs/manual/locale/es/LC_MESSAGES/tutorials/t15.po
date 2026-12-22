@@ -182,7 +182,7 @@ msgstr "Tutorial 15: los dos modelos cinéticos y sus residuos."
 
 #: ../../tutorials/t15.md:54
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t15.md:56
 msgid "The standard errors of an inadequate model answer the wrong question: how much the constant of *that* model would vary. They must not be compared to choose a model."

@@ -5,3 +5,4 @@ furo
 sphinx-copybutton
 sphinx-intl
 pypdf
+pyyaml

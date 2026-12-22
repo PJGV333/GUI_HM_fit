@@ -364,7 +364,7 @@ msgstr "Pesos (Weights)"
 
 #: ../../04-interface.md:68
 msgid "Unit"
-msgstr "Unidad"
+msgstr "Unit"
 
 #: ../../04-interface.md:68
 msgid "*Unit*: all signals count the same. *Per signal (IRLS)*: each signal is weighted by the inverse of its own residual spread, in at most 5 cycles"

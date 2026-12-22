@@ -160,7 +160,7 @@ msgstr "Tutorial 5: datos, residuos y especies. Izquierda: datos y ajuste. Centr
 
 #: ../../tutorials/t05.md:67
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t05.md:69
 msgid "Both constants are recovered within their standard errors. The curve of ArH has a minimum, which fixes the ratio of the two complexes and keeps the errors small."

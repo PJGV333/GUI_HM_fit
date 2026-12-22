@@ -144,7 +144,7 @@ msgstr "Los valores individuales dependen del punto de partida y de detalles del
 
 #: ../../tutorials/t21.md:58
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t21.md:60
 msgid "HM Fit gives no standard error and writes *Ill-conditioned (Singular)*. The two columns of the Jacobian are equal: rank 1 for two constants. The covariance matrix does not exist."

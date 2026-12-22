@@ -144,7 +144,7 @@ msgstr "**0.00404**"
 
 #: ../../tutorials/t18.md:59
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t18.md:61
 msgid "The two standard errors are equal in size. An SE is calculated *inside* the model and knows nothing about the assignment."

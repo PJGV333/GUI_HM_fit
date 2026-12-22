@@ -164,7 +164,7 @@ msgstr "Tutorial 13: datos, residuos y especies. Izquierda: datos y ajuste. Cent
 
 #: ../../tutorials/t13.md:67
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t13.md:69
 msgid "The three relative SE come from 19 values. The initial amount P₀ is taken as exact."

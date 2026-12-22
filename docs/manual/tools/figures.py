@@ -8,6 +8,7 @@ They use the tutorial data, data/results/*.json (made by tutorials.py and eviden
 simulations computed here; the caption of each figure says which.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -1114,8 +1115,42 @@ def draw(name):
     f.savefig(OUT / f"{name}.svg", metadata={"Date": None})
     if (M / "_build").exists():
         f.savefig(M / "_build" / f"{name}.png", dpi=110)
+    spanish(f, name)
     plt.close(f)
     return name
+
+
+def spanish(f, name):
+    """The same figure with the words of figures_es.json, for the Spanish edition."""
+    from matplotlib.text import Text
+
+    words = json.loads((Path(__file__).parent / "figures_es.json").read_text(encoding="utf-8"))
+
+    def tr(s):
+        if "(as " in s:
+            return s.replace("(as ", "(como ")
+        if not re.search(r"[A-Za-z]{3,}", re.sub(r"\$[^$]*\$", "", s)):
+            return s
+        if s.startswith("coverage "):
+            return s.replace("coverage", "cobertura")
+        if s in words.values():      # a tick label, already done above
+            return s
+        if s not in words:
+            raise SystemExit(f"{name}: figures_es.json has no Spanish for {s!r}")
+        return words[s]
+
+    for ax in f.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            at = axis.get_majorticklocs()
+            labels = axis.get_major_formatter().format_ticks(at)
+            if any(re.search(r"[A-Za-z]{2,}", x) and "$" not in x for x in labels):
+                axis.set_ticks(at, labels=[tr(x) for x in labels])
+    for t in f.findobj(Text):
+        t.set_text(tr(t.get_text()))
+    (OUT / "es").mkdir(exist_ok=True)
+    f.savefig(OUT / "es" / f"{name}.svg", metadata={"Date": None})
+    if (M / "_build").exists():
+        f.savefig(M / "_build" / f"es-{name}.png", dpi=80)
 
 
 if __name__ == "__main__":

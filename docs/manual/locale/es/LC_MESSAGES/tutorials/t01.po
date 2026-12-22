@@ -158,7 +158,7 @@ msgstr "La {numref}`fig-t01` muestra dos longitudes de onda y los espectros resu
 
 #: ../../tutorials/t01.md:68
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t01.md:70
 #, python-brace-format, python-format

@@ -20,7 +20,7 @@ $$a_j=\gamma_j\,\frac{c_j}{c^\circ},\qquad c^\circ=1\ \mathrm{mol\,L^{-1}},$$ (e
 
 where $c^\circ$ is the {index}`standard state` and $\gamma_j$ the {index}`activity coefficient`. Both $\gamma$ and $c/c^\circ$ are pure numbers, and so is the activity. The {index}`thermodynamic constant <constant; thermodynamic>` is written with activities:
 
-$$K^\circ=\frac{a_{\mathrm{HG}}}{a_{\mathrm H}a_{\mathrm G}}=\underbrace{\frac{[\mathrm{HG}]}{[\mathrm H][\mathrm G]}}_{K,\ \text{in M}^{-1}}\,c^\circ\;\frac{\gamma_{\mathrm{HG}}}{\gamma_{\mathrm H}\gamma_{\mathrm G}} .$$ (eq-thermo)
+$$K^\circ=\frac{a_{\mathrm{HG}}}{a_{\mathrm H}a_{\mathrm G}}=\underbrace{\frac{[\mathrm{HG}]}{[\mathrm H][\mathrm G]}}_{K\ (\mathrm M^{-1})}\,c^\circ\;\frac{\gamma_{\mathrm{HG}}}{\gamma_{\mathrm H}\gamma_{\mathrm G}} .$$ (eq-thermo)
 
 Three different quantities appear here, and they are often confused:
 
@@ -68,9 +68,9 @@ HM Fit writes these rows for you: *Define Model Dimensions* fills the first rows
 
 ### Independent reactions, and how to build a matrix
 
-A set of species can be connected by many reactions, but only some are {index}`independent <reaction; independent>`. H, G, HG and HG₂ take part in H + G ⇌ HG, HG + G ⇌ HG₂, H + 2 G ⇌ HG₂ and 2 HG ⇌ H + HG₂. Any two of them imply the others. The rule is
+A set of species can be connected by many reactions, but only some are {index}`independent <reaction; independent>`. H, G, HG and HG₂ take part in H + G ⇌ HG, HG + G ⇌ HG₂, H + 2 G ⇌ HG₂ and 2 HG ⇌ H + HG₂. Any two of them imply the others. With $N_s$ species and $N_c$ components, the number of independent reactions is
 
-$$\text{independent reactions}=\text{species}-\text{components}=4-2=2,$$
+$$N_r=N_s-N_c=4-2=2,$$
 
 and each needs one constant. The {index}`components <component>` must be independent too: no component can be made from the others. You are free to choose them; the usual choice is the substances that you weigh.
 
@@ -108,9 +108,9 @@ They are linked by multiplication:
 
 $$\beta_{11}=K_1,\qquad \beta_{12}=\frac{[\mathrm{HG_2}]}{[\mathrm H][\mathrm G]^2}=K_1K_2,\qquad \log\beta_{12}=\log K_1+\log K_2 .$$ (eq-beta)
 
-In general, with $M_{ij}$ the number of units of component $i$ in species $j$, the concentration of any species is
+In general, with $M_{ij}$ the number of units of component $i$ in species $j$ and $x_i$ the free concentration of component $i$, the concentration of any species is
 
-$$c_j=\beta_j\prod_i[\text{free}_i]^{M_{ij}} .$$ (eq-species)
+$$c_j=\beta_j\prod_i x_i^{M_{ij}} .$$ (eq-species)
 
 HM Fit refines log₁₀ of the constants. With *Model settings: Free*, the default, they are log β. With *Step by step* they are log K. {numref}`tab-constants` follows both through the whole program.
 
@@ -175,7 +175,7 @@ $$\log K_2=4.5411-2.5164=2.0247 .$$
 
 **Statistics first.** A host with two identical and independent sites binds the first guest in two ways, and the second complex can lose either of two guests. Counting alone makes $K_2=K_1/4$, although both sites are equally strong. For $N$ sites with the microscopic constant $\kappa$,
 
-$$K_j=\kappa\,\frac{N-j+1}{j},\qquad\text{so}\qquad K_j=K_1\,\frac{N-j+1}{jN} .$$ (eq-noncoop)
+$$K_j=\kappa\,\frac{N-j+1}{j},\quad\Longrightarrow\quad K_j=K_1\,\frac{N-j+1}{jN} .$$ (eq-noncoop)
 
 *Model settings: Non-cooperative* imposes this relation and refines one constant.
 

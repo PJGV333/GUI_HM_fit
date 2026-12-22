@@ -122,7 +122,7 @@ msgstr "Tutorial 7: datos, residuos y especies. Izquierda: datos y ajuste. Centr
 
 #: ../../tutorials/t07.md:59
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t07.md:61
 msgid "SE 0.0009 from the noise. The calibration of the electrode is not included."

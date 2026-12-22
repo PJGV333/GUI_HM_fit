@@ -263,7 +263,7 @@ msgstr "Logaritmos"
 #: ../../09-numerics.md:70
 #, python-brace-format
 msgid "Newton applied to concentrations can jump to negative values. HM Fit works with $u_i=\\ln[\\text{free}_i]$ ({index}`logarithmic transformation`):"
-msgstr "Newton aplicado a las concentraciones puede saltar a valores negativos. HM Fit trabaja con $u_i=\\ln[\\text{libre}_i]$ ({index}`transformación logarítmica`):"
+msgstr "Newton aplicado a las concentraciones puede saltar a valores negativos. HM Fit trabaja con $u_i=\\ln[\\text{free}_i]$ ({index}`transformación logarítmica`):"
 
 #: ../../09-numerics.md:72
 #, python-brace-format
@@ -572,7 +572,7 @@ msgstr "Derivadas del modelo. Respecto a $a$: $e^{-kt}$. Respecto a $k$: $-a\\,t
 #: ../../09-numerics.md:196
 #, python-brace-format
 msgid "{index}`Normal equations`, $\\mathbf J^{\\mathsf T}\\mathbf J\\,\\Delta=\\mathbf J^{\\mathsf T}\\mathbf r$:"
-msgstr "{index}`Normal equations`, $\\mathbf J^{\\mathsf T}\\mathbf J\\,\\Delta=\\mathbf J^{\\mathsf T}\\mathbf r$:"
+msgstr "{index}`Ecuaciones normales`, $\\mathbf J^{\\mathsf T}\\mathbf J\\,\\Delta=\\mathbf J^{\\mathsf T}\\mathbf r$:"
 
 #: ../../09-numerics.md:198
 #, python-brace-format

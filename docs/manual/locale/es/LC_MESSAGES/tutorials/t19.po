@@ -132,7 +132,7 @@ msgstr "La {numref}`fig-f01` compara los residuos de ambos."
 
 #: ../../tutorials/t19.md:66
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t19.md:68
 msgid "0.019 and 0.047. The two values of log K differ by 0.17, much more than either SE. When two reasonable treatments differ by more than the SE, the choice of treatment is the main uncertainty. Report both."

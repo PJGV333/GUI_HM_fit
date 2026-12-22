@@ -134,7 +134,7 @@ msgstr "Tutorial 22: absorbancia a una longitud de onda, residuos y concentraci�
 
 #: ../../tutorials/t22.md:71
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t22.md:73
 msgid "Without the volumes: 7.059 ± 0.006, and the true value is 7.20. The error is 0.14: more than twenty times the SE. With them: 7.1998 ± 0.0008."

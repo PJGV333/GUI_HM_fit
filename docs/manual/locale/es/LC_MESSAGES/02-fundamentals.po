@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-21 23:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -70,8 +70,8 @@ msgid "where $c^\\circ$ is the {index}`standard state` and $\\gamma_j$ the {inde
 msgstr "donde $c^\\circ$ es el {index}`estado estándar` y $\\gamma_j$ el {index}`coeficiente de actividad`. Tanto $\\gamma$ como $c/c^\\circ$ son números sin unidad, y por eso también lo es la actividad. La {index}`constante termodinámica <constante; termodinámica>` se escribe con actividades:"
 
 #: ../../02-fundamentals.md:23
-msgid "K^\\circ=\\frac{a_{\\mathrm{HG}}}{a_{\\mathrm H}a_{\\mathrm G}}=\\underbrace{\\frac{[\\mathrm{HG}]}{[\\mathrm H][\\mathrm G]}}_{K,\\ \\text{in M}^{-1}}\\,c^\\circ\\;\\frac{\\gamma_{\\mathrm{HG}}}{\\gamma_{\\mathrm H}\\gamma_{\\mathrm G}} ."
-msgstr "K^\\circ=\\frac{a_{\\mathrm{HG}}}{a_{\\mathrm H}a_{\\mathrm G}}=\\underbrace{\\frac{[\\mathrm{HG}]}{[\\mathrm H][\\mathrm G]}}_{K,\\ \\text{en M}^{-1}}\\,c^\\circ\\;\\frac{\\gamma_{\\mathrm{HG}}}{\\gamma_{\\mathrm H}\\gamma_{\\mathrm G}} ."
+msgid "K^\\circ=\\frac{a_{\\mathrm{HG}}}{a_{\\mathrm H}a_{\\mathrm G}}=\\underbrace{\\frac{[\\mathrm{HG}]}{[\\mathrm H][\\mathrm G]}}_{K\\ (\\mathrm M^{-1})}\\,c^\\circ\\;\\frac{\\gamma_{\\mathrm{HG}}}{\\gamma_{\\mathrm H}\\gamma_{\\mathrm G}} ."
+msgstr "K^\\circ=\\frac{a_{\\mathrm{HG}}}{a_{\\mathrm H}a_{\\mathrm G}}=\\underbrace{\\frac{[\\mathrm{HG}]}{[\\mathrm H][\\mathrm G]}}_{K\\ (\\mathrm M^{-1})}\\,c^\\circ\\;\\frac{\\gamma_{\\mathrm{HG}}}{\\gamma_{\\mathrm H}\\gamma_{\\mathrm G}} ."
 
 #: ../../02-fundamentals.md:25
 msgid "Three different quantities appear here, and they are often confused:"
@@ -220,13 +220,12 @@ msgstr "Reacciones independientes, y cómo construir una matriz"
 
 #: ../../02-fundamentals.md:71
 #, python-brace-format
-msgid "A set of species can be connected by many reactions, but only some are {index}`independent <reaction; independent>`. H, G, HG and HG₂ take part in H + G ⇌ HG, HG + G ⇌ HG₂, H + 2 G ⇌ HG₂ and 2 HG ⇌ H + HG₂. Any two of them imply the others. The rule is"
-msgstr "Un conjunto de especies puede relacionarse mediante muchas reacciones, pero solo algunas son {index}`independientes <reacción; independiente>`. H, G, HG y HG₂ participan en H + G ⇌ HG, HG + G ⇌ HG₂, H + 2 G ⇌ HG₂ y 2 HG ⇌ H + HG₂. Dos cualesquiera de ellas implican las demás. La regla es"
+msgid "A set of species can be connected by many reactions, but only some are {index}`independent <reaction; independent>`. H, G, HG and HG₂ take part in H + G ⇌ HG, HG + G ⇌ HG₂, H + 2 G ⇌ HG₂ and 2 HG ⇌ H + HG₂. Any two of them imply the others. With $N_s$ species and $N_c$ components, the number of independent reactions is"
+msgstr "Un conjunto de especies puede relacionarse mediante muchas reacciones, pero solo algunas son {index}`independientes <reacción; independiente>`. H, G, HG y HG₂ participan en H + G ⇌ HG, HG + G ⇌ HG₂, H + 2 G ⇌ HG₂ y 2 HG ⇌ H + HG₂. Dos cualesquiera de ellas implican las demás. Con $N_s$ especies y $N_c$ componentes, el número de reacciones independientes es"
 
 #: ../../02-fundamentals.md:73
-#, python-brace-format
-msgid "\\text{independent reactions}=\\text{species}-\\text{components}=4-2=2,"
-msgstr "\\text{independent reactions}=\\text{species}-\\text{components}=4-2=2,"
+msgid "N_r=N_s-N_c=4-2=2,"
+msgstr "N_r=N_s-N_c=4-2=2,"
 
 #: ../../02-fundamentals.md:75
 #, python-brace-format
@@ -396,12 +395,12 @@ msgstr "\\beta_{11}=K_1,\\qquad \\beta_{12}=\\frac{[\\mathrm{HG_2}]}{[\\mathrm H
 
 #: ../../02-fundamentals.md:111
 #, python-brace-format
-msgid "In general, with $M_{ij}$ the number of units of component $i$ in species $j$, the concentration of any species is"
-msgstr "En general, si $M_{ij}$ es el número de unidades del componente $i$ en la especie $j$, la concentración de cualquier especie es"
+msgid "In general, with $M_{ij}$ the number of units of component $i$ in species $j$ and $x_i$ the free concentration of component $i$, the concentration of any species is"
+msgstr "En general, si $M_{ij}$ es el número de unidades del componente $i$ en la especie $j$ y $x_i$ la concentración libre del componente $i$, la concentración de cualquier especie es"
 
 #: ../../02-fundamentals.md:113
-msgid "c_j=\\beta_j\\prod_i[\\text{free}_i]^{M_{ij}} ."
-msgstr "c_j=\\beta_j\\prod_i[\\text{libre}_i]^{M_{ij}} ."
+msgid "c_j=\\beta_j\\prod_i x_i^{M_{ij}} ."
+msgstr "c_j=\\beta_j\\prod_i x_i^{M_{ij}} ."
 
 #: ../../02-fundamentals.md:115
 #, python-brace-format
@@ -633,8 +632,8 @@ msgstr "**Primero, la estadística.** Un anfitrión con dos sitios idénticos e 
 
 #: ../../02-fundamentals.md:178
 #, python-brace-format
-msgid "K_j=\\kappa\\,\\frac{N-j+1}{j},\\qquad\\text{so}\\qquad K_j=K_1\\,\\frac{N-j+1}{jN} ."
-msgstr "K_j=\\kappa\\,\\frac{N-j+1}{j},\\qquad\\text{luego}\\qquad K_j=K_1\\,\\frac{N-j+1}{jN} ."
+msgid "K_j=\\kappa\\,\\frac{N-j+1}{j},\\quad\\Longrightarrow\\quad K_j=K_1\\,\\frac{N-j+1}{jN} ."
+msgstr "K_j=\\kappa\\,\\frac{N-j+1}{j},\\quad\\Longrightarrow\\quad K_j=K_1\\,\\frac{N-j+1}{jN} ."
 
 #: ../../02-fundamentals.md:180
 msgid "*Model settings: Non-cooperative* imposes this relation and refines one constant."
@@ -1246,4 +1245,7 @@ msgstr "Quiere fijar log K₂ = 2.0 en un modelo con HG y HG₂ y refinar K₁. 
 
 #~ msgid "log β₁₁ = 5.10 and log β₁₂ = 9.30. Is the second step cooperative? *(log K₂ = 4.20; the statistical value is 5.10 − 0.60 = 4.50. It is negatively cooperative.)*"
 #~ msgstr "log β₁₁ = 5.10 y log β₁₂ = 9.30. ¿Es cooperativo el segundo paso? *(log K₂ = 4.20; el valor estadístico es 5.10 − 0.60 = 4.50. Es negativamente cooperativo.)*"
+
+#~ msgid "\\text{independent reactions}=\\text{species}-\\text{components}=4-2=2,"
+#~ msgstr "\\text{independent reactions}=\\text{species}-\\text{components}=4-2=2,"
 

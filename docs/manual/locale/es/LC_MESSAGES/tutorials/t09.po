@@ -116,7 +116,7 @@ msgstr "Tutorial 9: datos, residuos y especies. Izquierda: datos y ajuste. Centr
 
 #: ../../tutorials/t09.md:56
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t09.md:58
 msgid "SE 0.010. The model takes volumes, concentrations and pK<sub>w</sub> as exact. The exercise shows how much pK<sub>w</sub> alone can move the result."

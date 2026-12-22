@@ -195,11 +195,27 @@ def other_edition(app, pagename, templatename, context, doctree):
     context["body"] = f'<p class="other-edition"><a href="{up}{"" if es else "es/"}{pagename}.html" lang="{lang}">{label}</a></p>{context["body"]}'
 
 
+def link_dois(app, doctree, docname):
+    """Make each DOI of the bibliography a link to the publisher's page."""
+    if docname != "bibliography" and not app.builder.name.startswith("single"):
+        return
+    for t in list(doctree.findall(nodes.Text)):
+        s = str(t)
+        if "doi 10." not in s or isinstance(t.parent, nodes.reference):
+            continue
+        new, last = [], 0
+        for m in re.finditer(r"doi (10\.\S+?)(?=[.,]?(?:\s|$))", s):
+            new += [nodes.Text(s[last:m.start()] + "doi "), nodes.reference("", m[1], refuri="https://doi.org/" + m[1], internal=False)]
+            last = m.end()
+        t.parent.replace(t, new + [nodes.Text(s[last:])])
+
+
 def setup(app):
     app.add_directive("results", Results)
     app.add_directive("listof", ListOf)
     app.add_node(listof)
     app.connect("doctree-resolved", fill)
+    app.connect("doctree-resolved", link_dois)
     app.connect("html-page-context", other_edition)
     app.add_message_catalog("manual", str(Path(__file__).resolve().parents[1] / "locale"))
     return {"version": "3", "env_version": 2, "parallel_read_safe": True, "parallel_write_safe": False}

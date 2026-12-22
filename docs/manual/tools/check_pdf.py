@@ -48,6 +48,7 @@ def check(path, online=False):
         return None if d is None else r.get_destination_page_number(d) + 1 or None
 
     attached = {k: v for k, v in r.attachments.items()}
+    files = {"public": set(), "relative": set()}
     count = {"internal": 0, "public": 0, "relative": 0, "web": 0}
     web = set()
     for i, page in enumerate(r.pages, 1):
@@ -68,17 +69,19 @@ def check(path, online=False):
             m = RAW.fullmatch(uri)
             if m:
                 count["public"] += 1
+                files["public"].add(Path(unquote(m[2])).name)
                 ok((M / unquote(m[2])).is_file(), f"page {i}: the repository has no {m[2]}")
                 web.add(uri)
             elif re.match(r"https?://|mailto:", uri):
                 count["web"] += 1
             else:
                 count["relative"] += 1
+                files["relative"].add(Path(unquote(uri)).name)
                 q, src = Path(path).parent / unquote(uri), M / unquote(uri)
                 same = q.is_file() and src.is_file() and q.read_bytes() == src.read_bytes()
                 ok(same, f"page {i}: no file {uri} beside the PDF, or it is not the one of the sources")
                 ok(attached.get(q.name, [b""])[0] == (src.read_bytes() if src.is_file() else None), f"page {i}: {q.name} is not attached")
-    ok(count["public"] == count["relative"] > 20, f"links to data files: {count}")
+    ok(files["public"] == files["relative"] and len(files["public"]) > 20, f"links to data files: {files['public'] ^ files['relative']}")   # a link over two lines counts twice
     ok(count["internal"] > 300, f"few internal links: {count}")
 
     def outline(items):

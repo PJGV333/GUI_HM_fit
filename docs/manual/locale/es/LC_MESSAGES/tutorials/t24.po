@@ -140,7 +140,7 @@ msgstr "Tutorial 24: datos, residuos y especies. Izquierda: datos y ajuste. Cent
 
 #: ../../tutorials/t24.md:63
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t24.md:65
 msgid "SE 0.0074, a relative SE of 1.7 %. The real error is 0.007. The noise is not the same in every sample, because dividing by a short path multiplies it. *Weights* or the bootstrap would take it into account."

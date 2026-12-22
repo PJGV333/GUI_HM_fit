@@ -230,7 +230,7 @@ msgstr "Izquierda: curvas calculadas de 20 mL de un ácido 0.01 M con base fuert
 
 #: ../../07-acid-base.md:81
 msgid "Electrode"
-msgstr "Electrode"
+msgstr "Electrodo"
 
 #: ../../07-acid-base.md:83
 #, python-brace-format

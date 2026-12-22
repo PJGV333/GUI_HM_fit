@@ -207,7 +207,7 @@ msgstr "El RMS baja al conservar menos valores, porque queda menos señal por ex
 
 #: ../../tutorials/t20.md:65
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t20.md:67
 msgid "With three values the constants do not change and the SE becomes *four times smaller*. Nothing was measured better. The reconstruction removed the noise, and the program then compares the model with clean data. **Take the SE from the fit without EFA.**"

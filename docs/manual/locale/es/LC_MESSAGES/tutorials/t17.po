@@ -192,7 +192,7 @@ msgstr "Tutorial 17, *Step by step*: el resultado en la ventana."
 
 #: ../../tutorials/t17.md:76
 msgid "Uncertainty"
-msgstr "Uncertainty"
+msgstr "Incertidumbre"
 
 #: ../../tutorials/t17.md:78
 #, python-brace-format

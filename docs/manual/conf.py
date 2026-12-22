@@ -22,6 +22,7 @@ numfig = True
 math_number_all = False
 math_eqref_format = "({number})"
 language = "en"
+figure_language_filename = "{path}{language}/{basename}{ext}"      # images/fig/es holds the figures with Spanish words
 locale_dirs = ["locale/"]
 gettext_compact = False
 gettext_additional_targets = ["index"]

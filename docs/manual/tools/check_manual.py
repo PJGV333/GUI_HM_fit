@@ -44,7 +44,7 @@ for f, t in pages.items():
         check(":alt:" in m[2] and ":name:" in m[2], f"{f}: {m[1]} without alt or name")
         check(len(m[2].split("\n\n", 1)[-1].strip()) > 10, f"{f}: {m[1]} without caption")
     check(not re.search(r"TODO|TBD|FIXME|XXX|/home/|/mnt/|lorem", t), f"{f}: unfinished mark or personal folder")
-left = [p.name for p in M.glob("images/*/*") if p.resolve() not in used]
+left = [p.name for p in M.glob("images/*/*.*") if p.resolve() not in used]
 
 # numbers of the text: (page, text, value, half unit of the last digit)
 res = {p.stem: json.loads(p.read_text()) for p in R.glob("T*.json")}
@@ -200,8 +200,45 @@ if (H / "index.html").exists():
             check(q.exists(), f"{name}: broken link {u}")
             if frag and q in built:
                 check(unquote(frag) in built[q].ids, f"{name}: no anchor {u}")
+    # both editions: the same formulas, and none lost in the translation
+    for p in sorted((H / "es").rglob("*.html")):
+        q = H / p.relative_to(H / "es")
+        t, u = p.read_text(), q.read_text() if q.exists() else ""
+        check(q.exists(), f"es/{p.relative_to(H / 'es')}: no English page")
+        check(t.count('class="math ') == u.count('class="math '), f"es/{p.relative_to(H / 'es')}: other number of formulas than in English")
+        check("<p>::</p>" not in t, f"es/{p.relative_to(H / 'es')}: formula lost in the translation")
+    for f in M.glob("images/fig/*.svg"):
+        check((f.parent / "es" / f.name).exists(), f"images/fig/es/{f.name} is missing: run tools/figures.py")
 else:
     print("(no HTML built: links not checked)")
+
+# functions, source files, tests, tutorials (traceability.yml and coverage.md)
+try:
+    import yaml
+except ImportError:
+    print("(no PyYAML: traceability not checked)")
+else:
+    ROOT = M.parents[1]
+    trace = yaml.safe_load((M / "traceability.yml").read_text())
+    rows = {r[1].strip(): r[0] for r in re.finditer(r"^\| ([^|]+?) \|(?=.*\|$)[^\n]*", pages["coverage.md"], re.M)} if "coverage.md" in pages else {}
+    rows = {k: v for k, v in rows.items() if k not in ("Function",) and not k.startswith("---")}
+    for k in rows.keys() ^ trace["functions"].keys():
+        check(False, f"traceability: {k!r} is only in one of coverage.md and traceability.yml")
+    known = set()
+    for k, d in trace["functions"].items():
+        for g in d["source"]:
+            hit = set(ROOT.glob(g))
+            check(hit, f"traceability: {k}: no file {g}")
+            known |= hit
+        for t in d["tests"]:
+            check((ROOT / "tests" / t).exists(), f"traceability: {k}: no test {t}")
+        for i in d["tutorials"]:
+            check(f"tutorials/t{i:02d}.md" in pages, f"traceability: {k}: no tutorial {i}")
+    for g in trace["internal"]:
+        known |= set(ROOT.glob(g if not g.startswith("*/") else "**/" + g[2:]))
+    for d in ("hmfit", "hmfit_core", "hmfit_gui_qt"):
+        for f in (ROOT / d).rglob("*.py"):
+            check(f in known or f.name == "__init__.py", f"traceability: {f.relative_to(ROOT)} is not in traceability.yml")
 
 if left:
     print("Pictures without use:", ", ".join(sorted(left)))
