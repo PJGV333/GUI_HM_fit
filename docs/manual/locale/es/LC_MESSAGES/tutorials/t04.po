@@ -1,0 +1,169 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t04.md:2
+msgid "Tutorial 4 · NMR, 1:2 complex"
+msgstr "Tutorial 4 · RMN, complejo 1:2"
+
+#: ../../tutorials/t04.md:4
+msgid "**Objective:** decide whether a second complex is justified, with two published titrations."
+msgstr "**Objetivo:** decidir si está justificado un segundo complejo, con dos valoraciones publicadas."
+
+#: ../../tutorials/t04.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t04.md:8
+msgid "The same host may bind a second guest: H + 2 G ⇌ HG₂."
+msgstr "El mismo anfitrión puede unir un segundo huésped: H + 2 G ⇌ HG₂."
+
+#: ../../tutorials/t04.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t04.md:12
+#, python-brace-format
+msgid "**Real data** from the examples of Musketeer (MIT licence; article {ref}`[1] <ref-soloviev>`, CC BY). Part A uses the file of tutorial 3 (Fig. 3c of the article). Part B is a ³¹P titration with 52 points (Fig. 4b)."
+msgstr "**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo {ref}`[1] <ref-soloviev>`, CC BY). La parte A usa el archivo del tutorial 3 (Fig. 3c del artículo). La parte B es una valoración de ³¹P con 52 puntos (Fig. 4b)."
+
+#: ../../tutorials/t04.md:14
+#, python-brace-format
+msgid "Files: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`, {download}`T04_nmr_musketeer_P31.xlsx <../data/tutorials/T04_nmr_musketeer_P31.xlsx>`."
+msgstr "Archivos: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`, {download}`T04_nmr_musketeer_P31.xlsx <../data/tutorials/T04_nmr_musketeer_P31.xlsx>`."
+
+#: ../../tutorials/t04.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t04.md:18
+#, python-brace-format
+msgid "The matrix is that of tutorial 2, and $\\delta_{obs}=\\left([\\mathrm H]\\delta_H+[\\mathrm{HG}]\\delta_{HG}+[\\mathrm{HG_2}]\\delta_{HG_2}\\right)/H_t$. Starting values: 3 and 4."
+msgstr "La matriz es la del tutorial 2, y $\\delta_{obs}=\\left([\\mathrm H]\\delta_H+[\\mathrm{HG}]\\delta_{HG}+[\\mathrm{HG_2}]\\delta_{HG_2}\\right)/H_t$. Valores iniciales: 3 y 4."
+
+#: ../../tutorials/t04.md:20
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t04.md:22
+msgid "Part A: open tutorial 3, change *Number of additional species* to 2, press *Define Model Dimensions* and write the last row `1 2`. K1 = 3, K2 = 4."
+msgstr "Parte A: abra el tutorial 3, cambie *Number of additional species* a 2, pulse *Define Model Dimensions* y escriba la última fila `1 2`. K1 = 3, K2 = 4."
+
+#: ../../tutorials/t04.md:24
+msgid "Tutorial 4: *Model* tab with the matrix of this tutorial"
+msgstr "Tutorial 4: pestaña *Model* con la matriz de este tutorial"
+
+#: ../../tutorials/t04.md:29
+msgid "Tutorial 4: *Model* tab with the matrix of this tutorial."
+msgstr "Tutorial 4: pestaña *Model* con la matriz de este tutorial."
+
+#: ../../tutorials/t04.md:32
+msgid "Tutorial 4: *Optimization* tab with the starting values"
+msgstr "Tutorial 4: pestaña *Optimization* con los valores iniciales"
+
+#: ../../tutorials/t04.md:37
+msgid "Tutorial 4: *Optimization* tab with the starting values."
+msgstr "Tutorial 4: pestaña *Optimization* con los valores iniciales."
+
+#: ../../tutorials/t04.md:40
+msgid "Part B: load the second file, tick the signal `31P ppm`, assign it to `H`, and use the same model and starting values."
+msgstr "Parte B: cargue el segundo archivo, marque la señal `31P ppm`, asígnela a `H`, y use el mismo modelo y los mismos valores iniciales."
+
+#: ../../tutorials/t04.md:42
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t04.md:44
+msgid "Press *Process Data* in each part."
+msgstr "Pulse *Process Data* en cada parte."
+
+#: ../../tutorials/t04.md:46
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t04.md:48
+msgid "**Part A**"
+msgstr "**Parte A**"
+
+#: ../../tutorials/t04.md:50
+msgid "RMS = 0.001568 ppm; RSS = 9.593·10⁻⁵ ppm²; observations = 39; degrees of freedom = 28."
+msgstr "RMS = 0.001568 ppm; RSS = 9.593·10⁻⁵ ppm²; observaciones = 39; grados de libertad = 28."
+
+#: ../../tutorials/t04.md:53
+msgid "Tutorial 4: part A: ¹H, with HG and HG₂"
+msgstr "Tutorial 4: parte A: ¹H, con HG y HG₂"
+
+#: ../../tutorials/t04.md:57
+msgid "Tutorial 4: part A: ¹H, with HG and HG₂."
+msgstr "Tutorial 4: parte A: ¹H, con HG y HG₂."
+
+#: ../../tutorials/t04.md:60
+msgid "**Part B**"
+msgstr "**Parte B**"
+
+#: ../../tutorials/t04.md:62
+msgid "RMS = 0.06623 ppm; RSS = 0.22810 ppm²; observations = 52; degrees of freedom = 47."
+msgstr "RMS = 0.06623 ppm; RSS = 0.22810 ppm²; observaciones = 52; grados de libertad = 47."
+
+#: ../../tutorials/t04.md:65
+msgid "Tutorial 4: part B: ³¹P, 52 points"
+msgstr "Tutorial 4: parte B: ³¹P, 52 puntos"
+
+#: ../../tutorials/t04.md:69
+msgid "Tutorial 4: part B: ³¹P, 52 points."
+msgstr "Tutorial 4: parte B: ³¹P, 52 puntos."
+
+#: ../../tutorials/t04.md:73
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t04.md:75
+msgid "**Part A.** The RMS falls from 0.00515 to 0.00157 ppm and the residuals lose their pattern. The F test of [Part X](../10-statistics.md#comparing-models) gives 68. The second complex is justified. But log K₂ = 4.541 − 2.516 = 2.025 has an error of 0.09, and the correlation is 0.976. The constant of the first complex is no longer 293 but 328 M⁻¹: *K₁ depends on the model*. So report the model."
+msgstr "**Parte A.** El RMS baja de 0.00515 a 0.00157 ppm y los residuos pierden su pauta. La prueba F de la [Parte X](../10-statistics.md#comparing-models) da 68. El segundo complejo está justificado. Pero log K₂ = 4.541 − 2.516 = 2.025 tiene un error de 0.09, y la correlación es 0.976. La constante del primer complejo ya no es 293 sino 328 M⁻¹: *K₁ depende del modelo*. Por eso, comunique el modelo."
+
+#: ../../tutorials/t04.md:77
+#, python-brace-format
+msgid "**Part B.** The curve is excellent and the residuals show a clear wave ({numref}`fig-t04b`). The second constant is weak: K₂ = 7 M⁻¹. Neither model accounts for everything. The article discusses this case; the honest report includes the residuals."
+msgstr "**Parte B.** La curva es excelente y los residuos muestran una onda clara ({numref}`fig-t04b`). La segunda constante es débil: K₂ = 7 M⁻¹. Ninguno de los modelos lo explica todo. El artículo discute este caso; el informe honrado incluye los residuos."
+
+#: ../../tutorials/t04.md:79
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t04.md:81
+msgid "Reporting K1 of the 1:1 model and K₂ of the 1:2 model together."
+msgstr "Comunicar juntas K1 del modelo 1:1 y K₂ del modelo 1:2."
+
+#: ../../tutorials/t04.md:82
+msgid "Believing that 52 points make the errors reliable. The residuals are correlated."
+msgstr "Creer que 52 puntos hacen fiables los errores. Los residuos están correlacionados."
+
+#: ../../tutorials/t04.md:83
+msgid "Adding a third complex to flatten Part B without a chemical reason."
+msgstr "Añadir un tercer complejo para aplanar la parte B sin una razón química."
+
+#: ../../tutorials/t04.md:85
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t04.md:87
+msgid "In Part A, fix K1 at 2.467 (the 1:1 value) and refit K2. What happens to the RMS and to the error of K2? Why is that small error false?"
+msgstr "En la parte A, fije K1 en 2.467 (el valor 1:1) y reajuste K2. ¿Qué ocurre con el RMS y con el error de K2? ¿Por qué es falso ese error tan pequeño?"
+

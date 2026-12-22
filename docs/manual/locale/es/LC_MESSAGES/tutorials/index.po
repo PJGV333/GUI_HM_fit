@@ -1,0 +1,188 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/index.md:1
+msgid "Tutorials"
+msgstr "Tutoriales"
+
+#: ../../tutorials/index.md:3
+msgid "Each tutorial has the data, the settings, pictures of every step, the expected result and an exercise. All of them were run in the real window of the program. The tables of results are written automatically from those runs."
+msgstr "Cada tutorial tiene los datos, la configuración, imágenes de cada paso, el resultado esperado y un ejercicio. Todos se ejecutaron en la ventana real del programa. Las tablas de resultados se escriben automáticamente a partir de esos ajustes."
+
+#: ../../tutorials/index.md:5
+msgid "No."
+msgstr ""
+
+#: ../../tutorials/index.md:5
+msgid "Subject"
+msgstr "Tema"
+
+#: ../../tutorials/index.md:5
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/index.md:7
+msgid "[1](t01.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:7
+msgid "UV-Vis, 1:1 complex"
+msgstr "UV-Vis, complejo 1:1"
+
+#: ../../tutorials/index.md:7 ../../tutorials/index.md:9
+#: ../../tutorials/index.md:10 ../../tutorials/index.md:15
+#: ../../tutorials/index.md:16 ../../tutorials/index.md:18
+#: ../../tutorials/index.md:19 ../../tutorials/index.md:20
+#: ../../tutorials/index.md:21 ../../tutorials/index.md:22
+msgid "real"
+msgstr "reales"
+
+#: ../../tutorials/index.md:8
+msgid "[2](t02.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:8
+msgid "UV-Vis, two complexes"
+msgstr "UV-Vis, dos complejos"
+
+#: ../../tutorials/index.md:8 ../../tutorials/index.md:11
+#: ../../tutorials/index.md:12 ../../tutorials/index.md:13
+#: ../../tutorials/index.md:14 ../../tutorials/index.md:17
+msgid "simulated"
+msgstr "simulados"
+
+#: ../../tutorials/index.md:9
+msgid "[3](t03.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:9
+msgid "NMR, 1:1 complex"
+msgstr "RMN, complejo 1:1"
+
+#: ../../tutorials/index.md:10
+msgid "[4](t04.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:10
+msgid "NMR, 1:2 complex"
+msgstr "RMN, complejo 1:2"
+
+#: ../../tutorials/index.md:11
+msgid "[5](t05.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:11
+msgid "NMR, 2:1 complex"
+msgstr "RMN, complejo 2:1"
+
+#: ../../tutorials/index.md:12
+msgid "[6](t06.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:12
+msgid "Competition between two guests"
+msgstr "Competencia entre dos huéspedes"
+
+#: ../../tutorials/index.md:13
+msgid "[7](t07.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:13
+msgid "One pKa from UV-Vis spectra"
+msgstr "Un pKa a partir de espectros UV-Vis"
+
+#: ../../tutorials/index.md:14
+msgid "[8](t08.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:14
+msgid "Several pKa values"
+msgstr "Varios valores de pKa"
+
+#: ../../tutorials/index.md:15
+msgid "[9](t09.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:15
+msgid "Potentiometric titration"
+msgstr "Valoración potenciométrica"
+
+#: ../../tutorials/index.md:16
+msgid "[10](t10.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:16
+msgid "First-order kinetics"
+msgstr "Cinética de primer orden"
+
+#: ../../tutorials/index.md:17
+msgid "[11](t11.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:17
+msgid "Consecutive reactions"
+msgstr "Reacciones consecutivas"
+
+#: ../../tutorials/index.md:18
+msgid "[12](t12.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:18
+msgid "Kinetics from NMR integrals"
+msgstr "Cinética con integrales de RMN"
+
+#: ../../tutorials/index.md:19
+msgid "[13](t13.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:19
+msgid "Silent species and two data files"
+msgstr "Especies silenciosas y dos archivos de datos"
+
+#: ../../tutorials/index.md:20
+msgid "[14](t14.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:20
+msgid "Bootstrap and uncertainty"
+msgstr "Bootstrap e incertidumbre"
+
+#: ../../tutorials/index.md:21
+msgid "[15](t15.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:21
+msgid "An inadequate chemical model"
+msgstr "Un modelo químico inadecuado"
+
+#: ../../tutorials/index.md:22
+msgid "[16](t16.md)"
+msgstr ""
+
+#: ../../tutorials/index.md:22
+msgid "Recovering a calculation from its workbook"
+msgstr "Recuperar un cálculo desde su libro"
+
+#: ../../tutorials/index.md:24
+#, python-brace-format
+msgid "*Simulated* data have a known true value, so you can see whether the method recovers it. *Real* data show the difficulties of experiments. Their origin and licences are in {download}`PROVENANCE.md <../data/PROVENANCE.md>`."
+msgstr "Los datos *simulados* tienen un valor verdadero conocido, así que se ve si el método lo recupera. Los datos *reales* muestran las dificultades de los experimentos. Su origen y sus licencias están en {download}`PROVENANCE.md <../data/PROVENANCE.md>`."
+

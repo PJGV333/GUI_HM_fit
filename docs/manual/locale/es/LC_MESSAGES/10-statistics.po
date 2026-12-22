@@ -1,0 +1,795 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../10-statistics.md:1
+msgid "Part X · Statistics and uncertainty"
+msgstr "Parte X · Estadística e incertidumbre"
+
+#: ../../10-statistics.md:3
+msgid "Six words that are not synonyms"
+msgstr "Seis palabras que no son sinónimas"
+
+#: ../../10-statistics.md:5
+msgid "Word"
+msgstr "Palabra"
+
+#: ../../10-statistics.md:5
+msgid "Question it answers"
+msgstr "Pregunta que responde"
+
+#: ../../10-statistics.md:5
+msgid "Example"
+msgstr "Ejemplo"
+
+#: ../../10-statistics.md:7
+#, python-brace-format
+msgid "{index}`Precision <precision>`"
+msgstr "{index}`Precisión <precisión>`"
+
+#: ../../10-statistics.md:7
+msgid "how close are repeated results to each other?"
+msgstr "¿cuánto se parecen entre sí los resultados repetidos?"
+
+#: ../../10-statistics.md:7
+msgid "2.46, 2.47, 2.46"
+msgstr ""
+
+#: ../../10-statistics.md:8
+#, python-brace-format
+msgid "{index}`Accuracy <accuracy>`"
+msgstr "{index}`Exactitud <exactitud>`"
+
+#: ../../10-statistics.md:8
+msgid "how close are they to the true value?"
+msgstr "¿cuánto se acercan al valor verdadero?"
+
+#: ../../10-statistics.md:8
+msgid "all 0.3 too high because of a wrong stock"
+msgstr "todos 0.3 más altos por una disolución madre equivocada"
+
+#: ../../10-statistics.md:9
+#, python-brace-format
+msgid "{index}`Uncertainty <uncertainty>`"
+msgstr "{index}`Incertidumbre <incertidumbre>`"
+
+#: ../../10-statistics.md:9
+msgid "what range of values is reasonable?"
+msgstr "¿qué intervalo de valores es razonable?"
+
+#: ../../10-statistics.md:9
+msgid "2.47 ± 0.05"
+msgstr ""
+
+#: ../../10-statistics.md:10
+#, python-brace-format
+msgid "{index}`Repeatability <repeatability>`"
+msgstr "{index}`Repetibilidad <repetibilidad>`"
+
+#: ../../10-statistics.md:10
+msgid "spread in one laboratory, same solutions"
+msgstr "dispersión en un laboratorio, con las mismas disoluciones"
+
+#: ../../10-statistics.md:10
+msgid "three titrations in one day"
+msgstr "tres valoraciones en un día"
+
+#: ../../10-statistics.md:11
+#, python-brace-format
+msgid "{index}`Reproducibility <reproducibility>`"
+msgstr "{index}`Reproducibilidad <reproducibilidad>`"
+
+#: ../../10-statistics.md:11
+msgid "spread with new solutions, days or laboratories"
+msgstr "dispersión con disoluciones, días o laboratorios nuevos"
+
+#: ../../10-statistics.md:11
+msgid "usually larger"
+msgstr "habitualmente mayor"
+
+#: ../../10-statistics.md:12
+#, python-brace-format
+msgid "{index}`Convergence <convergence>`"
+msgstr "{index}`Convergencia <convergencia>`"
+
+#: ../../10-statistics.md:12
+msgid "did the calculation finish?"
+msgstr "¿terminó el cálculo?"
+
+#: ../../10-statistics.md:12
+msgid "nothing about the chemistry"
+msgstr "nada sobre la química"
+
+#: ../../10-statistics.md:14
+#, python-brace-format
+msgid "To these add {index}`identifiability` (can these data determine the parameter?) and {index}`model validity` (is the model right?). A fit can converge, with tiny standard errors, and be wrong in all the others."
+msgstr "A estas se añaden la {index}`identificabilidad` (¿pueden estos datos determinar el parámetro?) y la {index}`validez del modelo` (¿es correcto el modelo?). Un ajuste puede converger, con errores estándar diminutos, y fallar en todo lo demás."
+
+#: ../../10-statistics.md:16
+msgid "Residuals and measures of misfit"
+msgstr "Residuos y medidas del desajuste"
+
+#: ../../10-statistics.md:18
+#, python-brace-format
+msgid "The {index}`residual` is $r=y_{obs}-y_{calc}$. With $N$ values:"
+msgstr "El {index}`residuo` es $r=y_{obs}-y_{calc}$. Con $N$ valores:"
+
+#: ../../10-statistics.md:20
+msgid "Quantity"
+msgstr "Magnitud"
+
+#: ../../10-statistics.md:20
+msgid "Definition"
+msgstr "Definición"
+
+#: ../../10-statistics.md:20
+msgid "Unit"
+msgstr "Unidad"
+
+#: ../../10-statistics.md:22
+#, python-brace-format
+msgid "{index}`RSS` (or SSE)"
+msgstr "{index}`RSS` (o SSE)"
+
+#: ../../10-statistics.md:22
+msgid "$\\sum r^2$"
+msgstr ""
+
+#: ../../10-statistics.md:22 ../../10-statistics.md:26
+msgid "signal²"
+msgstr "señal²"
+
+#: ../../10-statistics.md:23
+#, python-brace-format
+msgid "{index}`RMS`"
+msgstr ""
+
+#: ../../10-statistics.md:23
+msgid "$\\sqrt{\\mathrm{RSS}/N}$"
+msgstr ""
+
+#: ../../10-statistics.md:23 ../../10-statistics.md:24
+msgid "signal"
+msgstr "señal"
+
+#: ../../10-statistics.md:24
+#, python-brace-format
+msgid "{index}`MAE`"
+msgstr ""
+
+#: ../../10-statistics.md:24
+msgid "$\\sum\\lvert r\\rvert/N$"
+msgstr ""
+
+#: ../../10-statistics.md:25
+#, python-brace-format
+msgid "{index}`LOF <lack of fit>`"
+msgstr "{index}`LOF <falta de ajuste (LOF)>`"
+
+#: ../../10-statistics.md:25
+#, python-brace-format
+msgid "$100\\,\\mathrm{RSS}/\\sum(y-\\bar y)^2$"
+msgstr ""
+
+#: ../../10-statistics.md:25
+msgid "%"
+msgstr ""
+
+#: ../../10-statistics.md:26
+#, python-brace-format
+msgid "$s^2$, {index}`residual variance`"
+msgstr "$s^2$, {index}`varianza residual`"
+
+#: ../../10-statistics.md:26
+#, python-brace-format
+msgid "$\\mathrm{RSS}/\\nu$"
+msgstr ""
+
+#: ../../10-statistics.md:28
+msgid "*Example.* Residuals 1, −2, 0, 1, 2 (10⁻³ ppm). RSS = 10, RMS = √(10/5) = 1.41, MAE = 6/5 = 1.2."
+msgstr "*Ejemplo.* Residuos 1, −2, 0, 1, 2 (10⁻³ ppm). RSS = 10, RMS = √(10/5) = 1.41, MAE = 6/5 = 1.2."
+
+#: ../../10-statistics.md:30
+msgid "RMS is larger than MAE when a few residuals dominate. Compare the RMS with the error of your instrument: about 0.001–0.002 absorbance, or 0.001–0.005 ppm in ¹H NMR. An RMS several times larger means that the model is incomplete."
+msgstr "El RMS es mayor que el MAE cuando dominan unos pocos residuos. Compare el RMS con el error de su instrumento: cerca de 0.001–0.002 de absorbancia, o de 0.001–0.005 ppm en RMN ¹H. Un RMS varias veces mayor significa que el modelo está incompleto."
+
+#: ../../10-statistics.md:33
+#, python-format
+msgid "LOF in HM Fit is a ratio of *squares*, taken over all the signals together. Other programs use its square root, or another reference. A LOF of 0.01 % does not show that the model is right: the fit of tutorial 3 has 0.0013 % and an obvious pattern in the residuals. In the workbooks of Spectroscopy, the text beside LOF describes the denominator as Σy²; the number is calculated with the formula of the table above."
+msgstr "El LOF de HM Fit es un cociente de *cuadrados*, sobre todas las señales juntas. Otros programas usan su raíz cuadrada u otra referencia. Un LOF de 0.01 % no demuestra que el modelo sea correcto: el ajuste del tutorial 3 tiene 0.0013 % y una pauta evidente en los residuos. En los libros de Spectroscopy, el texto junto al LOF describe el denominador como Σy²; el número se calcula con la fórmula de la tabla anterior."
+
+#: ../../10-statistics.md:36
+msgid "Degrees of freedom"
+msgstr "Grados de libertad"
+
+#: ../../10-statistics.md:38
+#, python-brace-format
+msgid "\\nu=N-p-n_{lin}"
+msgstr ""
+
+#: ../../10-statistics.md:40
+#, python-brace-format
+msgid "$p$ is the number of refined constants and $n_{lin}$ the number of responses *that the data determine*: the rank of the design of each channel, added over the channels."
+msgstr "$p$ es el número de constantes refinadas y $n_{lin}$ el número de respuestas *que los datos determinan*: el rango del diseño de cada canal, sumado sobre los canales."
+
+#: ../../10-statistics.md:42
+msgid "*Example.* Tutorial 1: 17 samples × 301 wavelengths = 5117 values; 3 absorbing species × 301 = 903 responses; 1 constant. $\\nu=5117-903-1=4213$."
+msgstr "*Ejemplo.* Tutorial 1: 17 muestras × 301 longitudes de onda = 5117 valores; 3 especies que absorben × 301 = 903 respuestas; 1 constante. $\\nu=5117-903-1=4213$."
+
+#: ../../10-statistics.md:44
+msgid "Covariance and standard error"
+msgstr "Covarianza y error estándar"
+
+#: ../../10-statistics.md:46
+msgid "Near the minimum the model is almost a plane, and"
+msgstr "Cerca del mínimo el modelo es casi un plano, y"
+
+#: ../../10-statistics.md:48
+msgid "\\operatorname{Cov}(\\hat\\theta)=s^2(\\mathbf J^{\\mathsf T}\\mathbf J)^{-1},\\qquad \\mathrm{SE}_i=\\sqrt{\\operatorname{Cov}_{ii}} ."
+msgstr ""
+
+#: ../../10-statistics.md:50
+#, python-brace-format
+msgid "*A numeric case.* Two constants, $s=0.002$ and $\\mathbf J^{\\mathsf T}\\mathbf J=\\begin{pmatrix}4&3\\\\3&4\\end{pmatrix}$. The inverse is $\\frac17\\begin{pmatrix}4&-3\\\\-3&4\\end{pmatrix}$, so SE = $0.002\\sqrt{4/7}=0.0015$ for both, and the {index}`correlation` is $-3/4$. If the other constant were known, the SE would be $0.002/\\sqrt4=0.0010$."
+msgstr "*Un caso numérico.* Dos constantes, $s=0.002$ y $\\mathbf J^{\\mathsf T}\\mathbf J=\\begin{pmatrix}4&3\\\\3&4\\end{pmatrix}$. La inversa es $\\frac17\\begin{pmatrix}4&-3\\\\-3&4\\end{pmatrix}$, así que SE = $0.002\\sqrt{4/7}=0.0015$ para las dos, y la {index}`correlación` es $-3/4$. Si la otra constante se conociera, el SE sería $0.002/\\sqrt4=0.0010$."
+
+#: ../../10-statistics.md:52
+#, python-brace-format
+msgid "The {index}`standard error` is valid if"
+msgstr "El {index}`error estándar` (SE) es válido si"
+
+#: ../../10-statistics.md:54
+msgid "the model is right;"
+msgstr "el modelo es correcto;"
+
+#: ../../10-statistics.md:55
+#, python-brace-format
+msgid "the errors are {index}`independent <independent errors>`;"
+msgstr "los errores son {index}`independientes <errores independientes>`;"
+
+#: ../../10-statistics.md:56
+msgid "their size is the one assumed by the weights;"
+msgstr "su tamaño es el que suponen los pesos;"
+
+#: ../../10-statistics.md:57
+msgid "the model is nearly linear within the interval."
+msgstr "el modelo es casi lineal dentro del intervalo."
+
+#: ../../10-statistics.md:59
+msgid "It includes *nothing* about errors in stock solutions, volumes, temperature or pH."
+msgstr "*No incluye nada* sobre errores en las disoluciones madre, los volúmenes, la temperatura o el pH."
+
+#: ../../10-statistics.md:61
+#, python-brace-format, python-format
+msgid "The {index}`confidence interval` of 95 % is $\\hat\\theta\\pm t_{0.975,\\nu}\\,\\mathrm{SE}$. With many degrees of freedom $t=1.96$; with $\\nu=5$ it is 2.57."
+msgstr "El {index}`intervalo de confianza` del 95 % es $\\hat\\theta\\pm t_{0.975,\\nu}\\,\\mathrm{SE}$. Con muchos grados de libertad $t=1.96$; con $\\nu=5$ es 2.57."
+
+#: ../../10-statistics.md:63
+msgid "From log K to K"
+msgstr "De log K a K"
+
+#: ../../10-statistics.md:65
+#, python-brace-format
+msgid "HM Fit refines log₁₀ K. To speak about $K$, the errors must be transformed. By the {index}`delta method`,"
+msgstr "HM Fit refina log₁₀ K. Para hablar de $K$ hay que transformar los errores. Por el {index}`método delta`,"
+
+#: ../../10-statistics.md:67
+#, python-brace-format
+msgid "\\mathrm{SE}(K)\\approx\\left|\\frac{dK}{d\\log K}\\right|\\mathrm{SE}(\\log K)=\\ln(10)\\,K\\,\\mathrm{SE}(\\log K)."
+msgstr ""
+
+#: ../../10-statistics.md:69
+#, python-brace-format
+msgid "**Worked example.** $\\log_{10}K=2.3781$, SE = 0.1179."
+msgstr "**Ejemplo resuelto.** $\\log_{10}K=2.3781$, SE = 0.1179."
+
+#: ../../10-statistics.md:71
+msgid "Step"
+msgstr "Paso"
+
+#: ../../10-statistics.md:71
+msgid "Calculation"
+msgstr "Cálculo"
+
+#: ../../10-statistics.md:71
+msgid "Result"
+msgstr "Resultado"
+
+#: ../../10-statistics.md:73
+msgid "value"
+msgstr "valor"
+
+#: ../../10-statistics.md:73
+#, python-brace-format
+msgid "$10^{2.3781}$"
+msgstr ""
+
+#: ../../10-statistics.md:73
+msgid "238.8 M⁻¹"
+msgstr ""
+
+#: ../../10-statistics.md:74
+msgid "standard error"
+msgstr "error estándar"
+
+#: ../../10-statistics.md:74
+msgid "$2.3026\\times238.8\\times0.1179$"
+msgstr ""
+
+#: ../../10-statistics.md:74
+msgid "64.8 M⁻¹"
+msgstr ""
+
+#: ../../10-statistics.md:75
+msgid "relative standard error"
+msgstr "error estándar relativo"
+
+#: ../../10-statistics.md:75
+msgid "$2.3026\\times0.1179$"
+msgstr ""
+
+#: ../../10-statistics.md:75
+msgid "27.1 %"
+msgstr ""
+
+#: ../../10-statistics.md:76
+#, python-format
+msgid "95 % interval of log K (large $\\nu$)"
+msgstr "intervalo del 95 % de log K ($\\nu$ grande)"
+
+#: ../../10-statistics.md:76
+msgid "$2.3781\\pm1.96\\times0.1179$"
+msgstr ""
+
+#: ../../10-statistics.md:76
+msgid "2.147 to 2.609"
+msgstr ""
+
+#: ../../10-statistics.md:77
+#, python-format
+msgid "95 % interval of K, transformed"
+msgstr "intervalo del 95 % de K, transformado"
+
+#: ../../10-statistics.md:77
+#, python-brace-format
+msgid "$10^{2.147}$ to $10^{2.609}$"
+msgstr ""
+
+#: ../../10-statistics.md:77
+msgid "140 to 407 M⁻¹"
+msgstr ""
+
+#: ../../10-statistics.md:79
+msgid "Distribution of log K and of K"
+msgstr "Distribución de log K y de K"
+
+#: ../../10-statistics.md:83
+#, python-format
+msgid "The example of the text. Symmetric in log K, not in K. The shaded areas are the 95 % intervals."
+msgstr "El ejemplo del texto. Simétrico en log K, no en K. Las zonas sombreadas son los intervalos del 95 %."
+
+#: ../../10-statistics.md:86
+#, python-brace-format
+msgid "**Why the error of K is not 10^SE.** $10^{0.1179}=1.312$. This is a *factor*, not an error: K lies between $238.8/1.312$ and $238.8\\times1.312$ (182 to 313), one standard error to each side. An error of \"1.31 M⁻¹\" would be 50 times too small."
+msgstr "**Por qué el error de K no es 10^SE.** $10^{0.1179}=1.312$. Eso es un *factor*, no un error: K está entre $238.8/1.312$ y $238.8\\times1.312$ (de 182 a 313), un error estándar a cada lado. Un error de «1.31 M⁻¹» sería 50 veces demasiado pequeño."
+
+#: ../../10-statistics.md:88
+msgid "**When to prefer the interval.** For SE(log K) above about 0.1, quote log K ± SE or the transformed interval. $238.8\\pm1.96\\times64.8$ would give 112 to 366: the wrong centre and the wrong ends."
+msgstr "**Cuándo preferir el intervalo.** Con SE(log K) mayor que 0.1 aproximadamente, cite log K ± SE o el intervalo transformado. $238.8\\pm1.96\\times64.8$ daría de 112 a 366: el centro y los extremos equivocados."
+
+#: ../../10-statistics.md:90
+msgid "Derived constants"
+msgstr "Constantes derivadas"
+
+#: ../../10-statistics.md:92
+#, python-brace-format
+msgid "For $\\log K_2=\\log\\beta_{12}-\\log\\beta_{11}$ the correlation enters:"
+msgstr "En $\\log K_2=\\log\\beta_{12}-\\log\\beta_{11}$ interviene la correlación:"
+
+#: ../../10-statistics.md:94
+#, python-brace-format
+msgid "\\mathrm{SE}^2(\\log K_2)=\\mathrm{SE}_1^2+\\mathrm{SE}_2^2-2\\,r\\,\\mathrm{SE}_1\\mathrm{SE}_2 ."
+msgstr ""
+
+#: ../../10-statistics.md:96
+msgid "In tutorial 4 the errors are 0.0371 and 0.1302, with $r=0.976$. Then SE(log K₂) = 0.094. Ignoring $r$ would give 0.135."
+msgstr "En el tutorial 4 los errores son 0.0371 y 0.1302, con $r=0.976$. Entonces SE(log K₂) = 0.094. Sin tener en cuenta $r$ saldría 0.135."
+
+#: ../../10-statistics.md:98
+msgid "Correlation and conditioning"
+msgstr "Correlación y condicionamiento"
+
+#: ../../10-statistics.md:100
+msgid "Confidence ellipses for three correlations"
+msgstr "Elipses de confianza para tres correlaciones"
+
+#: ../../10-statistics.md:104
+msgid "Two estimated constants, in units of their standard errors, for three values of $r$ (simulated; the ellipse contains 95 %). The separate errors are the same in the three cases. With $r=0.99$ almost only one combination is known."
+msgstr "Dos constantes estimadas, en unidades de sus errores estándar, para tres valores de $r$ (simulado; la elipse contiene el 95 %). Los errores por separado son los mismos en los tres casos. Con $r=0.99$ casi solo se conoce una combinación."
+
+#: ../../10-statistics.md:107
+#, python-brace-format
+msgid "The {index}`condition number` that HM Fit shows is that of the correlation matrix. It is 1 for independent constants, and also for a model with only one constant, where it says nothing."
+msgstr "El {index}`número de condición` que muestra HM Fit es el de la matriz de correlación. Es 1 para constantes independientes, y también para un modelo con una sola constante, donde no dice nada."
+
+#: ../../10-statistics.md:109
+msgid "Label"
+msgstr "Etiqueta"
+
+#: ../../10-statistics.md:109
+msgid "Condition number"
+msgstr "Número de condición"
+
+#: ../../10-statistics.md:109
+msgid "or largest |r|"
+msgstr "o mayor |r|"
+
+#: ../../10-statistics.md:111
+msgid "Stable"
+msgstr ""
+
+#: ../../10-statistics.md:111
+msgid "below 10⁴"
+msgstr "menor de 10⁴"
+
+#: ../../10-statistics.md:111
+msgid "below 0.95"
+msgstr "menor de 0.95"
+
+#: ../../10-statistics.md:112
+msgid "Warning"
+msgstr ""
+
+#: ../../10-statistics.md:112
+msgid "from 10⁴"
+msgstr "desde 10⁴"
+
+#: ../../10-statistics.md:112
+msgid "from 0.95"
+msgstr "desde 0.95"
+
+#: ../../10-statistics.md:113
+msgid "Ill-conditioned"
+msgstr ""
+
+#: ../../10-statistics.md:113
+msgid "above 10⁸, or singular"
+msgstr "mayor de 10⁸, o singular"
+
+#: ../../10-statistics.md:113
+msgid "from 0.99"
+msgstr "desde 0.99"
+
+#: ../../10-statistics.md:115
+msgid "A high correlation is not a mistake. In a model with HG and HG₂ it is normal. It means that you should report the covariance, or the combination that is well determined."
+msgstr "Una correlación alta no es una equivocación. En un modelo con HG y HG₂ es normal. Significa que debe comunicar la covarianza, o la combinación que está bien determinada."
+
+#: ../../10-statistics.md:117
+msgid "Identifiability"
+msgstr "Identificabilidad"
+
+#: ../../10-statistics.md:119
+#, python-brace-format
+msgid "**{index}`Structural <identifiability; structural>`**: two different sets of parameters give *exactly* the same signal. More data of the same kind do not help. Examples: $k_1$ and $k_2$ in A → B + C when only A is seen; E₀ and pK<sub>a</sub> in some electrode calibrations."
+msgstr "**{index}`Estructural <identificabilidad; estructural>`**: dos conjuntos distintos de parámetros dan *exactamente* la misma señal. Más datos del mismo tipo no ayudan. Ejemplos: $k_1$ y $k_2$ en A → B + C cuando solo se ve A; E₀ y pK<sub>a</sub> en algunas calibraciones de electrodo."
+
+#: ../../10-statistics.md:121
+#, python-brace-format
+msgid "**{index}`Practical <identifiability; practical>`**: in principle they differ, but these data do not show it. A better experiment may help. Example: the pK<sub>a</sub> outside the measured range of {numref}`fig-pka-range`."
+msgstr "**{index}`Práctica <identificabilidad; práctica>`**: en principio difieren, pero estos datos no lo muestran. Un experimento mejor puede ayudar. Ejemplo: el pK<sub>a</sub> fuera del intervalo medido de la {numref}`fig-pka-range`."
+
+#: ../../10-statistics.md:123
+#, python-brace-format
+msgid "The {index}`likelihood profile` is the clearest picture. Fix one constant at several values, refit the rest each time, and draw the sum of squares. A closed valley means *determined*; a side that stays flat, *not located*. *Optimization strategy: Profile search* draws it for a model with one free constant."
+msgstr "El {index}`perfil de verosimilitud` es la imagen más clara. Fije una constante en varios valores, reajuste el resto cada vez y dibuje la suma de cuadrados. Un valle cerrado significa *determinada*; un lado que permanece plano, *no localizada*. *Optimization strategy: Profile search* lo dibuja para un modelo con una constante libre."
+
+#: ../../10-statistics.md:125
+msgid "When HM Fit gives no error"
+msgstr "Cuando HM Fit no da error"
+
+#: ../../10-statistics.md:127
+msgid "The value is always shown. The error is omitted, never written as zero:"
+msgstr "El valor se muestra siempre. El error se omite, nunca se escribe como cero:"
+
+#: ../../10-statistics.md:129
+msgid "States of a constant"
+msgstr "Estados de una constante"
+
+#: ../../10-statistics.md:132
+msgid "Status"
+msgstr "Estado"
+
+#: ../../10-statistics.md:132
+msgid "Criterion"
+msgstr "Criterio"
+
+#: ../../10-statistics.md:132
+msgid "What it means"
+msgstr "Qué significa"
+
+#: ../../10-statistics.md:134
+msgid "Free"
+msgstr ""
+
+#: ../../10-statistics.md:134
+msgid "—"
+msgstr ""
+
+#: ../../10-statistics.md:134
+msgid "estimated, with its error"
+msgstr "estimada, con su error"
+
+#: ../../10-statistics.md:135
+msgid "Fixed"
+msgstr ""
+
+#: ../../10-statistics.md:135
+msgid "set by you"
+msgstr "puesta por usted"
+
+#: ../../10-statistics.md:135
+msgid "not estimated"
+msgstr "no se estima"
+
+#: ../../10-statistics.md:136
+msgid "not identifiable"
+msgstr ""
+
+#: ../../10-statistics.md:136
+msgid "rank-deficient Jacobian, or the signal does not change with it"
+msgstr "jacobiano de rango deficiente, o la señal no cambia con ella"
+
+#: ../../10-statistics.md:136
+msgid "no data of this kind determine it"
+msgstr "ningún dato de este tipo la determina"
+
+#: ../../10-statistics.md:137
+msgid "not located"
+msgstr ""
+
+#: ../../10-statistics.md:137
+msgid "95 % half-width above 3 decades; for pK<sub>a</sub> at known pH, the three tests of Part VII"
+msgstr "semianchura del 95 % mayor de 3 décadas; para un pK<sub>a</sub> a pH conocido, las tres pruebas de la Parte VII"
+
+#: ../../10-statistics.md:137
+msgid "these data do not determine it"
+msgstr "estos datos no la determinan"
+
+#: ../../10-statistics.md:138
+msgid "at a bound"
+msgstr ""
+
+#: ../../10-statistics.md:138
+msgid "the value is on *Min* or *Max*"
+msgstr "el valor está en *Min* o en *Max*"
+
+#: ../../10-statistics.md:138
+msgid "the interval is not valid"
+msgstr "el intervalo no es válido"
+
+#: ../../10-statistics.md:139
+msgid "insufficient degrees of freedom"
+msgstr ""
+
+#: ../../10-statistics.md:139
+msgid "$\\nu\\le0$"
+msgstr ""
+
+#: ../../10-statistics.md:139
+msgid "more unknowns than data"
+msgstr "más incógnitas que datos"
+
+#: ../../10-statistics.md:142
+msgid "The limit of 3 decades is a convention of the program. A constant with ±2.9 decades has an error, and is still unknown."
+msgstr "El límite de 3 décadas es un convenio del programa. Una constante con ±2.9 décadas tiene un error, y sigue siendo desconocida."
+
+#: ../../10-statistics.md:144
+msgid "When the errors are not ideal"
+msgstr "Cuando los errores no son ideales"
+
+#: ../../10-statistics.md:146
+#, python-brace-format
+msgid "{index}`Heteroscedasticity <heteroscedasticity>` means that the error changes from point to point. {index}`Correlated errors <correlated errors>` means that one point's error resembles its neighbour's; it is typical of titrations, because a wrong volume affects all the later points, and of spectra, because a baseline shift affects all the wavelengths."
+msgstr "La {index}`heterocedasticidad <heterocedasticidad>` significa que el error cambia de un punto a otro. Los {index}`errores correlacionados <errores correlacionados>` significan que el error de un punto se parece al de su vecino; es típico de las valoraciones, porque un volumen equivocado afecta a todos los puntos posteriores, y de los espectros, porque un desplazamiento de la línea base afecta a todas las longitudes de onda."
+
+#: ../../10-statistics.md:148
+msgid "Confidence intervals in three noise situations"
+msgstr "Intervalos de confianza en tres situaciones de ruido"
+
+#: ../../10-statistics.md:152
+#, python-format
+msgid "Coverage of the 95 % interval. Each line is the interval from one simulated 1:1 titration of 16 points (true log K = 2.80); orange intervals miss the true value. 40 of the 1000 simulations of each case are drawn; the percentages use the 1000."
+msgstr "Cobertura del intervalo del 95 %. Cada línea es el intervalo de una valoración 1:1 simulada de 16 puntos (log K verdadero = 2.80); los intervalos naranjas no contienen el valor verdadero. Se dibujan 40 de las 1000 simulaciones de cada caso; los porcentajes usan las 1000."
+
+#: ../../10-statistics.md:155
+msgid "The simulations of the previous figure"
+msgstr "Las simulaciones de la figura anterior"
+
+#: ../../10-statistics.md:158
+msgid "Noise"
+msgstr "Ruido"
+
+#: ../../10-statistics.md:158
+msgid "Coverage (nominal 95 %)"
+msgstr "Cobertura (nominal 95 %)"
+
+#: ../../10-statistics.md:158
+msgid "Mean SE / real spread"
+msgstr "SE medio / dispersión real"
+
+#: ../../10-statistics.md:160
+msgid "independent, constant"
+msgstr "independiente, constante"
+
+#: ../../10-statistics.md:160
+msgid "96.0 %"
+msgstr ""
+
+#: ../../10-statistics.md:160
+msgid "1.02"
+msgstr ""
+
+#: ../../10-statistics.md:161
+msgid "independent, growing with [G]"
+msgstr "independiente, creciente con [G]"
+
+#: ../../10-statistics.md:161
+msgid "97.8 %"
+msgstr ""
+
+#: ../../10-statistics.md:161
+msgid "1.12"
+msgstr ""
+
+#: ../../10-statistics.md:162
+msgid "correlated between neighbours (coefficient 0.8)"
+msgstr "correlacionado entre vecinos (coeficiente 0.8)"
+
+#: ../../10-statistics.md:162
+msgid "**63.8 %**"
+msgstr ""
+
+#: ../../10-statistics.md:162
+msgid "0.43"
+msgstr ""
+
+#: ../../10-statistics.md:165
+msgid "With correlated noise the standard error is less than half of what it should be, and one interval in three misses the truth, with a perfect model. This is the usual reason why repeated titrations differ more than their standard errors say. **The remedy is to repeat the titration, not to change the statistics.** For three titrations with log K = 2.41, 2.49 and 2.47, report the mean 2.457 and the standard deviation 0.042, or its standard error $0.042/\\sqrt3=0.024$."
+msgstr "Con ruido correlacionado el error estándar es menos de la mitad de lo que debería, y uno de cada tres intervalos no contiene la verdad, con un modelo perfecto. Esta es la razón habitual de que las valoraciones repetidas difieran más de lo que dicen sus errores estándar. **El remedio es repetir la valoración, no cambiar la estadística.** Para tres valoraciones con log K = 2.41, 2.49 y 2.47, comunique la media 2.457 y la desviación estándar 0.042, o su error estándar $0.042/\\sqrt3=0.024$."
+
+#: ../../10-statistics.md:167
+msgid "Bootstrap and Monte Carlo"
+msgstr "Bootstrap y Monte Carlo"
+
+#: ../../10-statistics.md:169
+msgid "Both replace formulas by simulation: create many synthetic data sets, fit each one, and look at the spread."
+msgstr "Los dos sustituyen las fórmulas por simulación: crean muchos conjuntos de datos sintéticos, ajustan cada uno y miran la dispersión."
+
+#: ../../10-statistics.md:171
+#, python-brace-format
+msgid "**{index}`Monte Carlo <Monte Carlo simulation>`** creates the noise from an assumed distribution. HM Fit does not offer it for user data; the figure above is an example."
+msgstr "**{index}`Monte Carlo <simulación de Monte Carlo>`** crea el ruido a partir de una distribución supuesta. HM Fit no lo ofrece para los datos del usuario; la figura anterior es un ejemplo."
+
+#: ../../10-statistics.md:172
+#, python-brace-format
+msgid "**{index}`Bootstrap <bootstrap>`** takes it from the residuals of the fit. HM Fit uses the {index}`wild bootstrap <bootstrap; wild>`: each new data set is the fitted curve plus the residuals of each point multiplied by a random factor, +1 or −1 (*Rademacher*) or two asymmetric values (*Mammen*). A point with large residuals keeps large errors, so changing noise is respected. The residuals are enlarged by $\\sqrt{N/\\nu}$ to compensate for the fit."
+msgstr "El **{index}`bootstrap <bootstrap>`** lo toma de los residuos del ajuste. HM Fit usa el {index}`wild bootstrap <bootstrap; wild>`: cada conjunto nuevo es la curva ajustada más los residuos de cada punto multiplicados por un factor aleatorio, +1 o −1 (*Rademacher*) o dos valores asimétricos (*Mammen*). Un punto con residuos grandes conserva errores grandes, así que se respeta un ruido variable. Los residuos se amplían por $\\sqrt{N/\\nu}$ para compensar el ajuste."
+
+#: ../../10-statistics.md:173
+#, python-brace-format
+msgid "**{index}`Block bootstrap <bootstrap; block>`**: with *Titration point* the same factor multiplies all the signals of one sample, which preserves the correlation *between wavelengths*. It does not preserve correlation *between samples*."
+msgstr "**{index}`Bootstrap por bloques <bootstrap; por bloques>`**: con *Titration point* el mismo factor multiplica todas las señales de una muestra, lo que conserva la correlación *entre longitudes de onda*. No conserva la correlación *entre muestras*."
+
+#: ../../10-statistics.md:175
+msgid "In tutorial 14, for the data of tutorial 3, the analytical error of log K is 0.0101 and that of the full bootstrap 0.0184. The difference has a cause: the largest residuals are at the ends of the titration, where they weigh most. It is another sign that the 1:1 model is not enough."
+msgstr "En el tutorial 14, con los datos del tutorial 3, el error analítico de log K es 0.0101 y el del bootstrap completo 0.0184. La diferencia tiene una causa: los residuos mayores están en los extremos de la valoración, donde más pesan. Es otra señal de que el modelo 1:1 no basta."
+
+#: ../../10-statistics.md:177
+msgid "Analytical"
+msgstr "Analítico"
+
+#: ../../10-statistics.md:177
+msgid "Bootstrap"
+msgstr ""
+
+#: ../../10-statistics.md:179
+msgid "Cost"
+msgstr "Coste"
+
+#: ../../10-statistics.md:179
+msgid "none"
+msgstr ""
+
+#: ../../10-statistics.md:179
+msgid "seconds to minutes"
+msgstr "de segundos a minutos"
+
+#: ../../10-statistics.md:180
+msgid "Noise that changes"
+msgstr "Ruido que cambia"
+
+#: ../../10-statistics.md:180 ../../10-statistics.md:181
+#: ../../10-statistics.md:182 ../../10-statistics.md:183
+msgid "no"
+msgstr ""
+
+#: ../../10-statistics.md:180
+msgid "yes"
+msgstr "sí"
+
+#: ../../10-statistics.md:181
+msgid "Asymmetric intervals"
+msgstr "Intervalos asimétricos"
+
+#: ../../10-statistics.md:181
+msgid "yes, with full refit"
+msgstr "sí, con reajuste completo"
+
+#: ../../10-statistics.md:182
+msgid "Errors shared by neighbouring samples"
+msgstr "Errores compartidos por muestras vecinas"
+
+#: ../../10-statistics.md:183
+msgid "Wrong model"
+msgstr "Modelo equivocado"
+
+#: ../../10-statistics.md:184
+msgid "Few points (below about 10)"
+msgstr "Pocos puntos (menos de unos 10)"
+
+#: ../../10-statistics.md:184
+msgid "poor"
+msgstr "malo"
+
+#: ../../10-statistics.md:186
+#, python-brace-format
+msgid "With 16 points there are only $2^{16}$ sign combinations; with 6, 64. HM Fit warns when they are few."
+msgstr "Con 16 puntos hay solo $2^{16}$ combinaciones de signos; con 6, 64. HM Fit avisa cuando son pocas."
+
+#: ../../10-statistics.md:188
+msgid "Comparing models"
+msgstr "Comparar modelos"
+
+#: ../../10-statistics.md:190
+#, python-brace-format
+msgid "A model with more parameters always has a lower RSS. Ask whether it is lower *enough*. For nested models with independent errors, the {index}`F test`:"
+msgstr "Un modelo con más parámetros siempre tiene un RSS menor. La pregunta es si es *bastante* menor. Para modelos anidados con errores independientes, la {index}`prueba F`:"
+
+#: ../../10-statistics.md:192
+msgid "F=\\frac{(\\mathrm{RSS}_1-\\mathrm{RSS}_2)/(\\nu_1-\\nu_2)}{\\mathrm{RSS}_2/\\nu_2} ."
+msgstr ""
+
+#: ../../10-statistics.md:194
+#, python-brace-format, python-format
+msgid "*Example, tutorials 3 and 4.* RSS₁ = 1.0337×10⁻³ with ν₁ = 32; RSS₂ = 9.593×10⁻⁵ with ν₂ = 28. $F=(9.377\\times10^{-4}/4)/(3.426\\times10^{-6})=68.4$; the 1 % limit is 4.1. The second complex is strongly supported *by these residuals*. Correlated errors make $F$ too large, so treat values close to the limit as undecided."
+msgstr "*Ejemplo, tutoriales 3 y 4.* RSS₁ = 1.0337×10⁻³ con ν₁ = 32; RSS₂ = 9.593×10⁻⁵ con ν₂ = 28. $F=(9.377\\times10^{-4}/4)/(3.426\\times10^{-6})=68.4$; el límite del 1 % es 4.1. El segundo complejo está muy apoyado *por estos residuos*. Los errores correlacionados hacen $F$ demasiado grande, así que considere sin decidir los valores cercanos al límite."
+
+#: ../../10-statistics.md:196
+msgid "HM Fit does not compute this test for complexes. The numbers needed are in the sheet *Statistics* of the workbooks."
+msgstr "HM Fit no calcula esta prueba para complejos. Los números necesarios están en la hoja *Statistics* de los libros."
+
+#: ../../10-statistics.md:198
+msgid "Sum of squares and standard error for three models"
+msgstr "Suma de cuadrados y error estándar para tres modelos"
+
+#: ../../10-statistics.md:202
+msgid "Overfitting. Simulated 1:1 titration of 14 points (log K = 3.0, noise 0.003 ppm) fitted with one, two and three complexes. The sum of squares falls each time. The error of log K₁₁ rises from 0.03 to 0.5 and 0.7: the extra species explain noise and destroy the information about the real one."
+msgstr "Sobreajuste. Valoración 1:1 simulada de 14 puntos (log K = 3.0, ruido 0.003 ppm) ajustada con uno, dos y tres complejos. La suma de cuadrados baja cada vez. El error de log K₁₁ sube de 0.03 a 0.5 y 0.7: las especies de más explican el ruido y destruyen la información sobre la verdadera."
+

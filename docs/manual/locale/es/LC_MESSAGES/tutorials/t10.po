@@ -1,0 +1,161 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t10.md:2
+msgid "Tutorial 10 · First-order kinetics"
+msgstr "Tutorial 10 · Cinética de primer orden"
+
+#: ../../tutorials/t10.md:4
+msgid "**Objective:** find a rate constant when only the reactant is measured."
+msgstr "**Objetivo:** hallar una constante de velocidad cuando solo se mide el reactivo."
+
+#: ../../tutorials/t10.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t10.md:8
+msgid "The herbicide 2,4-D disappears from soil. The products were not measured."
+msgstr "El herbicida 2,4-D desaparece del suelo. Los productos no se midieron."
+
+#: ../../tutorials/t10.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t10.md:12
+#, python-brace-format
+msgid "**Real data**, example of the R package mkin {ref}`[6] <ref-mkin>`: percentage of the applied amount against days; means of replicates; 9 points."
+msgstr "**Datos reales**, ejemplo del paquete de R mkin {ref}`[6] <ref-mkin>`: porcentaje de la cantidad aplicada frente a días; medias de réplicas; 9 puntos."
+
+#: ../../tutorials/t10.md:14
+#, python-brace-format
+msgid "Files: {download}`T10_soil_S03.csv <../data/tutorials/T10_soil_S03.csv>`."
+msgstr "Archivos: {download}`T10_soil_S03.csv <../data/tutorials/T10_soil_S03.csv>`."
+
+#: ../../tutorials/t10.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t10.md:18
+#, python-brace-format
+msgid "A → B, $d[\\mathrm A]/dt=-k_1[\\mathrm A]$, so $y=a\\,e^{-k_1t}$. A is observed; **B is silent**. The matrix of the reaction is one column, (−1, +1). The initial concentration of A is set to 1 and the amplitude $a$, in %, is a response found by the fit. Starting value: 0.5 d⁻¹."
+msgstr "A → B, $d[\\mathrm A]/dt=-k_1[\\mathrm A]$, así que $y=a\\,e^{-k_1t}$. Se observa A; **B es silenciosa**. La matriz de la reacción es una columna, (−1, +1). La concentración inicial de A se pone en 1 y la amplitud $a$, en %, es una respuesta que encuentra el ajuste. Valor inicial: 0.5 d⁻¹."
+
+#: ../../tutorials/t10.md:20
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t10.md:22
+msgid "*Kinetics* → *Import data…* → *Other signals* → choose the file → time unit `day`."
+msgstr "*Kinetics* → *Import data…* → *Other signals* → elija el archivo → unidad de tiempo `day`."
+
+#: ../../tutorials/t10.md:23
+msgid "*Mechanism*, *Text*: `species: A, B` and `A -> B ; k1`; then *Validate*."
+msgstr "*Mechanism*, *Text*: `species: A, B` y `A -> B ; k1`; después *Validate*."
+
+#: ../../tutorials/t10.md:24
+msgid "Initial concentrations: A = 1, B = 0."
+msgstr "Concentraciones iniciales: A = 1, B = 0."
+
+#: ../../tutorials/t10.md:25
+msgid "*Signal species…* → *Same observed species for all channels* → only A."
+msgstr "*Signal species…* → *Same observed species for all channels* → solo A."
+
+#: ../../tutorials/t10.md:26
+msgid "*Parameters*: k1 = 0.5."
+msgstr ""
+
+#: ../../tutorials/t10.md:28
+msgid "Tutorial 10: mechanism, data and initial concentrations"
+msgstr "Tutorial 10: mecanismo, datos y concentraciones iniciales"
+
+#: ../../tutorials/t10.md:32
+msgid "Tutorial 10: mechanism, data and initial concentrations."
+msgstr "Tutorial 10: mecanismo, datos y concentraciones iniciales."
+
+#: ../../tutorials/t10.md:35
+msgid "Tutorial 10: *Parameters* with the starting values"
+msgstr "Tutorial 10: *Parameters* con los valores iniciales"
+
+#: ../../tutorials/t10.md:39
+msgid "Tutorial 10: *Parameters* with the starting values."
+msgstr "Tutorial 10: *Parameters* con los valores iniciales."
+
+#: ../../tutorials/t10.md:43
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t10.md:45
+msgid "Press *Process Data*."
+msgstr "Pulse *Process Data*."
+
+#: ../../tutorials/t10.md:47
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t10.md:49
+msgid "RMS = 3.28867 % applied; RSS = 97.33806; observations = 9; degrees of freedom = 7."
+msgstr "RMS = 3.28867 % aplicado; RSS = 97.33806; observaciones = 9; grados de libertad = 7."
+
+#: ../../tutorials/t10.md:52
+msgid "Result of tutorial 10"
+msgstr "Resultado del tutorial 10"
+
+#: ../../tutorials/t10.md:56
+msgid "Result of tutorial 10."
+msgstr "Resultado del tutorial 10."
+
+#: ../../tutorials/t10.md:59
+msgid "Tutorial 10: residuals against time"
+msgstr "Tutorial 10: residuos frente al tiempo"
+
+#: ../../tutorials/t10.md:63
+msgid "Tutorial 10: residuals against time."
+msgstr "Tutorial 10: residuos frente al tiempo."
+
+#: ../../tutorials/t10.md:67
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t10.md:69
+#, python-brace-format
+msgid "k = 0.416 ± 0.035 d⁻¹: a half-life of ln 2/0.416 = 1.67 days. The last three points are above the curve, which is already at zero. Something decays more slowly, or there is a background. With the product also responding, k would be 0.457 ({numref}`fig-s03`). The label *time unit unspecified* appears because HM Fit does not recognize days; the number is in d⁻¹."
+msgstr "k = 0.416 ± 0.035 d⁻¹: una vida media de ln 2/0.416 = 1.67 días. Los tres últimos puntos están por encima de la curva, que ya está en cero. Algo desaparece más despacio, o hay un fondo. Si el producto también respondiera, k sería 0.457 ({numref}`fig-s03`). La etiqueta *time unit unspecified* aparece porque HM Fit no reconoce los días; el número está en d⁻¹."
+
+#: ../../tutorials/t10.md:71
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t10.md:73
+msgid "Leaving *Every species, in every channel*: B then acts as an invented background."
+msgstr "Dejar *Every species, in every channel*: B actúa entonces como un fondo inventado."
+
+#: ../../tutorials/t10.md:74
+msgid "Writing 98.8 as the initial concentration *and* leaving the response free: harmless here, but the response loses its meaning."
+msgstr "Escribir 98.8 como concentración inicial *y* dejar libre la respuesta: aquí no perjudica, pero la respuesta pierde su significado."
+
+#: ../../tutorials/t10.md:76
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t10.md:78
+msgid "Omit the last three points and refit. Does k change more than its error? What would you measure in a new experiment to explain them?"
+msgstr "Omita los tres últimos puntos y reajuste. ¿Cambia k más que su error? ¿Qué mediría en un experimento nuevo para explicarlos?"
+

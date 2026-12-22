@@ -1,0 +1,338 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:48-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../06-nmr.md:1
+msgid "Part VI · NMR"
+msgstr "Parte VI · RMN"
+
+#: ../../06-nmr.md:3
+#, python-brace-format
+msgid "This module fits {index}`chemical shifts <chemical shift>` measured along a titration, when exchange is fast. For integrals against time use [Kinetics](08-kinetics.md). Tutorials [3](tutorials/t03.md), [4](tutorials/t04.md), [5](tutorials/t05.md) and [6](tutorials/t06.md) belong to this part."
+msgstr "Este módulo ajusta {index}`desplazamientos químicos <desplazamiento químico>` medidos a lo largo de una valoración, cuando el intercambio es rápido. Para integrales frente al tiempo use [Kinetics](08-kinetics.md). Los tutoriales [3](tutorials/t03.md), [4](tutorials/t04.md), [5](tutorials/t05.md) y [6](tutorials/t06.md) pertenecen a esta parte."
+
+#: ../../06-nmr.md:5
+msgid "Is your exchange fast?"
+msgstr "¿Es rápido su intercambio?"
+
+#: ../../06-nmr.md:7
+#, python-brace-format
+msgid "A nucleus of H feels a different field in H and in HG. What the spectrum shows depends on the rate of {index}`exchange <exchange; fast and slow>` $k_{ex}$ compared with the separation $\\Delta\\nu$ of the two signals, in Hz."
+msgstr "Un núcleo de H siente un campo distinto en H y en HG. Lo que muestra el espectro depende de la velocidad de {index}`intercambio <intercambio; rápido y lento>` $k_{ex}$ comparada con la separación $\\Delta\\nu$ de las dos señales, en Hz."
+
+#: ../../06-nmr.md:9
+msgid "Line shapes for slow, intermediate and fast exchange"
+msgstr "Formas de línea para intercambio lento, intermedio y rápido"
+
+#: ../../06-nmr.md:13
+msgid "Calculated line shapes of two sites with equal populations, 100 Hz apart. Slow: two signals whose *areas* give the concentrations. Intermediate: a broad signal. Fast: one signal at the average position."
+msgstr "Formas de línea calculadas de dos sitios con poblaciones iguales, separados 100 Hz. Lento: dos señales cuyas *áreas* dan las concentraciones. Intermedio: una señal ancha. Rápido: una señal en la posición media."
+
+#: ../../06-nmr.md:16
+msgid "What you see during the titration"
+msgstr "Qué ve durante la valoración"
+
+#: ../../06-nmr.md:16
+msgid "Exchange"
+msgstr "Intercambio"
+
+#: ../../06-nmr.md:16
+msgid "In HM Fit"
+msgstr "En HM Fit"
+
+#: ../../06-nmr.md:18
+msgid "the signal moves and stays sharp"
+msgstr "la señal se mueve y sigue estrecha"
+
+#: ../../06-nmr.md:18
+msgid "fast"
+msgstr "rápido"
+
+#: ../../06-nmr.md:18
+msgid "this module"
+msgstr "este módulo"
+
+#: ../../06-nmr.md:19
+msgid "new signals grow, the old ones do not move"
+msgstr "crecen señales nuevas, las antiguas no se mueven"
+
+#: ../../06-nmr.md:19
+msgid "slow"
+msgstr "lento"
+
+#: ../../06-nmr.md:19
+msgid "integrate; calculate the concentrations directly"
+msgstr "integre; calcule las concentraciones directamente"
+
+#: ../../06-nmr.md:20
+msgid "the signal broadens and disappears"
+msgstr "la señal se ensancha y desaparece"
+
+#: ../../06-nmr.md:20
+msgid "intermediate"
+msgstr "intermedio"
+
+#: ../../06-nmr.md:20
+msgid "not supported; change temperature or field"
+msgstr "no admitido; cambie la temperatura o el campo"
+
+#: ../../06-nmr.md:22
+msgid "The model of the shift"
+msgstr "El modelo del desplazamiento"
+
+#: ../../06-nmr.md:24
+#, python-brace-format
+msgid "In fast exchange the {index}`observed shift` is the average over the places where the nucleus is, weighted by the *population of nuclei* in each. If the signal belongs to component $p$ and species $j$ contains $\\nu_{pj}$ units of $p$:"
+msgstr "En intercambio rápido el {index}`desplazamiento observado` es la media de los lugares donde está el núcleo, ponderada por la *población de núcleos* en cada uno. Si la señal pertenece al componente $p$ y la especie $j$ contiene $\\nu_{pj}$ unidades de $p$:"
+
+#: ../../06-nmr.md:26
+msgid "\\delta_{obs}=\\sum_j\\frac{\\nu_{pj}\\,c_j}{T_p}\\ \\delta_j ."
+msgstr ""
+
+#: ../../06-nmr.md:28
+#, python-brace-format
+msgid "$\\delta_j$ is the {index}`limiting shift` of species $j$ and $T_p$ the total concentration of $p$. The fractions add up to 1, because of the mass balance. The $\\delta_j$ are linear, like the absorptivities in Part V, and need no starting values."
+msgstr "$\\delta_j$ es el {index}`desplazamiento límite` de la especie $j$ y $T_p$ la concentración total de $p$. Las fracciones suman 1, por el balance de masa. Las $\\delta_j$ son lineales, como las absortividades de la Parte V, y no necesitan valores iniciales."
+
+#: ../../06-nmr.md:30
+msgid "The factor of H₂G"
+msgstr "El factor de H₂G"
+
+#: ../../06-nmr.md:32
+#, python-brace-format
+msgid "If H is observed, H₂G holds *two* H, so its weight is $2[\\mathrm{H_2G}]/H_t$. If G is observed, its weight is $[\\mathrm{H_2G}]/G_t$, without the 2."
+msgstr "Si se observa H, H₂G contiene *dos* H, así que su peso es $2[\\mathrm{H_2G}]/H_t$. Si se observa G, su peso es $[\\mathrm{H_2G}]/G_t$, sin el 2."
+
+#: ../../06-nmr.md:34
+#, python-brace-format
+msgid "*Example.* $H_t=2.00$ mM; $[\\mathrm H]=0.80$, $[\\mathrm{HG}]=0.40$, $[\\mathrm{H_2G}]=0.40$ mM. The populations of H are $0.80/2=0.40$, $0.40/2=0.20$ and $2\\times0.40/2=0.40$; they add up to 1. With shifts of 8.12, 8.91 and 8.48 ppm, $\\delta_{obs}=0.40(8.12)+0.20(8.91)+0.40(8.48)=8.422$ ppm. Forgetting the 2 leaves populations that add up to 0.80."
+msgstr "*Ejemplo.* $H_t=2.00$ mM; $[\\mathrm H]=0.80$, $[\\mathrm{HG}]=0.40$, $[\\mathrm{H_2G}]=0.40$ mM. Las poblaciones de H son $0.80/2=0.40$, $0.40/2=0.20$ y $2\\times0.40/2=0.40$; suman 1. Con desplazamientos de 8.12, 8.91 y 8.48 ppm, $\\delta_{obs}=0.40(8.12)+0.20(8.91)+0.40(8.48)=8.422$ ppm. Olvidar el 2 deja poblaciones que suman 0.80."
+
+#: ../../06-nmr.md:36
+msgid "Populations with and without the factor 2 and fits of tutorial 5"
+msgstr "Poblaciones con y sin el factor 2 y ajustes del tutorial 5"
+
+#: ../../06-nmr.md:40
+msgid "Left: populations of the nuclei of H in tutorial 5 (simulated data); the dotted line is H₂G without its factor 2. Centre and right: data and fit. The minimum of the ArH signal shows directly that there is more than one complex."
+msgstr "Izquierda: poblaciones de los núcleos de H en el tutorial 5 (datos simulados); la línea de puntos es H₂G sin su factor 2. Centro y derecha: datos y ajuste. El mínimo de la señal ArH muestra directamente que hay más de un complejo."
+
+#: ../../06-nmr.md:43
+msgid "HM Fit takes the factor from the matrix. You only state to which component the signal belongs."
+msgstr "HM Fit toma el factor de la matriz. Usted solo indica a qué componente pertenece la señal."
+
+#: ../../06-nmr.md:45
+msgid "Assigning the signals"
+msgstr "Asignar las señales"
+
+#: ../../06-nmr.md:47
+msgid "The *parent component* decides the denominator $T_p$ and which species contribute. It is chemical information, and only you have it. HM Fit does not guess: the fit does not start until every ticked signal has a parent."
+msgstr "El *componente de origen* (*parent*) decide el denominador $T_p$ y qué especies contribuyen. Es información química, y solo usted la tiene. HM Fit no adivina: el ajuste no empieza hasta que cada señal marcada tenga un origen."
+
+#: ../../06-nmr.md:49
+msgid "Observed nucleus"
+msgstr "Núcleo observado"
+
+#: ../../06-nmr.md:49
+msgid "Parent"
+msgstr "Origen"
+
+#: ../../06-nmr.md:51
+msgid "a proton of the host"
+msgstr "un protón del anfitrión"
+
+#: ../../06-nmr.md:51
+msgid "H"
+msgstr ""
+
+#: ../../06-nmr.md:52
+msgid "a proton of the guest"
+msgstr "un protón del huésped"
+
+#: ../../06-nmr.md:52
+msgid "G"
+msgstr ""
+
+#: ../../06-nmr.md:53
+msgid "both in the same titration"
+msgstr "ambos en la misma valoración"
+
+#: ../../06-nmr.md:53
+msgid "each signal with its own"
+msgstr "cada señal con el suyo"
+
+#: ../../06-nmr.md:54
+msgid "solvent, reference, or an impurity"
+msgstr "disolvente, referencia o una impureza"
+
+#: ../../06-nmr.md:54
+msgid "none; do not tick it"
+msgstr "ninguno; no la marque"
+
+#: ../../06-nmr.md:56
+#, python-brace-format
+msgid "A signal whose molecule does not appear in any complex, or a species without that nucleus, is {index}`silent <silent species>` for that signal; the model gives it weight zero."
+msgstr "Una señal cuya molécula no aparece en ningún complejo, o una especie sin ese núcleo, es {index}`silenciosa <especie silenciosa>` para esa señal; el modelo le da peso cero."
+
+#: ../../06-nmr.md:58
+msgid "A wrong assignment can fit better"
+msgstr "Una asignación equivocada puede ajustar mejor"
+
+#: ../../06-nmr.md:60
+msgid "RMS of four fits with right and wrong assignment"
+msgstr "RMS de cuatro ajustes con asignación correcta y equivocada"
+
+#: ../../06-nmr.md:64
+msgid "The published titration of tutorial 3, in which the three protons are on H. The same data were fitted with the correct assignment and with the signals given to G."
+msgstr "La valoración publicada del tutorial 3, en la que los tres protones están en H. Los mismos datos se ajustaron con la asignación correcta y con las señales atribuidas a G."
+
+#: ../../06-nmr.md:67
+msgid "With the 1:1 model the *wrong* assignment has the lower RMS: 4.04 against 5.15 (10⁻³ ppm). The same happens with two complexes: 0.93 against 1.57. A program that chose by RMS would choose wrong twice. The wrong model also gives reasonable-looking constants, so nothing warns you."
+msgstr "Con el modelo 1:1 la asignación *equivocada* tiene el RMS menor: 4.04 frente a 5.15 (10⁻³ ppm). Lo mismo ocurre con dos complejos: 0.93 frente a 1.57. Un programa que eligiera por el RMS se equivocaría dos veces. El modelo equivocado da además constantes de aspecto razonable, así que nada le avisa."
+
+#: ../../06-nmr.md:69
+msgid "It fits because the wrong model is just another flexible curve. **The fit does not test the assignment. The spectrum does**: a proton that is present before any guest is added belongs to the host."
+msgstr "Ajusta porque el modelo equivocado es simplemente otra curva flexible. **El ajuste no comprueba la asignación. El espectro sí**: un protón presente antes de añadir huésped pertenece al anfitrión."
+
+#: ../../06-nmr.md:71
+msgid "Several signals"
+msgstr "Varias señales"
+
+#: ../../06-nmr.md:73
+msgid "All the signals share the constants, and each has its own limiting shifts. Use every signal that moves and that you can follow. Signals that hardly move add little, but do no harm."
+msgstr "Todas las señales comparten las constantes, y cada una tiene sus propios desplazamientos límite. Use todas las señales que se muevan y que pueda seguir. Las que apenas se mueven añaden poco, pero no hacen daño."
+
+#: ../../06-nmr.md:75
+msgid "**Weights.** With *Unit*, a signal that moves 2 ppm and one that moves 0.02 ppm have the same error in ppm, which is reasonable for one nucleus. If the signals come from different nuclei, or one is much broader, *Per signal (IRLS)* estimates one error per signal and weights by its inverse, repeating at most 5 times. The two options can give different constants. State which one you used, and use *Unit* to compare with programs that have no weights."
+msgstr "**Pesos.** Con *Unit*, una señal que se mueve 2 ppm y otra que se mueve 0.02 ppm tienen el mismo error en ppm, lo que es razonable para un mismo núcleo. Si las señales son de núcleos distintos, o una es mucho más ancha, *Per signal (IRLS)* estima un error por señal y pondera con su inversa, repitiendo como máximo 5 veces. Las dos opciones pueden dar constantes distintas. Diga cuál usó, y use *Unit* para comparar con programas sin pesos."
+
+#: ../../06-nmr.md:77
+msgid "**Missing values.** If a signal is hidden in some samples, leave those cells empty."
+msgstr "**Valores ausentes.** Si una señal queda oculta en algunas muestras, deje vacías esas celdas."
+
+#: ../../06-nmr.md:79
+msgid "Published examples"
+msgstr "Ejemplos publicados"
+
+#: ../../06-nmr.md:81
+msgid "One host proton set, 1:1 or 1:2?"
+msgstr "Un conjunto de protones del anfitrión, ¿1:1 o 1:2?"
+
+#: ../../06-nmr.md:83
+msgid "Three proton signals fitted with one and two complexes"
+msgstr "Tres señales de protón ajustadas con uno y dos complejos"
+
+#: ../../06-nmr.md:87
+#, python-brace-format
+msgid "¹H NMR titration from the Musketeer article (Fig. 3b and 3c) {ref}`[1] <ref-soloviev>`. Dashed: HG only. Solid: HG and HG₂. Below: residuals."
+msgstr "Valoración por RMN ¹H del artículo de Musketeer (Fig. 3b y 3c) {ref}`[1] <ref-soloviev>`. Discontinua: solo HG. Continua: HG y HG₂. Debajo: residuos."
+
+#: ../../06-nmr.md:90
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../06-nmr.md:90
+msgid "log β₁₁"
+msgstr ""
+
+#: ../../06-nmr.md:90
+msgid "log β₁₂"
+msgstr ""
+
+#: ../../06-nmr.md:90
+msgid "RMS (ppm)"
+msgstr ""
+
+#: ../../06-nmr.md:92
+msgid "HG"
+msgstr ""
+
+#: ../../06-nmr.md:92
+msgid "2.4670 ± 0.0101"
+msgstr ""
+
+#: ../../06-nmr.md:92
+msgid "—"
+msgstr ""
+
+#: ../../06-nmr.md:92
+msgid "0.00515"
+msgstr ""
+
+#: ../../06-nmr.md:93
+msgid "HG + HG₂"
+msgstr ""
+
+#: ../../06-nmr.md:93
+msgid "2.5164 ± 0.0371"
+msgstr ""
+
+#: ../../06-nmr.md:93
+msgid "4.5411 ± 0.1302"
+msgstr ""
+
+#: ../../06-nmr.md:93
+msgid "0.00157"
+msgstr ""
+
+#: ../../06-nmr.md:95
+msgid "The 1:1 model gives $K=293$ M⁻¹, the published value. Its residuals form a wave of up to 0.015 ppm, far more than the error of a shift. With HG₂ they fall below 0.004 ppm and lose the pattern. Even so, β₁₂ is known only to 30 %, and the correlation between the two constants is 0.976. Tutorials 3 and 4 go through both fits."
+msgstr "El modelo 1:1 da $K=293$ M⁻¹, el valor publicado. Sus residuos forman una onda de hasta 0.015 ppm, mucho más que el error de un desplazamiento. Con HG₂ bajan de 0.004 ppm y pierden la pauta. Aun así, β₁₂ se conoce solo al 30 %, y la correlación entre las dos constantes es 0.976. Los tutoriales 3 y 4 recorren los dos ajustes."
+
+#: ../../06-nmr.md:97
+msgid "Phosphorus"
+msgstr "Fósforo"
+
+#: ../../06-nmr.md:99
+msgid "Phosphorus titration and its residuals"
+msgstr "Valoración de fósforo y sus residuos"
+
+#: ../../06-nmr.md:103
+msgid "³¹P NMR titration with 52 points (Musketeer article, Fig. 4b), fitted with HG and HG₂. The residuals are not random."
+msgstr "Valoración por RMN ³¹P con 52 puntos (artículo de Musketeer, Fig. 4b), ajustada con HG y HG₂. Los residuos no son aleatorios."
+
+#: ../../06-nmr.md:106
+msgid "HM Fit finds log β₁₁ = 4.890 ± 0.103 and log β₁₂ = 5.739 ± 0.233. The curve looks excellent. The residuals show a wave of ±0.15 ppm, about ten times more than expected for ³¹P. The standard errors assume independent errors, so here they are too small."
+msgstr "HM Fit encuentra log β₁₁ = 4.890 ± 0.103 y log β₁₂ = 5.739 ± 0.233. La curva parece excelente. Los residuos muestran una onda de ±0.15 ppm, unas diez veces lo esperado para ³¹P. Los errores estándar suponen errores independientes, así que aquí son demasiado pequeños."
+
+#: ../../06-nmr.md:108
+msgid "Comparison with HypNMR"
+msgstr "Comparación con HypNMR"
+
+#: ../../06-nmr.md:110
+#, python-brace-format
+msgid "The program HypNMR has been used in published studies of receptors for sugars {ref}`[3] <ref-roelens1>` {ref}`[4] <ref-roelens2>`. The data of those articles may not be redistributed, so they are not in this manual. The comparison made by the authors of HM Fit is summarized in the repository (`docs/LITERATURE_BENCHMARK.md`). Its lesson is about weights: with unit weights, as in the reference, HM Fit reproduced 8 of 9 cases. With one estimated variance per signal some constants were different. When two programs disagree, compare first the weights, the model and the definition of the constant."
+msgstr "El programa HypNMR se ha usado en estudios publicados de receptores de azúcares {ref}`[3] <ref-roelens1>` {ref}`[4] <ref-roelens2>`. Los datos de esos artículos no se pueden redistribuir, así que no están en este manual. La comparación hecha por los autores de HM Fit está resumida en el repositorio (`docs/LITERATURE_BENCHMARK.md`). Su lección trata de los pesos: con pesos unidad, como en la referencia, HM Fit reprodujo 8 de 9 casos. Con una varianza estimada por señal algunas constantes fueron distintas. Cuando dos programas no coincidan, compare primero los pesos, el modelo y la definición de la constante."
+
+#: ../../06-nmr.md:112
+msgid "What NMR shifts cannot tell"
+msgstr "Lo que los desplazamientos de RMN no pueden decir"
+
+#: ../../06-nmr.md:114
+msgid "A constant above about $10^5$ M⁻¹ with millimolar solutions: the curve is two straight lines."
+msgstr "Una constante mayor que unos $10^5$ M⁻¹ con disoluciones milimolares: la curva son dos rectas."
+
+#: ../../06-nmr.md:115
+msgid "The stoichiometry, by itself. An inflection at 1:1 is evidence only when binding is strong."
+msgstr "La estequiometría, por sí solos. Una inflexión en 1:1 es prueba solo cuando la unión es fuerte."
+
+#: ../../06-nmr.md:116
+msgid "Whether H dimerizes, if its concentration is constant. Do a dilution experiment first and, if needed, include H₂ in the model."
+msgstr "Si H se dimeriza, cuando su concentración es constante. Haga antes un experimento de dilución y, si hace falta, incluya H₂ en el modelo."
+

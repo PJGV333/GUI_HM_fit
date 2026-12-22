@@ -1,0 +1,167 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t07.md:2
+msgid "Tutorial 7 · One pKa from UV-Vis spectra"
+msgstr "Tutorial 7 · Un pKa a partir de espectros UV-Vis"
+
+#: ../../tutorials/t07.md:4
+msgid "**Objective:** find the pKa of a monoprotic acid from spectra at known pH."
+msgstr "**Objetivo:** hallar el pKa de un ácido monoprótico a partir de espectros a pH conocido."
+
+#: ../../tutorials/t07.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t07.md:8
+msgid "HL and L⁻ have different spectra. The pH of each solution was measured."
+msgstr "HL y L⁻ tienen espectros distintos. Se midió el pH de cada disolución."
+
+#: ../../tutorials/t07.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t07.md:12
+msgid "**Simulated data**, calculated with a solver independent of HM Fit and a fixed random seed (`tools/make_data.py`). True pKa: 6.80; 23 solutions from pH 3.6 to 10.2; 19 wavelengths; noise 0.0015."
+msgstr "**Datos simulados**, calculados con un programa independiente de HM Fit y una semilla fija (`tools/make_data.py`). pKa verdadero: 6.80; 23 disoluciones de pH 3.6 a 10.2; 19 longitudes de onda; ruido 0.0015."
+
+#: ../../tutorials/t07.md:14
+#, python-brace-format
+msgid "Files: {download}`T07_pka_uvvis.csv <../data/tutorials/T07_pka_uvvis.csv>`."
+msgstr "Archivos: {download}`T07_pka_uvvis.csv <../data/tutorials/T07_pka_uvvis.csv>`."
+
+#: ../../tutorials/t07.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t07.md:18
+msgid "HL ⇌ L⁻ + H⁺, with $\\alpha_{\\mathrm L}=1/(1+10^{\\mathrm pK_a-\\mathrm{pH}})$ and $A=C(\\alpha_{\\mathrm{HL}}\\varepsilon_{\\mathrm{HL}}+\\alpha_{\\mathrm L}\\varepsilon_{\\mathrm L})$. In the matrix of the core the components are L and H⁺, with species L (0 protons) and HL (1 proton). You need not write it. Starting value: 6.0."
+msgstr "HL ⇌ L⁻ + H⁺, con $\\alpha_{\\mathrm L}=1/(1+10^{\\mathrm pK_a-\\mathrm{pH}})$ y $A=C(\\alpha_{\\mathrm{HL}}\\varepsilon_{\\mathrm{HL}}+\\alpha_{\\mathrm L}\\varepsilon_{\\mathrm L})$. En la matriz del núcleo los componentes son L y H⁺, con las especies L (0 protones) y HL (1 protón). No hace falta que la escriba. Valor inicial: 6.0."
+
+#: ../../tutorials/t07.md:20
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t07.md:22
+msgid "*Acid–base · pKa & speciation* → *Start with UV-Vis spectra* → *Import data…*."
+msgstr ""
+
+#: ../../tutorials/t07.md:23
+msgid "Check that the column `pH` is *pH of the sample* and the others *Absorbance*."
+msgstr "Compruebe que la columna `pH` es *pH of the sample* y las demás *Absorbance*."
+
+#: ../../tutorials/t07.md:24
+msgid "*Equilibria* → *Start from an example* → monoprotic acid."
+msgstr "*Equilibria* → *Start from an example* → ácido monoprótico."
+
+#: ../../tutorials/t07.md:25
+msgid "*Parameters*: 6.0."
+msgstr ""
+
+#: ../../tutorials/t07.md:27
+msgid "Tutorial 7: data page after the import"
+msgstr "Tutorial 7: página de datos después de importar"
+
+#: ../../tutorials/t07.md:31
+msgid "Tutorial 7: data page after the import."
+msgstr "Tutorial 7: página de datos después de importar."
+
+#: ../../tutorials/t07.md:34
+msgid "Tutorial 7: *Equilibria*: the acid of this tutorial"
+msgstr "Tutorial 7: *Equilibria*: el ácido de este tutorial"
+
+#: ../../tutorials/t07.md:38
+msgid "Tutorial 7: *Equilibria*: the acid of this tutorial."
+msgstr "Tutorial 7: *Equilibria*: el ácido de este tutorial."
+
+#: ../../tutorials/t07.md:41
+msgid "Tutorial 7: *Parameters*: starting values"
+msgstr "Tutorial 7: *Parameters*: valores iniciales"
+
+#: ../../tutorials/t07.md:45
+msgid "Tutorial 7: *Parameters*: starting values."
+msgstr "Tutorial 7: *Parameters*: valores iniciales."
+
+#: ../../tutorials/t07.md:49
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t07.md:51
+msgid "Press *Process Data*."
+msgstr "Pulse *Process Data*."
+
+#: ../../tutorials/t07.md:53
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t07.md:55
+msgid "RMS = 0.001411 absorbance (a.u.); RSS = 0.0008698 absorbance (a.u.)²; observations = 437."
+msgstr "RMS = 0.001411 absorbancia (u.a.); RSS = 0.0008698 absorbancia (u.a.)²; observaciones = 437."
+
+#: ../../tutorials/t07.md:58
+msgid "Result of tutorial 7"
+msgstr "Resultado del tutorial 7"
+
+#: ../../tutorials/t07.md:62
+msgid "Result of tutorial 7."
+msgstr "Resultado del tutorial 7."
+
+#: ../../tutorials/t07.md:65
+msgid "Tutorial 7: species distribution with the fitted constants"
+msgstr "Tutorial 7: distribución de especies con las constantes ajustadas"
+
+#: ../../tutorials/t07.md:69
+msgid "Tutorial 7: species distribution with the fitted constants."
+msgstr "Tutorial 7: distribución de especies con las constantes ajustadas."
+
+#: ../../tutorials/t07.md:73
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t07.md:75
+msgid "The true value is 6.80. The curve of the signal crosses its middle at the pKa, and both ends are flat: both forms are measured. This is the ideal situation. The error, 0.0009, is that of the noise. The calibration of the electrode, usually ±0.02 pH, is not in it, and is much larger. Report 6.80 ± 0.02."
+msgstr "El valor verdadero es 6.80. La curva de la señal pasa por su mitad en el pKa, y los dos extremos son planos: se miden las dos formas. Es la situación ideal. El error, 0.0009, es el del ruido. La calibración del electrodo, habitualmente ±0.02 de pH, no está incluida y es mucho mayor. Comunique 6.80 ± 0.02."
+
+#: ../../tutorials/t07.md:77
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t07.md:79
+msgid "Quoting ±0.0009 as the uncertainty of the pKa."
+msgstr "Citar ±0.0009 como la incertidumbre del pKa."
+
+#: ../../tutorials/t07.md:80
+msgid "Including wavelengths where nothing changes: they add no information, though they do no harm."
+msgstr "Incluir longitudes de onda donde nada cambia: no añaden información, aunque tampoco perjudican."
+
+#: ../../tutorials/t07.md:81
+msgid "pH and signals in a different order."
+msgstr "pH y señales en distinto orden."
+
+#: ../../tutorials/t07.md:83
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t07.md:85
+#, python-brace-format
+msgid "Untick the samples above pH 7 and refit. What happens to the error? And with only those below pH 5.5? Compare with {numref}`fig-pka-range`."
+msgstr "Desmarque las muestras por encima de pH 7 y reajuste. ¿Qué ocurre con el error? ¿Y solo con las que están por debajo de pH 5.5? Compare con la {numref}`fig-pka-range`."
+

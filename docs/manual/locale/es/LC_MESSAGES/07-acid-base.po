@@ -1,0 +1,327 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../07-acid-base.md:1
+msgid "Part VII · Acid–base equilibria and potentiometry"
+msgstr "Parte VII · Equilibrios ácido–base y potenciometría"
+
+#: ../../07-acid-base.md:3
+msgid "Tutorials [7](tutorials/t07.md), [8](tutorials/t08.md) and [9](tutorials/t09.md) belong to this part."
+msgstr "Los tutoriales [7](tutorials/t07.md), [8](tutorials/t08.md) y [9](tutorials/t09.md) pertenecen a esta parte."
+
+#: ../../07-acid-base.md:5
+msgid "Definitions"
+msgstr "Definiciones"
+
+#: ../../07-acid-base.md:7
+#, python-brace-format
+msgid "The {index}`acid dissociation constant` of $\\mathrm{HL\\rightleftharpoons L^-+H^+}$ is $K_a=[\\mathrm{H^+}][\\mathrm L^-]/[\\mathrm{HL}]$ and $\\mathrm pK_a=-\\log K_a$ ({index}`pKa`). Taking logarithms gives the {index}`Henderson–Hasselbalch equation`:"
+msgstr "La {index}`constante de disociación ácida` de $\\mathrm{HL\\rightleftharpoons L^-+H^+}$ es $K_a=[\\mathrm{H^+}][\\mathrm L^-]/[\\mathrm{HL}]$ y $\\mathrm pK_a=-\\log K_a$ ({index}`pKa`). Al tomar logaritmos se obtiene la {index}`ecuación de Henderson–Hasselbalch`:"
+
+#: ../../07-acid-base.md:9
+#, python-brace-format
+msgid "\\mathrm{pH}=\\mathrm pK_a+\\log\\frac{[\\mathrm L^-]}{[\\mathrm{HL}]} ."
+msgstr ""
+
+#: ../../07-acid-base.md:11
+#, python-brace-format
+msgid "The {index}`ionic product of water` is $K_w=[\\mathrm{H^+}][\\mathrm{OH^-}]$. At 25 °C and zero ionic strength pK<sub>w</sub> = 14.00. It changes with temperature, with the salt and with the solvent: 13.78 is usual at 0.1 M ionic strength. For a titration in basic solution this number matters as much as the concentration of the titrant."
+msgstr "El {index}`producto iónico del agua` es $K_w=[\\mathrm{H^+}][\\mathrm{OH^-}]$. A 25 °C y fuerza iónica cero pK<sub>w</sub> = 14.00. Cambia con la temperatura, la sal y el disolvente: 13.78 es habitual a fuerza iónica 0.1 M. En una valoración en medio básico este número importa tanto como la concentración del valorante."
+
+#: ../../07-acid-base.md:13
+msgid "Protonation constants and the order of the pKa"
+msgstr "Constantes de protonación y orden de los pKa"
+
+#: ../../07-acid-base.md:15
+#, python-brace-format
+msgid "Inside the program the equilibria are written as {index}`protonations <protonation constant>` with cumulative constants:"
+msgstr "Dentro del programa los equilibrios se escriben como {index}`protonaciones <constante de protonación>` con constantes acumuladas:"
+
+#: ../../07-acid-base.md:17
+#, python-brace-format
+msgid "\\mathrm{L}+n\\mathrm H^+\\rightleftharpoons\\mathrm{H}_n\\mathrm L,\\qquad \\beta_n=\\frac{[\\mathrm H_n\\mathrm L]}{[\\mathrm L][\\mathrm H^+]^n},"
+msgstr ""
+
+#: ../../07-acid-base.md:19
+#, python-brace-format
+msgid "and each pK<sub>a</sub> is a difference, $\\log\\beta_n-\\log\\beta_{n-1}$. This produces two ways of numbering:"
+msgstr "y cada pK<sub>a</sub> es una diferencia, $\\log\\beta_n-\\log\\beta_{n-1}$. Esto da dos maneras de numerar:"
+
+#: ../../07-acid-base.md:21
+msgid "For H₂L with pKa 4.20 and 8.10"
+msgstr "Para H₂L con pKa 4.20 y 8.10"
+
+#: ../../07-acid-base.md:21
+msgid "On screen and in reports"
+msgstr "En pantalla y en los informes"
+
+#: ../../07-acid-base.md:21
+msgid "Name in the core"
+msgstr "Nombre en el núcleo"
+
+#: ../../07-acid-base.md:23
+msgid "H₂L ⇌ HL⁻ + H⁺"
+msgstr ""
+
+#: ../../07-acid-base.md:23
+msgid "**pKa₁ = 4.20**"
+msgstr ""
+
+#: ../../07-acid-base.md:23
+msgid "pKa2 = log β₂ − log β₁"
+msgstr ""
+
+#: ../../07-acid-base.md:24
+msgid "HL⁻ ⇌ L²⁻ + H⁺"
+msgstr ""
+
+#: ../../07-acid-base.md:24
+msgid "**pKa₂ = 8.10**"
+msgstr ""
+
+#: ../../07-acid-base.md:24
+msgid "pKa1 = log β₁"
+msgstr ""
+
+#: ../../07-acid-base.md:26
+msgid "On screen pKa₁ is the first proton lost, as in most textbooks. The column *Technical (core)* gives the other name. Here log β₁ = 8.10 and log β₂ = 12.30. When you copy a value, copy the *reaction* with it."
+msgstr "En pantalla pKa₁ es el primer protón que se pierde, como en la mayoría de los libros de texto. La columna *Technical (core)* da el otro nombre. Aquí log β₁ = 8.10 y log β₂ = 12.30. Cuando copie un valor, copie con él la *reacción*."
+
+#: ../../07-acid-base.md:28
+msgid "The constants are macroscopic: they describe protonation states, not places in the molecule. In a molecule with two similar groups, a pK<sub>a</sub> is not \"the pK<sub>a</sub> of the amine\"."
+msgstr "Las constantes son macroscópicas: describen estados de protonación, no lugares de la molécula. En una molécula con dos grupos parecidos, un pK<sub>a</sub> no es «el pK<sub>a</sub> de la amina»."
+
+#: ../../07-acid-base.md:30
+msgid "Fraction of each form"
+msgstr "Fracción de cada forma"
+
+#: ../../07-acid-base.md:32
+#, python-brace-format
+msgid "The {index}`fraction <fraction of a species>` with $n$ protons is"
+msgstr "La {index}`fracción <fracción de una especie>` con $n$ protones es"
+
+#: ../../07-acid-base.md:34
+msgid "\\alpha_n=\\frac{\\beta_n10^{-n\\,\\mathrm{pH}}}{\\sum_m\\beta_m10^{-m\\,\\mathrm{pH}}} ."
+msgstr ""
+
+#: ../../07-acid-base.md:36
+#, python-format
+msgid "For one proton, $\\alpha_{\\mathrm L}=1/(1+10^{\\mathrm pK_a-\\mathrm{pH}})$. One unit below the pK<sub>a</sub>, 9 % is deprotonated; two units below, 1 %. {numref}`fig-spec-ph` shows two diprotic acids."
+msgstr "Para un protón, $\\alpha_{\\mathrm L}=1/(1+10^{\\mathrm pK_a-\\mathrm{pH}})$. Una unidad por debajo del pK<sub>a</sub> está desprotonado el 9 %; dos unidades por debajo, el 1 %. La {numref}`fig-spec-ph` muestra dos ácidos dipróticos."
+
+#: ../../07-acid-base.md:38
+msgid "Spectra or shifts at known pH"
+msgstr "Espectros o desplazamientos a pH conocido"
+
+#: ../../07-acid-base.md:40
+#, python-brace-format
+msgid "You measure the pH of each sample with an electrode, and a signal. The pH is an input, so equation {eq}`eq-alpha` gives the fractions directly."
+msgstr "Se mide el pH de cada muestra con un electrodo, y una señal. El pH es un dato, así que la ecuación {eq}`eq-alpha` da las fracciones directamente."
+
+#: ../../07-acid-base.md:42
+#, python-brace-format
+msgid "**UV-Vis**: $A_{kw}=\\ell_kC_k\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\varepsilon_{nw}$."
+msgstr ""
+
+#: ../../07-acid-base.md:43
+#, python-brace-format
+msgid "**NMR**: $\\delta_{ks}=\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\delta_{ns}$. The concentration cancels."
+msgstr "**RMN**: $\\delta_{ks}=\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\delta_{ns}$. La concentración se cancela."
+
+#: ../../07-acid-base.md:45
+msgid "When the concentration changes"
+msgstr "Cuando la concentración cambia"
+
+#: ../../07-acid-base.md:47
+msgid "If you add base to one cuvette, the compound is diluted and its absorbance falls. Undeclared, the model takes the fall for protonation. In a synthetic study, a dilution to 70 % moved the pK<sub>a</sub> by 0.06. Open *Concentrations…* and say what happened:"
+msgstr "Si añade base a una única cubeta, el compuesto se diluye y su absorbancia baja. Si no se declara, el modelo toma esa bajada por protonación. En un estudio con datos sintéticos, una dilución al 70 % movió el pK<sub>a</sub> en 0.06. Abra *Concentrations…* y diga qué ocurrió:"
+
+#: ../../07-acid-base.md:49
+msgid "*the same in every sample*: separate solutions, or volumes below 1–2 %;"
+msgstr "*la misma en todas las muestras*: disoluciones separadas, o volúmenes menores del 1–2 %;"
+
+#: ../../07-acid-base.md:50
+msgid "*already corrected*: you corrected the signals in the file;"
+msgstr "*ya corregida*: usted corrigió las señales en el archivo;"
+
+#: ../../07-acid-base.md:51
+msgid "*given for each sample*;"
+msgstr "*dada para cada muestra*;"
+
+#: ../../07-acid-base.md:52
+msgid "*from the volumes added*: HM Fit applies $C=(C_0V_0+C_tV)/(V_0+V)$."
+msgstr "*a partir de los volúmenes añadidos*: HM Fit aplica $C=(C_0V_0+C_tV)/(V_0+V)$."
+
+#: ../../07-acid-base.md:54
+msgid "Choose one. Correcting the signals and also declaring the volumes corrects twice."
+msgstr "Elija una. Corregir las señales y declarar además los volúmenes corrige dos veces."
+
+#: ../../07-acid-base.md:56
+msgid "pD and mixed solvents"
+msgstr "pD y disolventes mixtos"
+
+#: ../../07-acid-base.md:58
+msgid "*pD* and *pH\\** are labels: the values are used as given, and the constants are on that scale. A pK<sub>a</sub> in D₂O is not the one in H₂O."
+msgstr "*pD* y *pH\\** son etiquetas: los valores se usan tal como se dan, y las constantes están en esa escala. Un pK<sub>a</sub> en D₂O no es el de H₂O."
+
+#: ../../07-acid-base.md:60
+msgid "Potentiometric titrations"
+msgstr "Valoraciones potenciométricas"
+
+#: ../../07-acid-base.md:62
+#, python-brace-format
+msgid "Here the pH is the *signal*. You add volumes of titrant, and the model calculates the pH of each point from the {index}`charge balance`:"
+msgstr "Aquí el pH es la *señal*. Usted añade volúmenes de valorante, y el modelo calcula el pH de cada punto con el {index}`balance de carga`:"
+
+#: ../../07-acid-base.md:64
+#, python-brace-format
+msgid "[\\mathrm H^+]-\\frac{K_w}{[\\mathrm H^+]}+Q+\\sum_cC_c\\big(z_c+\\bar n_c(\\mathrm{pH})\\big)=0 ."
+msgstr ""
+
+#: ../../07-acid-base.md:66
+msgid "$Q$ is the net charge of the strong ions: positive for Na⁺ added as NaOH, negative for Cl⁻ added as HCl;"
+msgstr "$Q$ es la carga neta de los iones fuertes: positiva para el Na⁺ añadido como NaOH, negativa para el Cl⁻ añadido como HCl;"
+
+#: ../../07-acid-base.md:67
+msgid "$C_c$ is the concentration of compound $c$, $z_c$ the charge of its form without protons;"
+msgstr "$C_c$ es la concentración del compuesto $c$, y $z_c$ la carga de su forma sin protones;"
+
+#: ../../07-acid-base.md:68
+#, python-brace-format
+msgid "$\\bar n_c=\\sum_n n\\,\\alpha_{cn}$ is the mean number of protons bound."
+msgstr "$\\bar n_c=\\sum_n n\\,\\alpha_{cn}$ es el número medio de protones unidos."
+
+#: ../../07-acid-base.md:70
+#, python-brace-format
+msgid "The concentrations and $Q$ include {index}`dilution` at each volume. The left side always decreases when the pH increases, so there is exactly one solution."
+msgstr "Las concentraciones y $Q$ incluyen la {index}`dilución` en cada volumen. El miembro izquierdo siempre disminuye cuando el pH aumenta, así que hay exactamente una solución."
+
+#: ../../07-acid-base.md:72
+msgid "*Check with a simple case.* A 0.010 M solution of HCl: $Q=-0.010$, no other compound. The equation is $[\\mathrm H^+]-K_w/[\\mathrm H^+]-0.010=0$, so $[\\mathrm H^+]=0.010$ and pH = 2.00."
+msgstr "*Comprobación con un caso sencillo.* Una disolución 0.010 M de HCl: $Q=-0.010$, sin otro compuesto. La ecuación es $[\\mathrm H^+]-K_w/[\\mathrm H^+]-0.010=0$, así que $[\\mathrm H^+]=0.010$ y pH = 2.00."
+
+#: ../../07-acid-base.md:74
+msgid "Calculated titration curves and the germanic acid data"
+msgstr "Curvas de valoración calculadas y datos del ácido germánico"
+
+#: ../../07-acid-base.md:78
+#, python-brace-format
+msgid "Left: calculated curves of 20 mL of a 0.01 M acid with 0.02 M strong base, for four pKa values. All meet after the equivalence point (10 mL), where only the base matters. Right: measured titration of germanic acid with excess base, with strong acid {ref}`[5] <ref-biver>`, and the fit of tutorial 9. The inset shows the residuals."
+msgstr "Izquierda: curvas calculadas de 20 mL de un ácido 0.01 M con base fuerte 0.02 M, para cuatro valores de pKa. Todas coinciden después del punto de equivalencia (10 mL), donde solo cuenta la base. Derecha: valoración medida de ácido germánico con exceso de base, con ácido fuerte {ref}`[5] <ref-biver>`, y el ajuste del tutorial 9. El recuadro muestra los residuos."
+
+#: ../../07-acid-base.md:81
+msgid "Electrode"
+msgstr ""
+
+#: ../../07-acid-base.md:83
+#, python-brace-format
+msgid "A pH meter that has been calibrated gives pH. If you record the potential, HM Fit uses $E=E_0+s\\,\\mathrm{pH}$ with the ideal slope $s=-RT\\ln10/F=-59.16$ mV at 25 °C. {index}`Calibration <electrode calibration>` can be fixed, or $E_0$ and $s$ can be fitted together with the pK<sub>a</sub>. The second option needs a titration that reaches a region where only the strong acid or base matters. Otherwise $E_0$ and the pK<sub>a</sub> are almost the same parameter."
+msgstr "Un pH-metro calibrado da el pH. Si usted registra el potencial, HM Fit usa $E=E_0+s\\,\\mathrm{pH}$ con la pendiente ideal $s=-RT\\ln10/F=-59.16$ mV a 25 °C. La {index}`calibración <calibración del electrodo>` puede ser fija, o se pueden ajustar $E_0$ y $s$ junto con el pK<sub>a</sub>. La segunda opción necesita una valoración que llegue a una región donde solo cuente el ácido o la base fuerte. Si no, $E_0$ y el pK<sub>a</sub> son casi el mismo parámetro."
+
+#: ../../07-acid-base.md:85
+msgid "Points near the equivalence point"
+msgstr "Puntos cercanos al punto de equivalencia"
+
+#: ../../07-acid-base.md:87
+msgid "In a steep region, an error of 0.01 mL changes the pH by tenths. HM Fit gives all the points the same weight. Programs such as Hyperquad reduce the weight of the steep points. In 8 titrations of germanic acid the two treatments differed by 0.01 to 0.12 units of pK<sub>a</sub>. If your result depends on two or three steep points, repeat the fit without them (*Exclude selected* in the classic editor) and report the difference."
+msgstr "En una zona de mucha pendiente, un error de 0.01 mL cambia el pH en décimas. HM Fit da a todos los puntos el mismo peso. Programas como Hyperquad reducen el peso de esos puntos. En 8 valoraciones de ácido germánico los dos tratamientos difirieron de 0.01 a 0.12 unidades de pK<sub>a</sub>. Si su resultado depende de dos o tres puntos de mucha pendiente, repita el ajuste sin ellos (*Exclude selected* en el editor clásico) e informe de la diferencia."
+
+#: ../../07-acid-base.md:89
+msgid "Several compounds at once"
+msgstr "Varios compuestos a la vez"
+
+#: ../../07-acid-base.md:91
+#, python-brace-format
+msgid "The classic editor accepts several titratable compounds in the same solution, such as two amines or a buffer. **One compound is refined, the {index}`analyte`.** The constants of the others keep the values that you enter. For NMR, assign each signal to its compound. For spectra, mark which species absorb."
+msgstr "El editor clásico acepta varios compuestos valorables en la misma disolución, como dos aminas o un tampón. **Se refina un solo compuesto, el {index}`analito`.** Las constantes de los demás conservan los valores que usted introduce. Para RMN, asigne cada señal a su compuesto. Para espectros, marque qué especies absorben."
+
+#: ../../07-acid-base.md:93
+msgid "The pK<sub>a</sub> of the reference compound then becomes the ruler: an error of 0.05 in it moves the analyte by about the same amount."
+msgstr "El pK<sub>a</sub> del compuesto de referencia pasa a ser la regla de medir: un error de 0.05 en él mueve el analito aproximadamente lo mismo."
+
+#: ../../07-acid-base.md:95
+msgid "If all the species of two compounds absorb and the concentrations are constant, their individual spectra cannot be separated, although the pK<sub>a</sub> can. HM Fit reports those responses as undetermined."
+msgstr "Si todas las especies de dos compuestos absorben y las concentraciones son constantes, sus espectros individuales no se pueden separar, aunque el pK<sub>a</sub> sí. HM Fit comunica esas respuestas como indeterminadas."
+
+#: ../../07-acid-base.md:97
+msgid "When can a pKa be determined?"
+msgstr "¿Cuándo se puede determinar un pKa?"
+
+#: ../../07-acid-base.md:99
+msgid "You need both forms. As a rule, the data must cover at least one unit on each side of the pK<sub>a</sub>."
+msgstr "Hacen falta las dos formas. Como regla, los datos deben cubrir al menos una unidad a cada lado del pK<sub>a</sub>."
+
+#: ../../07-acid-base.md:101
+msgid "A pKa outside the measured range"
+msgstr "Un pKa fuera del intervalo medido"
+
+#: ../../07-acid-base.md:105
+msgid "Simulated acid of pKa 10.40, with noise of 0.002. Orange: measured from pH 2 to 9. Blue: from pH 5 to 12. Left: both curves pass through the points. Right: increase of the sum of squares when the pKa is forced to other values. The orange curve never rises on the right."
+msgstr "Ácido simulado de pKa 10.40, con ruido de 0.002. Naranja: medido de pH 2 a 9. Azul: de pH 5 a 12. Izquierda: las dos curvas pasan por los puntos. Derecha: aumento de la suma de cuadrados cuando se obliga al pKa a tomar otros valores. La curva naranja nunca sube por la derecha."
+
+#: ../../07-acid-base.md:108
+msgid "From pH 2 to 9 the minimum is at 9.40, one unit away from the truth. The fit is perfect and the optimizer converged. The profile tells the truth: any value from about 8.8 upwards describes the data. HM Fit reports the pK<sub>a</sub> as **not located** and gives no error. The same acid measured up to pH 12 gives 10.395 ± 0.004."
+msgstr "De pH 2 a 9 el mínimo está en 9.40, a una unidad de la verdad. El ajuste es perfecto y el optimizador convergió. El perfil dice la verdad: cualquier valor desde 8.8 aproximadamente en adelante describe los datos. HM Fit comunica el pK<sub>a</sub> como **not located** (no localizado) y no da error. El mismo ácido medido hasta pH 12 da 10.395 ± 0.004."
+
+#: ../../07-acid-base.md:110
+msgid "HM Fit withholds the error of a pK<sub>a</sub> at known pH in three cases:"
+msgstr "HM Fit no da el error de un pK<sub>a</sub> a pH conocido en tres casos:"
+
+#: ../../07-acid-base.md:112
+msgid "the data show no significant titration ($F$ test against a model without it, $p\\ge0.05$);"
+msgstr "los datos no muestran una valoración significativa (prueba $F$ frente a un modelo sin ella, $p\\ge0.05$);"
+
+#: ../../07-acid-base.md:113
+msgid "the sum of squares does not rise on one side, within the measured range ± 3 units;"
+msgstr "la suma de cuadrados no sube por un lado, dentro del intervalo medido ± 3 unidades;"
+
+#: ../../07-acid-base.md:114
+msgid "the 95 % half-width is larger than the measured pH range."
+msgstr "la semianchura del 95 % es mayor que el intervalo de pH medido."
+
+#: ../../07-acid-base.md:116
+msgid "Two pK<sub>a</sub> closer than about 0.6 units overlap so much that their correlation is high. For two identical independent sites the difference is exactly log 4 = 0.60."
+msgstr "Dos pK<sub>a</sub> separados menos de unas 0.6 unidades se solapan tanto que su correlación es alta. Para dos sitios idénticos e independientes la diferencia es exactamente log 4 = 0.60."
+
+#: ../../07-acid-base.md:118
+msgid "Limitations"
+msgstr "Limitaciones"
+
+#: ../../07-acid-base.md:120
+msgid "**Activities.** An electrode measures activity of H⁺; the other species enter as concentrations. The result is a *mixed* constant for the ionic strength of the experiment. HM Fit applies no Debye–Hückel correction."
+msgstr "**Actividades.** Un electrodo mide la actividad de H⁺; las demás especies entran como concentraciones. El resultado es una constante *mixta* para la fuerza iónica del experimento. HM Fit no aplica la corrección de Debye–Hückel."
+
+#: ../../07-acid-base.md:121
+msgid "**Ionic strength.** Keep it constant with an inert salt, and quote it."
+msgstr "**Fuerza iónica.** Manténgala constante con una sal inerte, y cítela."
+
+#: ../../07-acid-base.md:122
+msgid "**Carbon dioxide** absorbed by basic solutions behaves as an extra acid with pK<sub>a</sub> near 6.3 and 10.3. Protect the solution with nitrogen or argon."
+msgstr "**El dióxido de carbono** absorbido por las disoluciones básicas actúa como un ácido más, con pK<sub>a</sub> cerca de 6.3 y 10.3. Proteja la disolución con nitrógeno o argón."
+
+#: ../../07-acid-base.md:123
+msgid "**Metal complexes with pH unknown** (metal, ligand and protons in the same balance) are not supported."
+msgstr "**Los complejos metálicos con pH desconocido** (metal, ligando y protones en el mismo balance) no están admitidos."
+
+#: ../../07-acid-base.md:124
+msgid "**Weights.** Potentiometric points have the same weight."
+msgstr "**Pesos.** Los puntos potenciométricos tienen el mismo peso."
+

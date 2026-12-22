@@ -71,7 +71,7 @@ class Results(Directive):
             rows.append([name, scale, fmt(p.get("Refined value"), dg), fmt(p.get("SE (refined scale)"), dg) if free else _("fixed") if str(p.get("Status")) == "Fixed" else _("derived"),
                          fmt(p.get("Linear value"), 2) if logs else "—", fmt(p.get("Relative SE of linear value (%)"), 2) if free else "—"])
         out = [table(rows, [_("Parameter"), _("Scale"), _("Value"), _("Standard error"), _("Linear value"), _("Relative error (%)")], "results-table")]
-        want = {"RMS (unweighted residuals)": "RMS", "RMS (residuals)": "RMS", "RSS (SSQ)": "RSS", "RSS (unweighted)": "RSS", "RSS": "RSS", "SSR": "RSS", "Number of observations": _("observations"), "Degrees of freedom": _("degrees of freedom")}
+        want = {"RMS (unweighted residuals)": "RMS", "RMS (residuals)": "RMS", "RSS (SSQ)": "RSS", "RSS (unweighted)": "RSS", "RSS": "RSS", "SSR": "RSS", "Number of observations": "observations", "Degrees of freedom": "degrees of freedom"}   # this sentence is translated whole, like the text
         txt = []
         for s in d["Statistics"]:
             label = want.get(s["Statistic"])
@@ -165,7 +165,7 @@ def first_sentence(caption):
             out.append(nodes.Text(str(c)[: m.start()] if m else str(c)))
             if m:
                 break
-        elif isinstance(c, (nodes.math, nodes.emphasis, nodes.subscript, nodes.superscript)):
+        elif isinstance(c, (nodes.math, nodes.emphasis, nodes.subscript, nodes.superscript, nodes.raw)):
             out.append(c.deepcopy())
         else:
             out.append(nodes.Text(c.astext()))
@@ -182,10 +182,24 @@ def walk(env, doc, seen=None):
     return seen
 
 
+def other_edition(app, pagename, templatename, context, doctree):
+    """Link at the top of each page to the same page in the other language."""
+    if app.builder.name != "html" or "body" not in context:
+        return
+    es = app.config.language == "es"
+    if not es and not (Path(app.outdir) / "es/index.html").is_file():      # the Spanish edition is built first
+        return
+    up = "../" * (pagename.count("/") + es)
+    label = "This page in English" if es else "Esta página en español"
+    lang = "en" if es else "es"
+    context["body"] = f'<p class="other-edition"><a href="{up}{"" if es else "es/"}{pagename}.html" lang="{lang}">{label}</a></p>{context["body"]}'
+
+
 def setup(app):
     app.add_directive("results", Results)
     app.add_directive("listof", ListOf)
     app.add_node(listof)
     app.connect("doctree-resolved", fill)
+    app.connect("html-page-context", other_edition)
     app.add_message_catalog("manual", str(Path(__file__).resolve().parents[1] / "locale"))
-    return {"version": "1", "parallel_read_safe": True, "parallel_write_safe": False}
+    return {"version": "3", "env_version": 2, "parallel_read_safe": True, "parallel_write_safe": False}

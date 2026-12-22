@@ -4,7 +4,7 @@ This module fits {index}`chemical shifts <chemical shift>` measured along a titr
 
 ## Is your exchange fast?
 
-A nucleus of H feels a different field in H and in HG. What the spectrum shows depends on the rate of {index}`exchange <exchange, fast and slow>` $k_{ex}$ compared with the separation $\Delta\nu$ of the two signals, in Hz.
+A nucleus of H feels a different field in H and in HG. What the spectrum shows depends on the rate of {index}`exchange <exchange; fast and slow>` $k_{ex}$ compared with the separation $\Delta\nu$ of the two signals, in Hz.
 
 ```{figure} images/fig/exchange.svg
 :name: fig-exchange

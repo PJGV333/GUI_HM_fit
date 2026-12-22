@@ -13,9 +13,9 @@ Identifiers of the model H, G, HG, HG₂.
 
 | Identifier | Meaning | Order |
 |---|---|---|
-| {index}`C1, C2… <C1, C2 (component)>` | components | the concentration columns |
-| {index}`Sp1, Sp2… <Sp1, Sp2 (species)>` | species | the rows of the matrix, free components first |
-| {index}`Rxn1, Rxn2… <Rxn1, Rxn2 (reaction)>` | elementary steps (kinetics) | the mechanism; a reversible step gives two |
+| {index}`C1, C2… <C1 (component)>` | components | the concentration columns |
+| {index}`Sp1, Sp2… <Sp1 (species)>` | species | the rows of the matrix, free components first |
+| {index}`Rxn1, Rxn2… <Rxn1 (reaction)>` | elementary steps (kinetics) | the mechanism; a reversible step gives two |
 | K1, K2… | refined constants | the order of the complexes |
 
 **K1 is the constant of Sp3, not of Sp1**, when there are two components. The sheet *Parameters* gives the pairs. Your own names (H, NH, phenol) are kept beside the identifiers. A species that is silent keeps its number.
@@ -96,7 +96,7 @@ Before you share a workbook, look at its `Exp_` sheets and at *Run_Info*. The fi
 
 ## Integrity
 
-*Run_Info* and the project block contain {index}`SHA-256 hashes <hash, SHA-256>`: numbers that change if one byte changes. They cover the source file, the embedded data, the settings, the model and the results.
+*Run_Info* and the project block contain {index}`SHA-256 hashes <hash (SHA-256)>`: numbers that change if one byte changes. They cover the source file, the embedded data, the settings, the model and the results.
 
 - They detect **accidental** changes, such as a cell edited by mistake. HM Fit tells you if an `Exp_` sheet differs from the embedded data, and uses the embedded data.
 - They are not a signature. Whoever changes the file on purpose can recalculate them.

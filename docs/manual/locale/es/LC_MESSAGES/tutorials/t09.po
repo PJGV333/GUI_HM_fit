@@ -1,0 +1,156 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t09.md:2
+msgid "Tutorial 9 · Potentiometric titration"
+msgstr "Tutorial 9 · Valoración potenciométrica"
+
+#: ../../tutorials/t09.md:4
+msgid "**Objective:** find a pKa from volumes and pH."
+msgstr "**Objetivo:** hallar un pKa a partir de volúmenes y pH."
+
+#: ../../tutorials/t09.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t09.md:8
+msgid "Germanic acid, Ge(OH)₄, is a weak acid. The solution has an excess of strong base and is titrated with strong acid. First the free base is neutralized, then the germanate, and finally acid is in excess."
+msgstr "El ácido germánico, Ge(OH)₄, es un ácido débil. La disolución tiene un exceso de base fuerte y se valora con ácido fuerte. Primero se neutraliza la base libre, después el germanato, y al final hay exceso de ácido."
+
+#: ../../tutorials/t09.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t09.md:12
+#, python-brace-format
+msgid "**Real data** by M. Biver {ref}`[5] <ref-biver>` (CC BY 4.0), 73 points. Conditions given by the author: 114 mL of solution with 0.00842 M germanium and 0.0326 M excess of strong base; titrant 0.5022 M strong acid; pKw 13.78."
+msgstr "**Datos reales** de M. Biver {ref}`[5] <ref-biver>` (CC BY 4.0), 73 puntos. Condiciones dadas por el autor: 114 mL de disolución con germanio 0.00842 M y un exceso de base fuerte 0.0326 M; valorante, ácido fuerte 0.5022 M; pKw 13.78."
+
+#: ../../tutorials/t09.md:14
+#, python-brace-format
+msgid "Files: {download}`T09_germanic_acid.csv <../data/tutorials/T09_germanic_acid.csv>`."
+msgstr "Archivos: {download}`T09_germanic_acid.csv <../data/tutorials/T09_germanic_acid.csv>`."
+
+#: ../../tutorials/t09.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t09.md:18
+#, python-brace-format
+msgid "HL ⇌ L⁻ + H⁺. The pH of each point is the solution of the charge balance {eq}`eq-charge` with dilution. The sample has an excess of base, so *Strong acid added* is negative: −0.0326422. Starting value: 9.5."
+msgstr "HL ⇌ L⁻ + H⁺. El pH de cada punto es la solución del balance de carga {eq}`eq-charge` con dilución. La muestra tiene exceso de base, así que *Strong acid added* es negativo: −0.0326422. Valor inicial: 9.5."
+
+#: ../../tutorials/t09.md:20
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t09.md:22
+msgid "*Start with a titration* → *Import data…*. Volume: `volume_mL`. Response: `pH`."
+msgstr "*Start with a titration* → *Import data…*. Volumen: `volume_mL`. Respuesta: `pH`."
+
+#: ../../tutorials/t09.md:23
+msgid "*Conditions*: V₀ = 114; analyte 0.00842053; strong acid −0.0326422; titrant *Strong acid (e.g. HCl)*, 0.5022; pKw 13.78."
+msgstr "*Conditions*: V₀ = 114; analito 0.00842053; ácido fuerte −0.0326422; valorante *Strong acid (e.g. HCl)*, 0.5022; pKw 13.78."
+
+#: ../../tutorials/t09.md:24
+msgid "*Equilibria*: monoprotic acid. *Parameters*: 9.5."
+msgstr "*Equilibria*: ácido monoprótico. *Parameters*: 9.5."
+
+#: ../../tutorials/t09.md:26
+msgid "Tutorial 9: *Conditions* of the titration"
+msgstr "Tutorial 9: *Conditions* de la valoración"
+
+#: ../../tutorials/t09.md:30
+msgid "Tutorial 9: *Conditions* of the titration."
+msgstr "Tutorial 9: *Conditions* de la valoración."
+
+#: ../../tutorials/t09.md:33
+msgid "Tutorial 9: starting value of the pKa"
+msgstr "Tutorial 9: valor inicial del pKa"
+
+#: ../../tutorials/t09.md:37
+msgid "Tutorial 9: starting value of the pKa."
+msgstr "Tutorial 9: valor inicial del pKa."
+
+#: ../../tutorials/t09.md:41
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t09.md:43
+msgid "Press *Process Data*."
+msgstr "Pulse *Process Data*."
+
+#: ../../tutorials/t09.md:45
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t09.md:47
+msgid "RMS = 0.03915 pH; RSS = 0.11191 pH²; observations = 73; degrees of freedom = 72."
+msgstr "RMS = 0.03915 pH; RSS = 0.11191 pH²; observaciones = 73; grados de libertad = 72."
+
+#: ../../tutorials/t09.md:50
+msgid "Result of tutorial 9"
+msgstr "Resultado del tutorial 9"
+
+#: ../../tutorials/t09.md:54
+msgid "Result of tutorial 9."
+msgstr "Resultado del tutorial 9."
+
+#: ../../tutorials/t09.md:57
+msgid "Tutorial 9: residuals in pH units"
+msgstr "Tutorial 9: residuos en unidades de pH"
+
+#: ../../tutorials/t09.md:61
+msgid "Tutorial 9: residuals in pH units."
+msgstr "Tutorial 9: residuos en unidades de pH."
+
+#: ../../tutorials/t09.md:65
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t09.md:67
+msgid "pKa = 9.112 ± 0.010. The author obtained 9.130 with Hyperquad, which reduces the weight of the points in steep regions. HM Fit gives them all the same weight. The largest residual, −0.17, is precisely on the steep part near 7.3 mL, where 0.01 mL changes the pH very much. The slow drift before 5 mL suggests a small error in the base concentration or in pKw. The difference of 0.018 between the two programs is a realistic measure of the uncertainty; the standard error is not."
+msgstr "pKa = 9.112 ± 0.010. El autor obtuvo 9.130 con Hyperquad, que reduce el peso de los puntos en las zonas de mucha pendiente. HM Fit da a todos el mismo peso. El residuo mayor, −0.17, está precisamente en la zona de mucha pendiente cerca de 7.3 mL, donde 0.01 mL cambia mucho el pH. La deriva lenta antes de 5 mL sugiere un pequeño error en la concentración de base o en pKw. La diferencia de 0.018 entre los dos programas es una medida realista de la incertidumbre; el error estándar no lo es."
+
+#: ../../tutorials/t09.md:69
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t09.md:71
+msgid "Leaving pKw at 14.00: the pKa moves, because this titration starts in strong base."
+msgstr "Dejar pKw en 14.00: el pKa se mueve, porque esta valoración empieza en base fuerte."
+
+#: ../../tutorials/t09.md:72
+msgid "Forgetting the sign of the excess base."
+msgstr "Olvidar el signo del exceso de base."
+
+#: ../../tutorials/t09.md:73
+msgid "Confusing the concentration in the sample with that after dilution. Give the initial one."
+msgstr "Confundir la concentración en la muestra con la que hay después de la dilución. Dé la inicial."
+
+#: ../../tutorials/t09.md:75
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t09.md:77
+msgid "Repeat with pKw = 14.00 and with 13.70. By how much does the pKa change? How well do you need to know pKw?"
+msgstr "Repita con pKw = 14.00 y con 13.70. ¿Cuánto cambia el pKa? ¿Con qué precisión necesita conocer pKw?"
+

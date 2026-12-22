@@ -1,0 +1,410 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:48-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../12-reports.md:1
+msgid "Part XII · Reports and reproducibility"
+msgstr "Parte XII · Informes y reproducibilidad"
+
+#: ../../12-reports.md:3
+msgid "*Save results* writes one Excel workbook. It is a report for people and, at the same time, a project that HM Fit can open. Nothing is calculated during the export: the numbers are those of the run."
+msgstr "*Save results* escribe un libro de Excel. Es un informe para personas y, a la vez, un proyecto que HM Fit puede abrir. Durante la exportación no se calcula nada: los números son los del ajuste."
+
+#: ../../12-reports.md:5
+msgid "Identifiers"
+msgstr "Identificadores"
+
+#: ../../12-reports.md:7
+msgid "Relation between components, species and parameters"
+msgstr "Relación entre componentes, especies y parámetros"
+
+#: ../../12-reports.md:11
+msgid "Identifiers of the model H, G, HG, HG₂."
+msgstr "Identificadores del modelo H, G, HG, HG₂."
+
+#: ../../12-reports.md:14
+msgid "Identifier"
+msgstr "Identificador"
+
+#: ../../12-reports.md:14
+msgid "Meaning"
+msgstr "Significado"
+
+#: ../../12-reports.md:14
+msgid "Order"
+msgstr "Orden"
+
+#: ../../12-reports.md:16
+#, fuzzy, python-brace-format
+msgid "{index}`C1, C2… <C1 (component)>`"
+msgstr "{index}`C1, C2… <C1 (componente)>`"
+
+#: ../../12-reports.md:16
+msgid "components"
+msgstr "componentes"
+
+#: ../../12-reports.md:16
+msgid "the concentration columns"
+msgstr "las columnas de concentración"
+
+#: ../../12-reports.md:17
+#, fuzzy, python-brace-format
+msgid "{index}`Sp1, Sp2… <Sp1 (species)>`"
+msgstr "{index}`Sp1, Sp2… <Sp1 (especie)>`"
+
+#: ../../12-reports.md:17
+msgid "species"
+msgstr "especies"
+
+#: ../../12-reports.md:17
+msgid "the rows of the matrix, free components first"
+msgstr "las filas de la matriz, primero los componentes libres"
+
+#: ../../12-reports.md:18
+#, fuzzy, python-brace-format
+msgid "{index}`Rxn1, Rxn2… <Rxn1 (reaction)>`"
+msgstr "{index}`Rxn1, Rxn2… <Rxn1 (reacción)>`"
+
+#: ../../12-reports.md:18
+msgid "elementary steps (kinetics)"
+msgstr "pasos elementales (cinética)"
+
+#: ../../12-reports.md:18
+msgid "the mechanism; a reversible step gives two"
+msgstr "el mecanismo; un paso reversible da dos"
+
+#: ../../12-reports.md:19
+msgid "K1, K2…"
+msgstr ""
+
+#: ../../12-reports.md:19
+msgid "refined constants"
+msgstr "constantes refinadas"
+
+#: ../../12-reports.md:19
+msgid "the order of the complexes"
+msgstr "el orden de los complejos"
+
+#: ../../12-reports.md:21
+msgid "**K1 is the constant of Sp3, not of Sp1**, when there are two components. The sheet *Parameters* gives the pairs. Your own names (H, NH, phenol) are kept beside the identifiers. A species that is silent keeps its number."
+msgstr "**K1 es la constante de Sp3, no de Sp1**, cuando hay dos componentes. La hoja *Parameters* da las parejas. Sus propios nombres (H, NH, fenol) se conservan junto a los identificadores. Una especie silenciosa conserva su número."
+
+#: ../../12-reports.md:23
+msgid "The sheets"
+msgstr "Las hojas"
+
+#: ../../12-reports.md:25
+msgid "Summary sheet"
+msgstr "Hoja Summary"
+
+#: ../../12-reports.md:30
+msgid "*Summary* of tutorial 4: what was done, warnings, constants, statistics and a linked index of the sheets."
+msgstr "*Summary* del tutorial 4: qué se hizo, avisos, constantes, estadística y un índice de las hojas con enlaces."
+
+#: ../../12-reports.md:33
+msgid "Parameters sheet"
+msgstr "Hoja Parameters"
+
+#: ../../12-reports.md:37
+msgid "*Parameters*: scale, starting and refined values, errors in both scales, bounds and status. An empty error means *not available*, never zero."
+msgstr "*Parameters*: escala, valores iniciales y refinados, errores en las dos escalas, límites y estado. Un error vacío significa *no disponible*, nunca cero."
+
+#: ../../12-reports.md:40
+msgid "Statistics sheet"
+msgstr "Hoja Statistics"
+
+#: ../../12-reports.md:44
+msgid "*Statistics*: each number with its unit, weighting and definition."
+msgstr "*Statistics*: cada número con su unidad, ponderación y definición."
+
+#: ../../12-reports.md:47
+msgid "Model sheet"
+msgstr "Hoja Model"
+
+#: ../../12-reports.md:51
+msgid "*Model*: components, matrix, species, equilibria and signals. A reader can check the chemistry here without the program."
+msgstr "*Model*: componentes, matriz, especies, equilibrios y señales. Un lector puede comprobar aquí la química sin el programa."
+
+#: ../../12-reports.md:54
+msgid "Diagnostics sheet"
+msgstr "Hoja Diagnostics"
+
+#: ../../12-reports.md:58
+msgid "*Diagnostics*: the same checks as on screen, and below them the technical record."
+msgstr "*Diagnostics*: las mismas comprobaciones que en pantalla, y debajo el registro técnico."
+
+#: ../../12-reports.md:61
+msgid "Sheets of the workbook"
+msgstr "Hojas del libro"
+
+#: ../../12-reports.md:64
+msgid "Sheet"
+msgstr "Hoja"
+
+#: ../../12-reports.md:64
+msgid "Contents"
+msgstr "Contenido"
+
+#: ../../12-reports.md:66
+msgid "Summary"
+msgstr ""
+
+#: ../../12-reports.md:66
+msgid "overview, warnings, main results"
+msgstr "resumen, avisos, resultados principales"
+
+#: ../../12-reports.md:67
+msgid "Parameters"
+msgstr ""
+
+#: ../../12-reports.md:67
+msgid "every constant"
+msgstr "todas las constantes"
+
+#: ../../12-reports.md:68
+msgid "Statistics"
+msgstr ""
+
+#: ../../12-reports.md:68
+msgid "RMS, RSS, degrees of freedom…, with unit and definition"
+msgstr "RMS, RSS, grados de libertad…, con unidad y definición"
+
+#: ../../12-reports.md:69
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../12-reports.md:69
+msgid "the chemistry"
+msgstr "la química"
+
+#: ../../12-reports.md:70
+msgid "Uncertainty"
+msgstr ""
+
+#: ../../12-reports.md:70
+msgid "how the errors were obtained, and the bootstrap if you ran one"
+msgstr "cómo se obtuvieron los errores, y el bootstrap si lo ejecutó"
+
+#: ../../12-reports.md:71
+msgid "Covariance, Correlation"
+msgstr ""
+
+#: ../../12-reports.md:71
+msgid "between the refined constants"
+msgstr "entre las constantes refinadas"
+
+#: ../../12-reports.md:72
+msgid "Diagnostics"
+msgstr "Diagnósticos"
+
+#: ../../12-reports.md:72
+msgid "checks with their state"
+msgstr "comprobaciones con su estado"
+
+#: ../../12-reports.md:73
+msgid "Optimization"
+msgstr "Optimización"
+
+#: ../../12-reports.md:73
+msgid "settings requested, and what the run did"
+msgstr "configuración pedida, y lo que hizo el ajuste"
+
+#: ../../12-reports.md:74
+msgid "Run_Info"
+msgstr ""
+
+#: ../../12-reports.md:74
+msgid "identifier, versions, files and hashes"
+msgstr "identificador, versiones, archivos y hashes"
+
+#: ../../12-reports.md:75
+msgid "Exp_…"
+msgstr ""
+
+#: ../../12-reports.md:75
+msgid "the data used, as read"
+msgstr "los datos usados, tal como se leyeron"
+
+#: ../../12-reports.md:76
+msgid "sheets of the module"
+msgstr "hojas del módulo"
+
+#: ../../12-reports.md:76
+msgid "concentrations, calculated signals, residuals, responses, species against pH…"
+msgstr "concentraciones, señales calculadas, residuos, respuestas, especies frente al pH…"
+
+#: ../../12-reports.md:77
+msgid "HMFit_Project"
+msgstr ""
+
+#: ../../12-reports.md:77
+msgid "everything needed to repeat the calculation. Do not edit it"
+msgstr "todo lo necesario para repetir el cálculo. No la modifique"
+
+#: ../../12-reports.md:80
+msgid "Useful module sheets are `All_species` (concentrations), `Calculated_Chemical_Shifts` and `Shift_Residuals` in NMR; `Species_vs_pH` in Acid–base. In Spectroscopy, rebuild the calculated spectra with the sheet of the responses used by the solver (`A_solver`)."
+msgstr "Hojas útiles de los módulos son `All_species` (concentraciones), `Calculated_Chemical_Shifts` y `Shift_Residuals` en NMR; `Species_vs_pH` en Acid–base. En Spectroscopy, reconstruya los espectros calculados con la hoja de las respuestas que usó el programa (`A_solver`)."
+
+#: ../../12-reports.md:82
+msgid "Numbers have full precision. Excel shows fewer digits; select the cell to see them all."
+msgstr "Los números tienen toda la precisión. Excel muestra menos cifras; seleccione la celda para verlas todas."
+
+#: ../../12-reports.md:84
+msgid "Export modes"
+msgstr "Modos de exportación"
+
+#: ../../12-reports.md:86
+msgid "If the data file has sheets that the fit does not use, the save dialog offers two types of file:"
+msgstr "Si el archivo de datos tiene hojas que el ajuste no usa, el diálogo de guardado ofrece dos tipos de archivo:"
+
+#: ../../12-reports.md:88
+msgid "Mode"
+msgstr "Modo"
+
+#: ../../12-reports.md:88
+msgid "Contains"
+msgstr "Contiene"
+
+#: ../../12-reports.md:88
+msgid "Use"
+msgstr "Use"
+
+#: ../../12-reports.md:90
+msgid "Required data only (recommended)"
+msgstr ""
+
+#: ../../12-reports.md:90
+msgid "the sheets used"
+msgstr "las hojas usadas"
+
+#: ../../12-reports.md:90
+msgid "normal; smaller, and nothing private escapes"
+msgstr "lo normal; más pequeño, y no sale nada privado"
+
+#: ../../12-reports.md:91
+msgid "All source worksheets"
+msgstr ""
+
+#: ../../12-reports.md:91
+msgid "every sheet, as values"
+msgstr "todas las hojas, como valores"
+
+#: ../../12-reports.md:91
+msgid "when the file is one complete record"
+msgstr "cuando el archivo es un registro completo"
+
+#: ../../12-reports.md:94
+msgid "Before you share a workbook, look at its `Exp_` sheets and at *Run_Info*. The file name of the source is stored. The folder is not."
+msgstr "Antes de compartir un libro, mire sus hojas `Exp_` y *Run_Info*. Se guarda el nombre del archivo de origen. La carpeta no."
+
+#: ../../12-reports.md:97
+msgid "Integrity"
+msgstr "Integridad"
+
+#: ../../12-reports.md:99
+#, python-brace-format
+msgid "*Run_Info* and the project block contain {index}`SHA-256 hashes <hash (SHA-256)>`: numbers that change if one byte changes. They cover the source file, the embedded data, the settings, the model and the results."
+msgstr "*Run_Info* y el bloque del proyecto contienen {index}`hashes SHA-256 <hash (SHA-256)>`: números que cambian si cambia un byte. Cubren el archivo de origen, los datos incluidos, la configuración, el modelo y los resultados."
+
+#: ../../12-reports.md:101
+msgid "They detect **accidental** changes, such as a cell edited by mistake. HM Fit tells you if an `Exp_` sheet differs from the embedded data, and uses the embedded data."
+msgstr "Detectan cambios **accidentales**, como una celda modificada por error. HM Fit le avisa si una hoja `Exp_` difiere de los datos incluidos, y usa los datos incluidos."
+
+#: ../../12-reports.md:102
+msgid "They are not a signature. Whoever changes the file on purpose can recalculate them."
+msgstr "No son una firma. Quien cambie el archivo a propósito puede recalcularlos."
+
+#: ../../12-reports.md:104
+msgid "Run_Info sheet"
+msgstr "Hoja Run_Info"
+
+#: ../../12-reports.md:108
+msgid "*Run_Info*: identifier of the run, versions of the software, and hashes."
+msgstr "*Run_Info*: identificador del ajuste, versiones de los programas y hashes."
+
+#: ../../12-reports.md:111
+msgid "Seeds"
+msgstr "Semillas"
+
+#: ../../12-reports.md:113
+#, python-brace-format
+msgid "{index}`Seeds <seed>` start the generators of random numbers of *Multi-start* and the bootstrap. The same seed, data, settings and version give the same numbers. If you leave the field empty, HM Fit draws one and stores it, so every result can be repeated."
+msgstr "Las {index}`semillas <semilla>` inician los generadores de números aleatorios de *Multi-start* y del bootstrap. La misma semilla, los mismos datos, configuración y versión dan los mismos números. Si deja el campo vacío, HM Fit elige una y la guarda, así que todo resultado se puede repetir."
+
+#: ../../12-reports.md:115
+msgid "Opening a workbook again"
+msgstr "Abrir otra vez un libro"
+
+#: ../../12-reports.md:117
+msgid "Open the module and press *Import Config* (*Open project* in Acid–base). Choose the results workbook."
+msgstr "Abra el módulo y pulse *Import Config* (*Open project* en Acid–base). Elija el libro de resultados."
+
+#: ../../12-reports.md:118
+msgid "Data, model, settings and the *original* starting values come back, with the stored results. The original data file is not needed."
+msgstr "Vuelven los datos, el modelo, la configuración y los valores iniciales *originales*, con los resultados guardados. No hace falta el archivo de datos original."
+
+#: ../../12-reports.md:119
+msgid "*Process Data* repeats the calculation. The new run is marked *Recomputed*."
+msgstr "*Process Data* repite el cálculo. El ajuste nuevo se marca *Recomputed*."
+
+#: ../../12-reports.md:121
+msgid "[Tutorial 16](tutorials/t16.md) shows it. The repeated fit agrees in every digit on the same computer. With another processor or other library versions, differences in the last digits (relative 10⁻⁶ or less) are normal."
+msgstr "El [tutorial 16](tutorials/t16.md) lo muestra. El ajuste repetido coincide en todas las cifras en el mismo ordenador. Con otro procesador u otras versiones de las bibliotecas son normales diferencias en las últimas cifras (10⁻⁶ relativo o menos)."
+
+#: ../../12-reports.md:123
+msgid "File"
+msgstr "Archivo"
+
+#: ../../12-reports.md:123
+msgid "Can be opened?"
+msgstr "¿Se puede abrir?"
+
+#: ../../12-reports.md:125
+msgid "workbook with `HMFit_Project`"
+msgstr "libro con `HMFit_Project`"
+
+#: ../../12-reports.md:125
+msgid "yes, complete"
+msgstr "sí, completo"
+
+#: ../../12-reports.md:126
+msgid "older results workbook without it"
+msgstr "libro de resultados antiguo sin él"
+
+#: ../../12-reports.md:126
+msgid "read it as tables; HM Fit lists what is missing"
+msgstr "léalo como tablas; HM Fit enumera lo que falta"
+
+#: ../../12-reports.md:127
+msgid "configuration `.json`"
+msgstr "configuración `.json`"
+
+#: ../../12-reports.md:127
+msgid "yes; it needs the data file"
+msgstr "sí; necesita el archivo de datos"
+
+#: ../../12-reports.md:129
+msgid "Versions"
+msgstr "Versiones"
+
+#: ../../12-reports.md:131
+msgid "*Run_Info* stores the version of HM Fit, Python, NumPy and SciPy. For an article, quote the version of HM Fit and archive the workbook. If a later version gives another value, compare *Optimization* and *Statistics* of both files before concluding that something is wrong: a different default is the usual cause."
+msgstr "*Run_Info* guarda la versión de HM Fit, Python, NumPy y SciPy. En un artículo, cite la versión de HM Fit y archive el libro. Si una versión posterior da otro valor, compare *Optimization* y *Statistics* de los dos archivos antes de concluir que algo está mal: la causa habitual es una opción inicial distinta."
+

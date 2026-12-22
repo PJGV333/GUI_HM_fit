@@ -8,6 +8,10 @@
     python docs/manual/tools/build.py gettext         # texts to translate -> locale/
     options: --lang es, --strict (warnings are errors)
 
+The Spanish edition goes to _build/html/es. Build it before the English one: the English pages link to
+it only when it exists. After a change of the English text run `gettext` and translate the new entries of
+locale/es; an entry without translation appears in English.
+
 The PDF is printed twice: the first print tells the page of every heading and figure, the second
 carries those numbers in the lists and in the index.
 """
@@ -118,7 +122,7 @@ ul.listof.index {{ columns: 3; column-gap: 7mm; font-size: 8.4pt; }}
             seen, keep = set(), []
             for a in re.findall(r"<a .*?</a>", m[2], re.S):
                 n = re.sub(r"<[^>]+>", "", a)
-                if n not in seen:
+                if n not in seen or not pages:              # in the first print no number is known
                     seen.add(n)
                     keep.append(a)
             return m[1] + ", ".join(keep) + "</span>"
@@ -139,7 +143,7 @@ ul.listof.index {{ columns: 3; column-gap: 7mm; font-size: 8.4pt; }}
         print_pdf(page, out)
         pages3, n = pages_of(out)
         assert pages3 == pages2, "page numbers do not settle"
-    missing = [t for t in toc if t[0] not in pages]
+    missing = [t for t in toc if t[0] not in pages] + re.findall(r'<a class="[^"]*pgref[^"]*" href="[^"]*">·</a>', page.read_text())
     assert not missing, missing[:3]
     print(f"{out}: {n} pages, {out.stat().st_size / 1e6:.1f} MB")
 
