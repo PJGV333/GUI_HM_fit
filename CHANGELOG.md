@@ -7,6 +7,8 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- **Manual** in `docs/manual/` and five examples with known answers in `examples/run_examples.py`.
+- The packages include `LICENSE` and `THIRD_PARTY_LICENSES.md`.
 - **Acid–base at known pH: concentrations that change along the samples.** The totals of each
   sample can be declared constant, already corrected in the file, given per sample, or computed
   from the volumes added (dilution and titrant that carries a component), with an optional path

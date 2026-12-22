@@ -5,7 +5,7 @@ a = Analysis(
     ['hmfit_pyside6_entry.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('LICENSE', '.'), ('THIRD_PARTY_LICENSES.md', '.')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

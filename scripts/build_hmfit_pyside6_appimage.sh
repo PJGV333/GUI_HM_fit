@@ -224,6 +224,8 @@ pushd "$WORK_DIR" >/dev/null
   --windowed \
   --onefile \
   --paths "$WORK_DIR" \
+  --add-data "$WORK_DIR/LICENSE:." \
+  --add-data "$WORK_DIR/THIRD_PARTY_LICENSES.md:." \
   --distpath "$PYI_DIST" \
   --workpath "$PYI_WORK" \
   --specpath "$PYI_SPEC" \
@@ -239,6 +241,8 @@ mkdir -p "$APPDIR/usr/bin" \
   "$APPDIR/usr/share/icons/hicolor/scalable/apps"
 
 cp -f "$BIN" "$APPDIR/usr/bin/hmfit_pyside6"
+mkdir -p "$APPDIR/usr/share/licenses/hmfit"
+cp -f "$WORK_DIR/LICENSE" "$WORK_DIR/THIRD_PARTY_LICENSES.md" "$APPDIR/usr/share/licenses/hmfit/"
 
 APPIMAGE_TEMPLATE_DIR="$WORK_DIR/packaging/linux/appimage"
 if [[ -f "$APPIMAGE_TEMPLATE_DIR/AppRun" ]]; then
