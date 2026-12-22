@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-Residual-structure diagnostics shared by the kinetics and acid-base modules.
+Residual-structure diagnostics shared by every module.
 
 Every uncertainty estimate HM fit reports (analytic covariance and all the bootstraps) assumes
 that the errors of consecutive points are independent. A kinetic trace or a titration curve
@@ -129,4 +129,46 @@ def serial_correlation_note(diag: dict[str, Any], axis_label: str = "the measure
     )
 
 
-__all__ = ["lag1_autocorrelation", "serial_correlation_note", "MIN_POINTS", "WARN_R1", "STRONG_R1", "Z_THRESHOLD"]
+def channel_correlation_note(diag: dict[str, Any], channels: str = "wavelengths") -> str:
+    """Warning for the correlation between neighbouring channels of the same sample ("" if none)."""
+    if str((diag or {}).get("level") or "") not in {"warn", "strong"}:
+        return ""
+    return (
+        f"Residuals of neighbouring {channels} are correlated (r1 = {float(diag['r1']):.2f}; about 0 is expected for "
+        "independent noise). The analytic standard error and the bootstrap by data element count every value as "
+        "independent and are too small here: use a bootstrap by titration point (Errors tab), and look for a "
+        "baseline shift or a missing species.")
+
+
+def titration_residual_checks(module: str, export_data: dict[str, Any] | None) -> dict[str, Any]:
+    """Correlation of the residuals of a Spectroscopy or NMR titration along the samples and, for
+    spectra, between neighbouring channels. The experimental spectra are used when EFA is active.
+    Returns {"serial", "channels", "serial_note", "channel_note"} ({} without data)."""
+    ed = export_data or {}
+
+    def _array(*keys):
+        value = next((ed[k] for k in keys if ed.get(k) is not None), [])
+        return np.asarray(value, dtype=float)
+
+    try:
+        if module == "spectroscopy":
+            obs = _array("Y_experimental", "Y").T
+            fit = _array("yfit").T
+        elif module == "nmr":
+            obs = _array("Chemical_Shifts")
+            fit = _array("Calculated_Chemical_Shifts")
+        else:
+            return {}
+        if obs.ndim != 2 or obs.size == 0 or obs.shape != fit.shape:
+            return {}
+        resid = obs - fit
+        serial = lag1_autocorrelation(resid)
+        channels = lag1_autocorrelation(resid.T) if module == "spectroscopy" else None
+    except (TypeError, ValueError):
+        return {}
+    return {"serial": serial, "channels": channels,
+            "serial_note": serial_correlation_note(serial, "the titration"),
+            "channel_note": channel_correlation_note(channels) if channels else ""}
+
+
+__all__ = ["channel_correlation_note", "titration_residual_checks", "lag1_autocorrelation", "serial_correlation_note", "MIN_POINTS", "WARN_R1", "STRONG_R1", "Z_THRESHOLD"]

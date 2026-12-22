@@ -1465,23 +1465,60 @@ def hc1_rescale_factor(n_obs, n_params_total):
 leverage_rescale_factor = hc1_rescale_factor
 
 
-def resampling_notes(n_blocks, block="row", n_params_free=None):
+#: Below these numbers of effective resampling units the notes warn that block intervals are short.
+#: A reporting convention that changes no interval. It comes from simulated 1:2 titrations with
+#: independent noise: the nominal 95 % interval by points contained the constant in about 94, 93,
+#: 91, 86, 85, 73 and 59 % of the cases with 54, 27, 14, 7, 4, 2 and 2 effective points (96, 48,
+#: 24, 12, 48, 24 and 12 samples). Three of these designs: docs/manual/tools/bootstrap_validation.py.
+VERY_FEW_EFFECTIVE_UNITS = 5
+FEW_EFFECTIVE_UNITS = 20
+
+
+def effective_units(J, groups):
+    """Effective number of independent units behind each constant, (sum q)^2 / sum q^2, with q the
+    share of each unit in the variance of the constant for independent errors.
+
+    J: (p_free, n) Jacobian of the (weighted) residuals; groups: unit of each residual. It is the
+    first-order (Satterthwaite) number of degrees of freedom of a variance estimated from blocks:
+    24 titration points of which only a few inform about K count as those few."""
+    J = _onp.atleast_2d(_onp.asarray(J, dtype=float))
+    groups = _onp.asarray(groups).ravel()
+    if J.size == 0 or groups.size != J.shape[1] or not _onp.all(_onp.isfinite(J)):
+        return _onp.full(J.shape[0] if J.size else 0, _onp.nan)
+    L = _onp.linalg.pinv(J @ J.T) @ J
+    _, inv = _onp.unique(groups, return_inverse=True)
+    q = _onp.zeros((J.shape[0], int(inv.max()) + 1))
+    for j in range(J.shape[0]):
+        q[j] = _onp.bincount(inv.ravel(), weights=L[j] ** 2, minlength=q.shape[1])
+    with _onp.errstate(divide="ignore", invalid="ignore"):
+        n_eff = q.sum(axis=1) ** 2 / (q ** 2).sum(axis=1)
+    n_eff[nonidentifiable_parameters(J)] = _onp.nan
+    return n_eff
+
+
+def resampling_notes(n_blocks, block="row", n_params_free=None, n_effective=None):
     """
     Statistical caveats of the wild bootstrap given the number of independent units.
 
     n_blocks: independent resampling units (titration points / spectra for block="row";
-    individual residuals for block="element").
+    individual residuals for block="element"); n_effective: :func:`effective_units`, if known.
     """
     notes = []
     n_blocks = int(n_blocks)
     if str(block).lower().startswith("row"):
-        if n_blocks < 20:
-            notes.append(
-                f"Only {n_blocks} independent blocks (titration points / spectra): with a "
-                f"Rademacher wild bootstrap there are at most 2^{n_blocks} distinct resamples "
-                "and the bootstrap variance is imprecise and can be biased low. Treat the "
-                "intervals as indicative and compare with the analytic estimate."
-            )
+        eff = None if n_effective is None or not _onp.isfinite(n_effective) else float(n_effective)
+        if n_blocks < 20 or (eff is not None and eff < FEW_EFFECTIVE_UNITS):
+            about = "" if eff is None else f", equivalent to about {eff:.0f} for the least supported constant"
+            head = f"Only {n_blocks} independent blocks (titration points / spectra){about}: "
+            advice = ("Compare it with the analytical error, keep the larger one, and repeat the experiment for an "
+                      "important constant.")
+            if eff is not None and eff < VERY_FEW_EFFECTIVE_UNITS:
+                notes.append(head + "very few points decide the constant and this bootstrap underestimates its error. "
+                             "In simulations of such designs its nominal 95 % interval contained the constant in only "
+                             "60 to 85 % of the cases. Do not report it as a 95 % interval. " + advice)
+            else:
+                notes.append(head + "the interval of a bootstrap by blocks tends to be too short. In simulations its "
+                             "nominal 95 % interval contained the constant in 86 to 92 % of the cases. " + advice)
         if n_params_free is not None and n_blocks <= 2 * int(n_params_free):
             notes.append(
                 f"The number of blocks ({n_blocks}) is small relative to the free parameters "
@@ -1494,6 +1531,27 @@ def resampling_notes(n_blocks, block="row", n_params_free=None):
             "make it optimistic."
         )
     return notes
+
+
+def describe_resampling(*, block="row", n_units, point_name="titration point", J=None, groups=None,
+                        n_params_free=None, kind="wild", scalar=False):
+    """What a bootstrap resampled, for every module and report: ``resample_by``, ``n_resampling_units``,
+    ``n_effective_units`` (the smallest among the constants; None for data elements), ``text``, ``notes``.
+
+    kind="residual": residuals drawn with replacement one by one (the unit is always the element).
+    scalar: one value per point, where point and element are the same thing."""
+    row = (scalar or str(block or "row").lower().startswith("row")) and kind != "residual"
+    eff = None
+    if row and J is not None and groups is not None:
+        values = effective_units(J, groups)
+        values = values[_onp.isfinite(values)]
+        eff = float(values.min()) if values.size else None
+    unit = point_name if row else "data element"
+    text = (f"Resampling unit={unit} ({int(n_units)} units" + (f", about {eff:.0f} effective" if eff is not None else "")
+            + "); " + ("residuals drawn with replacement, 'Resample by' does not apply; " if kind == "residual" else "")
+            + "residuals rescaled by the global HC1-type factor sqrt(n/(n-p_total))")
+    return {"resample_by": unit, "n_resampling_units": int(n_units), "n_effective_units": eff, "text": text,
+            "notes": resampling_notes(n_units, "row" if row else "element", n_params_free, eff)}
 
 
 def block_wild_multipliers(rng, shape, kind="rademacher", block="row"):

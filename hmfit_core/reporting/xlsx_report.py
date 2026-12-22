@@ -590,6 +590,7 @@ def _constraints(record: RunRecord, ident: ModelIdentity, cfg: dict[str, Any]) -
 # --------------------------------------------------------------------------- Uncertainty
 _UNC_LABELS = {
     "method": "Method", "strategy": "Strategy", "bootstrap_type": "Bootstrap type", "resample_by": "Resampling unit",
+    "n_resampling_units": "Number of units", "n_effective_units": "Effective units (least supported constant)",
     "seed": "Seed", "seed_mechanism": "Seed mechanism", "B": "Replicates requested (B)",
     "n_requested": "Replicates requested", "n_valid": "Replicates accepted", "n_failed": "Replicates failed",
     "fail_policy": "Failure policy", "refit_strategy": "Refit strategy", "n_starts": "Starts per refit",
@@ -628,7 +629,10 @@ def _ws_uncertainty(wb, record: RunRecord) -> None:
             ["Role", "Separate analysis; its values are reported here and do not replace the SE in Parameters"]]
     for key, label in _UNC_LABELS.items():
         if key in ea and ea[key] is not None:
-            rows.append([label, _cell_value(ea[key])])
+            value = ea[key]
+            if isinstance(value, list):
+                value = "\n".join(str(v) for v in value)
+            rows.append([label, round(value, 1) if key == "n_effective_units" else _cell_value(value)])
     r = _write_table(ws, ["Field", "Value"], rows, start_row=r, filters=False, freeze=False, widths=[34, 110],
                      wrap_cols=(2,)) + 1
     table = ea.get("parameters") or []

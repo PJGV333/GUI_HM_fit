@@ -1422,28 +1422,40 @@ class ModelOptPlotsWidget(QWidget):
             fallback_methods=fallback_methods,
         )
         extra_lines = []
+        resampling = {}
         if base_metrics.get("n_linear") is not None:
             extra_lines.append(
                 f"n_obs={int(base_metrics.get('nobs') or 0)}, linear params (VarPro)={int(base_metrics.get('n_linear') or 0)}"
             )
         if method != "analytic":
-            from hmfit_core.utils.errors import resampling_notes
+            from hmfit_core.utils.errors import describe_resampling
 
-            extra_lines.append(
-                f"resampling unit={'titration point' if wild_block == 'row' else 'data element'}; "
-                "residuals rescaled by the global HC1-type factor sqrt(n/(n-p_total))"
-            )
             if technique == "spectro":
                 n_points = int(np.asarray(ctx.get("Y")).shape[1]) if np.asarray(ctx.get("Y")).ndim == 2 else 0
+                groups = np.repeat(np.arange(n_points), np.asarray(ctx.get("Y")).shape[0])
             else:
                 _dq = np.asarray(ctx.get("dq"), dtype=float)
                 n_points = int(np.count_nonzero(np.any(np.isfinite(_dq), axis=1))) if _dq.ndim == 2 else 0
-            for _note in resampling_notes(
-                n_points if wild_block == "row" else int(base_metrics.get("nobs") or 0),
-                wild_block,
-                int(np.count_nonzero(~fixed_mask)),
-            ):
-                extra_lines.append(f"NOTE: {_note}")
+                groups = base_metrics.get("row_index")
+            _free = np.where(~fixed_mask)[0]
+            _J = base_metrics.get("J_noise") if efa_ctx is not None else base_metrics.get("J")
+            resampling = describe_resampling(
+                block=wild_block, n_units=n_points if wild_block == "row" else int(base_metrics.get("nobs") or 0),
+                J=None if _J is None or not _free.size else np.asarray(_J, dtype=float)[_free, :], groups=groups,
+                n_params_free=int(_free.size))
+            extra_lines.append(resampling["text"])
+            extra_lines.extend(f"NOTE: {_note}" for _note in resampling["notes"])
+        # correlated residuals: the same check as in Diagnostics, next to the numbers it affects
+        from hmfit_core.utils.residual_diagnostics import titration_residual_checks
+
+        _checks = titration_residual_checks("spectroscopy" if technique == "spectro" else "nmr", {
+            "Y": ctx.get("Y"), "Y_experimental": None if efa_ctx is None else np.asarray(efa_ctx["Y_exp"]).tolist(),
+            "yfit": ctx.get("y_fit_hat"), "Chemical_Shifts": ctx.get("dq"),
+            "Calculated_Chemical_Shifts": ctx.get("dq_fit")})
+        if _checks.get("serial_note"):
+            extra_lines.append(f"WARNING: {_checks['serial_note']}")
+        if _checks.get("channel_note") and (method == "analytic" or wild_block != "row"):
+            extra_lines.append(f"WARNING: {_checks['channel_note']}")
         if efa_ctx is not None:
             from hmfit_core.utils.svd_reconstruction import BOOTSTRAP_NOTE
 
@@ -1562,6 +1574,8 @@ class ModelOptPlotsWidget(QWidget):
                     "n_requested", "n_executed", "n_converged", "n_valid", "n_discarded", "discard_reasons",
                     "failure_fraction", "n_valid_unconverged", "optimizers_requested", "optimizers_used",
                     "seed", "seed_policy", "wild", "refit_strategy", "failure_side_test", "replicates")},
+            **{k: resampling.get(k) for k in ("resample_by", "n_resampling_units", "n_effective_units")},
+            "bootstrap_strategy": None if boot_summary is None else boot_summary.get("strategy"),
             "rms": rms_val,
             "s2": s2_val,
             "dof": dof_val,

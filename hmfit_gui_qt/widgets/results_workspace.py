@@ -971,31 +971,9 @@ class ResultsWorkspace(QWidget):
         target = next((r for r in reversed(self.records) if r.run_id == run_id), None) if run_id else None
         if target is None:
             return False
-        from hmfit_core.reporting.run_record import json_safe
+        from hmfit_core.reporting.error_analysis import analysis_from_output
 
-        analysis: dict[str, Any] = {"run_id": run_id, "computed_at": _dt.datetime.now().astimezone()
-                                    .isoformat(timespec="seconds")}
-        for k, v in output.items():
-            if isinstance(v, (str, int, float, bool)) and k not in ("summary",):
-                analysis[k] = v
-        options = output.get("options") or output.get("settings")
-        if isinstance(options, dict):
-            for k, v in options.items():
-                if isinstance(v, (str, int, float, bool)) or v is None:
-                    analysis.setdefault(k, v)
-        cols = output.get("results_columns")
-        rows = output.get("results_rows")
-        if cols and rows is not None:
-            analysis["parameters"] = [dict(zip([str(c) for c in cols], json_safe(list(r)))) for r in rows]
-        if output.get("corr") is not None:
-            analysis["correlation"] = json_safe(output.get("corr"))
-        if output.get("cov") is not None:
-            analysis["covariance"] = json_safe(output.get("cov"))
-        if output.get("summary"):
-            analysis["summary"] = str(output.get("summary"))
-        frames = output.get("export_frames")
-        if isinstance(frames, dict):
-            analysis["tables"] = {str(k): json_safe(v) for k, v in frames.items()}
+        analysis = analysis_from_output(output, run_id)
         target.attach_error_analysis(analysis, run_id=run_id)
         self.log.info(f"Uncertainty analysis attached to run {run_id}.")
         if target is self.current_record:

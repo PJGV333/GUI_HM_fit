@@ -231,6 +231,8 @@ class RunRecord:
         if run_id is not None and run_id != self.run_id:
             return False
         self.error_analysis = analysis
+        self.diagnostics = [d for d in self.diagnostics if d.get("check") not in ANALYSIS_CHECKS]
+        self.diagnostics += error_analysis_rows(analysis)
         return True
 
     def to_dict(self) -> dict[str, Any]:
@@ -797,6 +799,53 @@ def _diag(section: str, check: str, status: str, details: str = "", technical: b
             "details": details, "technical": bool(technical), "data": data}
 
 
+#: rows of Diagnostics that belong to the analysis of the Errors tab (replaced with it)
+ANALYSIS_CHECKS = ("Bootstrap of the Errors tab", "Errors tab: limitation")
+
+
+def error_analysis_rows(analysis: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """What the attached uncertainty analysis resampled, and its limitations."""
+    a = analysis or {}
+    rows: list[dict[str, Any]] = []
+    if a.get("resample_by"):
+        eff = as_float(a.get("n_effective_units"))
+        valid, asked = a.get("n_valid"), a.get("n_requested")
+        det = [f"resampled by {a['resample_by']}: {a.get('n_resampling_units')} units"
+               + (f", about {eff:.0f} effective" if eff is not None else "")]
+        if valid is not None and asked:
+            det.append(f"{valid} of {asked} replicates valid")
+        det.append("conditional on the model, on the selected minimum and on the concentrations")
+        short = valid is not None and asked and int(valid) < int(asked)
+        rows.append(_diag(DIAGNOSTIC_SECTIONS[5], ANALYSIS_CHECKS[0],
+                          WARNING if a.get("notes") or short else PASSED, "; ".join(det)))
+    rows += [_diag(DIAGNOSTIC_SECTIONS[5], ANALYSIS_CHECKS[1], WARNING, str(n)) for n in a.get("notes") or []]
+    return rows
+
+
+def _residual_rows(module: str, ed: dict[str, Any]) -> list[dict[str, Any]]:
+    """Correlation of the residuals (Spectroscopy and NMR): the assumption behind every SE."""
+    from hmfit_core.utils.residual_diagnostics import WARN_R1, titration_residual_checks
+
+    checks = titration_residual_checks(module, ed)
+    rows = []
+    for key, note, name in (("serial", "serial_note", "Residuals independent along the titration"),
+                            ("channels", "channel_note", "Residuals independent between wavelengths")):
+        d = checks.get(key)
+        if not d:
+            continue
+        if d["level"] == "insufficient":
+            rows.append(_diag(DIAGNOSTIC_SECTIONS[5], name, NOT_ASSESSED, "Too few points."))
+        elif not checks[note] and d["r1"] >= WARN_R1:       # suspicious, but the statistic cannot decide
+            rows.append(_diag(DIAGNOSTIC_SECTIONS[5], name, NOT_ASSESSED,
+                              f"lag-1 autocorrelation {d['r1']:.2f}, too few points ({d['n_points']}) to decide: look at the "
+                              "plot of the residuals"))
+        else:
+            text = checks[note]
+            rows.append(_diag(DIAGNOSTIC_SECTIONS[5], name, WARNING if text else PASSED,
+                              text or f"lag-1 autocorrelation {d['r1']:.2f} (about 0 for independent noise)"))
+    return rows
+
+
 def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) -> list[dict[str, Any]]:
     """Decisions that shape the fit and must be visible: the multi-start seeds (requested,
     used, origin), the species each kinetic NMR integral follows, and the components of a
@@ -1002,6 +1051,7 @@ def diagnostics_rows(module: str, config: dict[str, Any], result: dict[str, Any]
         rows.append(_diag(S[5], "Note", WARNING, n))
     if not un and not ustatus and not notes:
         rows.append(_diag(S[5], "Uncertainty reliability", NOT_ASSESSED))
+    rows += _residual_rows(module, ed)
 
     efa = ed.get("efa") or {}
     if efa:

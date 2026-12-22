@@ -636,8 +636,10 @@ class KineticsModelOptPlotsWidget(QWidget):
                 ("Data element (i.i.d. noise)", "element"),
             ],
             block_tooltip=(
-                "Wild bootstrap unit. One multiplier per recorded spectrum propagates "
-                "correlated errors across wavelengths (lamp drift, baseline offsets)."
+                "Time point / spectrum (recommended for spectra): the errors of one spectrum stay together "
+                "(lamp drift, baseline offsets). With few times the interval tends to be too short.\n"
+                "Data element: every value is independent. Right for one signal per time.\n"
+                "Bootstrap type 'Residual' always draws single data elements."
             ),
             bootstrap_kinds=[("Wild", "wild"), ("Residual", "residual")],
             result_headers=["Parameter", "Estimate", "Median", "CI 2.5", "CI 97.5", "CI 16", "CI 84", "SE", "%err"],
@@ -676,6 +678,7 @@ class KineticsModelOptPlotsWidget(QWidget):
     ) -> dict[str, Any]:
         from hmfit_core.utils.errors import (
             block_wild_multipliers,
+            bootstrap_accounting,
             bootstrap_full_refit,
             bootstrap_linearized_wild,
             bootstrap_quality_notes,
@@ -691,6 +694,8 @@ class KineticsModelOptPlotsWidget(QWidget):
         seed = options.get("seed")
         wild = str(options.get("wild") or "rademacher")
         bootstrap_kind = str(options.get("bootstrap_kind") or "wild")
+        if method == "bootstrap_linear":
+            bootstrap_kind = "wild"             # the linearized bootstrap has only the wild form
         lam = float(options.get("lam") or 1e-3)
         B = int(options.get("B") or 0)
         include_16_84 = bool(options.get("include_16_84"))
@@ -985,20 +990,20 @@ class KineticsModelOptPlotsWidget(QWidget):
             n_success=n_success,
             n_fail=n_fail,
         )
+        resampling = {}
         extra = [f"n_obs={nobs}, free params={int(free_idx.size)}, linear params (A)={n_linear}, dof={dof_ctx}"]
         if method == "analytic":
             extra.append("CI from Student-t; log10-fitted parameters get multiplicative CIs.")
         else:
-            extra.append(
-                f"resampling unit={'time point (spectrum)' if wild_block == 'row' else 'data element'}, "
-                "residuals rescaled by the global HC1-type factor sqrt(n/(n-p_total))"
-            )
-        if method != "analytic":
-            from hmfit_core.utils.errors import resampling_notes
+            from hmfit_core.utils.errors import describe_resampling
 
-            n_blocks = int(np.unique(groups).size) if (groups is not None and wild_block == "row") else nobs
-            for note in resampling_notes(n_blocks, wild_block, int(free_idx.size)):
-                extra.append(f"NOTE: {note}")
+            by_row = wild_block == "row" and groups is not None and bootstrap_kind != "residual"
+            resampling = describe_resampling(
+                block="row" if by_row else "element", n_units=int(np.unique(groups).size) if by_row else nobs,
+                point_name="time point (spectrum)", J=jac_lin[:, free_idx].T if free_idx.size else None,
+                groups=groups, n_params_free=int(free_idx.size), kind=bootstrap_kind)
+            extra.append(resampling["text"])
+            extra.extend(f"NOTE: {note}" for note in resampling["notes"])
         if method == "bootstrap_full_refit" and n_success is not None:
             for note in bootstrap_quality_notes(int(n_success or 0), int(n_fail or 0), B):
                 extra.append(f"WARNING: {note}")
@@ -1029,6 +1034,10 @@ class KineticsModelOptPlotsWidget(QWidget):
             "tol": tol,
             "n_success": n_success,
             "n_fail": n_fail,
+            "bootstrap_kind": None if method == "analytic" else bootstrap_kind,
+            **{k: resampling.get(k) for k in ("resample_by", "n_resampling_units", "n_effective_units")},
+            "bootstrap_accounting": bootstrap_accounting(boot_summary),
+            "dof": dof_eff,
             "param_status": parameter_status_codes(se, fixed_mask=fixed_arr, nonidentifiable=nonid_mask, dof=dof_eff,
                                                    not_located=loose),
         }
@@ -1119,6 +1128,10 @@ def export_kinetics_errors_xlsx(path: str, output: dict[str, Any]) -> None:
         ("tol", output.get("tol")),
         ("n_success", output.get("n_success")),
         ("n_fail", output.get("n_fail")),
+        ("bootstrap_type", output.get("bootstrap_kind")),
+        ("resample_by", output.get("resample_by")),
+        ("resampling_units", output.get("n_resampling_units")),
+        ("effective_units", output.get("n_effective_units")),
     ]
     df_meta = pd.DataFrame(meta_rows, columns=["Key", "Value"])
     corr = output.get("corr")
