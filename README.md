@@ -1,224 +1,123 @@
-# HM fit
+# HM Fit
 
-Modular software for quantitative chemical equilibrium, spectroscopic, NMR, potentiometric, and kinetic analysis.
+**English** · [Español](README.es.md)
 
-Pedro Jancarlo Gomez Vega*, José Octavio Juárez Sánchez, Alondra Karolina Montaño Preciado, Felipe Medrano Valenzuela, David Octavio Corona Martínez y Karen L. Ochoa Lara*
+Free desktop software for the global fitting of chemical equilibria and reaction kinetics.
 
-Grupo de Química Supramolecular, Universidad de Sonora
+HM Fit compares a chemical model with experimental data and determines its constants: formation constants, p*K*<sub>a</sub> values and rate constants. It has a graphical interface; no programming is needed.
 
-\* Corresponding authors
+> **Beta version.** The current version is **0.3.0-beta.1**. It is published so that researchers can test it with their own data. Results and files may still change before 0.3.0. The last stable version is [0.2.0](https://github.com/PJGV333/GUI_HM_fit/releases/tag/v0.2.0), whose [errors have known defects](https://github.com/PJGV333/GUI_HM_fit/releases/tag/v0.3.0-beta.1) corrected here.
 
-## Overview
+![HM Fit after the global fit of three proton signals of an NMR titration](docs/images/window.png)
 
-HM fit is a PySide6 desktop application for quantitative analysis of chemical systems whose experimental signals depend on calculated species concentrations, equilibrium distributions, protonation states, spectroscopic responses, NMR observables, or kinetic concentration profiles.
+*NMR titration of tutorial 4, with real data. The program warns that the two constants are strongly correlated.*
 
-The application is designed to help users:
+## Download
 
-- import experimental datasets,
-- define chemical equilibrium or kinetic models,
-- solve species distributions and concentration profiles,
-- fit thermodynamic or kinetic parameters,
-- visualize calculated and experimental results,
-- inspect residuals and diagnostics,
-- export tables, plots, and reports.
+| System | File |
+|---|---|
+| Windows 10 or later, installer | [HMFit-0.3.0-beta.1-windows-x64-setup.exe](https://github.com/PJGV333/GUI_HM_fit/releases/download/v0.3.0-beta.1/HMFit-0.3.0-beta.1-windows-x64-setup.exe) |
+| Windows 10 or later, portable | [HMFit-0.3.0-beta.1-windows-x64-portable.exe](https://github.com/PJGV333/GUI_HM_fit/releases/download/v0.3.0-beta.1/HMFit-0.3.0-beta.1-windows-x64-portable.exe) |
+| Linux x86_64, AppImage | [HMFit-0.3.0-beta.1-linux-x86_64.AppImage](https://github.com/PJGV333/GUI_HM_fit/releases/download/v0.3.0-beta.1/HMFit-0.3.0-beta.1-linux-x86_64.AppImage) |
+| Linux x86_64, Flatpak | [HMFit-0.3.0-beta.1-linux-x86_64.flatpak](https://github.com/PJGV333/GUI_HM_fit/releases/download/v0.3.0-beta.1/HMFit-0.3.0-beta.1-linux-x86_64.flatpak) |
 
-The graphical interface is organized into four main modules: **Spectroscopy**, **NMR**, **Acid-base / Potentiometry**, and **Kinetics**.
+- **Windows:** run the installer, or the portable program without installing. The files are not digitally signed, so Windows may say that the publisher is unknown. Compare their SHA-256 with [SHA256SUMS.txt](https://github.com/PJGV333/GUI_HM_fit/releases/download/v0.3.0-beta.1/SHA256SUMS.txt) before opening them: `Get-FileHash .\<file> -Algorithm SHA256`.
+- **AppImage:** `chmod +x HMFit-*.AppImage`, then open it.
+- **Flatpak:** `flatpak install --user ./HMFit-0.3.0-beta.1-linux-x86_64.flatpak`.
 
-## Modular capabilities
+macOS has not been tested. To run from the source code, see [below](#from-the-source-code).
 
-### Spectroscopy
+## Manuals
 
-The Spectroscopy module analyzes UV-Vis, fluorescence, or related spectroscopic signals organized as single-channel traces or spectral matrices. It supports spreadsheet-based workflows with explicit selection of spectra and concentration sheets.
+| | English | Español |
+|---|---|---|
+| Web | [Read](https://pjgv333.github.io/GUI_HM_fit/0.3.0-beta.1/index.html) | [Leer](https://pjgv333.github.io/GUI_HM_fit/0.3.0-beta.1/es/index.html) |
+| PDF | [Download](https://github.com/PJGV333/GUI_HM_fit/releases/download/v0.3.0-beta.1/HMFit_Manual_EN_0.3.0-beta.1.pdf) | [Descargar](https://github.com/PJGV333/GUI_HM_fit/releases/download/v0.3.0-beta.1/HMFit_Manual_ES_0.3.0-beta.1.pdf) |
 
-Capabilities include:
+The illustrated manual covers the chemistry, each module, the numerical methods, statistics, the interpretation of results, and solved exercises. The program includes both editions: *Help → User Manual*, or F1, without a network. All the versions are at [pjgv333.github.io/GUI_HM_fit](https://pjgv333.github.io/GUI_HM_fit/).
 
-- import of `.xlsx` datasets,
-- selection of concentration columns and spectral channels,
-- equilibrium-model fitting for 1:1, 1:2, 2:1, and other models supported by the equilibrium core,
-- estimation of equilibrium constants,
-- variable-projection estimation of pure spectral profiles when applicable,
-- baseline options, channel selection, weighting, and EFA/SVD-assisted workflows,
-- plots for observed vs calculated signals, residuals, absorptivity profiles, and species distributions,
-- Excel export of fitted constants, concentrations, calculated spectra, diagnostics, and plots.
+**Start here:** the [quick start](https://pjgv333.github.io/GUI_HM_fit/0.3.0-beta.1/quick-start.html) makes a first fit with real data. Then choose among the [24 tutorials](https://pjgv333.github.io/GUI_HM_fit/0.3.0-beta.1/tutorials/index.html); their data are in [HMFit_Tutorials_0.3.0-beta.1.zip](https://github.com/PJGV333/GUI_HM_fit/releases/download/v0.3.0-beta.1/HMFit_Tutorials_0.3.0-beta.1.zip).
 
-### NMR
+## Modules
 
-The NMR module analyzes chemical-shift datasets, especially 1H NMR shifts measured as a function of composition or concentration. It is intended for receptor-guest and related equilibrium models where several signals can share the same chemical parameters.
+| Module | Data | Determines |
+|---|---|---|
+| **Spectroscopy** | UV-Vis, fluorescence or CD titrations, at one or many wavelengths | formation constants and the spectrum of each species |
+| **NMR** | chemical shifts in fast exchange | formation constants and limiting shifts |
+| **Acid–Base and Potentiometry** | pH or potential against volume; spectra or shifts at known pH | p*K*<sub>a</sub> values, protonation constants, species distribution |
+| **Kinetics** | concentrations or signals against time | rate constants of a mechanism made of elementary steps |
 
-Capabilities include:
+| Spectroscopy (simulated data) | Acid–Base (simulated data) |
+|---|---|
+| ![Fit of the spectra of a titration with two complexes](docs/manual/images/gui/T02_result.png) | ![Fit of the absorbance against pH, with two pKa values](docs/manual/images/gui/T08_result.png) |
+| **Potentiometry (real data)** | **Kinetics (real data)** |
+| ![Potentiometric titration of germanic acid](docs/manual/images/gui/T09_result.png) | ![Degradation of a compound and formation of its product](docs/manual/images/gui/T13_result.png) |
 
-- import of concentration and chemical-shift sheets from `.xlsx` files,
-- selection and assignment of NMR signals,
-- receptor-guest equilibrium models,
-- global fitting of multiple signals,
-- estimation of equilibrium constants (TRF with an analytic Jacobian for new projects; optional
-  multi-start, global and profile searches; a suggested initial guess),
-- calculation of limiting shifts or linear coefficients,
-- residual-based diagnostics,
-- uncertainty reported only when the data locate the constant,
-- Excel export of constants, calculated shifts, species concentrations, residuals, and reports.
+## What it does
 
-### Acid-base / Potentiometry
+- **Global fitting** of all the wavelengths, signals or runs with the same constants.
+- **Models** written as a stoichiometric matrix or as chemical equations: 1:1, 1:2, 2:1, dimers, several complexes, competition between guests, and mechanisms with reversible, parallel and consecutive steps. Species that give no signal can be declared silent.
+- **Reproducible reports.** One XLSX workbook keeps the results, the data, the settings and the random seeds. HM Fit opens it again and repeats the calculation, also without the original data file.
+- **Diagnostics in words**: convergence, mass balance, identifiability, conditioning, residuals and other minima, each one *Passed*, *Warning*, *Failed* or *Not assessed*.
 
-The Acid-base / Potentiometry module studies acid-base equilibria and determines pKa or cumulative protonation constants (`log_beta`) from potentiometric, spectroscopic, or proton NMR data.
+### Numerical methods
 
-Capabilities include:
+- Linear responses (spectra, limiting shifts) are eliminated by variable projection; the constants are refined by bounded trust-region least squares (TRF) with analytic derivatives where they are implemented. Derivative-free and global optimizers are also available.
+- Equilibria are solved by Newton–Raphson, and rate equations by the integrators of SciPy.
+- Local refinement, multi-start from several initial values, global search and profile search.
 
-- fitting pKa values or cumulative protonation constants (`log_beta`),
-- conversion between pKa and `log_beta`,
-- model definition through component and generated species tables,
-- monoprotic, polyprotic, multiple-component, and custom-species input structures,
-- generation of cumulative `log_beta` values from comma- or semicolon-separated stepwise pKa values,
-- species-distribution diagrams vs pH,
-- potentiometric fitting of pH vs titrant volume,
-- fitting of electrode potential (`E_mV`) vs titrant volume with an ideal electrode model,
-- dilution correction during titration,
-- pH calculation by electroneutrality with water autoionization (`Kw`) and fixed or fitted apparent `pKw`,
-- fitting of spectroscopic signal vs pH,
-- fitting of spectral matrices organized as pH x wavelength,
-- fitting of proton NMR chemical shifts in the fast-exchange regime.
+### Uncertainty
 
-At measured pH, several components can share a spectrum, and the concentration of each sample
-can be given or computed from the volumes added.
+- Standard errors and confidence intervals from the covariance matrix, propagated to the derived constants; correlation matrix.
+- Bootstrap: linearized, one-step and with a full refit, by titration point or by data element. The program states how many points really support each constant, and warns when the interval is too short.
+- When the data do not locate a constant, no error is given, and the reason is stated.
 
-Limitations: ideal solutions (no activity model), one component refined at a time, no mixed
-complexes, fast exchange in NMR, no correction for carbon dioxide.
+A 95 % interval contains the true value 95 % of the times only if the model and the assumptions about the noise hold. The manual shows [which error to report](https://pjgv333.github.io/GUI_HM_fit/0.3.0-beta.1/10-statistics.html#which-error-should-i-report) and measured cases in which the intervals fail.
 
-See [docs/ACID_BASE_POTENTIOMETRY.md](docs/ACID_BASE_POTENTIOMETRY.md) for the acid-base convention, model definition examples, accepted data layouts, and current limitations.
+## Limitations
 
-### Kinetics
+- Ideal solutions: the constants are conditional on the medium, temperature and ionic strength of the experiment. No activity coefficients.
+- NMR in fast exchange only. In Acid–Base one compound is refined at a time, without metal–ligand complexes at unknown pH. Kinetics follows mass action in closed, mixed systems.
+- Errors shared by consecutive samples, or a wrong stock solution, are not seen by any error calculated from one titration. Repeat the experiment.
+- HM Fit is research software, not certified software.
 
-The Kinetics module supports mechanism-based kinetic analysis using ordinary differential equations. It is designed for time-dependent concentration or signal profiles generated by editable reaction mechanisms.
+The [full list](https://pjgv333.github.io/GUI_HM_fit/0.3.0-beta.1/11-interpretation.html#limitations-of-the-program) is in the manual.
 
-Capabilities include:
+## Report a problem, or help
 
-- dataset import wizard,
-- editable kinetic mechanisms,
-- mass-action reactions,
-- ODE-based concentration-time simulation,
-- global fitting across datasets,
-- estimation of kinetic parameters,
-- declaration of the species each signal observes; the others are silent,
-- support for concentration-time profiles and linear observation models,
-- SciPy backend, with JAX support where available,
-- least-squares and NNLS/variable-projection workflows where applicable,
-- residual diagnostics, plots, and Excel export.
+- **Problems and questions:** [open an issue](https://github.com/PJGV333/GUI_HM_fit/issues/new/choose), in English or Spanish. A results workbook helps most. Issues are public: do not attach private data.
+- **Test the beta with your own data**, and tell us where the result differs from the one you trust.
+- **Changes to the code or the manual:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Typical workflow
+## From the source code
 
-1. Open HM fit.
-2. Choose the appropriate module.
-3. Import experimental data.
-4. Select sheets, columns, channels, or signals.
-5. Define the chemical or kinetic model, including component charges and pKa/log_beta values where applicable.
-6. Provide initial parameter estimates and bounds when needed.
-7. Run the fit.
-8. Inspect fitted parameters, plots, species distributions, and residuals.
-9. Export results.
-
-## Accepted data formats
-
-| Module | Main accepted formats | Typical layout |
-| --- | --- | --- |
-| Spectroscopy | `.xlsx` | spectra/signal sheet plus concentration sheet |
-| NMR | `.xlsx` | concentration sheet plus chemical-shift sheet |
-| Acid-base / Potentiometry | `.csv`, `.txt`, `.xlsx` | direct pH, EMF, spectroscopy-vs-pH, or NMR-vs-pH tables |
-| Kinetics | `.xlsx` and delimited text formats where applicable | time axis plus concentration/signal matrix |
-
-Examples for Acid-base / Potentiometry:
-
-- Potentiometry: `volume_mL,pH` or `volume_mL,E_mV`
-- Acid-base spectroscopy: `pH,signal` or `pH,<wavelength columns>`
-- Acid-base NMR: `pH,H1,H2,H3`
-
-## Outputs
-
-Depending on the selected module and model, HM fit can produce:
-
-- fitted equilibrium constants,
-- pKa and `log_beta` values when applicable,
-- kinetic parameters when applicable,
-- calculated concentrations and species distributions,
-- pure spectral profiles or limiting NMR shifts when applicable,
-- observed vs calculated plots,
-- residual plots,
-- covariance and correlation matrices when available,
-- Excel and CSV exports.
-
-## Architecture
-
-The repository is organized into modular scientific and GUI layers:
-
-- `hmfit_core`: numerical equilibrium solvers, objective functions, spectroscopy/NMR processors, acid-base and potentiometric analysis, plotting payloads, export utilities, and shared numerical helpers.
-- `hmfit_gui_qt`: the PySide6 desktop interface, including the Spectroscopy, NMR, Acid-base / Potentiometry, and Kinetics tabs.
-- `hmfit.kinetics`: kinetic dataset handling, import tools, mechanism parsing, model construction, ODE integration, fitting, diagnostics, and reporting.
-- `docs`: technical and user-facing documentation.
-- `tests`: unit tests, regression checks, and synthetic datasets where applicable.
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for additional implementation details.
-
-## Installation
-
-Install the Qt application dependencies from the repository root:
+Python 3.11 to 3.14:
 
 ```bash
+git clone https://github.com/PJGV333/GUI_HM_fit.git
+cd GUI_HM_fit
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -r requirements_qt.txt -c constraints.txt
-```
-
-[Installation](docs/manual/01-introduction.md#installation) gives the steps for each system.
-
-## Running
-
-Start the PySide6 desktop application:
-
-```bash
 python -m hmfit_gui_qt
 ```
 
-## Releases and updates
+`python examples/run_examples.py` makes five short fits and compares them with the known answers.
 
-HM fit ships GitHub-based release artifacts for:
+`hmfit_core` has the calculation, `hmfit/kinetics` the kinetics, `hmfit_gui_qt` the interface and `docs/manual` the sources of both manuals. See [the architecture](docs/ARCHITECTURE.md), [how the packages are made](build_all.md), [the changes](CHANGELOG.md) and [the scientific roadmap](docs/SCIENTIFIC_ROADMAP.md).
 
-- Linux `AppImage`,
-- Linux `.flatpak`,
-- Windows portable `.exe`,
-- Windows installer `setup.exe`.
+## Cite
 
-The in-app updater supports two user-selectable channels:
+> P. J. Gomez Vega, J. O. Juárez Sánchez, A. K. Montaño Preciado, F. Medrano Valenzuela, D. O. Corona Martínez, K. L. Ochoa Lara, *HM Fit*, version 0.3.0-beta.1, 2026. https://github.com/PJGV333/GUI_HM_fit
 
-- `stable`,
-- `beta`.
+*Cite this repository*, on the page of GitHub, gives it in BibTeX and APA, from [CITATION.cff](CITATION.cff). There is no DOI yet.
 
-See [build_all.md](build_all.md) for the GitHub Actions release flow and local packaging commands.
+## Authors
 
-## Documentation
+Pedro Jancarlo Gomez Vega\*, José Octavio Juárez Sánchez, Alondra Karolina Montaño Preciado, Felipe Medrano Valenzuela, David Octavio Corona Martínez and Karen L. Ochoa Lara\*
 
-**The manual** is part of HM Fit, in English and Spanish: first steps, chemistry, each module, mathematics, statistics, 24 tutorials with their data, and solved exercises.
-
-- In the program: *Help → User Manual*, or F1 for the page of the module in use. It works without a network.
-- As web pages and PDF: with each package, and as separate files in the [releases](https://github.com/PJGV333/GUI_HM_fit/releases) from 0.3.0 on.
-- In this repository: [contents](docs/manual/README.md) (sources, with the pictures) and how to build it.
-
-Other documents:
-
-- [Interpreting results](docs/manual/11-interpretation.md) and [uncertainty](docs/manual/10-statistics.md)
-- [Known limitations](docs/manual/11-interpretation.md#limitations-of-the-program)
-- [Tutorials](docs/manual/tutorials/index.md) and reproducible examples: `python examples/run_examples.py`
-- [Acid-base and potentiometric analysis](docs/ACID_BASE_POTENTIOMETRY.md)
-- [Architecture notes](docs/ARCHITECTURE.md)
-- [Release and packaging guide](build_all.md)
-
-## Requirements
-
-- Python 3.11–3.14 (tested in CI on 3.11 and 3.14). The pinned scientific stack
-  (NumPy 2.4, SciPy 1.17, pandas 3.0) requires Python ≥ 3.11; 3.9/3.10 are not supported.
-- PySide6, NumPy, SciPy, pandas, Matplotlib, OpenPyXL, Pillow — version ranges in
-  `requirements_qt.txt`; exact tested versions in `constraints.txt`:
-
-  ```sh
-  python -m pip install -r requirements_qt.txt -c constraints.txt
-  ```
+Grupo de Química Supramolecular, Universidad de Sonora. \* Corresponding authors
 
 ## License
 
-GPL-3.0-or-later. Third-party components: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+[GPL-3.0-or-later](LICENSE). The packages contain [components of third parties](THIRD_PARTY_LICENSES.md), and the tutorials contain [data of third parties](docs/manual/data/PROVENANCE.md), each under its own licence.

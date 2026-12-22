@@ -29,8 +29,8 @@ from hmfit_gui_qt.update_utils import (
 from hmfit_gui_qt.style.icons import icon as themed_icon
 from hmfit_gui_qt.style.theme import MODES, SETTINGS_KEY as THEME_SETTINGS_KEY, ensure_theme, follow_theme, theme_manager
 from hmfit_gui_qt.widgets.module_panels import decorate_module
-from hmfit_gui_qt.version import FLATPAK_APP_ID, GITHUB_OWNER, GITHUB_REPO, RELEASES_URL, VERSION
-from hmfit_gui_qt.workers.updater_worker import AssetDownloadWorker, FlatpakUpdateWorker, ReleaseCheckWorker
+from hmfit_gui_qt.version import GITHUB_OWNER, GITHUB_REPO, RELEASES_URL, VERSION
+from hmfit_gui_qt.workers.updater_worker import AssetDownloadWorker, ReleaseCheckWorker
 
 SETTINGS_UPDATE_CHANNEL_KEY = "updates/channel"
 
@@ -56,8 +56,6 @@ class MainWindow(QMainWindow):
         self._update_check_silent = True
         self._download_worker: AssetDownloadWorker | None = None
         self._download_thread: QThread | None = None
-        self._flatpak_worker: FlatpakUpdateWorker | None = None
-        self._flatpak_thread: QThread | None = None
         self._pending_release: dict[str, Any] | None = None
         self._channel_status_action: QAction | None = None
         self._distribution_status_action: QAction | None = None
@@ -340,7 +338,6 @@ class MainWindow(QMainWindow):
         active_workers = [
             ("update check", self._update_check_worker),
             ("update download", self._download_worker),
-            ("Flatpak installation", self._flatpak_worker),
         ]
         known_workers = {id(worker) for _label, worker in active_workers if worker is not None}
         for thread in self.findChildren(QThread):
@@ -385,10 +382,13 @@ class MainWindow(QMainWindow):
             return
         QMessageBox.warning(self, "Update", message)
 
-    def _update_action_text(self) -> str:
+    def _update_action_text(self, asset_name: str = "") -> str:
         package_kind = self._runtime_context.package_kind
         if package_kind == PACKAGE_KIND_FLATPAK:
-            return "Update the Flatpak installation now?"
+            return (
+                "The Flatpak runs in a sandbox and cannot replace itself. Download the file and install it with:\n"
+                f"flatpak install --user --or-update ./{asset_name or 'HMFit.flatpak'}\n\nOpen the download page now?"
+            )
         if package_kind == PACKAGE_KIND_WINDOWS_INSTALLER:
             return "Download and install the update now?"
         if package_kind == PACKAGE_KIND_WINDOWS_PORTABLE:
@@ -422,7 +422,7 @@ class MainWindow(QMainWindow):
         if published_at:
             details.append(f"Published: {published_at}")
 
-        text = "An update is available.\n\n" + "\n".join(details) + "\n\n" + self._update_action_text()
+        text = "An update is available.\n\n" + "\n".join(details) + "\n\n" + self._update_action_text(asset_name)
         answer = QMessageBox.question(
             self,
             "Update available",
@@ -431,6 +431,10 @@ class MainWindow(QMainWindow):
             QMessageBox.Yes,
         )
         if answer != QMessageBox.Yes:
+            return
+
+        if self._runtime_context.package_kind == PACKAGE_KIND_FLATPAK:
+            QDesktopServices.openUrl(QUrl(str(release_payload.get("release_url") or RELEASES_URL)))
             return
 
         self._start_update_download(release_payload)
@@ -455,51 +459,6 @@ class MainWindow(QMainWindow):
         self._download_thread.finished.connect(self._on_download_finished, Qt.ConnectionType.QueuedConnection)
         self.statusBar().showMessage("Downloading update...")
         worker.start()
-
-    def _start_flatpak_update(self, bundle_path: Path) -> None:
-        if self._flatpak_worker is not None:
-            QMessageBox.information(self, "Update", "A Flatpak update is already running.")
-            return
-
-        worker = FlatpakUpdateWorker(bundle_path=str(bundle_path), app_id=FLATPAK_APP_ID, parent=self)
-        self._flatpak_worker = worker
-        self._flatpak_thread = worker.thread()
-        worker.completed.connect(self._on_flatpak_update_completed, Qt.ConnectionType.QueuedConnection)
-        worker.error.connect(self._on_flatpak_update_error, Qt.ConnectionType.QueuedConnection)
-        self._flatpak_thread.finished.connect(self._on_flatpak_update_finished, Qt.ConnectionType.QueuedConnection)
-        self.statusBar().showMessage("Installing the Flatpak update...")
-        worker.start()
-
-    @Slot()
-    def _on_flatpak_update_finished(self) -> None:
-        self._flatpak_worker = None
-        self._flatpak_thread = None
-        self.statusBar().clearMessage()
-
-    @Slot(object)
-    def _on_flatpak_update_completed(self, payload: dict[str, Any]) -> None:
-        self._runtime_context = detect_runtime_context()
-        self._refresh_update_status_actions()
-        answer = QMessageBox.question(
-            self,
-            "Flatpak updated",
-            (
-                "The Flatpak installation was updated.\n\n"
-                "Restart HM Fit to load the new version.\n"
-                "Close the application now?"
-            ),
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.Yes,
-        )
-        if answer == QMessageBox.Yes:
-            app = QApplication.instance()
-            if app is not None:
-                app.quit()
-
-    @Slot(str)
-    def _on_flatpak_update_error(self, message: str) -> None:
-        self.statusBar().clearMessage()
-        QMessageBox.warning(self, "Flatpak", f"Could not update the Flatpak installation:\n{message}")
 
     @Slot()
     def _on_download_finished(self) -> None:
@@ -530,9 +489,6 @@ class MainWindow(QMainWindow):
             return
         if self._runtime_context.package_kind == PACKAGE_KIND_WINDOWS_PORTABLE:
             self._prompt_windows_portable_replace(path)
-            return
-        if self._runtime_context.package_kind == PACKAGE_KIND_FLATPAK:
-            self._prompt_flatpak_install(path)
             return
         if self._runtime_context.package_kind == PACKAGE_KIND_APPIMAGE:
             self._prompt_appimage_replace(path)
@@ -621,23 +577,6 @@ class MainWindow(QMainWindow):
         app = QApplication.instance()
         if app is not None:
             app.quit()
-
-    def _prompt_flatpak_install(self, bundle_path: Path) -> None:
-        answer = QMessageBox.question(
-            self,
-            "Flatpak bundle ready",
-            (
-                f"The Flatpak bundle was downloaded to:\n{bundle_path}\n\n"
-                "Install the update over the current installation now?"
-            ),
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.Yes,
-        )
-        if answer != QMessageBox.Yes:
-            self._show_download_location(bundle_path)
-            return
-
-        self._start_flatpak_update(bundle_path)
 
     def _prompt_appimage_replace(self, appimage_path: Path) -> None:
         current_appimage = self._runtime_context.appimage_path

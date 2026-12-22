@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -18,7 +16,7 @@ from hmfit_gui_qt.update_utils import (
     select_release_asset,
     select_release_for_channel,
 )
-from hmfit_gui_qt.version import FLATPAK_APP_ID, GITHUB_OWNER, GITHUB_REPO, VERSION
+from hmfit_gui_qt.version import GITHUB_OWNER, GITHUB_REPO, VERSION
 
 GITHUB_RELEASES_API = "https://api.github.com/repos/{owner}/{repo}/releases?per_page=30"
 REQUEST_TIMEOUT_S = 20
@@ -72,17 +70,6 @@ def _format_http_error(exc: urlerror.HTTPError) -> str:
     if exc.code == 403:
         msg = f"{msg} Rate limit reached. Try again later."
     return msg
-
-
-def _format_process_error(command: list[str], proc: subprocess.CompletedProcess[str]) -> str:
-    stdout = str(proc.stdout or "").strip()
-    stderr = str(proc.stderr or "").strip()
-    parts = [f"Command failed ({proc.returncode}): {' '.join(command)}"]
-    if stdout:
-        parts.append(stdout)
-    if stderr:
-        parts.append(stderr)
-    return "\n\n".join(parts)
 
 
 class _ThreadedWorker(QThread):
@@ -255,66 +242,5 @@ class AssetDownloadWorker(_ThreadedWorker):
             self.error.emit(_format_http_error(exc))
         except urlerror.URLError as exc:
             self.error.emit(f"Network error while downloading update: {exc.reason}")
-        except Exception as exc:
-            self.error.emit(str(exc))
-
-
-class FlatpakUpdateWorker(_ThreadedWorker):
-    completed = Signal(object)
-    error = Signal(str)
-
-    def __init__(
-        self,
-        *,
-        bundle_path: str,
-        app_id: str = FLATPAK_APP_ID,
-        parent: QObject | None = None,
-    ) -> None:
-        super().__init__(parent)
-        self._bundle_path = Path(str(bundle_path or "").strip()).expanduser()
-        self._app_id = str(app_id or FLATPAK_APP_ID).strip()
-
-    def _run_host(self, command: list[str]) -> subprocess.CompletedProcess[str]:
-        if shutil.which("flatpak-spawn") is None:
-            raise RuntimeError("flatpak-spawn is not available in this Flatpak runtime.")
-
-        proc = subprocess.run(
-            ["flatpak-spawn", "--host", *command],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError(_format_process_error(["flatpak-spawn", "--host", *command], proc))
-        return proc
-
-    def _installation_scope(self) -> list[str]:
-        try:
-            proc = self._run_host(["flatpak", "info", "--show-installation", self._app_id])
-        except Exception:
-            return ["--user"]
-
-        installation = str(proc.stdout or "").strip()
-        if not installation or installation == "user":
-            return ["--user"]
-        return [f"--installation={installation}"]
-
-    @Slot()
-    def run(self) -> None:
-        try:
-            if not self._app_id:
-                raise RuntimeError("Flatpak app-id is not configured.")
-            if not self._bundle_path.is_file():
-                raise RuntimeError(f"Flatpak bundle not found: {self._bundle_path}")
-
-            scope = self._installation_scope()
-            self._run_host(["flatpak", *scope, "install", "-y", "--or-update", "--bundle", str(self._bundle_path)])
-
-            self.completed.emit(
-                {
-                    "app_id": self._app_id,
-                    "bundle_path": str(self._bundle_path),
-                }
-            )
         except Exception as exc:
             self.error.emit(str(exc))

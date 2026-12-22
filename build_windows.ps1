@@ -126,6 +126,10 @@ Write-Host "Repo root:" $repoRoot
 Write-Host "Python:" $python
 Write-Host "Version:" $resolvedVersion
 
+& $python scripts/collect_licenses.py --out build/third-party-licenses
+if ($LASTEXITCODE -ne 0) { throw 'Licence texts missing' }
+$licenseArgs = @('--add-data', 'build/third-party-licenses:third-party-licenses')
+
 if ($Target -in @('All', 'Portable')) {
     if ($PortableOneFile) {
         Invoke-External -FilePath $python -ArgumentList (@(
@@ -137,7 +141,7 @@ if ($Target -in @('All', 'Portable')) {
             '--add-data', 'LICENSE:.',
             '--add-data', 'THIRD_PARTY_LICENSES.md:.',
             '--name', 'hmfit_pyside6_portable'
-        ) + $manualArgs + @('hmfit_pyside6_entry.py'))
+        ) + $manualArgs + $licenseArgs + @('hmfit_pyside6_entry.py'))
 
         $portableOutput = Join-Path $repoRoot 'dist\hmfit_pyside6_portable.exe'
     }
@@ -178,7 +182,7 @@ if ($Target -in @('All', 'Installer')) {
         '--add-data', 'LICENSE:.',
         '--add-data', 'THIRD_PARTY_LICENSES.md:.',
         '--name', 'hmfit_pyside6'
-    ) + $manualArgs + @('hmfit_pyside6_entry.py'))
+    ) + $manualArgs + $licenseArgs + @('hmfit_pyside6_entry.py'))
 
     if (-not (Test-Path $distDir)) {
         throw "Expected installer staging directory was not created: $distDir"

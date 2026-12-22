@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 12:11-0700\n"
+"POT-Creation-Date: 2026-12-22 13:12-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -84,16 +84,16 @@ msgid "Help → Check for updates…"
 msgstr "Help → Check for updates…"
 
 #: ../../04-interface.md:21
-msgid "asks the public GitHub page for a newer version"
-msgstr "pregunta a la página pública de GitHub si hay una versión nueva"
+msgid "asks the public GitHub page for a newer version. In the Flatpak it opens the download page; the other packages download the file and ask before replacing anything"
+msgstr "pregunta a la página pública de GitHub si hay una versión nueva. En el Flatpak abre la página de descarga; los demás paquetes descargan el archivo y preguntan antes de sustituir nada"
 
 #: ../../04-interface.md:22
 msgid "Help → Update channel…"
 msgstr "Help → Update channel…"
 
 #: ../../04-interface.md:22
-msgid "stable versions only, or also test versions"
-msgstr "solo versiones estables, o también versiones de prueba"
+msgid "*Stable*: final versions only. *Beta*: test versions too. A test version starts in *Beta*, and is offered the final version when it exists"
+msgstr "*Stable* (estable): solo versiones finales. *Beta*: también versiones de prueba. Una versión de prueba empieza en *Beta*, y ofrece la versión final cuando existe"
 
 #: ../../04-interface.md:24
 msgid "Data: Spectroscopy"

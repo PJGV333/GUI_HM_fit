@@ -1,2 +1,13 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Not in the source archives that GitHub makes for each release:
+# measurements transcribed from the Supporting Information of two articles, without a licence to redistribute them
+tests/data/literature/** export-ignore
+tests/test_literature_benchmark.py export-ignore
+# raw results of the validation campaigns, 60 MB, with paths of the computers that ran them
+validation/results/** export-ignore
+docs/CONSOLIDATION_RESUME.md export-ignore
+docs/IRLS_PROVENANCE_EQUIVALENCE.md export-ignore
+docs/PRE_THERMODYNAMICS_AUDIT.md export-ignore
+docs/REPRODUCIBILITY_PROTOCOL.md export-ignore

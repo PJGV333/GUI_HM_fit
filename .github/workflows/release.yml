@@ -1,9 +1,6 @@
 name: release
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       channel:
@@ -19,7 +16,7 @@ on:
         required: true
         type: string
       publish:
-        description: "Publicar un release. Sin marcar: solo artefactos de Actions, sin etiqueta ni release"
+        description: "Preparar el release como borrador, para revisarlo y publicarlo a mano. Sin marcar: solo artefactos de Actions"
         required: false
         default: false
         type: boolean
@@ -59,9 +56,6 @@ jobs:
           if [[ -n "${INPUT_CHANNEL}" ]]; then
             args+=(--channel "${INPUT_CHANNEL}")
           fi
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            args+=(--tag "${GITHUB_REF_NAME}")
-          fi
           if ! error_output=$(python scripts/release_metadata.py "${args[@]}" --github-output "$GITHUB_OUTPUT" 2>&1); then
             echo "$error_output"
             echo "::error title=Invalid release request::$error_output"
@@ -90,15 +84,14 @@ jobs:
             echo "- Prerelease: ${{ steps.meta.outputs.prerelease }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Validate tag matches version
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: The files of a release are complete
+        if: inputs.publish
         shell: bash
         run: |
-          expected="v${{ steps.meta.outputs.version }}"
-          if [[ "${{ steps.meta.outputs.tag }}" != "$expected" ]]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match hmfit_gui_qt.version.VERSION ($expected)." >&2
-            exit 1
-          fi
+          v="${{ steps.meta.outputs.version }}"
+          grep -q "^VERSION = \"$v\"$" hmfit_gui_qt/version.py || { echo "::error::version.py does not say $v"; exit 1; }
+          grep -q "^version: $v$" CITATION.cff || { echo "::error::CITATION.cff does not say $v"; exit 1; }
+          test -s "docs/releases/v$v.md" || { echo "::error::docs/releases/v$v.md is missing"; exit 1; }
 
   tests:
     runs-on: ubuntu-24.04
@@ -147,6 +140,8 @@ jobs:
         shell: bash
         env:
           HMFIT_MANUAL_VERSION: ${{ needs.meta.outputs.version }}
+          # the PDFs of a release name the data of its tag; otherwise, those of the last commit that changed them
+          HMFIT_MANUAL_REF: ${{ inputs.publish && needs.meta.outputs.tag || '' }}
           # Chromium of this image cannot start its sandbox; Chrome brings its own
           CHROME: google-chrome
         run: |
@@ -163,12 +158,8 @@ jobs:
           python docs/manual/tools/check_manual.py
           python docs/manual/tools/check_pdf.py
           # the manual as separate files of the release, from the same commit as the packages
-          mkdir -p manual-release
-          v="$HMFIT_MANUAL_VERSION"
-          cp docs/manual/_build/html/HMFit_Manual.pdf "manual-release/HMFit-Manual-EN-$v.pdf"
-          cp docs/manual/_build/html/es/HMFit_Manual.pdf "manual-release/HMFit-Manual-ES-$v.pdf"
-          (cd docs/manual/_build/html && zip -qr "$GITHUB_WORKSPACE/manual-release/HMFit-Manual-HTML-EN-ES-$v.zip" .)
-          (cd manual-release && sha256sum * > SHA256SUMS-manual.txt)
+          python scripts/build_release_files.py --version "$HMFIT_MANUAL_VERSION" --out manual-release
+          python docs/site/build_site.py --docs manual-release --out "$RUNNER_TEMP/site"
 
       - name: Upload manual
         uses: actions/upload-artifact@v7
@@ -380,12 +371,14 @@ jobs:
           if-no-files-found: error
 
   publish-release:
-    # a tag, or a manual run with "publish" ticked; every other run only leaves artifacts in Actions
-    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.publish == true }}
+    # Leaves a draft with the tested files. A person reviews it and publishes it, and GitHub then creates the tag on this
+    # commit. Without "publish" the run only leaves artifacts in Actions
+    if: ${{ inputs.publish == true }}
     permissions:
       contents: write
     needs:
       - meta
+      - manual
       - build-linux
       - build-windows
     runs-on: ubuntu-24.04
@@ -397,7 +390,7 @@ jobs:
           path: release_artifacts
           pattern: hmfit-*-release
 
-      - name: Publish GitHub release
+      - name: Prepare the draft of the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -407,25 +400,39 @@ jobs:
           GITHUB_SHA_FOR_RELEASE: ${{ github.sha }}
         shell: bash
         run: |
-          mapfile -t files < <(find release_artifacts -type f | sort)
-          if [[ "${#files[@]}" -eq 0 ]]; then
-            echo "No release files were downloaded." >&2
+          set -euo pipefail
+          v="${TAG#v}"
+          notes="docs/releases/$TAG.md"
+          dir="$RUNNER_TEMP/files"
+          mkdir -p "$dir"
+          for f in "HMFit-$v-linux-x86_64.AppImage" "HMFit-$v-linux-x86_64.flatpak" "HMFit-$v-windows-x64-portable.exe" \
+                   "HMFit-$v-windows-x64-setup.exe" "HMFit_Manual_EN_$v.pdf" "HMFit_Manual_ES_$v.pdf" \
+                   "HMFit_Tutorials_$v.zip" "HMFit_Documentation_$v.zip"; do
+            cp "$(find release_artifacts -name "$f" | grep .)" "$dir/"
+          done
+          # what arrives here is what was tested
+          (cd "$dir" && cat "$GITHUB_WORKSPACE"/release_artifacts/hmfit-*/SHA256SUMS-*.txt | sha256sum -c -)
+
+          if state=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null) && [[ "$state" != "true" ]]; then
+            echo "::error::$TAG is already published. A published release is never changed."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "::error::The tag $TAG already exists."
             exit 1
           fi
 
-          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${files[@]}" --repo "$GH_REPO" --clobber
-            exit 0
-          fi
+          (cd "$dir" && sha256sum HMFit* | tee SHA256SUMS.txt)
+          if [[ "$state" == "true" ]]; then gh release delete "$TAG" --yes; fi     # an earlier draft, without tag
 
           prerelease_flag=""
           if [[ "$PRERELEASE" == "true" ]]; then
             prerelease_flag="--prerelease"
           fi
 
-          gh release create "$TAG" "${files[@]}" \
-            --repo "$GH_REPO" \
+          gh release create "$TAG" "$dir"/* \
+            --draft \
             --target "$GITHUB_SHA_FOR_RELEASE" \
             --title "$RELEASE_NAME" \
             $prerelease_flag \
-            --generate-notes
+            --notes-file "$notes"

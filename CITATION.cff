@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+message: "If you use HM Fit in your work, please cite it with the version that you used."
+type: software
+title: "HM Fit"
+abstract: >-
+  Free desktop software for the global fitting of chemical equilibria and reaction kinetics. It determines
+  formation constants, pKa values and rate constants from spectroscopic and NMR titrations, potentiometric
+  titrations and time courses, with diagnostics of identifiability, uncertainty analysis and results that can
+  be recomputed from the saved workbook.
+version: 0.3.0-beta.1
+date-released: 2026-12-22
+license: GPL-3.0-or-later
+repository-code: "https://github.com/PJGV333/GUI_HM_fit"
+url: "https://pjgv333.github.io/GUI_HM_fit/"
+repository-artifact: "https://github.com/PJGV333/GUI_HM_fit/releases/tag/v0.3.0-beta.1"
+# No DOI exists yet. When a version is archived, add it here:
+# identifiers:
+#   - type: doi
+#     value: 10.xxxx/xxxxx
+#     description: "Archived copy of version x.y.z"
+authors:
+  - given-names: "Pedro Jancarlo"
+    family-names: "Gomez Vega"
+    affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
+  - given-names: "José Octavio"
+    family-names: "Juárez Sánchez"
+    affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
+  - given-names: "Alondra Karolina"
+    family-names: "Montaño Preciado"
+    affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
+  - given-names: "Felipe"
+    family-names: "Medrano Valenzuela"
+    affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
+  - given-names: "David Octavio"
+    family-names: "Corona Martínez"
+    affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
+  - given-names: "Karen L."
+    family-names: "Ochoa Lara"
+    affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
+keywords:
+  - chemical equilibrium
+  - binding constants
+  - supramolecular titration
+  - pKa
+  - potentiometry
+  - NMR titration
+  - chemical kinetics
+  - global fitting

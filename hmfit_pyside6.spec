@@ -6,6 +6,9 @@ datas = [('LICENSE', '.'), ('THIRD_PARTY_LICENSES.md', '.')]
 if os.path.isfile('docs/manual/_build/html/index.html'):
     datas.append(('docs/manual/_build/html', 'hmfit_manual'))
 
+if os.path.isdir('build/third-party-licenses'):
+    datas.append(('build/third-party-licenses', 'third-party-licenses'))
+
 a = Analysis(
     ['hmfit_pyside6_entry.py'],
     pathex=[],

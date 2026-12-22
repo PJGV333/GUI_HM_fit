@@ -1,27 +1,26 @@
-name: manual web pages (not published)
+name: manual web pages
 
-# Prepared, not active: GitHub Pages is not enabled in this repository, and nothing starts this workflow
-# except a person. To publish, the authors enable Pages (Settings, Pages, source: GitHub Actions) and run
-# it by hand with the box ticked.
+# Publishes https://pjgv333.github.io/GUI_HM_fit/ when a release is published. Nothing is built again: the pages of each
+# version are the file HMFit_Documentation_<version>.zip of its release, so the older versions stay as they were.
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the manual on GitHub Pages
-        type: boolean
-        default: false
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   pages:
-    if: inputs.publish
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -30,21 +29,19 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Build both editions
+      - name: Documentation of every published version
         env:
-          CHROME: google-chrome
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-mono
-          python -m pip install -r docs/manual/requirements-docs.txt numpy pyyaml
-          python docs/manual/tools/build.py html --lang es --strict
-          python docs/manual/tools/build.py html --strict
-          python docs/manual/tools/build.py pdf --lang es
-          python docs/manual/tools/build.py pdf
-          python docs/manual/tools/check_manual.py
-          python docs/manual/tools/check_pdf.py
+          set -euo pipefail
+          mkdir -p docs-zip
+          gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.draft | not) | .assets[] | select(.name | test("^HMFit_Documentation_.*[.]zip$")) | [.name, .browser_download_url] | @tsv' |
+          while IFS=$'\t' read -r name url; do curl -fsSL --retry 3 -o "docs-zip/$name" "$url"; done
+          python docs/site/build_site.py --docs docs-zip --out site
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: docs/manual/_build/html
+          path: site
+          include-hidden-files: true
       - id: deploy
         uses: actions/deploy-pages@v4

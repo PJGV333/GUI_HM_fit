@@ -263,6 +263,12 @@ mkdir -p "$APPDIR/usr/bin" \
 cp -f "$BIN" "$APPDIR/usr/bin/hmfit_pyside6"
 mkdir -p "$APPDIR/usr/share/licenses/hmfit"
 cp -f "$WORK_DIR/LICENSE" "$WORK_DIR/THIRD_PARTY_LICENSES.md" "$APPDIR/usr/share/licenses/hmfit/"
+LICENSE_ARGS=()
+if command -v dpkg >/dev/null 2>&1; then
+  grep -oE "[A-Za-z0-9_+.-]+\.so(\.[0-9]+)*" <<<"$CONTENTS" | sort -u > "$BUILD_DIR/system-libs.txt"
+  LICENSE_ARGS=(--system-libs "$BUILD_DIR/system-libs.txt")
+fi
+"$PY" "$WORK_DIR/scripts/collect_licenses.py" --out "$APPDIR/usr/share/licenses/hmfit/third-party" "${LICENSE_ARGS[@]}"
 
 APPIMAGE_TEMPLATE_DIR="$WORK_DIR/packaging/linux/appimage"
 if [[ -f "$APPIMAGE_TEMPLATE_DIR/AppRun" ]]; then

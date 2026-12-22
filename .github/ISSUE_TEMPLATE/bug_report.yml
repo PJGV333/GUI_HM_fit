@@ -1,0 +1,35 @@
+name: Problem or wrong result · Problema o resultado incorrecto
+description: English or Spanish. En español o en inglés.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version and package · Versión y paquete
+      placeholder: "0.3.0-beta.1, Windows installer"
+    validations: {required: true}
+  - type: input
+    id: system
+    attributes:
+      label: Operating system · Sistema operativo
+      placeholder: "Windows 11, Ubuntu 24.04…"
+    validations: {required: true}
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module · Módulo
+      options: [Spectroscopy, NMR, Acid–base and potentiometry, Kinetics, Installation or updates, Manual, Other]
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did, what happened, and what you expected · Qué hizo, qué pasó y qué esperaba
+    validations: {required: true}
+  - type: textarea
+    id: console
+    attributes:
+      label: Text of the Console tab, and files · Texto de la pestaña Console, y archivos
+      description: >-
+        A results workbook helps most: it carries the data and the settings. Issues are public: if your data are private, send a small
+        example with invented numbers. · Lo más útil es el libro de resultados, que lleva los datos y los ajustes. Los avisos son
+        públicos: si sus datos son privados, envíe un ejemplo pequeño con números inventados.

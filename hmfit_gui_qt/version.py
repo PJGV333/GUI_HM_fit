@@ -19,13 +19,3 @@ GITHUB_OWNER = str(os.getenv("HMFIT_GITHUB_OWNER") or "PJGV333").strip()
 GITHUB_REPO = str(os.getenv("HMFIT_GITHUB_REPO") or "GUI_HM_fit").strip()
 REPOSITORY_URL = f"https://github.com/{GITHUB_OWNER}/{GITHUB_REPO}"
 RELEASES_URL = f"{REPOSITORY_URL}/releases"
-
-FLATPAK_APP_ID = "org.hmfit.HMFit"
-FLATPAK_REMOTE_NAME = "hmfit"
-FLATPAK_REPO_URL = str(
-    os.getenv("HMFIT_FLATPAK_REPO_URL") or f"https://{GITHUB_OWNER.lower()}.github.io/{GITHUB_REPO}/flatpak/repo/"
-).strip()
-FLATPAK_REPOREF_URL = str(
-    os.getenv("HMFIT_FLATPAK_REPOREF_URL")
-    or f"https://{GITHUB_OWNER.lower()}.github.io/{GITHUB_REPO}/flatpak/hmfit.flatpakrepo"
-).strip()
