@@ -8,7 +8,7 @@ APP_ORGANIZATION = "PJGV333"
 APP_DOMAIN = "github.com"
 
 # Release version used by the GUI, installers and updater.
-VERSION = "0.1.0-beta.1"
+VERSION = "0.3.0-beta.1"
 
 # Default GitHub repository used by the updater. These values still accept
 # environment overrides so forks can reuse the same code without patching it.

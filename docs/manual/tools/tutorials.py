@@ -46,23 +46,48 @@ def finish(a, tab, tag, note=""):
     print(tag, {s["Statistic"]: s["Value"] for s in d["Statistics"][:9]})
 
 
-def eq_tutorial(tag, module, cfg, views=(), second=None):
-    """Data loaded, model, parameters, result."""
-    a = App()
+def filled(base, w):
+    """Rectangle of a table without its empty part, in the coordinates of ``base``."""
+    from PySide6.QtCore import QPoint, QRect
+
+    r = QRect(w.mapTo(base, QPoint(0, 0)), w.size())
+    if hasattr(w, "rowCount"):
+        h = w.horizontalHeader().height() + sum(w.rowHeight(i) for i in range(w.rowCount())) + 4
+        r.setHeight(min(h, w.height()))
+    return r
+
+
+def to(base, below):
+    """Rectangle of the top of ``base`` down to the bottom of ``below``."""
+    from PySide6.QtCore import QRect
+
+    return QRect(0, 0, base.width(), filled(base, below).bottom() + 9)
+
+
+def eq_tutorial(tag, module, cfg, extra=()):
+    """Data, model, parameters and Process Data in one figure; the result in another."""
+    a = App((1180, 1900))
     t = a.module(module)
     t.load_config(cfg)
-    a.pump(0.4)
+    a.pump(0.6)
     m = t.model_opt_plots
-    a.shot(f"{tag}_1_data", crop=[t._data_group] if hasattr(t, "_data_group") else None, pad=6)
+    g = t._data_group
+    nmr = module == 1
+    marks = [t.btn_choose_file, t.combo_conc_sheet, t.combo_shift_sheet, t._columns_scroll, t.channel_spec_widget, t.combo_weights] if nmr else \
+            [t.btn_choose_file, t.combo_spectra_sheet, t.combo_conc_sheet, t._columns_scroll]
+    marks += [getattr(t, n) for n in extra]
+    data = a.grab(g, marks=marks, crop=[to(g, marks[-1] if extra else t.combo_weights if nmr else t._columns_scroll)])
+    n = len(marks) + 1
     m.tabs.setCurrentIndex(0)
     a.pump()
-    a.shot(f"{tag}_2_model", widget=m)
+    model = a.grab(m, marks=[m.spin_n_species, filled(m, m.model_table)], start=n, crop=[to(m, m.model_table)])
     m.tabs.setCurrentIndex(1)
     a.pump()
-    a.shot(f"{tag}_3_parameters", widget=m)
+    par = a.grab(m, marks=[filled(m, m.params_table)], start=n + 2, crop=[to(m, m.params_table)])
+    bar = a.grab(t.actions_bar, marks=[t.btn_process], start=n + 3)
+    a.sheet(f"{tag}_steps", [data, bar], [model, par], back=True)
     a.run(t)
-    m.tabs.setCurrentIndex(0)
-    a.shot(f"{tag}_4_result")
+    a.result(f"{tag}_result", t)
     finish(a, t, tag)
     return a, t
 
@@ -103,29 +128,40 @@ def T06b():
                                        multi_start_runs=10))
 
 
-def known_ph(tag, file, template, start):
-    a = App()
+def known_ph(tag, file, template, start, kind="uvvis", dilution=None):
+    from hmfit_gui_qt.widgets.known_ph_data import KnownPHDataPanel
+
+    a = App((1180, 1900))
     ws = a.module(2)
-    a.shot(f"{tag}_0_start")
-    ws.btn_start_uvvis.click()
+    (ws.btn_start_uvvis if kind == "uvvis" else ws.btn_start_nmr).click()
     a.pump()
-    ws.load_known_ph_file("uvvis", str(WORK / file))
+    ws.load_known_ph_file(kind, str(WORK / file))
     a.pump(0.4)
-    a.shot(f"{tag}_1_data")
+    k = ws.findChildren(KnownPHDataPanel)[0]
+    if dilution:
+        dilution(a, ws, k)
+    ws._go_to_step("data")
+    a.pump(0.3)
+    marks = [k.btn_import, k.combo_scale, k.table_columns, k.btn_concentrations, k.table_samples]
+    data = a.grab(k, marks=marks, crop=[to(k, k.table_samples)])
     ws._go_to_step("chemistry")
     ws.use_template(template)
-    a.pump()
-    a.shot(f"{tag}_2_equilibria")
+    a.pump(0.3)
+    tab = ws.sections
+    eq = a.grab(tab, marks=[ws.btn_template, filled(tab, ws.table_eq)], start=6, crop=[to(tab, ws.table_eq)])
     ws._go_to_step("parameters")
     for row, v in enumerate(start):
         ws.table_eq.item(row, 1).setText(str(v))
-    a.pump()
-    a.shot(f"{tag}_3_parameters")
+    a.pump(0.3)
+    par = a.grab(tab, marks=[filled(tab, ws.table_params)], start=8, crop=[to(tab, ws.table_params)])
+    bar = a.grab(ws.actions_bar, marks=[ws.btn_process], start=9)
+    a.sheet(f"{tag}_steps", [data], [eq, par, bar])
     a.run(ws)
-    a.shot(f"{tag}_4_result")
+    a.result(f"{tag}_result", ws)
     ws.show_view("species")
-    a.shot(f"{tag}_5_species")
+    a.result(f"{tag}_species", ws, height=560, plot=560)
     finish(a, ws, tag)
+    return a, ws
 
 
 def T07():
@@ -138,7 +174,7 @@ def T08():
 
 def T09():
     """Germanic acid with 0.0326 M excess of strong base, titrated with 0.5022 M strong acid."""
-    a = App()
+    a = App((1180, 1900))
     ws = a.module(2)
     ws.btn_start_titration.click()
     a.pump()
@@ -152,16 +188,18 @@ def T09():
     ws.combo_titrant.setCurrentIndex(1)
     ws.combo_titrant.activated.emit(1)
     ws.spin_pkw.setValue(13.78)
-    a.pump()
-    a.shot("T09_1_conditions")
+    a.pump(0.4)
+    tab = ws.sections
+    cond = a.grab(tab, marks=[ws.spin_v0, ws.edit_conc, ws.edit_strong_acid, ws.combo_titrant, ws.edit_titrant_conc, ws.spin_pkw], start=2, crop=[to(tab, ws.spin_pkw)])
+    data = a.grab(ws._left_panel, marks=[ws.btn_import_data], crop=[to(ws._left_panel, ws.lbl_data_summary)]) if hasattr(ws, "btn_import_data") and hasattr(ws, "lbl_data_summary") else None
     ws._go_to_step("parameters")
     ws.table_eq.item(0, 1).setText("9.5")
-    a.pump()
-    a.shot("T09_3_parameters")
+    a.pump(0.3)
+    par = a.grab(tab, marks=[filled(tab, ws.table_params)], start=8, crop=[to(tab, ws.table_params)])
+    bar = a.grab(ws.actions_bar, marks=[ws.btn_process], start=9)
+    a.sheet("T09_steps", [i for i in (data, cond) if i], [par, bar])
     a.run(ws)
-    a.shot("T09_4_result")
-    ws.show_view("residuals")
-    a.shot("T09_5_residuals")
+    a.result("T09_result", ws, height=960)
     finish(a, ws, "T09")
 
 
@@ -182,7 +220,7 @@ def kin(tag, file, mech, y0, unit, time_unit, technique="scalar", observed=None,
         runs.append(KineticsFitDataset(t=df.iloc[:, 0].to_numpy(float), y0=dict(y0), D=df.iloc[:, 1:].to_numpy(float), technique=technique,
                                        channel_labels=list(df.columns[1:]), name=Path(f).stem, time_unit=time_unit, concentration_unit=unit,
                                        signal_unit=signal_unit, source_path=str(WORK / f), loader_kind="matrix", **kw))
-    a = App()
+    a = App((1180, 1700))
     t = a.module(3)
     m = t.model_opt_plots
     m.set_mechanism_text(mech)
@@ -190,16 +228,17 @@ def kin(tag, file, mech, y0, unit, time_unit, technique="scalar", observed=None,
     t._add_datasets(runs)
     t._update_fit_state()
     a.pump(0.4)
-    a.shot(f"{tag}_1_mechanism")
+    bld = m.mechanism_builder if hasattr(m, "mechanism_builder") else m.builder
+    left = a.grab(t._input_split, marks=[t.btn_import_dataset, t.btn_signal_species, bld.btn_view_text, bld.btn_validate], crop=[to(t._input_split, bld.interpretation)])
     t.workflow.step_button("parameters").click()
     if start:
         set_params(m, start, fixed)
-    a.pump()
-    a.shot(f"{tag}_3_parameters")
+    a.pump(0.3)
+    par = a.grab(m, marks=[filled(m, m.params_table)], start=5, crop=[to(m, m.params_table)])
+    bar = a.grab(t.actions_bar, marks=[t.btn_process], start=6)
+    a.sheet(f"{tag}_steps", [left], [par, bar])
     a.run(t)
-    a.shot(f"{tag}_4_result")
-    t.btn_inspect_residuals.click()
-    a.shot(f"{tag}_5_residuals")
+    a.result(f"{tag}_result", t)
     finish(a, t, tag)
     return a, t
 
@@ -273,7 +312,7 @@ def T14():
     method.setCurrentIndex(method.findText("Bootstrap (full refit, audit)"))
     a.pump()
     next(c for c in m.findChildren(QLineEdit) if c.placeholderText() == "optional").setText("1")
-    a.shot("T14_1_settings", widget=m)
+    a.shot("T14_1_settings", widget=m, marks=[method, e.spin_error_b, e.edit_error_seed, e.combo_error_block, e.btn_error_compute])
     btn = e.btn_error_compute
     btn.click()
     a.pump(1)
@@ -294,7 +333,7 @@ def T14():
         p = p.parentWidget()
         if isinstance(p, QScrollArea):
             p.ensureWidgetVisible(e.table_error_corr)
-    a.shot("T14_2_result")
+    a.shot("T14_2_result", widget=m)
     finish(a, t, "T14")
     tb = e.table_error_results
     row = {tb.horizontalHeaderItem(c).text(): tb.item(0, c).text() for c in range(tb.columnCount()) if tb.item(0, c)}
@@ -313,11 +352,93 @@ def T16():
     t._ask_config_or_results_path = lambda *x, **k: str(src)
     t.btn_import.click()
     a.pump(1)
-    a.shot("T16_1_reopened")
+    a.result("T16_reopened", t)
     a.run(t)
-    a.shot("T16_2_recomputed")
+    a.result("T16_recomputed", t)
     finish(a, t, "T16")
     print("T16", a.messages)
+
+
+def T17():
+    """The data and model of T04 with stepwise constants."""
+    eq_tutorial("T17", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [3.0, 1.0], signals=H11, setting="Step by step"))
+
+
+def T17n():
+    eq_tutorial("T17n", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [3.0], signals=H11, setting="Non-cooperative"))
+
+
+def T17f():
+    """log b11 fixed at the value of the 1:1 model."""
+    eq_tutorial("T17f", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [2.467, 4.0], signals=H11, fixed_mask=[True, False]))
+
+
+def T18():
+    """The signals of T03 assigned to the wrong component."""
+    eq_tutorial("T18", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1]], [3.0], signals=[(s, "G") for s, _ in H11]))
+
+
+def f01(tag, estimator, mu=0.01):
+    eq_tutorial(tag, 0, equilibrium("F01_fluorescence.xlsx", ["H", "G"], [[1, 1]], [4.0], silent=[1], estimator=estimator, mu=mu, alpha_smooth=0.0), extra=["combo_eps_solver_mode"])
+
+
+def T19():
+    f01("T19", "unconstrained")
+
+
+def T19p():
+    f01("T19p", "soft_penalty")
+
+
+def T19n():
+    f01("T19n", "nnls_hard")
+
+
+def T20():
+    """T02 reconstructed with two singular values, one less than the absorbing species."""
+    eq_tutorial("T20", 0, equilibrium("T02_uvvis_1_2.xlsx", ["H", "G"], [[1, 1], [1, 2]], [4.0, 8.0], silent=[1], efa_enabled=True, efa_eigenvalues=2), extra=["chk_efa", "spin_efa_eigen"])
+
+
+def T20c():
+    eq_tutorial("T20c", 0, equilibrium("T02_uvvis_1_2.xlsx", ["H", "G"], [[1, 1], [1, 2]], [4.0, 8.0], silent=[1], efa_enabled=True, efa_eigenvalues=3), extra=["chk_efa", "spin_efa_eigen"])
+
+
+def T21():
+    """Two parallel losses of P when only P is measured."""
+    kin("T21", "T13_focus_D_parent.csv", "species: P, M, S\nP -> M ; k1\nP -> S ; k2\n", {"P": 100.75, "M": 0.0, "S": 0.0}, "", "day",
+        assignment=[known("P")], start={"k1": 0.05, "k2": 0.05}, signal_unit="% applied")
+
+
+def T22():
+    """pKa of samples that were diluted by the titrant: without and with the volumes."""
+    from hmfit_gui_qt.widgets.sample_concentrations import SampleConcentrationsDialog
+
+    known_ph("T22u", "T22_pka_dilution.csv", "monoprotic", [7.0])
+    spec = {}
+
+    def dilution(a, ws, k):
+        import pandas as pd
+
+        v = pd.read_csv(WORK / "T22_pka_dilution.csv").volume_mL.tolist()
+        spec.update(mode="volumes", initial_volume=2.0, added_volume=v, initial={"Compound": 1e-4}, titrant={"Compound": 0.0})
+        d = SampleConcentrationsDialog(k.measurement.sample_names, ["Compound"], spec, a.win, pH=k.measurement.pH, file_columns={"volume_mL": v}, volume_hint="volume_mL")
+        d.show()
+        a.pump(0.4)
+        a.shot("T22_dialog", widget=d, marks=[d.combo_mode, d.edit_v0, d.table_stock, d.combo_fill, d.table])
+        k.measurement.sample_concentrations = d.spec()
+        d.close()
+        k.refresh()
+        k.changed.emit("data")
+        a.pump(0.4)
+
+    known_ph("T22", "T22_pka_dilution.csv", "monoprotic", [7.0], dilution=dilution)
+
+
+def T24():
+    """One component only: a dye that dimerizes."""
+    c = equilibrium("T24_dimer.xlsx", ["D", "-"], [[1, 1]], [4.0])
+    c.update(column_names=["D"], modelo=[[1.0], [2.0]], receptor_label="D", guest_label="")
+    eq_tutorial("T24", 0, c)
 
 
 ALL = {k: v for k, v in globals().items() if k[0] == "T" and k[1:3].isdigit()}

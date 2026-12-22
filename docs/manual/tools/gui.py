@@ -80,17 +80,15 @@ class App:
         bad = [m for m in self.messages[n:] if m[0] in ("warning", "critical")]
         assert not bad, bad
 
-    def shot(self, name, widget=None, marks=(), pad=0, crop=None, out=None):
-        """Picture of the window (or a widget). ``marks``: widgets framed and numbered 1, 2, ...
-        ``crop``: widgets whose common rectangle is kept."""
+    def grab(self, widget=None, marks=(), pad=0, crop=None, start=1, scale=1.6):
+        """Picture (PIL) of the window or of a widget. ``marks``: widgets framed and numbered from ``start``.
+        ``crop``: widgets, or QRect of ``widget``, whose common rectangle is kept."""
+        from PIL import Image
         from PySide6.QtCore import QPoint, QRect, QRectF, Qt
-        from PySide6.QtGui import QColor, QFont, QPainter, QPen
+        from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
 
         base = widget or self.win
         self.pump(0.25)
-        scale = 1.6
-        from PySide6.QtGui import QPixmap
-
         pm = QPixmap(base.size() * scale)
         pm.setDevicePixelRatio(scale)
         pm.fill(QColor("white"))
@@ -98,8 +96,8 @@ class App:
         rect = lambda w: QRect(w.mapTo(base, QPoint(0, 0)), w.size()) if not isinstance(w, QRect) else w
         p = QPainter(pm)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        for i, w in enumerate(marks, 1):
-            assert isinstance(w, QRect) or w.isVisibleTo(base), f"{name}: mark {i} is not visible"
+        for i, w in enumerate(marks, start):
+            assert isinstance(w, QRect) or w.isVisibleTo(base), f"mark {i} is not visible"
             r = rect(w).adjusted(-3, -3, 3, 3).intersected(base.rect().adjusted(1, 1, -1, -1))
             p.setPen(QPen(QColor(MARK), 2))
             p.setBrush(Qt.BrushStyle.NoBrush)
@@ -121,16 +119,71 @@ class App:
                 r = r.united(rect(w))
             r = r.adjusted(-pad, -pad, pad, pad).intersected(base.rect())
             pm = pm.copy(QRect(int(r.x() * scale), int(r.y() * scale), int(r.width() * scale), int(r.height() * scale)))
-        path = (out or IMG) / f"{name}.png"
-        path.parent.mkdir(parents=True, exist_ok=True)
+        im = pm.toImage().convertToFormat(QImage.Format.Format_RGB888)
+        return Image.frombytes("RGB", (im.width(), im.height()), bytes(im.constBits()), "raw", "RGB", im.bytesPerLine())
+
+    def write(self, name, im, out=None):
         from PIL import Image
 
-        tmp = str(path) + ".tmp.png"
-        pm.save(tmp)
-        im = Image.open(tmp).convert("RGB").quantize(colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-        im.save(path, optimize=True)
-        os.remove(tmp)
+        path = (out or IMG) / f"{name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        im.quantize(colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
         return path
+
+    def shot(self, name, widget=None, marks=(), pad=0, crop=None, out=None):
+        return self.write(name, self.grab(widget, marks, pad, crop), out)
+
+    def sheet(self, name, *columns, gap=34, back=False):
+        """Several pictures as one figure: ``columns`` are lists read from top to bottom, joined by arrows.
+        ``back``: the last picture of the first column is the last step."""
+        from PIL import Image, ImageDraw
+
+        w = [max(i.width for i in c) for c in columns]
+        h = [sum(i.height for i in c) + gap * (len(c) - 1) for c in columns]
+        im = Image.new("RGB", (sum(w) + 2 * gap * (len(w) - 1) + 4, max(h) + 4), "white")
+        d = ImageDraw.Draw(im)
+        x = 2
+        for k, c in enumerate(columns):
+            y = 2
+            for j, i in enumerate(c):
+                im.paste(i, (x, y))
+                d.rectangle((x - 1, y - 1, x + i.width, y + i.height), outline="#b9c1c9")
+                if back and k == 0 and j == len(c) - 1:
+                    m, r = y + i.height // 2, x + i.width
+                    d.line((r + 20, m, x + w[0] + 2 * gap - 8, m), fill=MARK, width=4)
+                    d.polygon(((r + 20, m - 9), (r + 20, m + 9), (r + 7, m)), fill=MARK)
+                elif j:
+                    m, t = x + i.width // 2, y - gap
+                    d.line((m, t + 5, m, y - 12), fill=MARK, width=4)
+                    d.polygon(((m - 9, y - 14), (m + 9, y - 14), (m, y - 3)), fill=MARK)
+                y += i.height + gap
+            x += w[k]
+            if k + 1 < len(w):
+                m = min(h[k], h[k + 1]) // 2
+                d.line((x + 8, m, x + 2 * gap - 18, m), fill=MARK, width=4)
+                d.polygon(((x + 2 * gap - 20, m - 9), (x + 2 * gap - 20, m + 9), (x + 2 * gap - 7, m)), fill=MARK)
+            x += 2 * gap
+        return self.write(name, im)
+
+    def result(self, name, tab, height=780, plot=440, marks=()):
+        """The plot and the results, without the panel of data, in a window small enough to be read on paper."""
+        from PySide6.QtCore import QPoint, QRect
+
+        old = self.win.size()
+        self.win.resize(1180, height)
+        self.pump(0.4)
+        split = tab.canvas_main.parentWidget()
+        while split is not None and not (type(split).__name__ == "QSplitter" and split.orientation().name == "Vertical"):
+            split = split.parentWidget()
+        if split is not None:
+            split.setSizes([plot, height - plot])
+        self.pump(0.5)
+        x = min(w.mapTo(self.win, QPoint(0, 0)).x() for w in (tab.canvas_main, tab.diagnostics))
+        y = tab._main_split.mapTo(self.win, QPoint(0, 0)).y()
+        im = self.write(name, self.grab(crop=[QRect(x, y, self.win.width() - x, self.win.height() - y)], marks=marks))
+        self.win.resize(old)
+        self.pump(0.3)
+        return im
 
     def save(self, tab, path):
         """Save results… with the file dialog answered."""

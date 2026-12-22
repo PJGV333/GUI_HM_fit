@@ -1,0 +1,173 @@
+{
+ "Parameters": [
+  {
+   "Parameter ID": "pKa₁",
+   "Species ID": "Sp2",
+   "Reaction ID": null,
+   "Equilibrium / reaction": "HA ⇌ A⁻ + H⁺ [Sp2 ⇌ Sp1 + H⁺]",
+   "Parameter name": "pKa₁",
+   "Parameter type": "pKa (deprotonation, HM Fit convention)",
+   "Scale of refined value": "pKa",
+   "Initial value": null,
+   "Refined value": 7.059254347180713,
+   "Linear value": null,
+   "log10 value": null,
+   "SE (refined scale)": 0.005882144836276307,
+   "SE of linear value": null,
+   "Relative SE of linear value (%)": null,
+   "CI lower": null,
+   "CI upper": null,
+   "CI level": null,
+   "Units": "pKa units",
+   "Lower bound": null,
+   "Upper bound": null,
+   "Status": "Free",
+   "Bound state": null,
+   "Uncertainty method": "Linearized covariance (Jacobian)",
+   "Core name": "pKa1"
+  },
+  {
+   "Parameter ID": "log_beta1",
+   "Species ID": "Sp2",
+   "Reaction ID": null,
+   "Equilibrium / reaction": "A + H⁺ ⇌ HA [Sp1 + H⁺ ⇌ Sp2]",
+   "Parameter name": "log_beta1",
+   "Parameter type": "log10 β (cumulative, derived)",
+   "Scale of refined value": "log10 β",
+   "Initial value": null,
+   "Refined value": 7.059254347180713,
+   "Linear value": null,
+   "log10 value": 7.059254347180713,
+   "SE (refined scale)": null,
+   "SE of linear value": null,
+   "Relative SE of linear value (%)": null,
+   "CI lower": null,
+   "CI upper": null,
+   "CI level": null,
+   "Units": "log10 units",
+   "Lower bound": null,
+   "Upper bound": null,
+   "Status": "Derived",
+   "Bound state": null,
+   "Uncertainty method": "see Uncertainty (propagated) when an error analysis was run",
+   "Core name": null
+  }
+ ],
+ "Statistics": [
+  {
+   "Statistic": "RMS (residuals)",
+   "Value": 0.008374343485247366,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": null,
+   "Level": "main",
+   "Definition": "√(RSS/N), N = number of observations",
+   "Core name": null
+  },
+  {
+   "Statistic": "MAE (residuals)",
+   "Value": 0.005647156267526817,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": null,
+   "Level": "main",
+   "Definition": "mean |calculated − observed|",
+   "Core name": null
+  },
+  {
+   "Statistic": "RSS",
+   "Value": 0.0238440737950277,
+   "Unit": "absorbance (a.u.)²",
+   "Weighting": null,
+   "Level": "main",
+   "Definition": "Σ (calculated − observed)², unweighted residuals",
+   "Core name": null
+  },
+  {
+   "Statistic": "χ² (weighted objective)",
+   "Value": 0.0238440737950277,
+   "Unit": null,
+   "Weighting": "weighted",
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Reduced χ²",
+   "Value": 7.817729113123835e-05,
+   "Unit": null,
+   "Weighting": "weighted",
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Number of observations",
+   "Value": 340,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "AIC",
+   "Value": -3182.156164032104,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "BIC",
+   "Value": -3048.143067415747,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Residual lag-1 autocorrelation",
+   "Value": 0.6808058023973926,
+   "Unit": null,
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  },
+  {
+   "Statistic": "Analysis",
+   "Value": "spectroscopy",
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "As computed by the core for this run",
+   "Core name": null
+  }
+ ],
+ "sheets": [
+  "Summary",
+  "Parameters",
+  "Statistics",
+  "Model",
+  "Uncertainty",
+  "Covariance",
+  "Correlation",
+  "Diagnostics",
+  "Optimization",
+  "Run_Info",
+  "Legacy_Statistics",
+  "Legacy_Parameters",
+  "pKa",
+  "log_beta",
+  "Derived_constants",
+  "Experimental_vs_Calc",
+  "Species_vs_pH",
+  "Error_diagnostics",
+  "Residuals",
+  "pKa_convention",
+  "Signal_responses",
+  "HMFit_Project"
+ ],
+ "note": ""
+}

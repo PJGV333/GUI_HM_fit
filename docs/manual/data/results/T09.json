@@ -53,6 +53,33 @@
    "Uncertainty method": "see Uncertainty (propagated) when an error analysis was run",
    "Core name": null,
    "Notes": null
+  },
+  {
+   "Parameter ID": "apparent pKw",
+   "Species ID": null,
+   "Reaction ID": null,
+   "Equilibrium / reaction": null,
+   "Parameter name": "apparent pKw",
+   "Parameter type": "medium parameter",
+   "Scale of refined value": "pKw",
+   "Initial value": null,
+   "Refined value": 13.78,
+   "Linear value": null,
+   "log10 value": null,
+   "SE (refined scale)": null,
+   "SE of linear value": null,
+   "Relative SE of linear value (%)": null,
+   "CI lower": null,
+   "CI upper": null,
+   "CI level": null,
+   "Units": "pK units",
+   "Lower bound": null,
+   "Upper bound": null,
+   "Status": "Fixed",
+   "Bound state": null,
+   "Uncertainty method": null,
+   "Core name": null,
+   "Notes": "Fixed apparent medium autoprotolysis parameter."
   }
  ],
  "Statistics": [
