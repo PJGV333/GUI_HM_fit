@@ -7,10 +7,10 @@ class MockRes:
         self.m = m
         self.n_abs = n_abs
         self.nspec = nspec
+        # the same concentrations in every call, as a solver at given constants
+        self.C, self.Co = np.random.rand(m, n_abs), np.random.rand(m, nspec)
     def concentraciones(self, k):
-        C = np.random.rand(self.m, self.n_abs)
-        Co = np.random.rand(self.m, self.nspec)
-        return C, Co
+        return self.C, self.Co
 
 def test_nmr_errors_realistic_11():
     m = 20
@@ -28,10 +28,9 @@ def test_nmr_errors_realistic_11():
     H_tot = 1e-3 * np.ones(m)
     G_tot = np.linspace(0, 2e-3, m)
     
-    # Mock concentrations for 1:1
-    # For k=3, K=1000.  [HG] = K[H][G]
-    # Rough estimate:
-    C_HG = 0.5 * H_tot # mid titration
+    # Exact 1:1 speciation at K = 1000
+    b_ = H_tot + G_tot + 1e-3
+    C_HG = 0.5 * (b_ - np.sqrt(b_ ** 2 - 4 * H_tot * G_tot))
     C_H = H_tot - C_HG
     C_G = G_tot - C_HG
     Co = np.column_stack([C_H, C_G, C_HG])
@@ -42,7 +41,10 @@ def test_nmr_errors_realistic_11():
             return C_abs, Co
 
     res = MockRes()
-    dq = np.random.rand(m, 1) # 1 signal
+    # a titration curve with noise. The data used to be uniform noise, unrelated to the model:
+    # they do not locate the constant, and no standard error is reported then (next test)
+    rng = np.random.default_rng(11)
+    dq = ((8.0 * C_H + 9.0 * C_HG) / H_tot + rng.normal(0, 2e-3, m)).reshape(m, 1)
     
     err_res = compute_errors_nmr_varpro(k, res, dq, H_tot, modelo, nas, mask=None)
     
@@ -52,6 +54,24 @@ def test_nmr_errors_realistic_11():
     
     assert err_res["SE_log10K"][0] > 0
     assert np.isfinite(err_res["covfit"])
+
+def test_noise_without_titration_does_not_locate_the_constant():
+    """Same design with pure noise: the value stays, a standard error of many decades is not given."""
+    m = 20
+    H_tot, G_tot = 1e-3 * np.ones(m), np.linspace(0, 2e-3, m)
+    b_ = H_tot + G_tot + 1e-3
+    C_HG = 0.5 * (b_ - np.sqrt(b_ ** 2 - 4 * H_tot * G_tot))
+    Co = np.column_stack([H_tot - C_HG, G_tot - C_HG, C_HG])
+
+    class Res:
+        def concentraciones(self, k):
+            return Co, Co
+
+    # an alternating signal has no component along the curve
+    dq = (8.0 + 1e-2 * (-1.0) ** np.arange(m)).reshape(m, 1)
+    out = compute_errors_nmr_varpro(np.array([3.0]), Res(), dq, H_tot, np.array([[1, 0], [0, 1], [1, 1]]), [], mask=None)
+    assert np.isnan(out["SE_log10K"][0])
+
 
 def test_nmr_errors_mask_none_uses_signal_h():
     m = 4
@@ -91,8 +111,9 @@ def test_nmr_errors_dof_logic():
     k = np.array([2.0, 3.0])
     
     res = MockRes(m, n_abs, nspec)
-    dq = np.random.rand(m, nP)
     H = np.ones(m)
+    # responses of the mock species plus noise: pure noise left the constants not located (SE = NaN) in some draws
+    dq = res.concentraciones(k)[0] @ np.random.rand(n_abs, nP) + np.random.normal(0, 1e-3, (m, nP))
     modelo = np.random.rand(nspec, 2) # nspec x n_comp
     nas = [0, 1] # indices of non-absorbent species
     
