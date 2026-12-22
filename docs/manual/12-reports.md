@@ -34,12 +34,13 @@ Identifiers of the model H, G, HG, HG₂.
 :name: fig-xlsx-parameters
 :alt: Parameters sheet
 
-*Parameters*: scale, starting and refined values, errors in both scales, bounds and status. An empty error means *not available*, never zero.
+*Parameters*: scale, starting and refined values, errors in both scales, bounds and status. The picture leaves out some columns. An empty error means *not available*, never zero.
 ```
 
 ```{figure} images/gui/xlsx_Statistics.png
 :name: fig-xlsx-statistics
 :alt: Statistics sheet
+:width: 90%
 
 *Statistics*: each number with its unit, weighting and definition.
 ```
@@ -47,6 +48,7 @@ Identifiers of the model H, G, HG, HG₂.
 ```{figure} images/gui/xlsx_Model.png
 :name: fig-xlsx-model
 :alt: Model sheet
+:width: 70%
 
 *Model*: components, matrix, species, equilibria and signals. A reader can check the chemistry here without the program.
 ```
@@ -54,6 +56,7 @@ Identifiers of the model H, G, HG, HG₂.
 ```{figure} images/gui/xlsx_Diagnostics.png
 :name: fig-xlsx-diagnostics
 :alt: Diagnostics sheet
+:width: 85%
 
 *Diagnostics*: the same checks as on screen, and below them the technical record.
 ```
@@ -104,6 +107,7 @@ Before you share a workbook, look at its `Exp_` sheets and at *Run_Info*. The fi
 ```{figure} images/gui/xlsx_Run_Info.png
 :name: fig-xlsx-runinfo
 :alt: Run_Info sheet
+:width: 75%
 
 *Run_Info*: identifier of the run, versions of the software, and hashes.
 ```

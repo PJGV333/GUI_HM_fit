@@ -223,3 +223,13 @@ The 3-decade limit is a reporting convention. It only removes intervals such as 
   - NMR: the user's start is run again in the main process (same start, same optimizer: an equivalent fallback), recorded as `fallback` and accepted only if valid.
 - **Start records.** A run with non-finite parameters is recorded as `invalid_result`, not `completed`.
 - **Replay.** Generated seeds are stored with the run and in the project; replaying a saved configuration uses them exactly.
+
+## The manual
+
+The manual (`docs/manual/`) is the public statement of what the program computes. A change of a formula, a
+default, a constant's definition, a diagnostic, a unit or a control is not finished until the manual says the same,
+in English and in Spanish. `docs/manual/traceability.yml` tells which chapters, tutorials and tests belong to
+each source file, and continuous integration reads it. The steps are in [CONTRIBUTING.md](../CONTRIBUTING.md#the-manual).
+
+If the manual and the code disagree, find out which one is wrong. Never change an algorithm or a stored result to
+make it agree with the text.

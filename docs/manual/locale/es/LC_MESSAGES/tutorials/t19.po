@@ -1,0 +1,222 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.3.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t19.md:2
+msgid "Tutorial 19 · Unconstrained, penalty or NNLS?"
+msgstr "Tutorial 19 · ¿Sin restricción, penalización o NNLS?"
+
+#: ../../tutorials/t19.md:4
+msgid "**Objective:** use the three ways of treating negative responses with the same data, and read what each one says."
+msgstr "**Objetivo:** usar las tres formas de tratar respuestas negativas con los mismos datos, y leer lo que dice cada una."
+
+#: ../../tutorials/t19.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t19.md:8
+msgid "A protein (H) emits fluorescence, and a drug (G) quenches it on binding. The drug is taken as silent."
+msgstr "Una proteína (H) emite fluorescencia, y un fármaco (G) la apaga al unirse. El fármaco se toma como silencioso."
+
+#: ../../tutorials/t19.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t19.md:12
+#, python-brace-format
+msgid "**Real data**, example of HGtitrManifree {ref}`[2] <ref-hgtitr>` (GPL-3.0): albumin and meloxicam, 11 samples, two wavelengths. Total H falls from 1.24×10⁻⁵ to 1.08×10⁻⁵ M by dilution; total G goes from 0 to 1.15×10⁻⁴ M. Both are in the sheet `C`. The signals keep the arbitrary units of the source."
+msgstr "**Datos reales**, ejemplo de HGtitrManifree {ref}`[2] <ref-hgtitr>` (GPL-3.0): albúmina y meloxicam, 11 muestras, dos longitudes de onda. H total baja de 1.24×10⁻⁵ a 1.08×10⁻⁵ M por dilución; G total va de 0 a 1.15×10⁻⁴ M. Ambos están en la hoja `C`. Las señales conservan las unidades arbitrarias de la fuente."
+
+#: ../../tutorials/t19.md:14
+#, python-brace-format
+msgid "Files: {download}`F01_fluorescence.xlsx <../data/tutorials/F01_fluorescence.xlsx>`."
+msgstr "Archivos: {download}`F01_fluorescence.xlsx <../data/tutorials/F01_fluorescence.xlsx>`."
+
+#: ../../tutorials/t19.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t19.md:18
+msgid "HG, 1:1, with G silent. Starting value: 4. A fluorescence intensity cannot be negative."
+msgstr "HG, 1:1, con G silencioso. Valor inicial: 4. Una intensidad de fluorescencia no puede ser negativa."
+
+#: ../../tutorials/t19.md:20
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t19.md:22
+msgid "*Spectroscopy*: load the file; sheets `D` and `C`; tick `H` and `G`; mark `sp2` as silent."
+msgstr "*Spectroscopy*: cargue el archivo; hojas `D` y `C`; marque `H` y `G`; marque `sp2` como silenciosa."
+
+#: ../../tutorials/t19.md:23
+msgid "*ε solver*: first *Unconstrained*, then the soft penalty with `mu` = 0.01, then *NNLS*."
+msgstr "*ε solver*: primero *Unconstrained*, después la penalización blanda con `mu` = 0.01, después *NNLS*."
+
+#: ../../tutorials/t19.md:25
+msgid "Tutorial 19: all the settings"
+msgstr "Tutorial 19: todos los ajustes"
+
+#: ../../tutorials/t19.md:29
+msgid "Tutorial 19: all the settings. 1: file. 2 and 3: sheets. 4: components. 5: the ε solver. 6 and 7: complexes and matrix. 8: starting value. 9: *Process Data*."
+msgstr "Tutorial 19: todos los ajustes. 1: archivo. 2 y 3: hojas. 4: componentes. 5: el método para ε. 6 y 7: complejos y matriz. 8: valor inicial. 9: *Process Data*."
+
+#: ../../tutorials/t19.md:32
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t19.md:34
+msgid "Press *Process Data* with each option."
+msgstr "Pulse *Process Data* con cada opción."
+
+#: ../../tutorials/t19.md:36
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t19.md:38
+msgid "**Unconstrained**"
+msgstr "**Unconstrained**"
+
+#: ../../tutorials/t19.md:40
+msgid "RMS = 0.008779 absorbance (a.u.); RSS = 0.001696 absorbance (a.u.)²; observations = 22; degrees of freedom = 17."
+msgstr "RMS = 0.008779 absorbancia (u.a.); RSS = 0.001696 absorbancia (u.a.)²; observaciones = 22; grados de libertad = 17."
+
+#: ../../tutorials/t19.md:43
+msgid "**NNLS**"
+msgstr "**NNLS**"
+
+#: ../../tutorials/t19.md:45
+msgid "RMS = 0.02342 absorbance (a.u.); RSS = 0.01207 absorbance (a.u.)²; observations = 22; degrees of freedom = 17."
+msgstr "RMS = 0.02342 absorbancia (u.a.); RSS = 0.01207 absorbancia (u.a.)²; observaciones = 22; grados de libertad = 17."
+
+#: ../../tutorials/t19.md:48
+msgid "The soft penalty gives the same as NNLS, log K = 5.080 ± 0.047: with 10⁻⁵ M, `mu` = 0.01 is not soft ([Part IX](../09-numerics.md#bounds-constraints-and-regularization))."
+msgstr "La penalización blanda da lo mismo que NNLS, log K = 5.080 ± 0.047: con 10⁻⁵ M, `mu` = 0.01 no es blanda ([Parte IX](../09-numerics.md#bounds-constraints-and-regularization))."
+
+#: ../../tutorials/t19.md:50
+msgid "Tutorial 19, Unconstrained: the residuals are small and the response of HG is negative"
+msgstr "Tutorial 19, Unconstrained: los residuos son pequeños y la respuesta de HG es negativa"
+
+#: ../../tutorials/t19.md:54
+msgid "Tutorial 19, *Unconstrained*: the residuals are small and the response of HG is negative."
+msgstr "Tutorial 19, *Unconstrained*: los residuos son pequeños y la respuesta de HG es negativa."
+
+#: ../../tutorials/t19.md:57
+msgid "Tutorial 19, NNLS: no negative response, and a clear misfit"
+msgstr "Tutorial 19, NNLS: sin respuestas negativas, y un desajuste claro"
+
+#: ../../tutorials/t19.md:61
+msgid "Tutorial 19, *NNLS*: no negative response, and a clear misfit."
+msgstr "Tutorial 19, *NNLS*: sin respuestas negativas, y un desajuste claro."
+
+#: ../../tutorials/t19.md:64
+#, python-brace-format
+msgid "{numref}`fig-f01` compares the residuals of both."
+msgstr "La {numref}`fig-f01` compara los residuos de ambos."
+
+#: ../../tutorials/t19.md:66
+msgid "Uncertainty"
+msgstr "Incertidumbre"
+
+#: ../../tutorials/t19.md:68
+msgid "0.019 and 0.047. The two values of log K differ by 0.17, much more than either SE. When two reasonable treatments differ by more than the SE, the choice of treatment is the main uncertainty. Report both."
+msgstr "0.019 y 0.047. Los dos valores de log K difieren en 0.17, mucho más que cualquiera de los SE. Cuando dos tratamientos razonables difieren más que el SE, la elección del tratamiento es la incertidumbre principal. Indique ambos."
+
+#: ../../tutorials/t19.md:70
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t19.md:72
+msgid "Unconstrained"
+msgstr "Sin restricción"
+
+#: ../../tutorials/t19.md:72
+msgid "NNLS"
+msgstr "NNLS"
+
+#: ../../tutorials/t19.md:74
+msgid "RMS"
+msgstr "RMS"
+
+#: ../../tutorials/t19.md:74
+msgid "0.0088"
+msgstr "0.0088"
+
+#: ../../tutorials/t19.md:74
+msgid "0.0234"
+msgstr "0.0234"
+
+#: ../../tutorials/t19.md:75
+msgid "response of HG"
+msgstr "respuesta de HG"
+
+#: ../../tutorials/t19.md:75
+#, python-format
+msgid "−9 % of that of H"
+msgstr "−9 % de la de H"
+
+#: ../../tutorials/t19.md:75
+msgid "0"
+msgstr "0"
+
+#: ../../tutorials/t19.md:76
+msgid "what is wrong"
+msgstr "qué está mal"
+
+#: ../../tutorials/t19.md:76
+msgid "an impossible response"
+msgstr "una respuesta imposible"
+
+#: ../../tutorials/t19.md:76
+msgid "a wave in the residuals"
+msgstr "una onda en los residuos"
+
+#: ../../tutorials/t19.md:78
+msgid "Both say the same: *this model and these totals do not describe the signal*. The constraint does not repair anything. It moves the problem to another place. Absorption of the exciting light by the drug (inner-filter effect) is the first thing to check, because it lowers the emission more than binding does. The data file does not allow it to be checked."
+msgstr "Ambos dicen lo mismo: *este modelo y estos totales no describen la señal*. La restricción no repara nada. Traslada el problema a otro sitio. Lo primero que hay que comprobar es la absorción de la luz de excitación por el fármaco (efecto de filtro interno), porque baja la emisión más que la unión. El archivo de datos no permite comprobarlo."
+
+#: ../../tutorials/t19.md:80
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t19.md:82
+msgid "Choosing NNLS as a routine, \"because negative values are wrong\"."
+msgstr "Elegir NNLS por rutina, «porque los valores negativos están mal»."
+
+#: ../../tutorials/t19.md:83
+msgid "Comparing the RSS of the two fits with an $F$ test: they do not minimize the same function."
+msgstr "Comparar el RSS de los dos ajustes con una prueba $F$: no minimizan la misma función."
+
+#: ../../tutorials/t19.md:84
+msgid "Quoting `mu` without the unit of the concentrations."
+msgstr "Citar `mu` sin la unidad de las concentraciones."
+
+#: ../../tutorials/t19.md:86
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t19.md:88
+#, python-brace-format
+msgid "For which size of `mu` does the penalty begin to act here? Use $\\sum[\\mathrm{HG}]^2$, with [HG] of about 5×10⁻⁶ M in 11 samples."
+msgstr "¿Para qué tamaño de `mu` empieza a actuar aquí la penalización? Use $\\sum[\\mathrm{HG}]^2$, con [HG] de unos 5×10⁻⁶ M en 11 muestras."
+
+#: ../../tutorials/t19.md:90
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-19)."
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-19)."
+

@@ -1,6 +1,6 @@
 ; HM Fit - Inno Setup installer script
 ; Build example:
-;   iscc /DMyAppVersion=0.1.0-beta.1 /DMyDistDir=dist\hmfit_pyside6 packaging\windows\hmfit_setup.iss
+;   iscc /DMyAppVersion=0.3.0-beta.1 /DMyDistDir=dist\hmfit_pyside6 packaging\windows\hmfit_setup.iss
 
 #define MyAppName "HM Fit"
 #define MyAppPublisher "HM Fit Team"
@@ -8,7 +8,7 @@
 #define MyAppExeName "hmfit_pyside6.exe"
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.0-beta.1"
+  #define MyAppVersion "0.3.0-beta.1"
 #endif
 
 #ifndef MyDistDir

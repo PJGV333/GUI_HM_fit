@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:45-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -60,16 +60,16 @@ msgid "**New to HM Fit?** Read [Quick start](quick-start.md), then the chapter o
 msgstr "**¿Primera vez con HM Fit?** Lea el [Inicio rápido](quick-start.md), después el capítulo de su técnica y después el tutorial más parecido a su experimento."
 
 #: ../../index.md:7
-msgid "**Teaching or learning the subject?** Read [Part II](02-fundamentals.md) and [Part X](10-statistics.md) first. They need no knowledge of the program."
-msgstr "**¿Enseña o estudia el tema?** Lea primero la [Parte II](02-fundamentals.md) y la [Parte X](10-statistics.md). No exigen conocer el programa."
+msgid "**Teaching or learning the subject?** Read [Part II](02-fundamentals.md) and [Part X](10-statistics.md) first. They need no knowledge of the program. [Part IX](09-numerics.md) has two complete fits that you can follow with a calculator, and [Solutions](solutions.md) answers every exercise."
+msgstr "**¿Enseña o estudia la materia?** Lea primero la [Parte II](02-fundamentals.md) y la [Parte X](10-statistics.md). No exigen conocer el programa. La [Parte IX](09-numerics.md) tiene dos ajustes completos que puede seguir con una calculadora, y [Soluciones](solutions.md) responde todos los ejercicios."
 
 #: ../../index.md:9
 msgid "**Checking a result, or developing the program?** Go to [Part IX](09-numerics.md), [Part X](10-statistics.md) and [Part XII](12-reports.md)."
 msgstr "**¿Revisa un resultado o desarrolla el programa?** Vaya a la [Parte IX](09-numerics.md), la [Parte X](10-statistics.md) y la [Parte XII](12-reports.md)."
 
 #: ../../index.md:11
-msgid "Every screen in this manual is a picture of the real program. Every number of the tutorials comes from a run of the version named on the cover, and the data files are included. Simulated data are always labelled as simulated. The pictures were taken before the version number was changed, so some of them show an earlier one."
-msgstr "Todas las pantallas de este manual son imágenes del programa real. Todos los números de los tutoriales proceden de una ejecución de la versión indicada en la portada, y los archivos de datos están incluidos. Los datos simulados se identifican siempre como simulados. Las imágenes se tomaron antes de cambiar el número de versión, así que algunas muestran uno anterior."
+msgid "Every screen in this manual is a picture of the real program. Every number of the tutorials comes from a run of the version named on the cover, and the data files are included. Simulated data are always labelled as simulated."
+msgstr "Cada pantalla de este manual es una imagen del programa real. Cada número de los tutoriales procede de una ejecución de la versión indicada en la portada, y los archivos de datos están incluidos. Los datos simulados se identifican siempre como simulados."
 
 #~ msgid "Every screen in this manual is a picture of the real program. Every number of the tutorials comes from a run of the version named on the cover, and the data files are included. Simulated data are always labelled as simulated."
 #~ msgstr ""

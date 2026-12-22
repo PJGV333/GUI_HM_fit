@@ -46,10 +46,35 @@ Six patterns (simulated). Green: acceptable. Orange: check the experiment. Red-o
 | Optimization converged | finished, with no observation |
 | Converged with limitations | finished, but something limits the interpretation: open *Diagnostics* |
 | Results available with warnings | there are values; at least one check needs attention |
-| Stability: Stable / Warning / Ill-conditioned | correlation between the constants ([Part X](10-statistics.md#correlation-and-conditioning)) |
+| Stability: Stable / Warning / Ill-conditioned (Singular) | correlation between the constants ([Part X](10-statistics.md#correlation-and-conditioning)) |
 | Uncertainty: conditional (see notes) | the errors are valid under the stated conditions, such as fixed weights and this minimum |
 | Stored results | read from a file; nothing has been recalculated |
 | Recomputed | a repetition of a stored calculation |
+
+## From the message to the bench
+
+The table goes from what you read to what you do. Read a row from left to right, and stop at the first cause that you can check.
+
+```{table} Messages, meaning, causes, consequences and actions
+:name: tab-messages
+
+| Message | Mathematical meaning | Causes in the experiment | Consequence | What to do |
+|---|---|---|---|---|
+| **Converged with limitations** | the optimizer ended well, but a check on rank, bounds, uncertainty or other minima was not passed or not made | short titration; too many species; one start only | the constants are the best *for this model and start*; some may mean nothing | open *Diagnostics*, find the line that is not *Passed*, and look for it below |
+| **Uncertainty: conditional** | the covariance was calculated with something taken as exact: weights, fixed constants, a constraint, this minimum | — | the real uncertainty is larger or equal | quote the condition; repeat with the fixed constant moved by its own error |
+| **Stable** | correlation matrix with a small condition number | well-planned titration | the constants can be read one by one | go on. It says nothing about the model |
+| **Ill-conditioned** | the condition number is large: a combination of constants is hardly seen | two complexes that grow together; range too short; similar spectra | large errors, correlated; $K_1K_2$ may be good and each K bad | samples at other ratios and concentrations; report the good combination |
+| **Ill-conditioned (Singular)** | the rank is lower than the number of constants | only the sum or the ratio acts on the signal | infinitely many solutions | measure another species, fix one constant from another source, or simplify. {ref}`Tutorial 21 <tutorial-21>` |
+| **Not identifiable** | zero sensitivity, or a direction without rank | the species does not form, or gives no signal and moves nothing | no error; the value shown depends on the start | remove the constant from the model or change the experiment |
+| **Not located** | the sum of squares rises so slowly that the interval would exceed three decades (or the rules of [Part VII](07-acid-base.md#when-can-a-pka-be-determined)) | the pK<sub>a</sub> is outside the pH range; binding too strong or too weak for the concentrations | the order of magnitude is unknown | extend the range; report at most a limit |
+| **At bound** | the optimizer wanted to go on; the gradient is not zero | data that push K to 0 or infinity; a wrong model | the value is *your* bound, not a result | widen once. If it follows, treat as *not located* |
+| **High correlation** (\|r\| > 0.95) | the valley of the sum of squares is long and narrow | successive complexes; an electrode E₀ with a pK<sub>a</sub> | each constant uncertain, the combination not | give r; use equation {eq}`eq-varK2` for derived constants |
+| **Negative coefficients** | the least-squares response is below zero | baseline, missing species, difference spectra | physical only for signed signals | [list of causes](05-spectroscopy.md#what-a-negative-absorptivity-is-telling-you); {ref}`tutorial 19 <tutorial-19>` |
+| **Alternative minima: Not assessed** | one start was made | — | a better solution may exist | *Multi-start*, 10 runs |
+| **Equivalent solutions, different constants** | several minima with the same objective | A → B → C with an unknown spectrum of B; symmetric models | the data do not choose | decide with chemistry, and say so |
+```
+
+*Not identifiable* and *not located* differ. In the first, no amount of the same data would help. In the second, the constant has an effect, but too small or outside your range: better data of the same kind could be enough.
 
 ## Dictionary of diagnostics
 
@@ -182,3 +207,11 @@ The five possible states are *Passed*, *Warning*, *Failed*, *Not assessed* (the 
 - Laws with temperature have less testing than the rest.
 - macOS has not been tested, and manual tests on Windows are limited.
 - Results of version 0.2.0 have known defects, mainly in the errors. Repeat the calculation with a current version.
+
+## Exercises
+
+The worked answers are in [Solutions](solutions.md#part-xi).
+
+1. *Converged with limitations*, RMS equal to the noise, log β₁₂ on its upper bound of 8. What do you report?
+2. The residuals of three protons show the same wave. Name a cause in the model and two in the laboratory.
+3. A fit is *Stable* and its RMS is five times the repeatability of the instrument. Is it acceptable?

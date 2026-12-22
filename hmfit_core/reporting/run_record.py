@@ -551,7 +551,7 @@ def statistics_rows(module: str, config: dict[str, Any], result: dict[str, Any])
         rows += [_stat("RMS (unweighted residuals)", st.get("RMS"), unit, core="RMS"),
                  _stat("MAE (unweighted residuals)", st.get("MAE"), unit, core="MAE"),
                  _stat("RSS (unweighted)", st.get("SSE"), f"{unit}²", core="SSE"),
-                 _stat("LOF", st.get("lof"), "%", description="Lack of fit, 100·RSS/Σy²", core="lof")]
+                 _stat("LOF", st.get("lof"), "%", description="Lack of fit, 100·RSS/Σ(y−ȳ)²", core="lof")]
         if as_float(st.get("RMS_weighted_fit")) is not None and st.get("RMS_weighted_fit") != st.get("RMS"):
             rows.append(_stat("RMS (weighted objective)", st.get("RMS_weighted_fit"), unit, "secondary",
                               "Residuals multiplied by the per-wavelength weights"))

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -45,118 +45,142 @@ msgid "**Real data** from the examples of Musketeer (MIT licence; article {ref}`
 msgstr "**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo {ref}`[1] <ref-soloviev>`, CC BY). Valoración por RMN ¹H de la Fig. 3b: 13 muestras, tres señales. La constante publicada con un modelo 1:1 es 293 M⁻¹."
 
 #: ../../tutorials/t03.md:14
+msgid "**Conditions and layout.** Total H: 2.08×10⁻⁴ M. Total G: 0 to 3.08×10⁻² M (148 equivalents). Solvent and temperature are not in the example file; see the article. *Sheet `C`:* H and G in M, one row per sample. *Sheet `D`:* one column per signal, in ppm, rows in the same order."
+msgstr "**Condiciones y formato.** H total: 2.08×10⁻⁴ M. G total: 0 a 3.08×10⁻² M (148 equivalentes). El disolvente y la temperatura no están en el archivo de ejemplo; vea el artículo. *Hoja `C`:* H y G en M, una fila por muestra. *Hoja `D`:* una columna por señal, en ppm, filas en el mismo orden."
+
+#: ../../tutorials/t03.md:16
 #, python-brace-format
 msgid "Files: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
 msgstr "Archivos: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
 
-#: ../../tutorials/t03.md:16
+#: ../../tutorials/t03.md:18
 msgid "Model"
 msgstr "Modelo"
 
-#: ../../tutorials/t03.md:18
+#: ../../tutorials/t03.md:20
 #, python-brace-format
 msgid "$\\delta_{obs}=\\dfrac{[\\mathrm H]}{H_t}\\delta_H+\\dfrac{[\\mathrm{HG}]}{H_t}\\delta_{HG}$ for each signal. The matrix is that of tutorial 1. Starting value: log K = 3."
 msgstr "$\\delta_{obs}=\\dfrac{[\\mathrm H]}{H_t}\\delta_H+\\dfrac{[\\mathrm{HG}]}{H_t}\\delta_{HG}$ para cada señal. La matriz es la del tutorial 1. Valor inicial: log K = 3."
 
-#: ../../tutorials/t03.md:20
+#: ../../tutorials/t03.md:22
 msgid "Settings in the program"
 msgstr "Configuración en el programa"
 
-#: ../../tutorials/t03.md:22
+#: ../../tutorials/t03.md:24
 msgid "*NMR* → *Choose File…*. Concentrations: `C`. Shifts: `D`. Tick `H` and `G`."
 msgstr "*NMR* → *Choose File…*. Concentraciones: `C`. Desplazamientos: `D`. Marque `H` y `G`."
 
-#: ../../tutorials/t03.md:23
+#: ../../tutorials/t03.md:25
 msgid "Tick the three signals and choose *Assign all to…* → `H`. Weights: *Unit*."
 msgstr "Marque las tres señales y elija *Assign all to…* → `H`. Pesos: *Unit*."
 
-#: ../../tutorials/t03.md:24
+#: ../../tutorials/t03.md:26
 msgid "*Model*: 2 components, 1 additional species."
 msgstr "*Model*: 2 componentes, 1 especie adicional."
 
-#: ../../tutorials/t03.md:25
-msgid "*Optimization*: K1 = 3."
-msgstr ""
-
 #: ../../tutorials/t03.md:27
-msgid "Tutorial 3: data panel after loading the file"
-msgstr "Tutorial 3: panel de datos después de cargar el archivo"
+msgid "*Optimization*: K1 = 3."
+msgstr "*Optimization*: K1 = 3."
 
-#: ../../tutorials/t03.md:32
-msgid "Tutorial 3: data panel after loading the file."
-msgstr "Tutorial 3: panel de datos después de cargar el archivo."
+#: ../../tutorials/t03.md:29
+msgid "Tutorial 3: all the settings"
+msgstr "Tutorial 3: todos los ajustes"
 
-#: ../../tutorials/t03.md:35
-msgid "Tutorial 3: *Model* tab with the matrix of this tutorial"
-msgstr "Tutorial 3: pestaña *Model* con la matriz de este tutorial"
+#: ../../tutorials/t03.md:33
+msgid "Tutorial 3: all the settings. 1: file. 2 and 3: sheets of concentrations and shifts. 4: components. 5: signals and the component of each. 6: weights. 7 and 8: complexes and matrix. 9: starting values. 10: *Process Data*."
+msgstr "Tutorial 3: todos los ajustes. 1: archivo. 2 y 3: hojas de concentraciones y desplazamientos. 4: componentes. 5: señales y componente de cada una. 6: pesos. 7 y 8: complejos y matriz. 9: valores iniciales. 10: *Process Data*."
 
-#: ../../tutorials/t03.md:40
-msgid "Tutorial 3: *Model* tab with the matrix of this tutorial."
-msgstr "Tutorial 3: pestaña *Model* con la matriz de este tutorial."
-
-#: ../../tutorials/t03.md:43
-msgid "Tutorial 3: *Optimization* tab with the starting values"
-msgstr "Tutorial 3: pestaña *Optimization* con los valores iniciales"
-
-#: ../../tutorials/t03.md:48
-msgid "Tutorial 3: *Optimization* tab with the starting values."
-msgstr "Tutorial 3: pestaña *Optimization* con los valores iniciales."
-
-#: ../../tutorials/t03.md:52
+#: ../../tutorials/t03.md:36
 msgid "Run"
 msgstr "Ejecutar"
 
-#: ../../tutorials/t03.md:54
+#: ../../tutorials/t03.md:38
 msgid "Press *Process Data*."
 msgstr "Pulse *Process Data*."
 
-#: ../../tutorials/t03.md:56
+#: ../../tutorials/t03.md:40
 msgid "Expected results"
 msgstr "Resultados esperados"
 
-#: ../../tutorials/t03.md:58
+#: ../../tutorials/t03.md:42
 msgid "RMS = 0.005148 ppm; RSS = 0.001034 ppm²; observations = 39; degrees of freedom = 32."
 msgstr "RMS = 0.005148 ppm; RSS = 0.001034 ppm²; observaciones = 39; grados de libertad = 32."
 
+#: ../../tutorials/t03.md:45
+msgid "Tutorial 3: the result in the window"
+msgstr "Tutorial 3: el resultado en la ventana"
+
+#: ../../tutorials/t03.md:49
+msgid "Tutorial 3: the result in the window."
+msgstr "Tutorial 3: el resultado en la ventana."
+
+#: ../../tutorials/t03.md:52
+msgid "Tutorial 3: data, residuals and species"
+msgstr "Tutorial 3: datos, residuos y especies"
+
+#: ../../tutorials/t03.md:56
+msgid "Tutorial 3: data, residuals and species. Left: data and fit. Centre: residuals. Right: distribution of the species. The residuals form a wave."
+msgstr "Tutorial 3: datos, residuos y especies. Izquierda: datos y ajuste. Centro: residuos. Derecha: distribución de las especies. Los residuos forman una onda."
+
+#: ../../tutorials/t03.md:59
+msgid "Uncertainty"
+msgstr "Incertidumbre"
+
 #: ../../tutorials/t03.md:61
-msgid "Result of tutorial 3"
-msgstr "Resultado del tutorial 3"
+#, python-brace-format
+msgid "$\\mathrm{SE}=0.0101$ in log K. The formula takes the residuals for random noise. They have a pattern here, so the number is only a scale. {ref}`Tutorial 14 <tutorial-14>` looks at it in more detail."
+msgstr "$\\mathrm{SE}=0.0101$ en log K. La fórmula toma los residuos por ruido aleatorio. Aquí tienen un patrón, así que el número es solo orientativo. El {ref}`tutorial 14 <tutorial-14>` lo examina con más detalle."
 
-#: ../../tutorials/t03.md:65
-msgid "Result of tutorial 3."
-msgstr "Resultado del tutorial 3."
-
-#: ../../tutorials/t03.md:69
+#: ../../tutorials/t03.md:63
 msgid "Interpretation"
 msgstr "Interpretación"
 
-#: ../../tutorials/t03.md:71
+#: ../../tutorials/t03.md:65
 #, python-brace-format
-msgid "K = 293 M⁻¹, the published value. But look at {numref}`fig-t03`: the residuals of NH go from +0.010 to −0.009, back to +0.011 and down to −0.015 ppm. An error of a shift is about 0.001 ppm, and it is random. The model is incomplete. The standard error, 0.0101, assumes the opposite, so it is too optimistic."
-msgstr "K = 293 M⁻¹, el valor publicado. Pero mire la {numref}`fig-t03`: los residuos de NH van de +0.010 a −0.009, vuelven a +0.011 y bajan a −0.015 ppm. El error de un desplazamiento es de unas 0.001 ppm, y es aleatorio. El modelo está incompleto. El error estándar, 0.0101, supone lo contrario, así que es demasiado optimista."
+msgid "K = 293 M⁻¹, the published value. But look at {numref}`fig-t03`: the residuals of NH go from +0.010 to −0.009, back to +0.011 and down to −0.015 ppm. The repeatability of a shift is usually near 0.001 ppm, and random. A wave ten times larger says that the description is incomplete: the model, or the concentrations. {ref}`Tutorial 4 <tutorial-4>` tries another model. The standard error, 0.0101, assumes the opposite, so it is too optimistic."
+msgstr "K = 293 M⁻¹, el valor publicado. Pero mire la {numref}`fig-t03`: los residuos de NH van de +0.010 a −0.009, vuelven a +0.011 y bajan a −0.015 ppm. La repetibilidad de un desplazamiento suele rondar 0.001 ppm, y es aleatoria. Una onda diez veces mayor dice que la descripción es incompleta: el modelo o las concentraciones. El {ref}`tutorial 4 <tutorial-4>` prueba otro modelo. El error estándar, 0.0101, supone lo contrario, así que es demasiado optimista."
 
-#: ../../tutorials/t03.md:73
+#: ../../tutorials/t03.md:67
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
-#: ../../tutorials/t03.md:75
+#: ../../tutorials/t03.md:69
 #, python-brace-format
-msgid "Assigning the signals to G: the RMS is *lower* (0.00404) and the model is wrong ({numref}`fig-wrong-parent`)."
-msgstr "Asignar las señales a G: el RMS es *menor* (0.00404) y el modelo es incorrecto ({numref}`fig-wrong-parent`)."
+msgid "Assigning the signals to G: the RMS is *lower* (0.00404) and the model is wrong ({ref}`tutorial 18 <tutorial-18>`)."
+msgstr "Asignar las señales a G: el RMS es *menor* (0.00404) y el modelo es erróneo ({ref}`tutorial 18 <tutorial-18>`)."
 
-#: ../../tutorials/t03.md:76
+#: ../../tutorials/t03.md:70
 msgid "Entering Δδ in one sheet and δ in another. Both are possible, but the same for all."
 msgstr "Poner Δδ en una hoja y δ en otra. Las dos opciones son posibles, pero la misma para todas."
 
-#: ../../tutorials/t03.md:77
+#: ../../tutorials/t03.md:71
 msgid "Concluding from the picture of the fit without looking at the residuals."
 msgstr "Sacar conclusiones de la imagen del ajuste sin mirar los residuos."
 
-#: ../../tutorials/t03.md:79
+#: ../../tutorials/t03.md:73
 msgid "Exercise"
 msgstr "Ejercicio"
 
-#: ../../tutorials/t03.md:81
+#: ../../tutorials/t03.md:75
 msgid "Fit each signal alone. Do the three constants agree within their errors? What does that say about the model?"
 msgstr "Ajuste cada señal sola. ¿Coinciden las tres constantes dentro de sus errores? ¿Qué dice eso del modelo?"
+
+#: ../../tutorials/t03.md:77
+msgid "The worked answer is in [Solutions](../solutions.md#tutorial-3)."
+msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-3)."
+
+#~ msgid "Tutorial 3: *Model* tab with the matrix of this tutorial"
+#~ msgstr "Tutorial 3: pestaña *Model* con la matriz de este tutorial"
+
+#~ msgid "Tutorial 3: *Model* tab with the matrix of this tutorial."
+#~ msgstr "Tutorial 3: pestaña *Model* con la matriz de este tutorial."
+
+#~ msgid "Tutorial 3: *Optimization* tab with the starting values."
+#~ msgstr "Tutorial 3: pestaña *Optimization* con los valores iniciales."
+
+#~ msgid "Result of tutorial 3"
+#~ msgstr "Resultado del tutorial 3"
+
+#~ msgid "Result of tutorial 3."
+#~ msgstr "Resultado del tutorial 3."
 

@@ -154,17 +154,34 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-mono
           python -m pip install -r docs/manual/requirements-docs.txt numpy
+          python docs/manual/tools/build.py gettext
+          python docs/manual/tools/check_translation.py --fresh
           python docs/manual/tools/build.py html --lang es --strict
           python docs/manual/tools/build.py html --strict
           python docs/manual/tools/build.py pdf
           python docs/manual/tools/build.py pdf --lang es
           python docs/manual/tools/check_manual.py
+          python docs/manual/tools/check_pdf.py
+          # the manual as separate files of the release, from the same commit as the packages
+          mkdir -p manual-release
+          v="$HMFIT_MANUAL_VERSION"
+          cp docs/manual/_build/html/HMFit_Manual.pdf "manual-release/HMFit-Manual-EN-$v.pdf"
+          cp docs/manual/_build/html/es/HMFit_Manual.pdf "manual-release/HMFit-Manual-ES-$v.pdf"
+          (cd docs/manual/_build/html && zip -qr "$GITHUB_WORKSPACE/manual-release/HMFit-Manual-HTML-EN-ES-$v.zip" .)
+          (cd manual-release && sha256sum * > SHA256SUMS-manual.txt)
 
       - name: Upload manual
         uses: actions/upload-artifact@v7
         with:
           name: hmfit-manual
           path: docs/manual/_build/html
+          if-no-files-found: error
+
+      - name: Upload the manual files of the release
+        uses: actions/upload-artifact@v7
+        with:
+          name: hmfit-manual-release
+          path: manual-release/*
           if-no-files-found: error
 
   build-linux:

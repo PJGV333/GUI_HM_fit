@@ -9,10 +9,15 @@ import tempfile
 from pathlib import Path
 
 import openpyxl
+import openpyxl.styles
 from PIL import Image, ImageChops
 
 M = Path(__file__).resolve().parents[1]
-SHEETS = {"Summary": 60, "Parameters": 20, "Statistics": 25, "Model": 45, "Uncertainty": 30, "Correlation": 12, "Diagnostics": 26, "Optimization": 40, "Run_Info": 45, "Exp_C": 20}
+SHEETS = {"Summary": 37, "Parameters": 3, "Statistics": 18, "Model": 26, "Uncertainty": 30, "Correlation": 12, "Diagnostics": 16, "Optimization": 40, "Run_Info": 28, "Exp_C": 20}
+
+KEEP = {"Parameters": ["Parameter ID", "Parameter name", "Scale of refined value", "Initial value", "Refined value", "SE (refined scale)", "Linear value", "Relative SE of linear value (%)", "Status"]}
+WIDTH = {"Parameters": 15, "Run_Info": 44, "Diagnostics": 30, "Model": 40}
+COLUMNS = {"Model": 3}
 
 
 def crop(im, margin=12):
@@ -28,10 +33,24 @@ with tempfile.TemporaryDirectory() as d:
         if name not in SHEETS:
             ws.sheet_state = "hidden"
             continue
+        # the columns that a reader needs, wide enough to be read on paper; long texts take several lines
+        head = {str(c.value): c.column_letter for c in ws[1] if c.value}
+        for n, letter in head.items():
+            if name in KEEP and n not in KEEP[name]:
+                ws.column_dimensions[letter].hidden = True
+        for row in ws.iter_rows(max_row=SHEETS[name]):
+            for c in row:
+                c.alignment = openpyxl.styles.Alignment(wrap_text=True, vertical="top")
+        for dim in ws.column_dimensions.values():
+            dim.width = min(dim.width or 12, WIDTH.get(name, 34))
+        if name in ("Summary", "Model"):
+            ws.column_dimensions["B"].width = 34
+        for i in range(1, SHEETS[name] + 1):
+            ws.row_dimensions[i].height = None
         ws.page_setup.orientation = "landscape"
         ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 1
         ws.sheet_properties.pageSetUpPr = openpyxl.worksheet.properties.PageSetupProperties(fitToPage=True)
-        ws.print_area = f"A1:{openpyxl.utils.get_column_letter(min(ws.max_column, 14))}{min(ws.max_row, SHEETS[name])}"
+        ws.print_area = f"A1:{openpyxl.utils.get_column_letter(min(ws.max_column, COLUMNS.get(name, 14)))}{min(ws.max_row, SHEETS[name])}"
         ws.print_options.gridLines = ws.print_options.headings = True
         ws.oddHeader.center.text = ws.oddFooter.center.text = ""
     wb.active = wb.sheetnames.index("Summary")

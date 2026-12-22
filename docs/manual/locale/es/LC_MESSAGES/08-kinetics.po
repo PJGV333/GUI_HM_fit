@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-21 23:40-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -39,7 +39,7 @@ msgstr "Un {index}`mecanismo` es una lista de {index}`pasos elementales <paso el
 #: ../../08-kinetics.md:9
 #, python-brace-format
 msgid "\\frac{d\\mathbf c}{dt}=\\mathbf N\\,\\mathbf r(\\mathbf c,\\mathbf k),\\qquad \\mathbf c(t_0)=\\mathbf c_0,"
-msgstr ""
+msgstr "\\frac{d\\mathbf c}{dt}=\\mathbf N\\,\\mathbf r(\\mathbf c,\\mathbf k),\\qquad \\mathbf c(t_0)=\\mathbf c_0,"
 
 #: ../../08-kinetics.md:11
 msgid "with $\\mathbf N$ the matrix of net coefficients (products positive, reactants negative)."
@@ -55,6 +55,8 @@ msgid ""
 "\\mathbf r=\\begin{pmatrix}k_1[\\mathrm A]\\\\k_{-1}[\\mathrm B]\\\\k_2[\\mathrm B]\\end{pmatrix},\\qquad\n"
 "\\frac{d}{dt}\\begin{pmatrix}[\\mathrm A]\\\\ [\\mathrm B]\\\\ [\\mathrm C]\\end{pmatrix}=\\begin{pmatrix}-1&1&0\\\\1&-1&-1\\\\0&0&1\\end{pmatrix}\\mathbf r ."
 msgstr ""
+"\\mathbf r=\\begin{pmatrix}k_1[\\mathrm A]\\\\k_{-1}[\\mathrm B]\\\\k_2[\\mathrm B]\\end{pmatrix},\\qquad\n"
+"\\frac{d}{dt}\\begin{pmatrix}[\\mathrm A]\\\\ [\\mathrm B]\\\\ [\\mathrm C]\\end{pmatrix}=\\begin{pmatrix}-1&1&0\\\\1&-1&-1\\\\0&0&1\\end{pmatrix}\\mathbf r ."
 
 #: ../../08-kinetics.md:18
 msgid "Each column adds up to zero: no matter is created."
@@ -77,310 +79,321 @@ msgid "**Constant species.** A species whose concentration does not change, such
 msgstr "**Especies constantes.** Una especie cuya concentración no cambia, como el disolvente o un catalizador, va en *Constant species*. Su concentración sigue entrando en la ley de velocidad."
 
 #: ../../08-kinetics.md:34
+#, python-brace-format
+msgid "Two books treat the subject in depth: {ref}`[39] <ref-espenson>` for the chemistry and {ref}`[35] <ref-maederbook>` for the calculation."
+msgstr "Dos libros tratan el tema a fondo: {ref}`[39] <ref-espenson>` la química y {ref}`[35] <ref-maederbook>` el cálculo."
+
+#: ../../08-kinetics.md:36
 msgid "Common mechanisms"
 msgstr "Mecanismos habituales"
 
-#: ../../08-kinetics.md:36
+#: ../../08-kinetics.md:38
 msgid "Diagrams of five mechanisms"
 msgstr "Esquemas de cinco mecanismos"
 
-#: ../../08-kinetics.md:40
+#: ../../08-kinetics.md:42
 msgid "Five elementary mechanisms."
 msgstr "Cinco mecanismos elementales."
 
-#: ../../08-kinetics.md:43
+#: ../../08-kinetics.md:45
 msgid "Concentration profiles of five mechanisms"
 msgstr "Perfiles de concentración de cinco mecanismos"
 
-#: ../../08-kinetics.md:47
+#: ../../08-kinetics.md:49
 #, python-brace-format
 msgid "Calculated concentrations for those mechanisms, with $k_1=0.10$ and $k_2=k_{-1}=0.04$; for A + B → C, [A]₀ = 1 and [B]₀ = 0.6."
 msgstr "Concentraciones calculadas para esos mecanismos, con $k_1=0.10$ y $k_2=k_{-1}=0.04$; para A + B → C, [A]₀ = 1 y [B]₀ = 0.6."
 
-#: ../../08-kinetics.md:50
+#: ../../08-kinetics.md:52
 msgid "Mechanism"
 msgstr "Mecanismo"
 
-#: ../../08-kinetics.md:50
+#: ../../08-kinetics.md:52
 msgid "Solution"
 msgstr "Solución"
 
-#: ../../08-kinetics.md:50
+#: ../../08-kinetics.md:52
 msgid "Notes"
 msgstr "Notas"
 
-#: ../../08-kinetics.md:52
+#: ../../08-kinetics.md:54
 msgid "A → B"
-msgstr ""
+msgstr "A → B"
 
-#: ../../08-kinetics.md:52
+#: ../../08-kinetics.md:54
 #, python-brace-format
 msgid "$[\\mathrm A]=[\\mathrm A]_0e^{-k_1t}$"
-msgstr ""
+msgstr "$[\\mathrm A]=[\\mathrm A]_0e^{-k_1t}$"
 
-#: ../../08-kinetics.md:52
+#: ../../08-kinetics.md:54
 msgid "the half-life, $\\ln2/k_1$, does not depend on [A]₀"
 msgstr "la vida media, $\\ln2/k_1$, no depende de [A]₀"
 
-#: ../../08-kinetics.md:53
+#: ../../08-kinetics.md:55
 #, python-brace-format
 msgid "A ⇌ B ({index}`reversible <reaction; reversible>`)"
 msgstr "A ⇌ B ({index}`reversible <reacción; reversible>`)"
 
-#: ../../08-kinetics.md:53
+#: ../../08-kinetics.md:55
 #, python-brace-format
 msgid "exponential with $k_{obs}=k_1+k_{-1}$"
 msgstr "exponencial con $k_{obs}=k_1+k_{-1}$"
 
-#: ../../08-kinetics.md:53
+#: ../../08-kinetics.md:55
 #, python-brace-format
 msgid "one curve gives the sum; the final ratio gives $K=k_1/k_{-1}$"
 msgstr "una curva da la suma; la proporción final da $K=k_1/k_{-1}$"
 
-#: ../../08-kinetics.md:54
+#: ../../08-kinetics.md:56
 #, python-brace-format
 msgid "A → B → C ({index}`consecutive <reaction; consecutive>`)"
 msgstr "A → B → C ({index}`consecutivas <reacción; consecutiva>`)"
 
-#: ../../08-kinetics.md:54
+#: ../../08-kinetics.md:56
 #, python-brace-format
 msgid "$[\\mathrm B]=[\\mathrm A]_0\\dfrac{k_1}{k_2-k_1}\\left(e^{-k_1t}-e^{-k_2t}\\right)$"
-msgstr ""
+msgstr "$[\\mathrm B]=[\\mathrm A]_0\\dfrac{k_1}{k_2-k_1}\\left(e^{-k_1t}-e^{-k_2t}\\right)$"
 
-#: ../../08-kinetics.md:54
+#: ../../08-kinetics.md:56
 msgid "[B] has a maximum at $t=\\ln(k_1/k_2)/(k_1-k_2)$"
 msgstr "[B] tiene un máximo en $t=\\ln(k_1/k_2)/(k_1-k_2)$"
 
-#: ../../08-kinetics.md:55
+#: ../../08-kinetics.md:57
 #, python-brace-format
 msgid "A → B, A → C ({index}`parallel <reaction; parallel>`)"
 msgstr "A → B, A → C ({index}`paralelas <reacción; paralela>`)"
 
-#: ../../08-kinetics.md:55
+#: ../../08-kinetics.md:57
 msgid "[A] decays with $k_1+k_2$"
 msgstr "[A] decae con $k_1+k_2$"
 
-#: ../../08-kinetics.md:55
+#: ../../08-kinetics.md:57
 msgid "[B]/[C] = $k_1/k_2$ at all times. The decay of A alone cannot separate them"
 msgstr "[B]/[C] = $k_1/k_2$ en todo momento. La caída de A por sí sola no puede separarlas"
 
-#: ../../08-kinetics.md:56
+#: ../../08-kinetics.md:58
 #, python-brace-format
 msgid "A + B → C ({index}`second order <reaction; second order>`)"
 msgstr "A + B → C ({index}`segundo orden <reacción; de segundo orden>`)"
 
-#: ../../08-kinetics.md:56
+#: ../../08-kinetics.md:58
 msgid "—"
-msgstr ""
+msgstr "—"
 
-#: ../../08-kinetics.md:56
+#: ../../08-kinetics.md:58
 msgid "$k$ has units of M⁻¹ s⁻¹ and depends on the concentration unit"
 msgstr "$k$ tiene unidades de M⁻¹ s⁻¹ y depende de la unidad de concentración"
 
-#: ../../08-kinetics.md:58
+#: ../../08-kinetics.md:60
 #, python-brace-format
 msgid "{index}`Competitive <reaction; competitive>` reactions, such as two substrates for one reagent, are written as separate steps that share the reagent."
 msgstr "Las reacciones {index}`competitivas <reacción; competitiva>`, como dos sustratos para un reactivo, se escriben como pasos separados que comparten el reactivo."
 
-#: ../../08-kinetics.md:60
-#, python-brace-format
-msgid "*Worked example.* In tutorial 11, $k_1=0.0501$ and $k_2=0.00397$ s⁻¹. B is largest at $t=\\ln(12.6)/0.0461=55$ s, with a yield of $(k_1/k_2)^{-k_2/(k_1-k_2)}=0.80$."
-msgstr "*Ejemplo resuelto.* En el tutorial 11, $k_1=0.0501$ y $k_2=0.00397$ s⁻¹. B es máxima en $t=\\ln(12.6)/0.0461=55$ s, con un rendimiento de $(k_1/k_2)^{-k_2/(k_1-k_2)}=0.80$."
-
 #: ../../08-kinetics.md:62
+msgid "*Second order by hand.* 2 A → B with $r=k[\\mathrm A]^2$, $k=0.5$ M⁻¹ s⁻¹ and [A]₀ = 0.10 M. A disappears at $2k[\\mathrm A]^2$, so $1/[\\mathrm A]=1/[\\mathrm A]_0+2kt$. After 20 s: $1/[\\mathrm A]=10+20=30$, and [A] = 0.033 M. With 0.10 M replaced by 100 mM and the same number 0.5 the result would be absurd: in mM the constant is 0.0005 mM⁻¹ s⁻¹."
+msgstr "*Segundo orden a mano.* 2 A → B con $r=k[\\mathrm A]^2$, $k=0.5$ M⁻¹ s⁻¹ y [A]₀ = 0.10 M. A desaparece a $2k[\\mathrm A]^2$, luego $1/[\\mathrm A]=1/[\\mathrm A]_0+2kt$. Tras 20 s: $1/[\\mathrm A]=10+20=30$, y [A] = 0.033 M. Si se escribiera 100 mM en lugar de 0.10 M y el mismo número 0.5, el resultado sería absurdo: en mM la constante es 0.0005 mM⁻¹ s⁻¹."
+
+#: ../../08-kinetics.md:64
+#, python-brace-format
+msgid "*Consecutive reactions by hand.* In tutorial 11, $k_1=0.0501$ and $k_2=0.00397$ s⁻¹. B is largest at $t=\\ln(12.6)/0.0461=55$ s, with a yield of $(k_1/k_2)^{-k_2/(k_1-k_2)}=0.80$."
+msgstr "*Reacciones consecutivas a mano.* En el tutorial 11, $k_1=0.0501$ y $k_2=0.00397$ s⁻¹. B es máxima en $t=\\ln(12.6)/0.0461=55$ s, con un rendimiento de $(k_1/k_2)^{-k_2/(k_1-k_2)}=0.80$."
+
+#: ../../08-kinetics.md:66
 msgid "Units"
 msgstr "Unidades"
 
-#: ../../08-kinetics.md:64
-msgid "The time unit of the file is the time unit of the constant. HM Fit does not convert. It recognizes seconds, minutes, hours and milliseconds; with another unit, such as days, the constant is right but its label reads *time unit unspecified*. It is then in the inverse of the unit of your file. A second-order constant also needs the concentration unit: a $k$ of 5 M⁻¹ s⁻¹ is 0.005 mM⁻¹ s⁻¹."
-msgstr "La unidad de tiempo del archivo es la unidad de tiempo de la constante. HM Fit no convierte. Reconoce segundos, minutos, horas y milisegundos; con otra unidad, como días, la constante es correcta pero su etiqueta dice *time unit unspecified*. Está entonces en la inversa de la unidad de su archivo. Una constante de segundo orden necesita además la unidad de concentración: una $k$ de 5 M⁻¹ s⁻¹ es 0.005 mM⁻¹ s⁻¹."
+#: ../../08-kinetics.md:68
+msgid "The time unit of the file is the time unit of the constant. HM Fit does not convert. It recognizes milliseconds, seconds, minutes, hours and days, with their usual abbreviations (`s`, `min`, `h`, `d`, `day`, `days`). With another unit, such as weeks, the constant is right but its label reads *time unit unspecified*: it is in the inverse of the unit of your file. In the Eyring law, which needs seconds, HM Fit uses the exact factor (a day is 86 400 s). A second-order constant also needs the concentration unit: a $k$ of 5 M⁻¹ s⁻¹ is 0.005 mM⁻¹ s⁻¹."
+msgstr "La unidad de tiempo del archivo es la unidad de tiempo de la constante. HM Fit no convierte. Reconoce milisegundos, segundos, minutos, horas y días, con sus abreviaturas habituales en inglés (`s`, `min`, `h`, `d`, `day`, `days`). Con otra unidad, como las semanas, la constante es correcta pero su etiqueta dice *time unit unspecified*: está en la inversa de la unidad de su archivo. En la ley de Eyring, que necesita segundos, HM Fit usa el factor exacto (un día son 86 400 s). Una constante de segundo orden necesita además la unidad de concentración: una $k$ de 5 M⁻¹ s⁻¹ es 0.005 mM⁻¹ s⁻¹."
 
-#: ../../08-kinetics.md:66
+#: ../../08-kinetics.md:70
 msgid "From concentrations to signals"
 msgstr "De las concentraciones a las señales"
 
-#: ../../08-kinetics.md:68
+#: ../../08-kinetics.md:72
 #, python-brace-format
 msgid "D(t,w)=\\sum_{i\\in O_w}c_i(t)\\,a_{iw} ."
-msgstr ""
+msgstr "D(t,w)=\\sum_{i\\in O_w}c_i(t)\\,a_{iw} ."
 
-#: ../../08-kinetics.md:70
+#: ../../08-kinetics.md:74
 #, python-brace-format
 msgid "$O_w$ are the species *observed* in channel $w$, and $a_{iw}$ their {index}`response factors <response factor>`. They are found by linear least squares, as in Part V. **No constant background is added.** Subtract it first."
 msgstr "$O_w$ son las especies *observadas* en el canal $w$, y $a_{iw}$ sus {index}`factores de respuesta <factor de respuesta>`. Se hallan por mínimos cuadrados lineales, como en la Parte V. **No se añade ningún fondo constante.** Réstelo antes."
 
-#: ../../08-kinetics.md:72
+#: ../../08-kinetics.md:76
 msgid "Your signal"
 msgstr "Su señal"
 
-#: ../../08-kinetics.md:72
+#: ../../08-kinetics.md:76
 msgid "*Signal species…*"
-msgstr ""
+msgstr "*Signal species…*"
 
-#: ../../08-kinetics.md:74
+#: ../../08-kinetics.md:78
 msgid "a spectrum in which everything absorbs"
 msgstr "un espectro en el que todo absorbe"
 
-#: ../../08-kinetics.md:74
+#: ../../08-kinetics.md:78
 msgid "*Every species, in every channel*"
-msgstr ""
+msgstr "*Every species, in every channel*"
 
-#: ../../08-kinetics.md:75
+#: ../../08-kinetics.md:79
 msgid "only the reactant is measured"
 msgstr "solo se mide el reactivo"
 
-#: ../../08-kinetics.md:75
+#: ../../08-kinetics.md:79
 msgid "*Same observed species for all channels*, tick the reactant"
 msgstr "*Same observed species for all channels*, marque el reactivo"
 
-#: ../../08-kinetics.md:76
+#: ../../08-kinetics.md:80
 msgid "each channel measures one compound"
 msgstr "cada canal mide un compuesto"
 
-#: ../../08-kinetics.md:76
+#: ../../08-kinetics.md:80
 msgid "*Species chosen per channel*"
-msgstr ""
+msgstr "*Species chosen per channel*"
 
-#: ../../08-kinetics.md:77
+#: ../../08-kinetics.md:81
 msgid "the signal *is* the concentration"
 msgstr "la señal *es* la concentración"
 
-#: ../../08-kinetics.md:77
+#: ../../08-kinetics.md:81
 msgid "per channel, with known coefficient 1"
 msgstr "por canal, con coeficiente conocido 1"
 
-#: ../../08-kinetics.md:78
+#: ../../08-kinetics.md:82
 msgid "two integrals of the same molecule with 3 H and 2 H"
 msgstr "dos integrales de la misma molécula con 3 H y 2 H"
 
-#: ../../08-kinetics.md:78
+#: ../../08-kinetics.md:82
 msgid "per channel, with a known ratio"
 msgstr "por canal, con una proporción conocida"
 
-#: ../../08-kinetics.md:80
+#: ../../08-kinetics.md:84
 #, python-brace-format
 msgid "Species that are not observed are {index}`silent <silent species>`: they react, contribute exactly zero, and add no unknown."
 msgstr "Las especies que no se observan son {index}`silenciosas <especie silenciosa>`: reaccionan, contribuyen exactamente cero y no añaden incógnitas."
 
-#: ../../08-kinetics.md:82
+#: ../../08-kinetics.md:86
 msgid "Why the choice matters: a real case"
 msgstr "Por qué importa la elección: un caso real"
 
-#: ../../08-kinetics.md:84
+#: ../../08-kinetics.md:88
 msgid "Degradation of a herbicide with two observation models"
 msgstr "Degradación de un herbicida con dos modelos de observación"
 
-#: ../../08-kinetics.md:88
+#: ../../08-kinetics.md:92
 #, python-brace-format
 msgid "Degradation of the herbicide 2,4-D in soil (example data of the R package mkin {ref}`[6] <ref-mkin>`; means of replicates), fitted with A → B. Blue: only A is observed. Orange: B is also allowed to respond."
 msgstr "Degradación del herbicida 2,4-D en suelo (datos de ejemplo del paquete de R mkin {ref}`[6] <ref-mkin>`; medias de réplicas), ajustada con A → B. Azul: solo se observa A. Naranja: se permite que B también responda."
 
-#: ../../08-kinetics.md:91
+#: ../../08-kinetics.md:95
 #, python-format
 msgid "The analysis measured only the herbicide. If B is allowed to contribute, its response is found by the fit: 3.0 % of the applied amount. It acts as a constant background that nobody measured, and $k$ rises from 0.416 to 0.457 d⁻¹, 10 % more. The sum of squares falls from 97.3 to 72.0, as expected with one more parameter."
 msgstr "El análisis midió solo el herbicida. Si se permite que B contribuya, el ajuste encuentra su respuesta: 3.0 % de la cantidad aplicada. Actúa como un fondo constante que nadie midió, y $k$ sube de 0.416 a 0.457 d⁻¹, un 10 % más. La suma de cuadrados baja de 97.3 a 72.0, como se espera con un parámetro más."
 
-#: ../../08-kinetics.md:93
+#: ../../08-kinetics.md:97
 msgid "The background may be real: a strongly bound residue, for example. Then write it as chemistry, with a species that remains. Do not let an unmeasured product play that role by accident."
 msgstr "El fondo puede ser real: por ejemplo, un residuo fuertemente retenido. Entonces escríbalo como química, con una especie que permanece. No deje que un producto sin medir haga ese papel por accidente."
 
-#: ../../08-kinetics.md:95
+#: ../../08-kinetics.md:99
 msgid "NMR integrals"
 msgstr "Integrales de RMN"
 
-#: ../../08-kinetics.md:97
+#: ../../08-kinetics.md:101
 #, python-brace-format
 msgid "An {index}`integral <NMR integral>` is proportional to concentration times number of nuclei. Three situations:"
 msgstr "Una {index}`integral <integral de RMN>` es proporcional a la concentración por el número de núcleos. Tres situaciones:"
 
-#: ../../08-kinetics.md:99
+#: ../../08-kinetics.md:103
 msgid "*integrals calibrated to concentration* with an internal standard: use known coefficients of 1. The initial concentrations must be in the same unit;"
 msgstr "*integrales calibradas en concentración* con un patrón interno: use coeficientes conocidos iguales a 1. Las concentraciones iniciales deben estar en la misma unidad;"
 
-#: ../../08-kinetics.md:100
+#: ../../08-kinetics.md:104
 msgid "*relative integrals, number of nuclei known*: impose the ratio of the coefficients;"
 msgstr "*integrales relativas, número de núcleos conocido*: imponga la proporción entre los coeficientes;"
 
-#: ../../08-kinetics.md:101
+#: ../../08-kinetics.md:105
 msgid "*independent factors*: each species has its own free factor. It is the most flexible option and determines the constants worst."
 msgstr "*factores independientes*: cada especie tiene su propio factor libre. Es la opción más flexible y la que peor determina las constantes."
 
-#: ../../08-kinetics.md:103
+#: ../../08-kinetics.md:107
 msgid "Impose what you know. In parallel reactions with only relative and free factors, $k_1/k_2$ cannot be determined at all."
 msgstr "Imponga lo que sabe. En reacciones paralelas con solo factores relativos y libres, $k_1/k_2$ no se puede determinar en absoluto."
 
-#: ../../08-kinetics.md:105
+#: ../../08-kinetics.md:109
 msgid "Initial conditions"
 msgstr "Condiciones iniciales"
 
-#: ../../08-kinetics.md:107
+#: ../../08-kinetics.md:111
 #, python-brace-format
 msgid "The {index}`initial concentrations <initial conditions>` are data, not parameters. They refer to the *first time of the file*. If the first spectrum was taken 30 s after mixing, either set $t=0$ at mixing and give the concentrations at mixing, or give those of the first point."
 msgstr "Las {index}`concentraciones iniciales <condiciones iniciales>` son datos, no parámetros. Se refieren al *primer tiempo del archivo*. Si el primer espectro se tomó 30 s después de mezclar, ponga $t=0$ en la mezcla y dé las concentraciones de la mezcla, o dé las del primer punto."
 
-#: ../../08-kinetics.md:109
+#: ../../08-kinetics.md:113
 msgid "Several runs together"
 msgstr "Varios experimentos juntos"
 
-#: ../../08-kinetics.md:111
+#: ../../08-kinetics.md:115
 #, python-brace-format
 msgid "Import several files. Each one has its own initial concentrations and conditions; the constants are common. Runs with different initial concentrations are the best way to distinguish a first-order from a second-order step. For runs at different temperatures the mechanism may include the Arrhenius law, $k=A\\,e^{-E_a/RT}$, or the Eyring law."
 msgstr "Importe varios archivos. Cada uno tiene sus propias concentraciones iniciales y condiciones; las constantes son comunes. Los experimentos con distintas concentraciones iniciales son la mejor manera de distinguir un paso de primer orden de uno de segundo. Para experimentos a distintas temperaturas el mecanismo puede incluir la ley de Arrhenius, $k=A\\,e^{-E_a/RT}$, o la de Eyring."
 
-#: ../../08-kinetics.md:113
+#: ../../08-kinetics.md:117
 msgid "Does a good fit prove the mechanism?"
 msgstr "¿Demuestra el mecanismo un buen ajuste?"
 
-#: ../../08-kinetics.md:115
+#: ../../08-kinetics.md:119
 msgid "No. HM Fit *assumes* the mechanism you write and tests whether the data contradict it."
 msgstr "No. HM Fit *supone* el mecanismo que usted escribe y comprueba si los datos lo contradicen."
 
-#: ../../08-kinetics.md:117
+#: ../../08-kinetics.md:121
 msgid "Two mechanisms for the hydrolysis of an anhydride"
 msgstr "Dos mecanismos para la hidrólisis de un anhídrido"
 
-#: ../../08-kinetics.md:121
+#: ../../08-kinetics.md:125
 #, python-brace-format
 msgid "Hydrolysis of an anhydride (An) to its acid (Ac), followed by ¹H NMR {ref}`[7] <ref-baral>`. Dashed: An → 2 Ac. Solid: a reversible first step. Tutorials 12 and 15 use these data."
 msgstr "Hidrólisis de un anhídrido (An) a su ácido (Ac), seguida por RMN ¹H {ref}`[7] <ref-baral>`. Discontinua: An → 2 Ac. Continua: un primer paso reversible. Los tutoriales 12 y 15 usan estos datos."
 
-#: ../../08-kinetics.md:124
-msgid "The first-order model is contradicted: its residuals have a clear pattern. The second model is *compatible* with the data. Other mechanisms with the same mathematics would be equally compatible. Evidence for a mechanism comes from elsewhere: orders measured at several concentrations, a detected intermediate, isotope effects, or the effect of a catalyst."
-msgstr "El modelo de primer orden queda contradicho: sus residuos tienen una pauta clara. El segundo modelo es *compatible* con los datos. Otros mecanismos con las mismas matemáticas serían igual de compatibles. Las pruebas de un mecanismo vienen de otra parte: órdenes medidos a varias concentraciones, un intermedio detectado, efectos isotópicos o el efecto de un catalizador."
+#: ../../08-kinetics.md:128
+#, python-brace-format
+msgid "The first-order model is contradicted: its residuals have a clear pattern. The second model is *compatible* with the data. Other mechanisms with the same mathematics would be equally compatible. Some mechanisms cannot be told apart by any data of one kind {ref}`[44] <ref-vajda>`. Evidence for a mechanism comes from elsewhere: orders measured at several concentrations, a detected intermediate, isotope effects, or the effect of a catalyst."
+msgstr "Los datos contradicen el modelo de primer orden: sus residuos tienen un patrón claro. El segundo modelo es *compatible* con los datos. Otros mecanismos con las mismas matemáticas serían igual de compatibles. Algunos mecanismos no pueden distinguirse con ningún dato de una sola clase {ref}`[44] <ref-vajda>`. Las pruebas de un mecanismo vienen de otra parte: órdenes medidos a varias concentraciones, un intermedio detectado, efectos isotópicos o el efecto de un catalizador."
 
-#: ../../08-kinetics.md:126
+#: ../../08-kinetics.md:130
 msgid "Ambiguities that no fit resolves"
 msgstr "Ambigüedades que ningún ajuste resuelve"
 
-#: ../../08-kinetics.md:128
+#: ../../08-kinetics.md:132
 msgid "**Exchange of constants in A → B → C.** If the spectrum of B is unknown, a fast first step and a slow second give the same curves as a slow first and a fast second, with a different spectrum of B. HM Fit warns: *equivalent solutions*. Decide with chemistry: the spectrum of B must be reasonable."
 msgstr "**Intercambio de constantes en A → B → C.** Si el espectro de B es desconocido, un primer paso rápido y un segundo lento dan las mismas curvas que un primero lento y un segundo rápido, con otro espectro de B. HM Fit avisa: *equivalent solutions*. Decida con la química: el espectro de B debe ser razonable."
 
-#: ../../08-kinetics.md:129
+#: ../../08-kinetics.md:133
 msgid "**Only a ratio is determined.** For a reactive intermediate that does not accumulate, only $k_r/k_3$ can be found, not each constant. See [tutorial 12](tutorials/t12.md)."
 msgstr "**Solo se determina un cociente.** Para un intermedio reactivo que no se acumula solo se puede hallar $k_r/k_3$, no cada constante. Vea el [tutorial 12](tutorials/t12.md)."
 
-#: ../../08-kinetics.md:130
-msgid "**A sum is determined.** The decay of A in parallel reactions gives $k_1+k_2$."
-msgstr "**Se determina una suma.** La caída de A en reacciones paralelas da $k_1+k_2$."
+#: ../../08-kinetics.md:134
+#, python-brace-format
+msgid "**A sum is determined.** The decay of A in parallel reactions gives $k_1+k_2$ ({ref}`tutorial 21 <tutorial-21>`)."
+msgstr "**Una suma sí se determina.** La caída de A en reacciones paralelas da $k_1+k_2$ ({ref}`tutorial 21 <tutorial-21>`)."
 
-#: ../../08-kinetics.md:132
+#: ../../08-kinetics.md:136
 msgid "Practical advice"
 msgstr "Consejos prácticos"
 
-#: ../../08-kinetics.md:134
+#: ../../08-kinetics.md:138
 msgid "Follow the reaction for at least 4 or 5 half-lives, and measure well at the beginning."
 msgstr "Siga la reacción durante al menos 4 o 5 vidas medias, y mida bien el principio."
 
-#: ../../08-kinetics.md:135
+#: ../../08-kinetics.md:139
 msgid "Keep the temperature constant."
 msgstr "Mantenga constante la temperatura."
 
-#: ../../08-kinetics.md:136
+#: ../../08-kinetics.md:140
 msgid "Include runs at several initial concentrations."
 msgstr "Incluya experimentos con varias concentraciones iniciales."
 
-#: ../../08-kinetics.md:137
+#: ../../08-kinetics.md:141
 #, python-brace-format
 msgid "Mechanisms with a very fast step ({index}`stiff <stiff equations>`) can take more than a minute. Replace the fast step by a pre-equilibrium when possible."
 msgstr "Los mecanismos con un paso muy rápido ({index}`rígidos <ecuaciones rígidas>`) pueden tardar más de un minuto. Cuando sea posible, sustituya el paso rápido por un equilibrio previo."

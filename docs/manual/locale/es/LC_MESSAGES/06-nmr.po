@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:48-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -104,7 +104,7 @@ msgstr "En intercambio rápido el {index}`desplazamiento observado` es la media 
 
 #: ../../06-nmr.md:26
 msgid "\\delta_{obs}=\\sum_j\\frac{\\nu_{pj}\\,c_j}{T_p}\\ \\delta_j ."
-msgstr ""
+msgstr "\\delta_{obs}=\\sum_j\\frac{\\nu_{pj}\\,c_j}{T_p}\\ \\delta_j ."
 
 #: ../../06-nmr.md:28
 #, python-brace-format
@@ -159,7 +159,7 @@ msgstr "un protón del anfitrión"
 
 #: ../../06-nmr.md:51
 msgid "H"
-msgstr ""
+msgstr "H"
 
 #: ../../06-nmr.md:52
 msgid "a proton of the guest"
@@ -167,7 +167,7 @@ msgstr "un protón del huésped"
 
 #: ../../06-nmr.md:52
 msgid "G"
-msgstr ""
+msgstr "G"
 
 #: ../../06-nmr.md:53
 msgid "both in the same titration"
@@ -207,16 +207,18 @@ msgid "With the 1:1 model the *wrong* assignment has the lower RMS: 4.04 against
 msgstr "Con el modelo 1:1 la asignación *equivocada* tiene el RMS menor: 4.04 frente a 5.15 (10⁻³ ppm). Lo mismo ocurre con dos complejos: 0.93 frente a 1.57. Un programa que eligiera por el RMS se equivocaría dos veces. El modelo equivocado da además constantes de aspecto razonable, así que nada le avisa."
 
 #: ../../06-nmr.md:69
-msgid "It fits because the wrong model is just another flexible curve. **The fit does not test the assignment. The spectrum does**: a proton that is present before any guest is added belongs to the host."
-msgstr "Ajusta porque el modelo equivocado es simplemente otra curva flexible. **El ajuste no comprueba la asignación. El espectro sí**: un protón presente antes de añadir huésped pertenece al anfitrión."
+#, python-brace-format
+msgid "It fits because the wrong model is just another flexible curve. {ref}`Tutorial 18 <tutorial-18>` repeats the fit and looks for the signs. **The fit does not test the assignment. The spectrum does**: a proton that is present before any guest is added belongs to the host."
+msgstr "Ajusta porque el modelo equivocado no es más que otra curva flexible. El {ref}`tutorial 18 <tutorial-18>` repite el ajuste y busca las señales de alarma. **El ajuste no comprueba la asignación. El espectro sí**: un protón que está presente antes de añadir huésped pertenece al anfitrión."
 
 #: ../../06-nmr.md:71
 msgid "Several signals"
 msgstr "Varias señales"
 
 #: ../../06-nmr.md:73
-msgid "All the signals share the constants, and each has its own limiting shifts. Use every signal that moves and that you can follow. Signals that hardly move add little, but do no harm."
-msgstr "Todas las señales comparten las constantes, y cada una tiene sus propios desplazamientos límite. Use todas las señales que se muevan y que pueda seguir. Las que apenas se mueven añaden poco, pero no hacen daño."
+#, python-brace-format
+msgid "All the signals share the constants, and each has its own limiting shifts. A {index}`global fit` of this kind is preferable to averaging the constants of single signals {ref}`[41] <ref-lowe>`. Use every signal that moves and that you can follow. Signals that hardly move add little, but do no harm."
+msgstr "Todas las señales comparten las constantes, y cada una tiene sus propios desplazamientos límite. Un {index}`ajuste global` de este tipo es preferible a promediar las constantes de señales sueltas {ref}`[41] <ref-lowe>`. Use todas las señales que se mueven y que puede seguir. Las que apenas se mueven aportan poco, pero no perjudican."
 
 #: ../../06-nmr.md:75
 msgid "**Weights.** With *Unit*, a signal that moves 2 ppm and one that moves 0.02 ppm have the same error in ppm, which is reasonable for one nucleus. If the signals come from different nuclei, or one is much broader, *Per signal (IRLS)* estimates one error per signal and weights by its inverse, repeating at most 5 times. The two options can give different constants. State which one you used, and use *Unit* to compare with programs that have no weights."
@@ -249,47 +251,47 @@ msgstr "Modelo"
 
 #: ../../06-nmr.md:90
 msgid "log β₁₁"
-msgstr ""
+msgstr "log β₁₁"
 
 #: ../../06-nmr.md:90
 msgid "log β₁₂"
-msgstr ""
+msgstr "log β₁₂"
 
 #: ../../06-nmr.md:90
 msgid "RMS (ppm)"
-msgstr ""
+msgstr "RMS (ppm)"
 
 #: ../../06-nmr.md:92
 msgid "HG"
-msgstr ""
+msgstr "HG"
 
 #: ../../06-nmr.md:92
 msgid "2.4670 ± 0.0101"
-msgstr ""
+msgstr "2.4670 ± 0.0101"
 
 #: ../../06-nmr.md:92
 msgid "—"
-msgstr ""
+msgstr "—"
 
 #: ../../06-nmr.md:92
 msgid "0.00515"
-msgstr ""
+msgstr "0.00515"
 
 #: ../../06-nmr.md:93
 msgid "HG + HG₂"
-msgstr ""
+msgstr "HG + HG₂"
 
 #: ../../06-nmr.md:93
 msgid "2.5164 ± 0.0371"
-msgstr ""
+msgstr "2.5164 ± 0.0371"
 
 #: ../../06-nmr.md:93
 msgid "4.5411 ± 0.1302"
-msgstr ""
+msgstr "4.5411 ± 0.1302"
 
 #: ../../06-nmr.md:93
 msgid "0.00157"
-msgstr ""
+msgstr "0.00157"
 
 #: ../../06-nmr.md:95
 msgid "The 1:1 model gives $K=293$ M⁻¹, the published value. Its residuals form a wave of up to 0.015 ppm, far more than the error of a shift. With HG₂ they fall below 0.004 ppm and lose the pattern. Even so, β₁₂ is known only to 30 %, and the correlation between the two constants is 0.976. Tutorials 3 and 4 go through both fits."
@@ -317,8 +319,8 @@ msgstr "Comparación con HypNMR"
 
 #: ../../06-nmr.md:110
 #, python-brace-format
-msgid "The program HypNMR has been used in published studies of receptors for sugars {ref}`[3] <ref-roelens1>` {ref}`[4] <ref-roelens2>`. The data of those articles may not be redistributed, so they are not in this manual. The comparison made by the authors of HM Fit is summarized in the repository (`docs/LITERATURE_BENCHMARK.md`). Its lesson is about weights: with unit weights, as in the reference, HM Fit reproduced 8 of 9 cases. With one estimated variance per signal some constants were different. When two programs disagree, compare first the weights, the model and the definition of the constant."
-msgstr "El programa HypNMR se ha usado en estudios publicados de receptores de azúcares {ref}`[3] <ref-roelens1>` {ref}`[4] <ref-roelens2>`. Los datos de esos artículos no se pueden redistribuir, así que no están en este manual. La comparación hecha por los autores de HM Fit está resumida en el repositorio (`docs/LITERATURE_BENCHMARK.md`). Su lección trata de los pesos: con pesos unidad, como en la referencia, HM Fit reprodujo 8 de 9 casos. Con una varianza estimada por señal algunas constantes fueron distintas. Cuando dos programas no coincidan, compare primero los pesos, el modelo y la definición de la constante."
+msgid "The program HypNMR {ref}`[42] <ref-frassineti>` has been used in published studies of receptors for sugars {ref}`[3] <ref-roelens1>` {ref}`[4] <ref-roelens2>`. The data of those articles may not be redistributed, so they are not in this manual. The comparison made by the authors of HM Fit is summarized in the repository (`docs/LITERATURE_BENCHMARK.md`). Its lesson is about weights: with unit weights, as in the reference, HM Fit reproduced 8 of 9 cases. With one estimated variance per signal some constants were different. {ref}`Tutorial 23 <tutorial-23>` describes two of those cases. When two programs disagree, compare first the weights, the model and the definition of the constant."
+msgstr "El programa HypNMR {ref}`[42] <ref-frassineti>` se ha usado en estudios publicados de receptores de azúcares {ref}`[3] <ref-roelens1>` {ref}`[4] <ref-roelens2>`. Los datos de esos artículos no pueden redistribuirse, así que no están en este manual. La comparación hecha por los autores de HM Fit se resume en el repositorio (`docs/LITERATURE_BENCHMARK.md`). Su lección trata de los pesos: con pesos unitarios, como en la referencia, HM Fit reprodujo 8 de 9 casos. Con una varianza estimada por señal algunas constantes fueron distintas. El {ref}`tutorial 23 <tutorial-23>` describe dos de esos casos. Cuando dos programas no coinciden, compare primero los pesos, el modelo y la definición de la constante."
 
 #: ../../06-nmr.md:112
 msgid "What NMR shifts cannot tell"

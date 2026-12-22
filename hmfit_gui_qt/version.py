@@ -8,7 +8,7 @@ APP_ORGANIZATION = "PJGV333"
 APP_DOMAIN = "github.com"
 
 # Release version used by the GUI, installers and updater.
-VERSION = "0.1.0-beta.1"
+VERSION = "0.3.0-beta.1"
 
 # Commit of a packaged copy, written by scripts/set_version.py --commit; empty when run from source.
 BUILD_COMMIT = ""

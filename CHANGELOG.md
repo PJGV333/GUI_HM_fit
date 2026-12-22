@@ -7,7 +7,13 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
-- **Manual** in `docs/manual/` and five examples with known answers in `examples/run_examples.py`.
+- **Manual** in `docs/manual/`, in English and Spanish, as web pages and PDF: theory of equilibria
+  and kinetics, numerical methods and statistics with examples worked by hand, 24 tutorials with
+  their data, solutions of the exercises, and 45 verified references. Five examples with known
+  answers in `examples/run_examples.py`.
+- The manual is a permanent part of the repository: `CONTRIBUTING.md`, `AGENTS.md`, a pull request template,
+  a matrix of functions, chapters, tutorials and tests, and a workflow that checks both editions, repeats the
+  tutorials and asks for the manual when a documented function changes.
 - The packages include `LICENSE` and `THIRD_PARTY_LICENSES.md`.
 - **Acid–base at known pH: concentrations that change along the samples.** The totals of each
   sample can be declared constant, already corrected in the file, given per sample, or computed
@@ -227,6 +233,12 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Kinetics recognizes days** (`d`, `day`, `days`): the constants are labelled d⁻¹ (M⁻¹·d⁻¹ for second
+  order) in place of *time unit unspecified*, the Eyring law uses 86 400 s, and a global fit of runs in days
+  and in another unit is refused, as for the other units. No value is converted.
+- The sheet *Statistics* of Spectroscopy described LOF as 100·RSS/Σy². The value always was
+  100·RSS/Σ(y−ȳ)², and now the description says so.
+- The tooltip of the disabled option *EFA* was in Spanish.
 - **Acid–base at known pH, classic page: a column used for concentrations is not fitted as a
   signal.** Filling the volumes or totals from a file column copied the values but forgot the
   column, and UV-Vis fitted it as one more absorbance channel. The column is now saved with the

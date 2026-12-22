@@ -1,0 +1,187 @@
+# Which source files and tests stand behind each function of the manual.
+#
+# The chapters, figures, tutorials and the state of each function are in coverage.md; the names must be the same.
+# tools/check_manual.py checks both files. tools/check_change.py uses this one: when a pull request changes a
+# source file of a function, the manual must change too, or the pull request must say why not.
+# A new file of the program goes under a function, or under `internal` if a user cannot see its effect.
+
+functions:
+  Load XLSX, choose sheets and components:
+    source: [hmfit_gui_qt/widgets/file_selectors.py, hmfit_core/utils/component_mapping.py]
+    tests: [test_component_identity.py, test_examples.py]
+    tutorials: [1, 2, 3, 4, 5, 6]
+  Channel selection:
+    source: [hmfit_gui_qt/widgets/channel_spec.py, hmfit_gui_qt/widgets/parse_channels.py, hmfit_gui_qt/tabs/spectroscopy_tab.py]
+    tests: [test_channel_spec.py]
+    tutorials: [1]
+  EFA:
+    source: [hmfit_core/processors/spectroscopy_processor.py, hmfit_gui_qt/tabs/spectroscopy_tab.py]
+    tests: [test_spectro_golden_regression.py]
+    tutorials: [20]
+  Baseline, weights:
+    source: [hmfit_core/processors/spectroscopy_processor.py, hmfit_gui_qt/tabs/spectroscopy_tab.py]
+    tests: [test_phase2_weights.py, test_phase32_weights_gui.py]
+    tutorials: []
+  "ε solver: OLS, penalty, bound, NNLS":
+    source: [hmfit_core/utils/nnls_utils.py, hmfit_core/utils/regularization.py, hmfit_core/processors/spectroscopy_processor.py]
+    tests: [test_unconstrained_absorptivities.py, test_spectro_regularization_scale.py, test_spectral_inner_optimality.py]
+    tutorials: [19]
+  Silent species:
+    source: [hmfit_gui_qt/widgets/model_opt_plots.py, hmfit_core/processors/spectroscopy_processor.py]
+    tests: [test_absgrp_parser.py, test_spectro_absgrp_equivalence.py]
+    tutorials: [2, 19, 20]
+  Signal assignment:
+    source: [hmfit_core/nmr_assignment.py, hmfit_gui_qt/tabs/nmr_tab.py]
+    tests: [test_nmr_explicit_signal_assignment.py, test_nmr_signal_assignment_gui.py]
+    tutorials: [3, 4, 5, 6, 18]
+  Weights per signal (IRLS):
+    source: [hmfit_core/nmr_weighting.py, hmfit_core/processors/nmr_processor.py]
+    tests: [test_phase2_weights.py, test_nmr_irls_errors_safety.py, test_literature_unit_weights.py]
+    tutorials: []
+  Matrix and its expanded editor:
+    source: [hmfit_gui_qt/widgets/model_opt_plots.py]
+    tests: [test_model_definition_mode.py, test_nmr_square_stoichiometry.py]
+    tutorials: [1, 2, 3, 4, 5, 6, 24]
+  Equation editor:
+    source: [hmfit_gui_qt/widgets/equation_editor.py, hmfit_core/utils/graph_gui_parser.py]
+    tests: [test_graph_gui_parser.py, test_model_definition_mode.py]
+    tutorials: [2]
+  Model settings:
+    source: [hmfit_core/utils/noncoop_utils.py, hmfit_core/utils/solver_param_transform.py]
+    tests: [test_noncoop_general.py, test_model_settings_uncertainty.py]
+    tutorials: [17]
+  Optimizers and strategies:
+    source: [hmfit_core/optimization/local.py, hmfit_core/optimization/search.py, hmfit_core/optimization/nmr.py, hmfit_core/optimization/spectroscopy.py, hmfit_core/optimization/varpro.py, hmfit_core/solvers/*.py]
+    tests: [test_analytical_varpro_optimization.py, test_nmr_strategies.py, test_speciation_p0.py, test_solver_optimizer_audit.py]
+    tutorials: [6]
+  Multi-start:
+    source: [hmfit_core/optimization/multistart_seeds.py]
+    tests: [test_multistart_seeds.py]
+    tutorials: [6]
+  Bounds, fixed constants:
+    source: [hmfit_gui_qt/widgets/param_validation.py, hmfit_gui_qt/widgets/scientific_spinbox.py, hmfit_gui_qt/widgets/model_opt_plots.py]
+    tests: [test_nmr_fixed_params.py, test_spectro_bound_proximity.py]
+    tutorials: [6, 12, 17]
+  Suggest initial values:
+    source: [hmfit_gui_qt/tabs/suggest_mixin.py]
+    tests: [test_suggest_initial_values.py]
+    tutorials: []
+  pKa from spectra at known pH:
+    source: [hmfit_core/acid_base.py, hmfit_core/run_acid_base.py, hmfit_gui_qt/tabs/acid_base_workspace.py, hmfit_gui_qt/widgets/known_ph_data.py, hmfit_gui_qt/acid_base/*.py]
+    tests: [test_acid_base.py, test_acid_base_known_ph.py, test_acid_base_workspace.py]
+    tutorials: [7, 8]
+  pKa from shifts at known pH:
+    source: [hmfit_core/acid_base.py, hmfit_gui_qt/widgets/acid_base_signal_components.py]
+    tests: [test_acid_base_known_ph.py]
+    tutorials: []
+  Potentiometry:
+    source: [hmfit_core/potentiometry.py, hmfit_gui_qt/acid_base/*.py]
+    tests: [test_potentiometry_fixed_pka.py, test_phase3_potentiometry_report.py]
+    tutorials: [9]
+  Electrode calibration (E₀, slope):
+    source: [hmfit_core/potentiometry.py]
+    tests: [test_potentiometry_sensitivities.py]
+    tutorials: []
+  Sample concentrations and dilution:
+    source: [hmfit_core/acid_base_samples.py, hmfit_gui_qt/widgets/sample_concentrations.py]
+    tests: [test_acid_base_sample_concentrations.py]
+    tutorials: [22]
+  Several components:
+    source: [hmfit_core/acid_base_multicomponent.py, hmfit_gui_qt/tabs/acid_base_tab.py]
+    tests: [test_acid_base_known_ph_multicomponent.py, test_potentiometry_components.py]
+    tutorials: []
+  Simulation with known pKa:
+    source: [hmfit_gui_qt/acid_base/chemistry.py, hmfit_gui_qt/tabs/acid_base_workspace.py]
+    tests: [test_acid_base_workspace.py]
+    tutorials: []
+  Import wizard:
+    source: [hmfit/kinetics/gui/import_wizard.py, hmfit/kinetics/gui/dataset_editor.py, hmfit/kinetics/data/*.py]
+    tests: [test_kinetics_workflow_gui.py]
+    tutorials: [10]
+  "Mechanism: text, table, validation":
+    source: [hmfit/kinetics/mechanism_editor/*.py, hmfit/kinetics/model/*.py, hmfit/kinetics/fit/*.py, hmfit/kinetics/data/units.py, hmfit_gui_qt/widgets/mechanism_builder.py, hmfit_gui_qt/tabs/kinetics_tab.py]
+    tests: [test_kinetics_iteration2.py, test_kinetics_workflow_gui.py, test_kinetics_shared_rate_order.py]
+    tutorials: [10, 11, 12, 13]
+  Constants not determined, singular case:
+    source: [hmfit_core/optimization/validation.py]
+    tests: [test_stage_e3_identifiability.py, test_uncertainty_not_reported.py]
+    tutorials: [21]
+  Observed and silent species:
+    source: [hmfit/kinetics/observation/*.py, hmfit_gui_qt/widgets/kinetics_signal_species.py]
+    tests: [test_kinetics_observed_species.py, test_kinetics_nmr_integral_species.py]
+    tutorials: [10, 12, 13, 21]
+  Known responses:
+    source: [hmfit/kinetics/observation/signal_assignment.py, hmfit_gui_qt/widgets/kinetics_signal_species.py]
+    tests: [test_kinetics_observed_species.py]
+    tutorials: [12, 13]
+  Several runs together:
+    source: [hmfit/kinetics/fit/objective.py, hmfit_gui_qt/tabs/kinetics_tab.py]
+    tests: [test_kinetics_reliability.py]
+    tutorials: [13]
+  Arrhenius and Eyring laws:
+    source: [hmfit/kinetics/model/temperature.py, hmfit/kinetics/data/units.py]
+    tests: [test_phase3_auto_rates.py]
+    tutorials: []
+  Results, decimals, copy:
+    source: [hmfit_gui_qt/widgets/results_workspace.py, hmfit_gui_qt/widgets/results_integration.py, hmfit_gui_qt/widgets/fit_status.py, hmfit_core/reporting/formatting.py]
+    tests: [test_results_workspace.py]
+    tutorials: [1, 3, 4]
+  Diagnostics:
+    source: [hmfit_core/reporting/run_record.py, hmfit_core/optimization/validation.py, hmfit_core/utils/scientific_status.py, hmfit_core/utils/residual_diagnostics.py, hmfit/kinetics/fit/diagnostics.py]
+    tests: [test_scientific_status.py, test_stability_diagnostics.py, test_residual_diagnostics.py]
+    tutorials: [3, 9, 21]
+  Analytical errors:
+    source: [hmfit_core/utils/errors.py, hmfit_core/acid_base_errors.py, hmfit_gui_qt/widgets/error_analysis_widget.py]
+    tests: [test_uncertainty_methods.py, test_uncertainty_reliability.py]
+    tutorials: [4, 14]
+  Bootstrap, full refit:
+    source: [hmfit_core/processors/nmr_refit.py, hmfit_core/processors/spectroscopy_refit.py, hmfit_core/compute/*.py, hmfit_gui_qt/workers/errors_worker.py]
+    tests: [test_bootstrap_strategies.py, test_bootstrap_accounting.py]
+    tutorials: [14]
+  Plots and export:
+    source: [hmfit_gui_qt/plots/*.py, hmfit_core/plots.py]
+    tests: [test_lazy_plotting.py]
+    tutorials: [1]
+  Save results:
+    source: [hmfit_core/reporting/*.py, hmfit_core/exports.py, hmfit/kinetics/gui/reporting.py]
+    tests: [test_xlsx_reports.py]
+    tutorials: [1, 4, 16]
+  Reopen and repeat:
+    source: [hmfit_core/reporting/project.py, hmfit_gui_qt/widgets/project_import.py]
+    tests: [test_xlsx_reports.py, test_results_workspace.py]
+    tutorials: [16]
+  Help menu and F1:
+    source: [hmfit_gui_qt/manual_help.py, hmfit_gui_qt/main_window.py, hmfit_gui_qt/update_utils.py, hmfit_gui_qt/workers/updater_worker.py]
+    tests: [test_manual_help.py, test_update_utils.py]
+    tutorials: []
+
+# No effect that a user can see: structure of the code, style, start, and calculations that must give the same numbers.
+internal:
+  - hmfit_core/acid_base_model_utils.py
+  - hmfit_core/api.py
+  - hmfit_core/bc50.py
+  - hmfit_core/derivatives/*.py
+  - hmfit_core/graph/*.py
+  - hmfit_core/optimization/sensitivities.py
+  - hmfit_core/potentiometry_sensitivities.py
+  - hmfit_core/processors/nmr_processor_prev.py
+  - hmfit_core/run_*.py
+  - hmfit_core/runners.py
+  - hmfit_core/utils/np_backend.py
+  - hmfit/kinetics/gui/main.py
+  - hmfit/kinetics/simulate/*.py
+  - hmfit/kinetics/tests/*.py
+  - hmfit_gui_qt/__main__.py
+  - hmfit_gui_qt/main.py
+  - hmfit_gui_qt/self_test.py
+  - hmfit_gui_qt/version.py
+  - hmfit_gui_qt/style/*.py
+  - hmfit_gui_qt/widgets/adaptive_panels.py
+  - hmfit_gui_qt/widgets/kinetics_model_opt_plots.py
+  - hmfit_gui_qt/widgets/layout_utils.py
+  - hmfit_gui_qt/widgets/log_console.py
+  - hmfit_gui_qt/widgets/module_panels.py
+  - hmfit_gui_qt/widgets/mpl_canvas.py
+  - hmfit_gui_qt/widgets/workflow.py
+  - hmfit_gui_qt/workers/fit_worker.py
+  - "*/__init__.py"

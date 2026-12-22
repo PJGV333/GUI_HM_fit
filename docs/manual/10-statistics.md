@@ -27,19 +27,23 @@ The {index}`residual` is $r=y_{obs}-y_{calc}$. With $N$ values:
 
 *Example.* Residuals 1, −2, 0, 1, 2 (10⁻³ ppm). RSS = 10, RMS = √(10/5) = 1.41, MAE = 6/5 = 1.2.
 
-RMS is larger than MAE when a few residuals dominate. Compare the RMS with the error of your instrument: about 0.001–0.002 absorbance, or 0.001–0.005 ppm in ¹H NMR. An RMS several times larger means that the model is incomplete.
+RMS is larger than MAE when a few residuals dominate. Compare the RMS with the repeatability of *your* measurement. Values often met are 0.001–0.002 absorbance and 0.001–0.005 ppm in ¹H NMR, but they depend on the instrument, the line width and the operator: measure the same sample several times and use that number. An RMS several times larger says that something is not described: the model, the concentrations, the baseline or the assumed noise. It does not say which.
+
+An RMS *smaller* than the repeatability is also a sign. The model may have so many parameters that it follows the noise.
 
 :::{note}
-LOF in HM Fit is a ratio of *squares*, taken over all the signals together. Other programs use its square root, or another reference. A LOF of 0.01 % does not show that the model is right: the fit of tutorial 3 has 0.0013 % and an obvious pattern in the residuals. In the workbooks of Spectroscopy, the text beside LOF describes the denominator as Σy²; the number is calculated with the formula of the table above.
+LOF in HM Fit is a ratio of *squares*, taken over all the signals together. Other programs use its square root, or another reference. A LOF of 0.01 % does not show that the model is right: the fit of tutorial 3 has 0.0013 % and an obvious pattern in the residuals.
 :::
 
 ## Degrees of freedom
+
+The residuals of a fit are smaller than the true errors, because the parameters were chosen to make them small. Each parameter that the data determine uses up one value. What remains are the {index}`degrees of freedom`:
 
 $$\nu=N-p-n_{lin}$$ (eq-dof)
 
 $p$ is the number of refined constants and $n_{lin}$ the number of responses *that the data determine*: the rank of the design of each channel, added over the channels.
 
-*Example.* Tutorial 1: 17 samples × 301 wavelengths = 5117 values; 3 absorbing species × 301 = 903 responses; 1 constant. $\nu=5117-903-1=4213$.
+*Example.* Tutorial 1: 17 samples × 301 wavelengths = 5117 values; 3 absorbing species × 301 = 903 responses; 1 constant. $\nu=5117-903-1=4213$. The residual variance is $s^2=\mathrm{RSS}/\nu$: the best estimate of the noise variance *if the model is right*. If it is wrong, $s^2$ also contains the misfit, and no formula separates the two.
 
 ## Covariance and standard error
 
@@ -57,6 +61,11 @@ The {index}`standard error` is valid if
 4. the model is nearly linear within the interval.
 
 It includes *nothing* about errors in stock solutions, volumes, temperature or pH.
+
+:::{admonition} Relative standard error is not relative error
+:class: note
+The column *Relative SE (%)* is $100\,\mathrm{SE}(K)/K$. It is a prediction of the spread of $K$ if the experiment were repeated with other random noise. It is **not** the difference between your $K$ and the true value. That difference, the *error*, is unknown in a real experiment; only with simulated data can it be calculated. In tutorial 2 the relative SE of β₁₂ is 0.41 % and the real error is 0.21 %. In tutorial 22 without the volumes, the standard error of the pK<sub>a</sub> is 0.006 and the real error is 0.14, twenty times more.
+:::
 
 The {index}`confidence interval` of 95 % is $\hat\theta\pm t_{0.975,\nu}\,\mathrm{SE}$. With many degrees of freedom $t=1.96$; with $\nu=5$ it is 2.57.
 
@@ -89,12 +98,21 @@ The example of the text. Symmetric in log K, not in K. The shaded areas are the 
 
 ### Derived constants
 
-For $\log K_2=\log\beta_{12}-\log\beta_{11}$ the correlation enters:
+For $\log K_2=\log\beta_{12}-\log\beta_{11}$ the covariance enters:
 
-$$\mathrm{SE}^2(\log K_2)=\mathrm{SE}_1^2+\mathrm{SE}_2^2-2\,r\,\mathrm{SE}_1\mathrm{SE}_2 .$$
+$$\operatorname{Var}(\log K_2)=\operatorname{Var}(\log\beta_{12})+\operatorname{Var}(\log\beta_{11})-2\operatorname{Cov}(\log\beta_{12},\log\beta_{11}).$$ (eq-varK2)
 
-In tutorial 4 the errors are 0.0371 and 0.1302, with $r=0.976$. Then SE(log K₂) = 0.094. Ignoring $r$ would give 0.135.
+*Tutorial 4, step by step.* The sheet *Parameters* gives SE 0.03706 and 0.13017, and the sheet *Correlation* $r=0.9764$.
 
+| Step | Calculation | Result |
+|---|---|---|
+| variances | $0.13017^2$ and $0.03706^2$ | 0.016944 and 0.001374 |
+| covariance | $0.9764\times0.13017\times0.03706$ | 0.004710 |
+| variance of log K₂ | $0.016944+0.001374-2\times0.004710$ | 0.008898 |
+| SE(log K₂) | $\sqrt{0.008898}$ | **0.0943** |
+| relative SE of K₂ | $230.26\times0.0943$ | 21.7 % |
+
+The *Step by step* fit of {ref}`tutorial 17 <tutorial-17>` gives the same 0.0943. Without the covariance the result would be 0.135, 43 % too large. The general rule is the {index}`delta method` with a matrix: for any function $g(\theta)$, $\operatorname{Var}(g)\approx\nabla g^{\mathsf T}\operatorname{Cov}(\theta)\,\nabla g$ {ref}`[17] <ref-gum>`.
 ## Correlation and conditioning
 
 ```{figure} images/fig/correlation.svg
@@ -116,12 +134,28 @@ A high correlation is not a mistake. In a model with HG and HG₂ it is normal. 
 
 ## Identifiability
 
+A parameter is {index}`identifiable <identifiability>` if the data can tell its value from others. Two questions are different {ref}`[18] <ref-bellman>` {ref}`[19] <ref-raue>`.
+
 **{index}`Structural <identifiability; structural>`**: two different sets of parameters give *exactly* the same signal. More data of the same kind do not help. Examples: $k_1$ and $k_2$ in A → B + C when only A is seen; E₀ and pK<sub>a</sub> in some electrode calibrations.
 
 **{index}`Practical <identifiability; practical>`**: in principle they differ, but these data do not show it. A better experiment may help. Example: the pK<sub>a</sub> outside the measured range of {numref}`fig-pka-range`.
 
-The {index}`likelihood profile` is the clearest picture. Fix one constant at several values, refit the rest each time, and draw the sum of squares. A closed valley means *determined*; a side that stays flat, *not located*. *Optimization strategy: Profile search* draws it for a model with one free constant.
+The {index}`likelihood profile` is the clearest picture. Fix one constant at several values, refit the rest each time, and draw the sum of squares. A closed valley means *determined*; a side that stays flat, *not located*. The values with
 
+$$\mathrm{RSS}(\theta)\le\mathrm{RSS}_{min}\Big(1+\frac{F_{0.95}(1,\nu)}{\nu}\Big)$$ (eq-profile)
+
+form a 95 % interval that does not need the curve to be a parabola.
+
+```{figure} images/fig/profiles_t04.svg
+:name: fig-profiles-t04
+:alt: Profiles of the two constants of tutorial 4
+
+Profiles for the data of tutorial 4, calculated for this manual outside HM Fit. Dashed: limit of equation {eq}`eq-profile`. Red: interval from the standard error. The real interval of log β₁₂, 4.16 to 4.87, is wider and less symmetric than 4.27 to 4.81.
+```
+
+HM Fit does not draw profiles of two or more constants. You can make one by hand: tick *Fixed* for the constant, fit at five or six values, and write down the RSS. *Optimization strategy: Profile search* scans a model with one free constant; it is a search for the start, not an interval. The module Acid–base uses a profile inside, to decide whether a pK<sub>a</sub> is located ([Part VII](07-acid-base.md#when-can-a-pka-be-determined)).
+
+**{index}`Conditional uncertainty <uncertainty; conditional>`.** Every standard error answers "how uncertain is this, *given* the rest?" The rest includes the model, the fixed constants, the weights, the minimum that was found and the totals. When you fix log β₁₁ of tutorial 4 at 2.467, the SE of log β₁₂ falls from 0.130 to 0.042. Nothing was measured better. The uncertainty of β₁₁ was declared to be zero.
 ### When HM Fit gives no error
 
 The value is always shown. The error is omitted, never written as zero:
@@ -162,17 +196,19 @@ Coverage of the 95 % interval. Each line is the interval from one simulated 1:1 
 | correlated between neighbours (coefficient 0.8) | **63.8 %** | 0.43 |
 ```
 
-With correlated noise the standard error is less than half of what it should be, and one interval in three misses the truth, with a perfect model. This is the usual reason why repeated titrations differ more than their standard errors say. **The remedy is to repeat the titration, not to change the statistics.** For three titrations with log K = 2.41, 2.49 and 2.47, report the mean 2.457 and the standard deviation 0.042, or its standard error $0.042/\sqrt3=0.024$.
+With correlated noise the standard error is less than half of what it should be, and one interval in three misses the truth, with a perfect model. This is one common reason why repeated titrations differ more than their standard errors say; different stock solutions are another. **The remedy is to repeat the titration, not to change the statistics.** For three titrations with log K = 2.41, 2.49 and 2.47, report the mean 2.457 and the standard deviation 0.042, or its standard error $0.042/\sqrt3=0.024$.
 
 ## Bootstrap and Monte Carlo
 
-Both replace formulas by simulation: create many synthetic data sets, fit each one, and look at the spread.
+Both replace formulas by simulation: create many synthetic data sets, fit each one, and look at the spread {ref}`[20] <ref-efron>` {ref}`[21] <ref-wu>` {ref}`[22] <ref-mammen>`.
 
 - **{index}`Monte Carlo <Monte Carlo simulation>`** creates the noise from an assumed distribution. HM Fit does not offer it for user data; the figure above is an example.
 - **{index}`Bootstrap <bootstrap>`** takes it from the residuals of the fit. HM Fit uses the {index}`wild bootstrap <bootstrap; wild>`: each new data set is the fitted curve plus the residuals of each point multiplied by a random factor, +1 or −1 (*Rademacher*) or two asymmetric values (*Mammen*). A point with large residuals keeps large errors, so changing noise is respected. The residuals are enlarged by $\sqrt{N/\nu}$ to compensate for the fit.
 - **{index}`Block bootstrap <bootstrap; block>`**: with *Titration point* the same factor multiplies all the signals of one sample, which preserves the correlation *between wavelengths*. It does not preserve correlation *between samples*.
 
-In tutorial 14, for the data of tutorial 3, the analytical error of log K is 0.0101 and that of the full bootstrap 0.0184. The difference has a cause: the largest residuals are at the ends of the titration, where they weigh most. It is another sign that the 1:1 model is not enough.
+*By hand, one replicate.* Fitted values 7.00, 7.40, 7.60; residuals +0.02, −0.01, +0.03. The random signs are −, +, −. New data: $7.00-0.02$, $7.40-0.01$, $7.60-0.03$. Fit them, write down $\log K$, and repeat 1000 times. The standard deviation of the 1000 values is the bootstrap SE; the values that leave 2.5 % on each side are the 95 % interval.
+
+In tutorial 14, for the data of tutorial 3, the analytical error of log K is 0.0101 and that of the full bootstrap 0.0184. **What does such a difference mean?** Only that at least one assumption of the formula matters here: equal variances, independence between the signals, or linearity. In this case the largest residuals are at the ends of the titration, where they weigh most. The difference alone does not prove that the chemical model is wrong, and two methods that agree do not prove that it is right. The case against the 1:1 model comes from the pattern of the residuals.
 
 | | Analytical | Bootstrap |
 |---|---|---|
@@ -187,13 +223,59 @@ With 16 points there are only $2^{16}$ sign combinations; with 6, 64. HM Fit war
 
 ## Comparing models
 
-A model with more parameters always has a lower RSS. Ask whether it is lower *enough*. For nested models with independent errors, the {index}`F test`:
+Two models are {index}`nested <nested models>` if one is the other with a restriction: HG is HG + HG₂ with β₁₂ = 0. The larger model contains all the solutions of the smaller one. So, *for the same data, the same objective and the global minimum of both*, its RSS cannot be larger. It can be equal, and it is nearly always a little smaller, because it also fits noise.
+
+The rule has limits, and seeing it broken is a useful warning:
+
+- a **local minimum** can leave the larger model with the higher RSS: the larger fit is not finished;
+- **bounds or fixed constants** can exclude the solution of the smaller model;
+- with **penalties**, **NNLS**, or **weights estimated from the residuals** (*Per signal (IRLS)*), the objective is not the plain RSS, or is not the same for both models. Then compare the objectives, or repeat with *Unconstrained* and *Unit*;
+- models that are **not nested**, such as HG₂ against H₂G, obey no rule.
+
+So ask whether the RSS is lower *enough*. For nested models with independent normal errors of equal size, the {index}`F test`:
 
 $$F=\frac{(\mathrm{RSS}_1-\mathrm{RSS}_2)/(\nu_1-\nu_2)}{\mathrm{RSS}_2/\nu_2} .$$ (eq-ftest)
 
-*Example, tutorials 3 and 4.* RSS₁ = 1.0337×10⁻³ with ν₁ = 32; RSS₂ = 9.593×10⁻⁵ with ν₂ = 28. $F=(9.377\times10^{-4}/4)/(3.426\times10^{-6})=68.4$; the 1 % limit is 4.1. The second complex is strongly supported *by these residuals*. Correlated errors make $F$ too large, so treat values close to the limit as undecided.
+*Example, tutorials 3 and 4.* RSS₁ = 1.0337×10⁻³ with ν₁ = 32; RSS₂ = 9.593×10⁻⁵ with ν₂ = 28. $F=(9.377\times10^{-4}/4)/(3.426\times10^{-6})=68.4$. The table of $F(4,28)$ gives 4.07 for 1 %.
 
-HM Fit does not compute this test for complexes. The numbers needed are in the sheet *Statistics* of the workbooks.
+### What F = 68 does not say
+
+**The table is not strictly valid here.** Its derivation needs that, when the smaller model is true, the extra parameters have ordinary values inside their range. That fails twice. If HG₂ does not exist, β₁₂ = 0 is on the *boundary* of the possible values {ref}`[23] <ref-self>`. And then the shifts of HG₂ multiply a concentration of zero: any value is as good, so they are {index}`unidentifiable under the null hypothesis <F test; nuisance parameters>` {ref}`[24] <ref-davies>`. The four "extra parameters" are not four ordinary parameters.
+
+A direct answer is a simulation. Take the fitted HG model as the truth, add noise, fit both models, calculate $F$, and repeat.
+
+```{figure} images/fig/null_ratio.svg
+:name: fig-null
+:alt: Distribution of F when only HG exists
+
+$F$ in 2000 simulated copies of tutorial 3 in which only HG exists, calculated for this manual outside HM Fit. Left: independent noise. Right: noise in which each sample resembles its neighbour (coefficient 0.8).
+```
+
+| Noise in the simulation | 95 % of the values are below | 99 % below | Largest of 2000 |
+|---|---|---|---|
+| table of F(4, 28) | 2.71 | 4.07 | — |
+| independent | 2.47 | 3.69 | 7.1 |
+| correlated along the titration | 11.2 | 18.3 | 35.6 |
+
+With independent noise the table happens to be a fair guide. With correlated noise the limit is four times higher: an $F$ of 8 would mean nothing. In both cases 68 is outside. The conclusion is solid: *noise alone, of these two kinds, does not explain the failure of the HG model*.
+
+**Three claims, three kinds of evidence:**
+
+| Claim | Evidence | For tutorial 4 |
+|---|---|---|
+| statistical: HG alone does not describe the data | $F$ with a simulated reference, residuals | yes |
+| adequacy: HG + HG₂ describes them | residuals without pattern, of the size of the repeatability, constants that are located | yes, with β₁₂ known to 30 % |
+| chemical: HG₂ exists in the solution | another titration at a different host concentration, another technique, structure | **not shown by this fit** |
+
+Anything that bends the curve in a similar way would also give a large $F$: a wrong host concentration, aggregation of the guest, a change of the medium, or H₂G. (With H₂G in place of HG₂ the RMS is 0.00244, worse than 0.00157, but far better than HG alone.)
+
+### Other tools
+
+- **{index}`Information criteria <information criteria>`** compare models that need not be nested. For least squares, $\mathrm{AICc}=N\ln(\mathrm{RSS}/N)+2k+2k(k+1)/(N-k-1)$, with $k$ all the parameters, the responses and the variance included {ref}`[25] <ref-akaike>` {ref}`[26] <ref-hurvich>`; the model with the lower value is preferred {ref}`[45] <ref-burnham>`. In the example $k$ is 8 and 12, and the difference is −78 in favour of HG₂. Like $F$, it assumes independent errors. HM Fit writes AIC and BIC only in some reports of Acid–base; you can calculate them from the sheet *Statistics*.
+- **Simulation of the null model**, as above: valid for boundary cases, and for any noise that you can describe.
+- **Prediction**: fit half of the samples and predict the other half, or predict a titration at another concentration. It is the test that means most to a chemist.
+
+HM Fit computes neither the F test for complexes nor the simulation. The numbers needed for the first are in the sheet *Statistics*.
 
 ```{figure} images/fig/overfit.svg
 :name: fig-overfit
@@ -201,3 +283,29 @@ HM Fit does not compute this test for complexes. The numbers needed are in the s
 
 Overfitting. Simulated 1:1 titration of 14 points (log K = 3.0, noise 0.003 ppm) fitted with one, two and three complexes. The sum of squares falls each time. The error of log K₁₁ rises from 0.03 to 0.5 and 0.7: the extra species explain noise and destroy the information about the real one.
 ```
+
+## What each module offers
+
+| | Spectroscopy | NMR | Acid–base | Kinetics |
+|---|---|---|---|---|
+| analytical covariance, SE, correlation | yes | yes | yes | yes |
+| bootstrap | linearized, one step, full refit | the same | linearized, full refit | linearized, one step, full refit |
+| resampling unit | titration point or element | the same | the same | time point or element |
+| multi-start | yes | yes | no | yes |
+| test of location (interval above 3 decades) | yes | yes | tests of Part VII | yes |
+| profile likelihood | no | no | inside, for *not located* | no |
+| Monte Carlo with your own noise | no | no | no | no |
+| F test between models, AICc | no | no | F against "no titration"; AIC, BIC | no |
+| Bayesian intervals | no | no | no | no |
+
+The rows with *no* are explained in this part as theory, because you may need them to judge a result.
+
+## Exercises
+
+The worked answers are in [Solutions](solutions.md#part-x).
+
+1. log K = 4.20 with SE 0.05. Calculate $K$, its SE, its relative SE and the 95 % interval ($\nu$ large).
+2. log β₁₁ = 3.00 ± 0.04, log β₁₂ = 5.20 ± 0.10, $r=0.90$. Find log K₂ and its SE. And with $r=-0.90$?
+3. Model 1 has RSS = 4.0×10⁻⁴ with 40 degrees of freedom; model 2 adds one complex observed in two signals and has RSS = 3.6×10⁻⁴. Calculate $F$. What do you conclude?
+4. A colleague adds HG₂ and the RSS *increases*. Name two possible causes.
+5. The bootstrap SE is 1.8 times the analytical one. Which of these follow? (a) the model is wrong; (b) the formula assumes something that these data do not fulfil; (c) the bootstrap value is the true uncertainty.

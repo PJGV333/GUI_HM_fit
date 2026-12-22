@@ -66,11 +66,11 @@ The published titration of tutorial 3, in which the three protons are on H. The 
 
 With the 1:1 model the *wrong* assignment has the lower RMS: 4.04 against 5.15 (10⁻³ ppm). The same happens with two complexes: 0.93 against 1.57. A program that chose by RMS would choose wrong twice. The wrong model also gives reasonable-looking constants, so nothing warns you.
 
-It fits because the wrong model is just another flexible curve. **The fit does not test the assignment. The spectrum does**: a proton that is present before any guest is added belongs to the host.
+It fits because the wrong model is just another flexible curve. {ref}`Tutorial 18 <tutorial-18>` repeats the fit and looks for the signs. **The fit does not test the assignment. The spectrum does**: a proton that is present before any guest is added belongs to the host.
 
 ## Several signals
 
-All the signals share the constants, and each has its own limiting shifts. Use every signal that moves and that you can follow. Signals that hardly move add little, but do no harm.
+All the signals share the constants, and each has its own limiting shifts. A {index}`global fit` of this kind is preferable to averaging the constants of single signals {ref}`[41] <ref-lowe>`. Use every signal that moves and that you can follow. Signals that hardly move add little, but do no harm.
 
 **Weights.** With *Unit*, a signal that moves 2 ppm and one that moves 0.02 ppm have the same error in ppm, which is reasonable for one nucleus. If the signals come from different nuclei, or one is much broader, *Per signal (IRLS)* estimates one error per signal and weights by its inverse, repeating at most 5 times. The two options can give different constants. State which one you used, and use *Unit* to compare with programs that have no weights.
 
@@ -107,7 +107,7 @@ HM Fit finds log β₁₁ = 4.890 ± 0.103 and log β₁₂ = 5.739 ± 0.233. Th
 
 ### Comparison with HypNMR
 
-The program HypNMR has been used in published studies of receptors for sugars {ref}`[3] <ref-roelens1>` {ref}`[4] <ref-roelens2>`. The data of those articles may not be redistributed, so they are not in this manual. The comparison made by the authors of HM Fit is summarized in the repository (`docs/LITERATURE_BENCHMARK.md`). Its lesson is about weights: with unit weights, as in the reference, HM Fit reproduced 8 of 9 cases. With one estimated variance per signal some constants were different. When two programs disagree, compare first the weights, the model and the definition of the constant.
+The program HypNMR {ref}`[42] <ref-frassineti>` has been used in published studies of receptors for sugars {ref}`[3] <ref-roelens1>` {ref}`[4] <ref-roelens2>`. The data of those articles may not be redistributed, so they are not in this manual. The comparison made by the authors of HM Fit is summarized in the repository (`docs/LITERATURE_BENCHMARK.md`). Its lesson is about weights: with unit weights, as in the reference, HM Fit reproduced 8 of 9 cases. With one estimated variance per signal some constants were different. {ref}`Tutorial 23 <tutorial-23>` describes two of those cases. When two programs disagree, compare first the weights, the model and the definition of the constant.
 
 ## What NMR shifts cannot tell
 

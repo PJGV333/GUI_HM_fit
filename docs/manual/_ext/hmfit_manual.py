@@ -70,7 +70,7 @@ class Results(Directive):
             name = str(p.get("Parameter name") or p["Parameter ID"])
             rows.append([name, scale, fmt(p.get("Refined value"), dg), fmt(p.get("SE (refined scale)"), dg) if free else _("fixed") if str(p.get("Status")) == "Fixed" else _("derived"),
                          fmt(p.get("Linear value"), 2) if logs else "—", fmt(p.get("Relative SE of linear value (%)"), 2) if free else "—"])
-        out = [table(rows, [_("Parameter"), _("Scale"), _("Value"), _("Standard error"), _("Linear value"), _("Relative error (%)")], "results-table")]
+        out = [table(rows, [_("Parameter"), _("Scale"), _("Value"), _("Standard error"), _("Linear value"), _("Relative SE (%)")], "results-table")]
         want = {"RMS (unweighted residuals)": "RMS", "RMS (residuals)": "RMS", "RSS (SSQ)": "RSS", "RSS (unweighted)": "RSS", "RSS": "RSS", "SSR": "RSS", "Number of observations": "observations", "Degrees of freedom": "degrees of freedom"}   # this sentence is translated whole, like the text
         txt = []
         for s in d["Statistics"]:
@@ -161,7 +161,7 @@ def first_sentence(caption):
     out = []
     for c in caption.children:
         if isinstance(c, nodes.Text):
-            m = re.search(r"(?<!Fig)\.(?=\s+[(A-ZÁÉÍÓÚ]|\s*$)", str(c))
+            m = re.search(r"(?<!Fig)\.(?=\s+[(0-9A-ZÁÉÍÓÚ]|\s*$)", str(c))
             out.append(nodes.Text(str(c)[: m.start()] if m else str(c)))
             if m:
                 break
@@ -195,11 +195,27 @@ def other_edition(app, pagename, templatename, context, doctree):
     context["body"] = f'<p class="other-edition"><a href="{up}{"" if es else "es/"}{pagename}.html" lang="{lang}">{label}</a></p>{context["body"]}'
 
 
+def link_dois(app, doctree, docname):
+    """Make each DOI of the bibliography a link to the publisher's page."""
+    if docname != "bibliography" and not app.builder.name.startswith("single"):
+        return
+    for t in list(doctree.findall(nodes.Text)):
+        s = str(t)
+        if "doi 10." not in s or isinstance(t.parent, nodes.reference):
+            continue
+        new, last = [], 0
+        for m in re.finditer(r"doi (10\.\S+?)(?=[.,]?(?:\s|$))", s):
+            new += [nodes.Text(s[last:m.start()] + "doi "), nodes.reference("", m[1], refuri="https://doi.org/" + m[1], internal=False)]
+            last = m.end()
+        t.parent.replace(t, new + [nodes.Text(s[last:])])
+
+
 def setup(app):
     app.add_directive("results", Results)
     app.add_directive("listof", ListOf)
     app.add_node(listof)
     app.connect("doctree-resolved", fill)
+    app.connect("doctree-resolved", link_dois)
     app.connect("html-page-context", other_edition)
     app.add_message_catalog("manual", str(Path(__file__).resolve().parents[1] / "locale"))
     return {"version": "3", "env_version": 2, "parallel_read_safe": True, "parallel_write_safe": False}

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"POT-Creation-Date: 2026-12-21 23:22-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -39,7 +39,7 @@ msgstr "La {index}`constante de disociación ácida` de $\\mathrm{HL\\rightlefth
 #: ../../07-acid-base.md:9
 #, python-brace-format
 msgid "\\mathrm{pH}=\\mathrm pK_a+\\log\\frac{[\\mathrm L^-]}{[\\mathrm{HL}]} ."
-msgstr ""
+msgstr "\\mathrm{pH}=\\mathrm pK_a+\\log\\frac{[\\mathrm L^-]}{[\\mathrm{HL}]} ."
 
 #: ../../07-acid-base.md:11
 #, python-brace-format
@@ -58,7 +58,7 @@ msgstr "Dentro del programa los equilibrios se escriben como {index}`protonacion
 #: ../../07-acid-base.md:17
 #, python-brace-format
 msgid "\\mathrm{L}+n\\mathrm H^+\\rightleftharpoons\\mathrm{H}_n\\mathrm L,\\qquad \\beta_n=\\frac{[\\mathrm H_n\\mathrm L]}{[\\mathrm L][\\mathrm H^+]^n},"
-msgstr ""
+msgstr "\\mathrm{L}+n\\mathrm H^+\\rightleftharpoons\\mathrm{H}_n\\mathrm L,\\qquad \\beta_n=\\frac{[\\mathrm H_n\\mathrm L]}{[\\mathrm L][\\mathrm H^+]^n},"
 
 #: ../../07-acid-base.md:19
 #, python-brace-format
@@ -79,27 +79,27 @@ msgstr "Nombre en el núcleo"
 
 #: ../../07-acid-base.md:23
 msgid "H₂L ⇌ HL⁻ + H⁺"
-msgstr ""
+msgstr "H₂L ⇌ HL⁻ + H⁺"
 
 #: ../../07-acid-base.md:23
 msgid "**pKa₁ = 4.20**"
-msgstr ""
+msgstr "**pKa₁ = 4.20**"
 
 #: ../../07-acid-base.md:23
 msgid "pKa2 = log β₂ − log β₁"
-msgstr ""
+msgstr "pKa2 = log β₂ − log β₁"
 
 #: ../../07-acid-base.md:24
 msgid "HL⁻ ⇌ L²⁻ + H⁺"
-msgstr ""
+msgstr "HL⁻ ⇌ L²⁻ + H⁺"
 
 #: ../../07-acid-base.md:24
 msgid "**pKa₂ = 8.10**"
-msgstr ""
+msgstr "**pKa₂ = 8.10**"
 
 #: ../../07-acid-base.md:24
 msgid "pKa1 = log β₁"
-msgstr ""
+msgstr "pKa1 = log β₁"
 
 #: ../../07-acid-base.md:26
 msgid "On screen pKa₁ is the first proton lost, as in most textbooks. The column *Technical (core)* gives the other name. Here log β₁ = 8.10 and log β₂ = 12.30. When you copy a value, copy the *reaction* with it."
@@ -120,7 +120,7 @@ msgstr "La {index}`fracción <fracción de una especie>` con $n$ protones es"
 
 #: ../../07-acid-base.md:34
 msgid "\\alpha_n=\\frac{\\beta_n10^{-n\\,\\mathrm{pH}}}{\\sum_m\\beta_m10^{-m\\,\\mathrm{pH}}} ."
-msgstr ""
+msgstr "\\alpha_n=\\frac{\\beta_n10^{-n\\,\\mathrm{pH}}}{\\sum_m\\beta_m10^{-m\\,\\mathrm{pH}}} ."
 
 #: ../../07-acid-base.md:36
 #, python-format
@@ -139,20 +139,21 @@ msgstr "Se mide el pH de cada muestra con un electrodo, y una señal. El pH es u
 #: ../../07-acid-base.md:42
 #, python-brace-format
 msgid "**UV-Vis**: $A_{kw}=\\ell_kC_k\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\varepsilon_{nw}$."
-msgstr ""
+msgstr "**UV-Vis**: $A_{kw}=\\ell_kC_k\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\varepsilon_{nw}$."
 
 #: ../../07-acid-base.md:43
 #, python-brace-format
-msgid "**NMR**: $\\delta_{ks}=\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\delta_{ns}$. The concentration cancels."
-msgstr "**RMN**: $\\delta_{ks}=\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\delta_{ns}$. La concentración se cancela."
+msgid "**NMR** {ref}`[42] <ref-frassineti>`: $\\delta_{ks}=\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\delta_{ns}$. The concentration cancels."
+msgstr "**RMN** {ref}`[42] <ref-frassineti>`: $\\delta_{ks}=\\sum_n\\alpha_n(\\mathrm{pH}_k)\\,\\delta_{ns}$. La concentración se cancela."
 
 #: ../../07-acid-base.md:45
 msgid "When the concentration changes"
 msgstr "Cuando la concentración cambia"
 
 #: ../../07-acid-base.md:47
-msgid "If you add base to one cuvette, the compound is diluted and its absorbance falls. Undeclared, the model takes the fall for protonation. In a synthetic study, a dilution to 70 % moved the pK<sub>a</sub> by 0.06. Open *Concentrations…* and say what happened:"
-msgstr "Si añade base a una única cubeta, el compuesto se diluye y su absorbancia baja. Si no se declara, el modelo toma esa bajada por protonación. En un estudio con datos sintéticos, una dilución al 70 % movió el pK<sub>a</sub> en 0.06. Abra *Concentrations…* y diga qué ocurrió:"
+#, python-brace-format
+msgid "If you add base to one cuvette, the compound is diluted and its absorbance falls. Undeclared, the model takes the fall for protonation. In {ref}`tutorial 22 <tutorial-22>` (simulated), a dilution to 70 % moves the pK<sub>a</sub> by 0.14. Open *Concentrations…* and say what happened:"
+msgstr "Si añade base a una misma cubeta, el compuesto se diluye y su absorbancia baja. Si no lo declara, el modelo toma esa bajada por protonación. En el {ref}`tutorial 22 <tutorial-22>` (simulado), una dilución al 70 % mueve el pK<sub>a</sub> 0.14. Abra *Concentrations…* e indique lo que ocurrió:"
 
 #: ../../07-acid-base.md:49
 msgid "*the same in every sample*: separate solutions, or volumes below 1–2 %;"
@@ -194,7 +195,7 @@ msgstr "Aquí el pH es la *señal*. Usted añade volúmenes de valorante, y el m
 #: ../../07-acid-base.md:64
 #, python-brace-format
 msgid "[\\mathrm H^+]-\\frac{K_w}{[\\mathrm H^+]}+Q+\\sum_cC_c\\big(z_c+\\bar n_c(\\mathrm{pH})\\big)=0 ."
-msgstr ""
+msgstr "[\\mathrm H^+]-\\frac{K_w}{[\\mathrm H^+]}+Q+\\sum_cC_c\\big(z_c+\\bar n_c(\\mathrm{pH})\\big)=0 ."
 
 #: ../../07-acid-base.md:66
 msgid "$Q$ is the net charge of the strong ions: positive for Na⁺ added as NaOH, negative for Cl⁻ added as HCl;"
@@ -229,7 +230,7 @@ msgstr "Izquierda: curvas calculadas de 20 mL de un ácido 0.01 M con base fuert
 
 #: ../../07-acid-base.md:81
 msgid "Electrode"
-msgstr ""
+msgstr "Electrodo"
 
 #: ../../07-acid-base.md:83
 #, python-brace-format
@@ -241,8 +242,9 @@ msgid "Points near the equivalence point"
 msgstr "Puntos cercanos al punto de equivalencia"
 
 #: ../../07-acid-base.md:87
-msgid "In a steep region, an error of 0.01 mL changes the pH by tenths. HM Fit gives all the points the same weight. Programs such as Hyperquad reduce the weight of the steep points. In 8 titrations of germanic acid the two treatments differed by 0.01 to 0.12 units of pK<sub>a</sub>. If your result depends on two or three steep points, repeat the fit without them (*Exclude selected* in the classic editor) and report the difference."
-msgstr "En una zona de mucha pendiente, un error de 0.01 mL cambia el pH en décimas. HM Fit da a todos los puntos el mismo peso. Programas como Hyperquad reducen el peso de esos puntos. En 8 valoraciones de ácido germánico los dos tratamientos difirieron de 0.01 a 0.12 unidades de pK<sub>a</sub>. Si su resultado depende de dos o tres puntos de mucha pendiente, repita el ajuste sin ellos (*Exclude selected* en el editor clásico) e informe de la diferencia."
+#, python-brace-format
+msgid "In a steep region, an error of 0.01 mL changes the pH by tenths. HM Fit gives all the points the same weight. Programs such as Hyperquad {ref}`[11] <ref-gans>` reduce the weight of the steep points. In 8 titrations of germanic acid the two treatments differed by 0.01 to 0.12 units of pK<sub>a</sub>. If your result depends on two or three steep points, repeat the fit without them (*Exclude selected* in the classic editor) and report the difference."
+msgstr "En una zona empinada, un error de 0.01 mL cambia el pH en décimas. HM Fit da a todos los puntos el mismo peso. Programas como Hyperquad {ref}`[11] <ref-gans>` reducen el peso de los puntos empinados. En 8 valoraciones de ácido germánico los dos tratamientos difirieron entre 0.01 y 0.12 unidades de pK<sub>a</sub>. Si su resultado depende de dos o tres puntos empinados, repita el ajuste sin ellos (*Exclude selected* en el editor clásico) e indique la diferencia."
 
 #: ../../07-acid-base.md:89
 msgid "Several compounds at once"
@@ -306,8 +308,9 @@ msgid "Limitations"
 msgstr "Limitaciones"
 
 #: ../../07-acid-base.md:120
-msgid "**Activities.** An electrode measures activity of H⁺; the other species enter as concentrations. The result is a *mixed* constant for the ionic strength of the experiment. HM Fit applies no Debye–Hückel correction."
-msgstr "**Actividades.** Un electrodo mide la actividad de H⁺; las demás especies entran como concentraciones. El resultado es una constante *mixta* para la fuerza iónica del experimento. HM Fit no aplica la corrección de Debye–Hückel."
+#, python-brace-format
+msgid "**Activities.** An electrode measures activity of H⁺ {ref}`[43] <ref-buck>`; the other species enter as concentrations. The result is a *mixed* constant for the ionic strength of the experiment. HM Fit applies no Debye–Hückel correction."
+msgstr "**Actividades.** Un electrodo mide la actividad de H⁺ {ref}`[43] <ref-buck>`; las demás especies entran como concentraciones. El resultado es una constante *mixta*, para la fuerza iónica del experimento. HM Fit no aplica ninguna corrección de Debye–Hückel."
 
 #: ../../07-acid-base.md:121
 msgid "**Ionic strength.** Keep it constant with an inert salt, and quote it."

@@ -40,11 +40,11 @@ For one proton, $\alpha_{\mathrm L}=1/(1+10^{\mathrm pK_a-\mathrm{pH}})$. One un
 You measure the pH of each sample with an electrode, and a signal. The pH is an input, so equation {eq}`eq-alpha` gives the fractions directly.
 
 - **UV-Vis**: $A_{kw}=\ell_kC_k\sum_n\alpha_n(\mathrm{pH}_k)\,\varepsilon_{nw}$.
-- **NMR**: $\delta_{ks}=\sum_n\alpha_n(\mathrm{pH}_k)\,\delta_{ns}$. The concentration cancels.
+- **NMR** {ref}`[42] <ref-frassineti>`: $\delta_{ks}=\sum_n\alpha_n(\mathrm{pH}_k)\,\delta_{ns}$. The concentration cancels.
 
 ### When the concentration changes
 
-If you add base to one cuvette, the compound is diluted and its absorbance falls. Undeclared, the model takes the fall for protonation. In a synthetic study, a dilution to 70 % moved the pK<sub>a</sub> by 0.06. Open *Concentrations…* and say what happened:
+If you add base to one cuvette, the compound is diluted and its absorbance falls. Undeclared, the model takes the fall for protonation. In {ref}`tutorial 22 <tutorial-22>` (simulated), a dilution to 70 % moves the pK<sub>a</sub> by 0.14. Open *Concentrations…* and say what happened:
 
 - *the same in every sample*: separate solutions, or volumes below 1–2 %;
 - *already corrected*: you corrected the signals in the file;
@@ -84,7 +84,7 @@ A pH meter that has been calibrated gives pH. If you record the potential, HM Fi
 
 ### Points near the equivalence point
 
-In a steep region, an error of 0.01 mL changes the pH by tenths. HM Fit gives all the points the same weight. Programs such as Hyperquad reduce the weight of the steep points. In 8 titrations of germanic acid the two treatments differed by 0.01 to 0.12 units of pK<sub>a</sub>. If your result depends on two or three steep points, repeat the fit without them (*Exclude selected* in the classic editor) and report the difference.
+In a steep region, an error of 0.01 mL changes the pH by tenths. HM Fit gives all the points the same weight. Programs such as Hyperquad {ref}`[11] <ref-gans>` reduce the weight of the steep points. In 8 titrations of germanic acid the two treatments differed by 0.01 to 0.12 units of pK<sub>a</sub>. If your result depends on two or three steep points, repeat the fit without them (*Exclude selected* in the classic editor) and report the difference.
 
 ## Several compounds at once
 
@@ -117,7 +117,7 @@ Two pK<sub>a</sub> closer than about 0.6 units overlap so much that their correl
 
 ## Limitations
 
-- **Activities.** An electrode measures activity of H⁺; the other species enter as concentrations. The result is a *mixed* constant for the ionic strength of the experiment. HM Fit applies no Debye–Hückel correction.
+- **Activities.** An electrode measures activity of H⁺ {ref}`[43] <ref-buck>`; the other species enter as concentrations. The result is a *mixed* constant for the ionic strength of the experiment. HM Fit applies no Debye–Hückel correction.
 - **Ionic strength.** Keep it constant with an inert salt, and quote it.
 - **Carbon dioxide** absorbed by basic solutions behaves as an extra acid with pK<sub>a</sub> near 6.3 and 10.3. Protect the solution with nitrogen or argon.
 - **Metal complexes with pH unknown** (metal, ligand and protons in the same balance) are not supported.

@@ -4,11 +4,11 @@ HM Fit determines equilibrium constants, pKa values and rate constants from titr
 
 **New to HM Fit?** Read [Quick start](quick-start.md), then the chapter of your technique, then the tutorial closest to your experiment.
 
-**Teaching or learning the subject?** Read [Part II](02-fundamentals.md) and [Part X](10-statistics.md) first. They need no knowledge of the program.
+**Teaching or learning the subject?** Read [Part II](02-fundamentals.md) and [Part X](10-statistics.md) first. They need no knowledge of the program. [Part IX](09-numerics.md) has two complete fits that you can follow with a calculator, and [Solutions](solutions.md) answers every exercise.
 
 **Checking a result, or developing the program?** Go to [Part IX](09-numerics.md), [Part X](10-statistics.md) and [Part XII](12-reports.md).
 
-Every screen in this manual is a picture of the real program. Every number of the tutorials comes from a run of the version named on the cover, and the data files are included. Simulated data are always labelled as simulated. The pictures were taken before the version number was changed, so some of them show an earlier one.
+Every screen in this manual is a picture of the real program. Every number of the tutorials comes from a run of the version named on the cover, and the data files are included. Simulated data are always labelled as simulated.
 
 ```{toctree}
 :maxdepth: 2
@@ -65,6 +65,7 @@ tutorials/index
 :maxdepth: 1
 :caption: Reference
 
+solutions
 glossary
 symbols
 bibliography

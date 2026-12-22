@@ -44,7 +44,7 @@ for f, t in pages.items():
         check(":alt:" in m[2] and ":name:" in m[2], f"{f}: {m[1]} without alt or name")
         check(len(m[2].split("\n\n", 1)[-1].strip()) > 10, f"{f}: {m[1]} without caption")
     check(not re.search(r"TODO|TBD|FIXME|XXX|/home/|/mnt/|lorem", t), f"{f}: unfinished mark or personal folder")
-left = [p.name for p in M.glob("images/*/*") if p.resolve() not in used]
+left = [p.name for p in M.glob("images/*/*.*") if p.resolve() not in used]
 
 # numbers of the text: (page, text, value, half unit of the last digit)
 res = {p.stem: json.loads(p.read_text()) for p in R.glob("T*.json")}
@@ -83,6 +83,30 @@ quoted = [
 ]
 for k, w in (("independent, constant", "96.0"), ("independent, growing with [G]", "97.8"), ("correlated along the titration", "63.8")):
     quoted.append(("10-statistics.md", w, 100 * ev["coverage"][k]["coverage"]))
+# results of the exercises and of the calculations made outside HM Fit (tools/solutions.py)
+sol = json.loads((R / "solutions.json").read_text())
+E, KI, AB = sol["equilibria"], sol["kinetics"], sol["acid_base"]
+for f, s, v in (
+    ("02-fundamentals.md", "2.474", E["T04 Non-cooperative"]["logK"][0]), ("02-fundamentals.md", "2.025", E["T04 Step by step"]["logK"][1]),
+    ("04-interface.md", "1.872", par("T17n", 2)), ("tutorials/t17.md", "3.014", E["T04 Non-cooperative from 3"]["logK"][0]),
+    ("tutorials/t17.md", "0.00229", E["T04 Non-cooperative from 3"]["RMS"]), ("tutorials/t17.md", "0.00160", stat("T17n", "RMS")), ("tutorials/t17.md", "0.0943", par("T17", 1, SE)),
+    ("tutorials/t18.md", "0.00404", stat("T18", "RMS")), ("tutorials/t18.md", "2.523", par("T18", 0)),
+    ("tutorials/t19.md", "5.080", par("T19n", 0)), ("tutorials/t19.md", "0.0234", stat("T19n", "RMS")), ("tutorials/t19.md", "0.0088", stat("T19", "RMS")),
+    ("tutorials/t20.md", "0.00046", par("T20c", 0, SE)), ("tutorials/t20.md", "4.875", sol["efa"]["T02"]["1"]["logK"][0]), ("tutorials/t20.md", "0.00015", sol["efa"]["T02"]["2"]["RMS"]),
+    ("tutorials/t21.md", "0.0998", par("T21", 0) + par("T21", 1)),
+    ("tutorials/t22.md", "7.059", AB["T22 undeclared"]["pKa"][0]), ("tutorials/t22.md", "7.1998", AB["T22 volumes"]["pKa"][0]),
+    ("tutorials/t24.md", "4.493", par("T24", 0)), ("tutorials/t24.md", "0.0074", par("T24", 0, SE)),
+    ("10-statistics.md", "0.042", E["T04 K1 fixed"]["SE"][1]), ("10-statistics.md", "0.00244", E["T04 H2G"]["RMS"]),
+    ("solutions.md", "3.050", E["T01 G silent"]["logK"][0]), ("solutions.md", "3.5625", E["T01 250-300"]["logK"][0]), ("solutions.md", "3.7994", E["T02 Step by step"]["logK"][1]),
+    ("solutions.md", "3.872", E["T02 HG"]["logK"][0]), ("solutions.md", "2.478", E["T03 NH"]["logK"][0]), ("solutions.md", "2.423", E["T03 ArH 1"]["logK"][0]),
+    ("solutions.md", "2.063", E["T03 ArH 2"]["logK"][0]), ("solutions.md", "4.325", E["T04 K1 fixed"]["logK"][1]), ("solutions.md", "6.97", E["T05 from 1 eq"]["logK"][1]),
+    ("solutions.md", "4.201", E["T06 K2 fixed"]["logK"][0]), ("solutions.md", "6.796", AB["T07 to pH 7"]["pKa"][0]), ("solutions.md", "15.2", AB["T07 to pH 5.5"]["pKa"][0]),
+    ("solutions.md", "8.16", AB["T08 one pKa"]["pKa"][0]), ("solutions.md", "9.119", sol["potentiometry"]["13.70"]["pKa"]), ("solutions.md", "9.097", sol["potentiometry"]["14.00"]["pKa"]),
+    ("solutions.md", "0.419", KI["T10 6 points"]["k"]["k1"]), ("solutions.md", "135.1", KI["T12 k3=1000"]["k"]["kr"]), ("solutions.md", "1989", KI["T13 without P -> S"]["SSQ"]),
+    ("solutions.md", "0.0163", float(sol["bootstrap"]["T03 element"][0]["SE (log10K)"])), ("solutions.md", "0.164", float(sol["bootstrap"]["T04 row"][1]["SE (log10K)"])),
+    ("09-numerics.md", "3.0165", sol["hand"]["equilibrium"]["HM Fit"]["logK"][0]), ("09-numerics.md", "0.50063", sol["hand"]["kinetics"]["HM Fit"]["k"]),
+):
+    quoted.append((f, s, v))
 exp = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
 for f, s, v in quoted:
     check(s in pages[f], f"{f}: the text no longer says {s}")
@@ -110,6 +134,21 @@ near("second binding", 1.0 - .916, .08443, .0005)
 near("half-life", math.log(2) / .416, 1.67, .005)
 near("maximum of B", math.log(.0501 / .00397) / (.0501 - .00397), 55, .5)
 
+near("SE log K2 with the covariance", math.sqrt(.13017**2 + .03706**2 - 2 * .9764 * .13017 * .03706), .0943, .0001)
+near("acetate", .010 + 10**-8.38 - .010 * 10**-4.76 / (10**-4.76 + 10**-8.38) - 10 ** (8.38 - 14), 0, 1e-7)
+for D, w in ((2e-6, .10), (32e-6, .50), (4e-4, .82)):
+    near("dimer", 1 - (math.sqrt(1 + 8 * 10**4.5 * D) - 1) / (4 * 10**4.5) / D, w, .005)
+
+# bibliography: numbered without gaps, and every entry is used somewhere with its own number
+refs = dict(re.findall(r"\(ref-(\w+)\)=\n\[(\d+)\]", pages["bibliography.md"]))
+check([int(v) for v in refs.values()] == list(range(1, len(refs) + 1)), "bibliography.md: numbers with gaps")
+text = " ".join(t for f, t in pages.items() if f != "bibliography.md")
+cited = set(re.findall(r"\{ref\}`\[(\d+)\] <ref-(\w+)>`", text))
+for k, v in refs.items():
+    check((v, k) in cited, f"bibliography.md: [{v}] {k} is not cited")
+for v, k in cited:
+    check(refs.get(k) == v, f"citation [{v}] {k} does not agree with the bibliography")
+
 # controls of Part IV (two rows describe a control without a label of its own, or with a composed one)
 src = " ".join(p.read_text(errors="ignore") for d in ("hmfit_gui_qt", "hmfit_core", "hmfit") for p in (M.parents[1] / d).rglob("*.py")).replace("&", "")
 src = re.sub(r"\s+", " ", src).lower()
@@ -120,10 +159,11 @@ for t in re.finditer(r"\| No\. \| Control .*?\n\|[-|]+\n((?:\|.*\n)+)", pages["0
             part = part.strip().lower()
             check(len(part) < 4 or part in src or part.startswith("the ") or part in ("channel list", "chemical shifts  & parent assignment"), f"04-interface.md: control '{part}' is not in the program")
 
-for i in range(1, 17):
+for i in range(1, 25):
     t = pages[f"tutorials/t{i:02d}.md"]
     for h in ("Objective", "## Chemistry", "## Data", "{download}", "## Model", "## Settings in the program", "## Run", "## Expected results", "## Interpretation", "## Frequent errors", "## Exercise"):
         check(h in t, f"tutorial {i}: no {h}")
+    check(f"### Tutorial {i}\n" in pages["solutions.md"], f"solutions.md: no answer for tutorial {i}")
 
 # built pages
 H = M / "_build/html"
@@ -160,8 +200,45 @@ if (H / "index.html").exists():
             check(q.exists(), f"{name}: broken link {u}")
             if frag and q in built:
                 check(unquote(frag) in built[q].ids, f"{name}: no anchor {u}")
+    # both editions: the same formulas, and none lost in the translation
+    for p in sorted((H / "es").rglob("*.html")):
+        q = H / p.relative_to(H / "es")
+        t, u = p.read_text(), q.read_text() if q.exists() else ""
+        check(q.exists(), f"es/{p.relative_to(H / 'es')}: no English page")
+        check(t.count('class="math ') == u.count('class="math '), f"es/{p.relative_to(H / 'es')}: other number of formulas than in English")
+        check("<p>::</p>" not in t, f"es/{p.relative_to(H / 'es')}: formula lost in the translation")
+    for f in M.glob("images/fig/*.svg"):
+        check((f.parent / "es" / f.name).exists(), f"images/fig/es/{f.name} is missing: run tools/figures.py")
 else:
     print("(no HTML built: links not checked)")
+
+# functions, source files, tests, tutorials (traceability.yml and coverage.md)
+try:
+    import yaml
+except ImportError:
+    print("(no PyYAML: traceability not checked)")
+else:
+    ROOT = M.parents[1]
+    trace = yaml.safe_load((M / "traceability.yml").read_text())
+    rows = {r[1].strip(): r[0] for r in re.finditer(r"^\| ([^|]+?) \|(?=.*\|$)[^\n]*", pages["coverage.md"], re.M)} if "coverage.md" in pages else {}
+    rows = {k: v for k, v in rows.items() if k not in ("Function",) and not k.startswith("---")}
+    for k in rows.keys() ^ trace["functions"].keys():
+        check(False, f"traceability: {k!r} is only in one of coverage.md and traceability.yml")
+    known = set()
+    for k, d in trace["functions"].items():
+        for g in d["source"]:
+            hit = set(ROOT.glob(g))
+            check(hit, f"traceability: {k}: no file {g}")
+            known |= hit
+        for t in d["tests"]:
+            check((ROOT / "tests" / t).exists(), f"traceability: {k}: no test {t}")
+        for i in d["tutorials"]:
+            check(f"tutorials/t{i:02d}.md" in pages, f"traceability: {k}: no tutorial {i}")
+    for g in trace["internal"]:
+        known |= set(ROOT.glob(g if not g.startswith("*/") else "**/" + g[2:]))
+    for d in ("hmfit", "hmfit_core", "hmfit_gui_qt"):
+        for f in (ROOT / d).rglob("*.py"):
+            check(f in known or f.name == "__init__.py", f"traceability: {f.relative_to(ROOT)} is not in traceability.yml")
 
 if left:
     print("Pictures without use:", ", ".join(sorted(left)))

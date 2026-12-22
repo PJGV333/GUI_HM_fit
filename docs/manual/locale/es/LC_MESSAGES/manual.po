@@ -34,12 +34,12 @@ msgstr "Error estándar"
 msgid "Linear value"
 msgstr "Valor lineal"
 
-msgid "Relative error (%)"
-msgstr "Error relativo (%)"
-
 msgid "fixed"
 msgstr "fijo"
 
 msgid "derived"
 msgstr "derivado"
+
+msgid "Relative SE (%)"
+msgstr "SE relativo (%)"
 

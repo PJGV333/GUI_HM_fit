@@ -8,6 +8,7 @@ They use the tutorial data, data/results/*.json (made by tutorials.py and eviden
 simulations computed here; the caption of each figure says which.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -796,13 +797,360 @@ def identifiers():
     return fig
 
 
+# ------------------------------------------------------------------ tutorials: numbers read back from the results workbooks
+def sol(k):
+    return json.loads((RES / "solutions.json").read_text())[k]
+
+
+def sheet(tag, name, skip=1):
+    x = pd.read_excel(RES / f"{tag}_result.xlsx", sheet_name=name, header=None).iloc[skip:]
+    x = x.dropna(how="all").reset_index(drop=True)
+    head = [str(v) for v in x.iloc[0]]
+    return head, x.iloc[1:].apply(pd.to_numeric, errors="coerce").to_numpy(float)
+
+
+def panels(name, x, xlabel, unit, obs, fit, labels, species=None, sx=None, sxlabel=None, sylabel="Fraction", factor=1.0, many=None):
+    """Three panels: data and fit, residuals, species. ``obs`` and ``fit``: points x signals."""
+    fig, ax = plt.subplots(1, 3 if species else 2, figsize=(7.4, 2.65))
+    for j, lab in enumerate(labels):
+        c = C[j % len(C)]
+        ok = np.isfinite(obs[:, j]) & np.isfinite(fit[:, j])
+        o = np.argsort(x[ok])
+        ax[0].plot(x[ok], obs[ok, j], "o", ms=3.6, mfc="white", mec=c, mew=1.1)
+        ax[0].plot(x[ok][o], fit[ok, j][o], "-", color=c, lw=1.3, label=lab)
+        if many is None:
+            ax[1].plot(x[ok][o], factor * (obs - fit)[ok, j][o], "o-", ms=3.2, lw=0.7, color=c)
+    if many is not None:
+        r = factor * many
+        ax[1].plot(x, r[:, :: max(1, r.shape[1] // 80)], "-", color=SKY, lw=0.35, alpha=0.5)
+        ax[1].plot(x, np.sqrt((r**2).mean(1)), color=INK, lw=1.4)
+        ax[1].plot(x, -np.sqrt((r**2).mean(1)), color=INK, lw=1.4)
+    ax[1].axhline(0, color=GREY, lw=0.8)
+    ax[0].set(xlabel=xlabel, ylabel=unit[0], title="Data and fit")
+    ax[1].set(xlabel=xlabel, ylabel=unit[1], title="Observed − calculated")
+    if len(labels) > 1:
+        ax[0].legend(fontsize=7, handlelength=1.2)
+    if species:
+        for j, (lab, y) in enumerate(species.items()):
+            ax[2].plot(x if sx is None else sx, y, color=C[j % len(C)], label=lab)
+        ax[2].set(xlabel=sxlabel or xlabel, ylabel=sylabel, title="Species")
+        ax[2].legend(fontsize=7, handlelength=1.2)
+    return fig
+
+
+def eq_panels(tag, species, per=0, waves=None, xcol=1, xlabel="G total / mM", silent=()):
+    """``species``: {label: (column of All_species, units of the component ``per``)}."""
+    _h, c = sheet(tag, "Exp_C", 0)
+    _h, sp = sheet(tag, "All_species")
+    x = 1e3 * c[:, xcol]
+    frac = {k: n * sp[:, j + 1] / c[:, per] for k, (j, n) in species.items()}
+    if waves:
+        _h, o = sheet(tag, "Y_observed")
+        _h, f = sheet(tag, "Y_calculated")
+        i = [int(np.argmin(abs(o[:, 0] - w))) for w in waves]
+        return panels(tag, x, xlabel, ("Absorbance", "10³ × residual"), o[i, 1:].T, f[i, 1:].T, [f"{w} nm" for w in waves], frac, factor=1e3, many=(o[:, 1:] - f[:, 1:]).T)
+    h, o = sheet(tag, "Chemical_Shifts")
+    _h, f = sheet(tag, "Calculated_Chemical_Shifts")
+    o, f = o[:, 1:], f[:, 1:]
+    ref = o[0]
+    return panels(tag, x, xlabel, ("δ − δ of the first sample / ppm", "10³ × residual / ppm"), o - ref, f - ref, h[1:], frac, factor=1e3)
+
+
+def kin_panels(tag, xlabel, unit, signals, labels, species, run=0, ncol=None):
+    h, d = sheet(tag, "FitData", 0)
+    n = len(signals)
+    obs = np.column_stack([d[:, [i for i, c in enumerate(h) if "obs_" in c][j]] for j in signals])
+    fit = np.column_stack([d[:, [i for i, c in enumerate(h) if "fit_" in c][j]] for j in signals])
+    hc, c = sheet(tag, "Concentrations_Ct", 0)
+    cols = {lab: c[:, 1 + run * len(species) + j] for j, lab in enumerate(species)}
+    return panels(tag, d[:, 0], xlabel, unit, obs, fit, labels, cols, sylabel="Calculated amount")
+
+
+@figure
+def p_t01():
+    return eq_panels("T01", {"H": (0, 1), "HG": (2, 1)}, waves=(260, 290))
+
+
+@figure
+def p_t02():
+    return eq_panels("T02", {"H": (0, 1), "HG": (2, 1), "HG₂": (3, 1)}, waves=(345, 385, 430))
+
+
+@figure
+def p_t03():
+    return eq_panels("T03", {"H": (0, 1), "HG": (2, 1)})
+
+
+@figure
+def p_t04():
+    return eq_panels("T04", {"H": (0, 1), "HG": (2, 1), "HG₂": (3, 1)})
+
+
+@figure
+def p_t04b():
+    return eq_panels("T04b", {"H": (0, 1), "HG": (2, 1), "HG₂": (3, 1)})
+
+
+@figure
+def p_t05():
+    return eq_panels("T05", {"H": (0, 1), "HG": (2, 1), "H₂G (as H)": (3, 2)})
+
+
+@figure
+def p_t06():
+    return eq_panels("T06b", {"H": (0, 1), "HG": (3, 1), "HX": (4, 1)})
+
+
+@figure
+def p_t18():
+    return eq_panels("T18", {"H": (0, 1), "HG": (2, 1)})
+
+
+@figure
+def p_t24():
+    _h, c = sheet("T24", "Exp_C", 0)
+    _h, sp = sheet("T24", "All_species")
+    _h, o = sheet("T24", "Y_observed")
+    _h, f = sheet("T24", "Y_calculated")
+    t = c[:, 0]
+    fig, ax = plt.subplots(1, 3, figsize=(7.4, 2.65))
+    for i in range(0, t.size, 3):
+        ax[0].plot(o[:, 0], o[:, 1 + i] / t[i] / 1e4, color=plt.cm.viridis(i / t.size), lw=1.1, label=f"{1e6 * t[i]:.0f} µM")
+    ax[0].set(xlabel="Wavelength / nm", ylabel="A / total (10⁴ M⁻¹ cm⁻¹)", title="Data per mole of dye")
+    ax[0].legend(fontsize=6.5, handlelength=1)
+    ax[1].semilogx(1e6 * t, 1e3 * (o[:, 1:] - f[:, 1:]).T, color=SKY, lw=0.4)
+    ax[1].set(xlabel="Total dye / µM", ylabel="10³ × residual", title="Observed − calculated")
+    ax[2].semilogx(1e6 * t, sp[:, 1] / t, color=C[0], label="D")
+    ax[2].semilogx(1e6 * t, 2 * sp[:, 3] / t, color=C[1], label="D₂ (as D)")
+    ax[2].set(xlabel="Total dye / µM", ylabel="Fraction", title="Species")
+    ax[2].legend(fontsize=7)
+    return fig
+
+
+def ph_panels(tag, waves, species, factor=1e3):
+    h, d = sheet(tag, "Experimental_vs_Calc")
+    k = h.index("pH")
+    col = lambda w, what: d[:, h.index(f"{w} nm {what}")]
+    every = np.column_stack([d[:, i] - d[:, i + 1] for i, c in enumerate(h) if c.endswith(" observed")])
+    _h, s = sheet(tag, "Species_vs_pH")
+    return panels(tag, d[:, k], "pH", ("Absorbance", "10³ × residual"), np.column_stack([col(w, "observed") for w in waves]), np.column_stack([col(w, "calculated") for w in waves]),
+                  [f"{w} nm" for w in waves], {lab: s[:, j + 1] for j, lab in enumerate(species)}, sx=s[:, 0], sxlabel="pH", factor=factor, many=every)
+
+
+@figure
+def p_t07():
+    return ph_panels("T07", (330, 400), ["A⁻", "HA"])
+
+
+@figure
+def p_t08():
+    return ph_panels("T08", (290, 340, 400), ["L²⁻", "HL⁻", "H₂L"])
+
+
+@figure
+def p_t09():
+    h, d = sheet("T09", "Experimental_vs_Calc")
+    _h, s = sheet("T09", "Species_vs_Volume")
+    return panels("T09", d[:, 0], "Volume added / mL", ("pH", "residual / pH"), d[:, [1]], d[:, [2]], ["pH"], {"Ge(OH)₃O⁻": s[:, 2], "Ge(OH)₄": s[:, 3]}, sx=s[:, 0], sxlabel="Volume added / mL")
+
+
+@figure
+def p_t10():
+    return kin_panels("T10", "Time / days", ("% applied", "residual / %"), [0], ["parent"], ["A", "B (silent)"])
+
+
+@figure
+def p_t11():
+    return kin_panels("T11", "Time / s", ("Absorbance", "residual"), [0, 2, 4], ["320 nm", "400 nm", "480 nm"], ["A", "B", "C"])
+
+
+@figure
+def p_t12():
+    return kin_panels("T12b", "Time / min", ("mM", "residual / mM"), [0, 1], ["anhydride", "acid"], ["An", "Ac", "I (silent)"])
+
+
+@figure
+def p_t13():
+    return kin_panels("T13", "Time / days", ("% applied", "residual / %"), [0, 1], ["P", "M"], ["P", "M", "S (silent)"])
+
+
+@figure
+def dilution_ph():
+    """T22 fitted without and with the volumes."""
+    fig, ax = plt.subplots(1, 3, figsize=(7.4, 2.65), width_ratios=(1, 1, 1))
+    for i, (tag, c, lab) in enumerate((("T22u", RED, "volumes not declared"), ("T22", BLUE, "volumes declared"))):
+        h, d = sheet(tag, "Experimental_vs_Calc")
+        ph, o, f = d[:, h.index("pH")], d[:, h.index("390 nm observed")], d[:, h.index("390 nm calculated")]
+        if not i:
+            ax[0].plot(ph, o, "o", ms=3.6, mfc="white", mec=INK)
+        ax[0].plot(ph, f, color=c, label=lab)
+        ax[1].plot(ph, 1e3 * (o - f), "o-", ms=3, lw=0.8, color=c)
+    v = pd.read_csv(DATA / "T22_pka_dilution.csv")
+    ax[2].plot(v.pH, 200 / (2 + v.volume_mL), "o-", ms=3, color=INK)
+    ax[0].set(xlabel="pH", ylabel="Absorbance at 390 nm", title="Data and fits")
+    ax[1].set(xlabel="pH", ylabel="10³ × residual", title="Observed − calculated")
+    ax[2].set(xlabel="pH", ylabel="Total / µM", title="Real concentration", ylim=(60, 104))
+    ax[1].axhline(0, color=GREY, lw=0.8)
+    ax[0].set_ylim(-0.03, 0.9)
+    ax[0].legend(fontsize=7, loc="upper left")
+    return fig
+
+
+# ------------------------------------------------------------------ constants, tests and worked examples
+@figure
+def constants_map():
+    """What each setting of Model settings refines, with the numbers of T04 and T17."""
+    fig, ax = blank(7.4, 3.3, (0, 14.8), (0, 6.6))
+    box(ax, 1.5, 5.3, 1.7, 0.8, "H", fc="#f5f6f7", ec=GREY)
+    box(ax, 7.2, 5.3, 1.7, 0.8, "HG", fc="#e3f1ea", ec=GREEN)
+    box(ax, 13.1, 5.3, 1.7, 0.8, "HG₂", fc="#fdeee0", ec=RED)
+    arrow(ax, (2.5, 5.45), (6.2, 5.45), "+ G     K₁ : log K₁ = 2.516", BLUE, dy=0.32)
+    arrow(ax, (8.2, 5.45), (12.1, 5.45), "+ G     K₂ : log K₂ = 2.025", BLUE, dy=0.32)
+    arrow(ax, (1.8, 4.8), (7.1, 4.8), "", RED, rad=0.1)
+    arrow(ax, (1.3, 4.8), (13.0, 4.8), "", RED, rad=0.2)
+    ax.text(4.6, 4.72, "β₁₁ : 2.516", color=RED, fontsize=8, ha="center")
+    ax.text(9.9, 3.1, "+ 2 G     β₁₂ = K₁K₂ : 4.541", color=RED, fontsize=8, ha="center")
+    rows = (("Free", "refines log β₁₁ and log β₁₂", "K1 = 2.516     K2 = 4.541", RED), ("Step by step", "refines log K₁ and log K₂", "K1 = 2.516     K2 = 2.025", BLUE), ("Non-cooperative", "refines log K₁; K₂ = K₁/4 is imposed", "K1 = 2.474     (K2 = 1.872)", PURPLE))
+    for i, (a, b, c, col) in enumerate(rows):
+        y = 2.45 - 0.85 * i
+        ax.text(0.7, y, a, fontsize=9, weight="bold", color=col, va="center")
+        ax.text(4.0, y, b, fontsize=8.5, va="center")
+        ax.text(10.0, y, c, fontsize=8.5, va="center", family="monospace")
+        ax.plot([0.6, 14.4], [y + 0.42] * 2, color="#d5dade", lw=0.8)
+    return fig
+
+
+@figure
+def null_ratio():
+    d = sol("null_f")
+    fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.7), sharey=True)
+    e = np.linspace(0, 80, 161)
+    for a, k, t in zip(ax, ("independent", "correlated"), ("Independent noise", "Noise correlated along the titration")):
+        a.bar(e[:-1], np.array(d[k]["hist"]) / d["simulations"], width=0.5, align="edge", color=SKY)
+        a.axvline(d["theory 99"], color=INK, ls="--", lw=1)
+        a.axvline(d["F observed"], color=RED, lw=1.5)
+        a.annotate("tables, 1 %", (d["theory 99"], 0.16), xytext=(8, 0), textcoords="offset points", fontsize=7.5)
+        a.annotate("tutorials 3–4:\n68", (d["F observed"], 0.16), xytext=(-6, 0), textcoords="offset points", fontsize=7.5, ha="right", color=RED)
+        a.set(xlabel="F, when only HG exists", title=t, xlim=(0, 74))
+    ax[0].set_ylabel("Fraction of the simulations")
+    return fig
+
+
+@figure
+def profiles_t04():
+    d = sol("profile")
+    fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.7), sharey=True)
+    for a, k, lab, est, se in ((ax[0], "b12", "log β₁₂", 4.5411, 0.1302), (ax[1], "K2", "log K₂", 2.0248, 0.0943)):
+        a.plot(d[k]["x"], 1e5 * np.array(d[k]["rss"]), color=BLUE)
+        a.axhline(1e5 * d["limit"], color=GREY, lw=0.9, ls="--")
+        lo, hi = d[k]["interval"]
+        a.plot([lo, hi], [1e5 * d["limit"]] * 2, "|", color=BLUE, ms=12, mew=2)
+        a.errorbar(est, 8.6, xerr=2.0484 * se, fmt="s", ms=4, color=RED, capsize=4)
+        a.text(est, 8.0, "estimate ± t·SE", ha="center", fontsize=7.5, color=RED)
+        a.text(lo, 1e5 * d["limit"] + 0.25, f"{lo:.2f}", fontsize=7.5, color=BLUE, ha="left")
+        a.text(hi, 1e5 * d["limit"] + 0.25, f"{hi:.2f}", fontsize=7.5, color=BLUE, ha="right")
+        a.set(xlabel=lab, ylim=(7.6, 16))
+    ax[0].set_ylabel("10⁵ × RSS / ppm²")
+    return fig
+
+
+@figure
+def efa_rank():
+    d = sol("efa")
+    fig, ax = plt.subplots(1, 3, figsize=(7.4, 2.7))
+    for t, c, m in (("T01", BLUE, "o"), ("T02", RED, "s")):
+        ax[0].semilogy(range(1, 9), d[t]["singular values"], m + "-", color=c, ms=4, lw=0.9, label={"T01": "tutorial 1 (real)", "T02": "tutorial 2 (simulated)"}[t])
+    ax[0].axvspan(0.5, 3.5, color="#eef3f8")
+    ax[0].set(xlabel="Number", ylabel="Singular value", title="Three above the noise")
+    ax[0].legend(fontsize=6.8)
+    keys = ["1", "2", "3", "4", "off"]
+    for j, (lab, true) in enumerate((("log β₁₁", 4.8), ("log β₁₂", 8.6))):
+        ax[1].errorbar(np.arange(5) + 0.12 * j, [d["T02"][k]["logK"][j] - true for k in keys], yerr=[1.96 * d["T02"][k]["SE"][j] for k in keys], fmt="os"[j], ms=4, color=C[j], capsize=3, lw=1, label=lab)
+    ax[1].axhline(0, color=GREY, lw=0.8)
+    ax[1].set(xticks=range(5), xticklabels=keys, xlabel="Singular values kept", ylabel="Fitted − true", title="Bias, ±1.96 SE")
+    ax[1].legend(fontsize=7)
+    ax[2].bar(range(5), [1e3 * d["T02"][k]["RMS"] for k in keys], color=[SKY] * 4 + [BLUE])
+    ax[2].axhline(0.8, color=RED, lw=1.2, ls="--")
+    ax[2].text(-0.4, 0.83, "noise put into the data", color=RED, fontsize=7.5)
+    ax[2].set(xticks=range(5), xticklabels=keys, xlabel="Singular values kept", ylabel="10³ × RMS shown", title="RMS against the copy", ylim=(0, 0.95))
+    return fig
+
+
+@figure
+def hand_fits():
+    d = sol("hand")
+    q = d["equilibrium"]
+    fig, ax = plt.subplots(1, 3, figsize=(7.4, 2.7))
+    G = np.array([0.0, 1, 2, 4, 8])
+    y = np.array([7.00, 7.39, 7.58, 7.77, 7.87])
+    g = np.linspace(0, 8, 100)
+    for r, c in zip(q["rows"], (ORANGE, BLUE, RED)):
+        k = 10 ** (r["logK"] - 3)
+        b = 1 + g + 1 / k
+        ax[0].plot(g, r["d0"] + r["slope"] * (b - np.sqrt(b * b - 4 * g)) / 2, color=c, label=f"log K = {r['logK']}")
+        ax[1].plot(r["logK"], 1e3 * r["RSS"], "o", color=c)
+    ax[0].plot(G, y, "ko", ms=4)
+    ax[0].set(xlabel="G total / mM", ylabel="δ / ppm", title="Three trial constants")
+    ax[0].legend(fontsize=7)
+    l = np.linspace(2.75, 3.25, 80)
+    ax[1].plot(l, 1e3 * (q["RSS"] + q["curvature"] / 2 * (l - q["logK"]) ** 2), color=INK, lw=1)
+    ax[1].axvline(q["logK"], color=GREY, ls="--", lw=0.9)
+    ax[1].text(q["logK"] + 0.01, 4, f"{q['logK']:.3f}", fontsize=8)
+    ax[1].set(xlabel="log K", ylabel="10³ × RSS / ppm²", title="Parabola through them")
+    t, z, s = np.array([0.0, 1, 2, 4, 6]), np.array([1.00, 0.62, 0.36, 0.14, 0.04]), d["kinetics"]
+    u = np.linspace(0, 6.3, 100)
+    ax[2].plot(t, z, "ko", ms=4)
+    ax[2].plot(u, s["a"] * np.exp(-s["k"] * u), color=BLUE, label=f"least squares: {s['k']:.3f}")
+    ax[2].plot(u, s["log line"][1] * np.exp(-s["log line"][0] * u), color=ORANGE, ls="--", label=f"line of ln y: {s['log line'][0]:.3f}")
+    ax[2].set(xlabel="Time / min", ylabel="y", title="First order, k / min⁻¹")
+    ax[2].legend(fontsize=7)
+    return fig
+
+
 def draw(name):
-    f = FIG[name]()
+    try:
+        f = FIG[name]()
+    except Exception as exc:
+        raise RuntimeError(f"{name}: {exc!r}") from exc
     f.savefig(OUT / f"{name}.svg", metadata={"Date": None})
     if (M / "_build").exists():
         f.savefig(M / "_build" / f"{name}.png", dpi=110)
+    spanish(f, name)
     plt.close(f)
     return name
+
+
+def spanish(f, name):
+    """The same figure with the words of figures_es.json, for the Spanish edition."""
+    from matplotlib.text import Text
+
+    words = json.loads((Path(__file__).parent / "figures_es.json").read_text(encoding="utf-8"))
+
+    def tr(s):
+        if "(as " in s:
+            return s.replace("(as ", "(como ")
+        if not re.search(r"[A-Za-z]{3,}", re.sub(r"\$[^$]*\$", "", s)):
+            return s
+        if s.startswith("coverage "):
+            return s.replace("coverage", "cobertura")
+        if s in words.values():      # a tick label, already done above
+            return s
+        if s not in words:
+            raise SystemExit(f"{name}: figures_es.json has no Spanish for {s!r}")
+        return words[s]
+
+    for ax in f.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            at = axis.get_majorticklocs()
+            labels = axis.get_major_formatter().format_ticks(at)
+            if any(re.search(r"[A-Za-z]{2,}", x) and "$" not in x for x in labels):
+                axis.set_ticks(at, labels=[tr(x) for x in labels])
+    for t in f.findobj(Text):
+        t.set_text(tr(t.get_text()))
+    (OUT / "es").mkdir(exist_ok=True)
+    f.savefig(OUT / "es" / f"{name}.svg", metadata={"Date": None})
+    if (M / "_build").exists():
+        f.savefig(M / "_build" / f"es-{name}.png", dpi=80)
 
 
 if __name__ == "__main__":

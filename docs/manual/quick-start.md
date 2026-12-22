@@ -9,9 +9,10 @@ This example takes less than ten minutes. It uses a published ¹H NMR titration 
 5. **Give a starting value.** In *Optimization*, write 3 as the value of K1. It is log₁₀ K, not K.
 6. **Press *Process Data*.**
 
-```{figure} images/gui/T03_4_result.png
+```{figure} images/gui/T03_result.png
 :name: fig-quick-result
 :alt: HM Fit window after the fit of the quick start
+:width: 80%
 
 The result of the quick start. The plot shows the measured shifts and the fitted curves; the table below gives the constant. Data: Musketeer example, Fig. 3b.
 ```

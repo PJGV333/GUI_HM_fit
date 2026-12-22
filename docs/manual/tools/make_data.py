@@ -109,6 +109,29 @@ def consecutive():
     pd.DataFrame({"time_s": np.round(t, 3), **{f"{w}": np.round(D[:, j], 6) for j, w in enumerate((320, 360, 400, 440, 480, 520))}}).to_csv(OUT / "T11_consecutive.csv", index=False)
 
 
+def pka_dilution():
+    """T22: monoprotic acid, pKa 7.20, 1.00e-4 M in 2.00 mL; base without analyte added up to 0.86 mL (dilution to 0.70)."""
+    rng = np.random.default_rng(122)
+    v = np.round(np.linspace(0, 0.86, 20), 3)
+    ph = np.round(np.linspace(4.6, 9.8, 20) + rng.normal(0, 0.04, 20), 2)
+    nm = np.arange(300, 461, 10.0)
+    f, c = 1 / (1 + 10 ** (7.2 - ph)), 1e-4 * 2.0 / (2.0 + v)
+    A = c[:, None] * ((1 - f)[:, None] * band(nm, 325, 18, 7.2e3) + f[:, None] * band(nm, 392, 21, 9.6e3)) + rng.normal(0, 1.2e-3, (20, nm.size))
+    pd.DataFrame({"volume_mL": v, "pH": ph, **{f"{w:.0f}": np.round(A[:, j], 5) for j, w in enumerate(nm)}}).to_csv(OUT / "T22_pka_dilution.csv", index=False)
+
+
+def dimer():
+    """T24: a dye D that dimerizes, 2 D = D2, log beta = 4.50; dilution series, spectra in a 1 cm cell."""
+    rng = np.random.default_rng(124)
+    D = np.geomspace(2e-6, 4e-4, 18)
+    c = speciate(D[:, None], [[1], [2]], [0, 4.5])
+    nm = np.arange(440, 621, 5.0)
+    eps = np.array([band(nm, 560, 15, 5.2e4) + band(nm, 525, 16, 1.6e4), 2 * (band(nm, 515, 17, 3.9e4) + band(nm, 562, 14, 6e3))])
+    path = np.where(D > 4e-5, 0.1, 1.0)                              # a shorter cell for the concentrated samples, already divided out
+    A = c @ eps + rng.normal(0, 8e-4, (D.size, nm.size)) / path[:, None]
+    book("T24_dimer.xlsx", C=pd.DataFrame({"D": D}), D=pd.DataFrame({"nm": nm, **{f"S{i + 1:02d}": a for i, a in enumerate(A)}}))
+
+
 def published(src):
     import openpyxl
 
@@ -143,7 +166,7 @@ if __name__ == "__main__":
     ap.add_argument("--sources", type=Path)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    for f in (uv_two_steps, nmr_two_to_one, competition, pka_uvvis, consecutive):
+    for f in (uv_two_steps, nmr_two_to_one, competition, pka_uvvis, consecutive, pka_dilution, dimer):
         f()
     shutil.copy(ROOT / "examples/acid_base/uvvis_diprotic_pKa1_4.20_pKa2_8.10.csv", OUT / "T08_pka_diprotic.csv")
     if a.sources:

@@ -70,7 +70,7 @@ msgstr "Notas"
 
 #: ../../03-data.md:16
 msgid "`.xlsx`"
-msgstr ""
+msgstr "`.xlsx`"
 
 #: ../../03-data.md:16
 msgid "all modules"
@@ -82,7 +82,7 @@ msgstr "una hoja por tabla"
 
 #: ../../03-data.md:17
 msgid "`.csv`, `.txt`"
-msgstr ""
+msgstr "`.csv`, `.txt`"
 
 #: ../../03-data.md:17
 msgid "Acid–base, Kinetics"
@@ -94,7 +94,7 @@ msgstr "coma, punto y coma, tabulador o espacio"
 
 #: ../../03-data.md:18
 msgid "`.json`"
-msgstr ""
+msgstr "`.json`"
 
 #: ../../03-data.md:18 ../../03-data.md:19
 msgid "all"
@@ -248,32 +248,32 @@ msgstr "Archivo"
 #: ../../03-data.md:51
 #, python-brace-format
 msgid "{download}`template_spectroscopy.xlsx <data/templates/template_spectroscopy.xlsx>`"
-msgstr ""
+msgstr "{download}`template_spectroscopy.xlsx <data/templates/template_spectroscopy.xlsx>`"
 
 #: ../../03-data.md:52
 #, python-brace-format
 msgid "{download}`template_nmr.xlsx <data/templates/template_nmr.xlsx>`"
-msgstr ""
+msgstr "{download}`template_nmr.xlsx <data/templates/template_nmr.xlsx>`"
 
 #: ../../03-data.md:53
 #, python-brace-format
 msgid "{download}`template_potentiometry.csv <data/templates/template_potentiometry.csv>`"
-msgstr ""
+msgstr "{download}`template_potentiometry.csv <data/templates/template_potentiometry.csv>`"
 
 #: ../../03-data.md:54
 #, python-brace-format
 msgid "{download}`template_ph_spectra.csv <data/templates/template_ph_spectra.csv>`"
-msgstr ""
+msgstr "{download}`template_ph_spectra.csv <data/templates/template_ph_spectra.csv>`"
 
 #: ../../03-data.md:55
 #, python-brace-format
 msgid "{download}`template_ph_nmr.csv <data/templates/template_ph_nmr.csv>`"
-msgstr ""
+msgstr "{download}`template_ph_nmr.csv <data/templates/template_ph_nmr.csv>`"
 
 #: ../../03-data.md:56
 #, python-brace-format
 msgid "{download}`template_kinetics.csv <data/templates/template_kinetics.csv>`"
-msgstr ""
+msgstr "{download}`template_kinetics.csv <data/templates/template_kinetics.csv>`"
 
 #: ../../03-data.md:58
 msgid "Calculating the total concentrations"
@@ -286,7 +286,7 @@ msgstr "Suponga 2.00 mL de anfitrión 1.00 mM, valorado con huésped 20.0 mM en 
 #: ../../03-data.md:62
 #, python-brace-format
 msgid "H_t=\\frac{1.00\\times2.00}{2.10}=0.952\\ \\text{mM},\\qquad G_t=\\frac{20.0\\times0.10}{2.10}=0.952\\ \\text{mM}."
-msgstr ""
+msgstr "H_t=\\frac{1.00\\times2.00}{2.10}=0.952\\ \\text{mM},\\qquad G_t=\\frac{20.0\\times0.10}{2.10}=0.952\\ \\text{mM}."
 
 #: ../../03-data.md:64
 msgid "If the titrant also contains host 1.00 mM, $H_t$ stays at 1.00 mM. In a spreadsheet, with the volume in cell `A2` in mL, the two formulas are `=0.001*2/(2+A2)` and `=0.02*A2/(2+A2)`."
