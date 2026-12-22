@@ -1,7 +1,7 @@
 # Only to build the manual; HM Fit itself does not need these packages.
 sphinx==9.2.0
 myst-parser==5.2.1
-furo
-sphinx-copybutton
-sphinx-intl
-pypdf
+furo==2025.12.19
+sphinx-copybutton==0.5.2
+sphinx-intl==2.4.0
+pypdf==7.4.2

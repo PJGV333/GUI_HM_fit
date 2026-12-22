@@ -19,7 +19,7 @@ modules:
   - name: hmfit
     buildsystem: simple
     build-commands:
-      - pip3 install --prefix=/app --no-cache-dir -r requirements_qt.txt
+      - pip3 install --prefix=/app --no-cache-dir -r requirements_qt.txt -c constraints.txt
       - install -Dm755 packaging/linux/flatpak/hmfit-pyside6-launch /app/bin/hmfit-pyside6-launch
       - install -Dm644 packaging/linux/flatpak/org.hmfit.HMFit.desktop /app/share/applications/org.hmfit.HMFit.desktop
       - install -Dm644 hmfit.svg /app/share/icons/hicolor/scalable/apps/org.hmfit.HMFit.svg
@@ -30,6 +30,8 @@ modules:
       - cp -a hmfit_core /app/share/hmfit/
       - cp -a hmfit_gui_qt /app/share/hmfit/
       - install -Dm644 hmfit_pyside6_entry.py /app/share/hmfit/hmfit_pyside6_entry.py
+      # the manual, when it was built before (docs/manual/tools/build.py)
+      - if [ -f docs/manual/_build/html/index.html ]; then mkdir -p /app/share/doc/hmfit && cp -a docs/manual/_build/html /app/share/doc/hmfit/manual; fi
     sources:
       - type: dir
         path: .

@@ -111,6 +111,15 @@ Set-Location $repoRoot
 $python = Resolve-PythonExe -RepoRoot $repoRoot -ExplicitPythonExe $PythonExe
 $resolvedVersion = Resolve-Version -RepoRoot $repoRoot -ExplicitVersion $Version
 $portableOutput = $null
+
+# The manual is included when it was built before (docs/manual/tools/build.py)
+$manualArgs = @()
+if (Test-Path (Join-Path $repoRoot 'docs\manual\_build\html\index.html')) {
+    $manualArgs = @('--add-data', 'docs/manual/_build/html:hmfit_manual')
+}
+else {
+    Write-Warning 'No built manual in docs\manual\_build\html: the programs will not include it.'
+}
 $installerOutput = $null
 
 Write-Host "Repo root:" $repoRoot
@@ -119,7 +128,7 @@ Write-Host "Version:" $resolvedVersion
 
 if ($Target -in @('All', 'Portable')) {
     if ($PortableOneFile) {
-        Invoke-External -FilePath $python -ArgumentList @(
+        Invoke-External -FilePath $python -ArgumentList (@(
             '-m', 'PyInstaller',
             '--noconfirm',
             '--clean',
@@ -127,9 +136,8 @@ if ($Target -in @('All', 'Portable')) {
             '--onefile',
             '--add-data', 'LICENSE:.',
             '--add-data', 'THIRD_PARTY_LICENSES.md:.',
-            '--name', 'hmfit_pyside6_portable',
-            'hmfit_pyside6_entry.py'
-        )
+            '--name', 'hmfit_pyside6_portable'
+        ) + $manualArgs + @('hmfit_pyside6_entry.py'))
 
         $portableOutput = Join-Path $repoRoot 'dist\hmfit_pyside6_portable.exe'
     }
@@ -161,7 +169,7 @@ if ($Target -in @('All', 'Installer')) {
     $distDir = Join-Path $repoRoot 'dist\hmfit_pyside6'
     $issFile = Join-Path $repoRoot 'packaging\windows\hmfit_setup.iss'
 
-    Invoke-External -FilePath $python -ArgumentList @(
+    Invoke-External -FilePath $python -ArgumentList (@(
         '-m', 'PyInstaller',
         '--noconfirm',
         '--clean',
@@ -169,9 +177,8 @@ if ($Target -in @('All', 'Installer')) {
         '--onedir',
         '--add-data', 'LICENSE:.',
         '--add-data', 'THIRD_PARTY_LICENSES.md:.',
-        '--name', 'hmfit_pyside6',
-        'hmfit_pyside6_entry.py'
-    )
+        '--name', 'hmfit_pyside6'
+    ) + $manualArgs + @('hmfit_pyside6_entry.py'))
 
     if (-not (Test-Path $distDir)) {
         throw "Expected installer staging directory was not created: $distDir"

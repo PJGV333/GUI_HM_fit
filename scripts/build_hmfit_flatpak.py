@@ -69,7 +69,7 @@ def patch_manifest(original: Path, out_path: Path, src_rel: str, wheels_rel: str
             patched.append(
                 indent
                 + f"python3 -m pip install --prefix=/app --no-index --find-links={wheels_rel} "
-                  f"--no-cache-dir -r requirements_qt.txt"
+                  f"--no-cache-dir -r requirements_qt.txt -c constraints.txt"
             )
             continue
 
@@ -183,7 +183,7 @@ def main() -> int:
         sdk_cmd = (
             "python3 -m ensurepip --upgrade >/dev/null 2>&1 || true; "
             "python3 -m pip install -q --upgrade pip >/dev/null 2>&1 || true; "
-            "python3 -m pip download --only-binary=:all: -r requirements_qt.txt -d packaging/linux/flatpak/wheels"
+            "python3 -m pip download --only-binary=:all: -r requirements_qt.txt -c constraints.txt -d packaging/linux/flatpak/wheels"
         )
         run([
             "flatpak", "run",
