@@ -1,0 +1,28 @@
+# Release checklist
+
+Nothing here is done automatically. The authors decide the version, the tag and the publication.
+
+**Before**
+- [ ] The blockers of [READINESS_AUDIT.md](READINESS_AUDIT.md) are closed.
+- [ ] The six jobs pass on the commit to be released.
+- [ ] `CHANGELOG.md`: *Unreleased* becomes the new version, with the changes that alter results first.
+- [ ] The version is set with `python scripts/set_version.py --version X.Y.Z`.
+- [ ] `docs/manual/KNOWN_LIMITATIONS.md` is current.
+- [ ] `python examples/run_examples.py` passes in a clean environment.
+
+**Trial with a beta version**
+- [ ] Run the release workflow by hand with a beta version. This publishes a pre-release.
+- [ ] Install the AppImage, the Flatpak, the Windows installer and the portable version on machines without Python.
+- [ ] In each one: start, run a fit per module, save, reopen the workbook, recompute.
+- [ ] Open a project saved with 0.2.0.
+- [ ] Check that the licence files are present.
+- [ ] Update from the previous version with the built-in updater.
+
+**Release**
+- [ ] Tag `vX.Y.Z` on the tested commit. The workflow refuses a tag that does not match the version.
+- [ ] Release notes: what changes in results, known limitations, defects of earlier versions.
+- [ ] Archive the version with a DOI, and add it to the article and to a `CITATION.cff` file.
+
+**After**
+- [ ] Download the published files and repeat one fit.
+- [ ] Run the selected validation cases with the released version and store the results with its number.

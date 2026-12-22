@@ -55,6 +55,7 @@ Capabilities include:
   multi-start, global and profile searches; a suggested initial guess),
 - calculation of limiting shifts or linear coefficients,
 - residual-based diagnostics,
+- uncertainty reported only when the data locate the constant,
 - Excel export of constants, calculated shifts, species concentrations, residuals, and reports.
 
 ### Acid-base / Potentiometry
@@ -75,18 +76,13 @@ Capabilities include:
 - pH calculation by electroneutrality with water autoionization (`Kw`) and fixed or fitted apparent `pKw`,
 - fitting of spectroscopic signal vs pH,
 - fitting of spectral matrices organized as pH x wavelength,
-- fitting of proton NMR chemical shifts in the fast-exchange regime,
-- multimodal/global residuals where pKa or `log_beta` values can be shared between techniques.
+- fitting of proton NMR chemical shifts in the fast-exchange regime.
 
-Current limitations of this initial module:
+At measured pH, several components can share a spectrum, and the concentration of each sample
+can be given or computed from the volumes added.
 
-- ideal solutions or fixed/ignored ionic strength,
-- activities approximated as concentrations,
-- ideal electrode with fixed or fitted slope,
-- proton NMR limited to fast exchange,
-- no automatic correction for atmospheric CO2.
-
-The GUI follows the same layout style as the Spectroscopy and NMR workflows: **DATA / INPUT** at the top, then **Model**, **Optimization**, **Plots**, and **Errors** tabs. The `pKw` parameter is entered in **Optimization**; in Advanced mode it can be fitted as an apparent medium parameter with bounds. It affects potentiometric electroneutrality calculations, while spectroscopy and NMR acid-base datasets use measured pH directly.
+Limitations: ideal solutions (no activity model), one component refined at a time, no mixed
+complexes, fast exchange in NMR, no correction for carbon dioxide.
 
 See [docs/ACID_BASE_POTENTIOMETRY.md](docs/ACID_BASE_POTENTIOMETRY.md) for the acid-base convention, model definition examples, accepted data layouts, and current limitations.
 
@@ -102,6 +98,7 @@ Capabilities include:
 - ODE-based concentration-time simulation,
 - global fitting across datasets,
 - estimation of kinetic parameters,
+- declaration of the species each signal observes; the others are silent,
 - support for concentration-time profiles and linear observation models,
 - SciPy backend, with JAX support where available,
 - least-squares and NNLS/variable-projection workflows where applicable,
@@ -165,8 +162,10 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for additional implementation d
 Install the Qt application dependencies from the repository root:
 
 ```bash
-python -m pip install -r requirements_qt.txt
+python -m pip install -r requirements_qt.txt -c constraints.txt
 ```
+
+[INSTALL.md](docs/manual/INSTALL.md) gives the steps for each system.
 
 ## Running
 
@@ -194,6 +193,10 @@ See [build_all.md](build_all.md) for the GitHub Actions release flow and local p
 
 ## Documentation
 
+- [Manual](docs/manual/README.md): installation, quick start, each module, equations, file formats
+- [Interpreting results](docs/manual/INTERPRETING_RESULTS.md) and [uncertainty](docs/manual/UNCERTAINTY.md)
+- [Known limitations](docs/manual/KNOWN_LIMITATIONS.md)
+- [Reproducible examples](docs/manual/EXAMPLES.md): `python examples/run_examples.py`
 - [Acid-base and potentiometric analysis](docs/ACID_BASE_POTENTIOMETRY.md)
 - [Architecture notes](docs/ARCHITECTURE.md)
 - [Release and packaging guide](build_all.md)
@@ -211,4 +214,4 @@ See [build_all.md](build_all.md) for the GitHub Actions release flow and local p
 
 ## License
 
-GPL-3.0-or-later
+GPL-3.0-or-later. Third-party components: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
