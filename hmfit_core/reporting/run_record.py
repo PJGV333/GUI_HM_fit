@@ -733,7 +733,7 @@ def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) ->
     for rec in result.get("signal_assignments") or []:
         det = "; ".join(f"{r['signal']}: {r['description']} [{', '.join(r['species_ids'])}]"
                         for r in rec.get("signals") or [])
-        if rec.get("technique") != "nmr_integrals":
+        if (rec.get("technique") or "nmr_integrals") != "nmr_integrals":  # records without it predate the others
             seen = ", ".join(f"{n} [{i}]" for n, i in zip(rec.get("observed_species") or [],
                                                           rec.get("observed_species_ids") or []))
             silent = ", ".join(f"{n} [{i}]" for n, i in zip(rec.get("silent_species") or [],
