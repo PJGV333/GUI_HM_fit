@@ -35,3 +35,6 @@ ul.listof .pg { margin-left: auto; font-variant-numeric: tabular-nums; }
   body.pdf .cover .t { font-size: 34pt; font-weight: 700; color: #0b4f7c; }
   body.pdf .cover .s { font-size: 14pt; }
 }
+
+.other-edition { text-align: right; font-size: .85em; margin: 0 0 .5em; }
+@media print { .other-edition { display: none; } }

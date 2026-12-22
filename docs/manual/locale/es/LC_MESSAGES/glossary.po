@@ -1,0 +1,225 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../glossary.md:1
+msgid "Glossary"
+msgstr "Glosario"
+
+#: ../../glossary.md
+msgid "Analytical concentration"
+msgstr "Concentración analítica"
+
+#: ../../glossary.md:5
+msgid "Total concentration of a component, free and bound; what was weighed."
+msgstr "Concentración total de un componente, libre y unido; lo que se pesó."
+
+#: ../../glossary.md:3
+msgid "Binding constant"
+msgstr "Constante de unión"
+
+#: ../../glossary.md:8
+msgid "Formation constant of a complex. Also called association constant."
+msgstr "Constante de formación de un complejo. También se llama constante de asociación."
+
+#: ../../glossary.md:6
+msgid "Component"
+msgstr "Componente"
+
+#: ../../glossary.md:11
+msgid "Independent building block of the model. Its total concentration is known."
+msgstr "Pieza independiente del modelo. Se conoce su concentración total."
+
+#: ../../glossary.md:9
+msgid "Conditional constant"
+msgstr "Constante condicional"
+
+#: ../../glossary.md:14
+msgid "Constant written with concentrations, valid for one medium and temperature."
+msgstr "Constante escrita con concentraciones, válida para un medio y una temperatura."
+
+#: ../../glossary.md:12
+msgid "Constraint"
+msgstr "Restricción"
+
+#: ../../glossary.md:17
+msgid "Rule that forbids or penalizes some values, for example negative absorptivities."
+msgstr "Regla que prohíbe o penaliza algunos valores, por ejemplo absortividades negativas."
+
+#: ../../glossary.md:15
+msgid "Convergence"
+msgstr "Convergencia"
+
+#: ../../glossary.md:20
+msgid "End of an iterative calculation because it no longer improves."
+msgstr "Final de un cálculo iterativo porque ya no mejora."
+
+#: ../../glossary.md:18
+msgid "Covariance matrix"
+msgstr "Matriz de covarianza"
+
+#: ../../glossary.md:23
+msgid "Table with the squared errors of the constants and their relations."
+msgstr "Tabla con los errores al cuadrado de las constantes y sus relaciones."
+
+#: ../../glossary.md:21
+msgid "Degrees of freedom"
+msgstr "Grados de libertad"
+
+#: ../../glossary.md:26
+msgid "Values measured minus unknowns determined."
+msgstr "Valores medidos menos incógnitas determinadas."
+
+#: ../../glossary.md:24
+msgid "Fast exchange"
+msgstr "Intercambio rápido"
+
+#: ../../glossary.md:29
+msgid "Exchange between environments much faster than their separation in Hz; one average signal is seen."
+msgstr "Intercambio entre entornos mucho más rápido que su separación en Hz; se ve una señal media."
+
+#: ../../glossary.md:27
+msgid "Global fit"
+msgstr "Ajuste global"
+
+#: ../../glossary.md:32
+msgid "Fit of several signals or runs with common constants."
+msgstr "Ajuste de varias señales o experimentos con constantes comunes."
+
+#: ../../glossary.md:30
+msgid "Identifiable"
+msgstr "Identificable"
+
+#: ../../glossary.md:35
+msgid "Said of a parameter that the data can determine."
+msgstr "Se dice de un parámetro que los datos pueden determinar."
+
+#: ../../glossary.md:33
+msgid "Isosbestic point"
+msgstr "Punto isosbéstico"
+
+#: ../../glossary.md:38
+msgid "Wavelength at which the absorbance does not change during a titration; suggests only two absorbing forms."
+msgstr "Longitud de onda en la que la absorbancia no cambia durante una valoración; sugiere solo dos formas que absorben."
+
+#: ../../glossary.md:36
+msgid "Jacobian"
+msgstr "Jacobiano"
+
+#: ../../glossary.md:41
+msgid "Matrix of the derivatives of the residuals with respect to the parameters."
+msgstr "Matriz de las derivadas de los residuos respecto a los parámetros."
+
+#: ../../glossary.md:39
+msgid "Limiting shift"
+msgstr "Desplazamiento límite"
+
+#: ../../glossary.md:44
+msgid "Chemical shift of a nucleus in one pure species."
+msgstr "Desplazamiento químico de un núcleo en una especie pura."
+
+#: ../../glossary.md:42
+msgid "Local minimum"
+msgstr "Mínimo local"
+
+#: ../../glossary.md:47
+msgid "Solution that is better than its neighbours but not necessarily the best."
+msgstr "Solución mejor que sus vecinas pero no necesariamente la mejor."
+
+#: ../../glossary.md:45
+msgid "Mixed constant"
+msgstr "Constante mixta"
+
+#: ../../glossary.md:50
+msgid "Acidity constant with activity of H⁺ and concentrations of the other species."
+msgstr "Constante de acidez con la actividad de H⁺ y las concentraciones de las demás especies."
+
+#: ../../glossary.md:48
+msgid "Objective function"
+msgstr "Función objetivo"
+
+#: ../../glossary.md:53
+msgid "Quantity that the fit minimizes; here a sum of squared weighted residuals."
+msgstr "Cantidad que el ajuste minimiza; aquí, una suma de residuos ponderados al cuadrado."
+
+#: ../../glossary.md:51
+msgid "Parent component"
+msgstr "Componente de origen (parent)"
+
+#: ../../glossary.md:56
+msgid "Component that carries the nucleus of an NMR signal."
+msgstr "Componente que lleva el núcleo de una señal de RMN."
+
+#: ../../glossary.md:54
+msgid "Response"
+msgstr "Respuesta"
+
+#: ../../glossary.md:59
+msgid "Signal per unit of concentration of a species: absorptivity, limiting shift or response factor."
+msgstr "Señal por unidad de concentración de una especie: absortividad, desplazamiento límite o factor de respuesta."
+
+#: ../../glossary.md:57
+msgid "Silent species"
+msgstr "Especie silenciosa"
+
+#: ../../glossary.md:62
+msgid "Species that takes part in the reactions but gives no signal."
+msgstr "Especie que participa en las reacciones pero no da señal."
+
+#: ../../glossary.md:60
+msgid "Speciation"
+msgstr "Especiación"
+
+#: ../../glossary.md:65
+msgid "Distribution of the components among their species."
+msgstr "Distribución de los componentes entre sus especies."
+
+#: ../../glossary.md:63
+msgid "Standard error"
+msgstr "Error estándar"
+
+#: ../../glossary.md:68
+msgid "Estimated standard deviation of a fitted constant."
+msgstr "Desviación estándar estimada de una constante ajustada."
+
+#: ../../glossary.md:66
+msgid "Stiff system"
+msgstr "Sistema rígido"
+
+#: ../../glossary.md:71
+msgid "Differential equations with very fast and very slow processes together."
+msgstr "Ecuaciones diferenciales con procesos muy rápidos y muy lentos a la vez."
+
+#: ../../glossary.md:69
+msgid "Titrant"
+msgstr "Valorante"
+
+#: ../../glossary.md:74
+msgid "Solution that is added."
+msgstr "Disolución que se añade."
+
+#: ../../glossary.md:72
+msgid "Variable projection"
+msgstr "Proyección de variables"
+
+#: ../../glossary.md:77
+msgid "Method that eliminates the linear unknowns and searches only over the constants."
+msgstr "Método que elimina las incógnitas lineales y busca solo en las constantes."
+

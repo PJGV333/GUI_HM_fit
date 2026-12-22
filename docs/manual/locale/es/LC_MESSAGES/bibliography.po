@@ -1,0 +1,82 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../bibliography.md:1
+msgid "Bibliography"
+msgstr "Bibliografía"
+
+#: ../../bibliography.md:3
+msgid "The bibliographic data were checked in Crossref or Zenodo on 21 December 2026."
+msgstr "Los datos bibliográficos se comprobaron en Crossref o Zenodo el 21 de diciembre de 2026."
+
+#: ../../bibliography.md:6
+msgid "[1] D. O. Soloviev, C. A. Hunter, *Musketeer: a software tool for the analysis of titration data*, Chem. Sci. 2024, 15, 15299–15310. doi 10.1039/d4sc03354j"
+msgstr ""
+
+#: ../../bibliography.md:9
+msgid "[2] HGtitrManifree, program and example data, GPL-3.0; see `docs/manual/data/PROVENANCE.md`."
+msgstr "[2] HGtitrManifree, programa y datos de ejemplo, GPL-3.0; vea `docs/manual/data/PROVENANCE.md`."
+
+#: ../../bibliography.md:12
+msgid "[3] S. Roelens, A. Vacca, C. Venturi, Chem. Eur. J. 2009, 15, 2635–2644. doi 10.1002/chem.200802298"
+msgstr ""
+
+#: ../../bibliography.md:15
+msgid "[4] S. Roelens, A. Vacca, O. Francesconi, C. Venturi, Chem. Eur. J. 2009, 15, 8296–8302. doi 10.1002/chem.200900342"
+msgstr ""
+
+#: ../../bibliography.md:18
+msgid "[5] M. Biver, *Potentiometric data for determination of Ge(IV) complexes with low molecular weight organic O/N-donor ligands*, Zenodo 2023, CC BY 4.0. doi 10.5281/zenodo.8150769"
+msgstr ""
+
+#: ../../bibliography.md:21
+msgid "[6] J. Ranke, *mkin: Kinetic Evaluation of Chemical Degradation Data*, CRAN. doi 10.32614/cran.package.mkin"
+msgstr ""
+
+#: ../../bibliography.md:24
+msgid "[7] R. Baral, J. Gunn, S. Hartley, *Pyridine catalysis of anhydride hydrolysis within carbodiimide-driven reaction networks*, Zenodo 2025, CC BY 4.0. doi 10.5281/zenodo.16922296"
+msgstr ""
+
+#: ../../bibliography.md:27
+msgid "[8] G. H. Golub, V. Pereyra, SIAM J. Numer. Anal. 1973, 10, 413–432. doi 10.1137/0710036"
+msgstr ""
+
+#: ../../bibliography.md:30
+msgid "[9] P. Virtanen et al., Nat. Methods 2020, 17, 261–272. doi 10.1038/s41592-019-0686-2"
+msgstr ""
+
+#: ../../bibliography.md:33
+msgid "[10] P. Thordarson, Chem. Soc. Rev. 2011, 40, 1305–1323. doi 10.1039/c0cs00062k. *A clear introduction to the determination of binding constants.*"
+msgstr "[10] P. Thordarson, Chem. Soc. Rev. 2011, 40, 1305–1323. doi 10.1039/c0cs00062k. *Una introducción clara a la determinación de constantes de unión.*"
+
+#: ../../bibliography.md:36
+msgid "[11] P. Gans, A. Sabatini, A. Vacca, *Talanta* 1996, 43, 1739–1753. doi 10.1016/0039-9140(96)01958-3. *Hyperquad.*"
+msgstr ""
+
+#: ../../bibliography.md:39
+msgid "[12] C. R. Harris et al., Nature 2020, 585, 357–362. doi 10.1038/s41586-020-2649-2"
+msgstr ""
+
+#: ../../bibliography.md:41
+#, python-brace-format
+msgid "The origin and licence of each data file of the tutorials are in {download}`PROVENANCE.md <data/PROVENANCE.md>`."
+msgstr "El origen y la licencia de cada archivo de datos de los tutoriales están en {download}`PROVENANCE.md <data/PROVENANCE.md>`."
+

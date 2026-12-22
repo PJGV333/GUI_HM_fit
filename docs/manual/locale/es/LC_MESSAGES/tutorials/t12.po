@@ -1,0 +1,200 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t12.md:2
+msgid "Tutorial 12 · Kinetics from NMR integrals"
+msgstr "Tutorial 12 · Cinética con integrales de RMN"
+
+#: ../../tutorials/t12.md:4
+msgid "**Objective:** fit two compounds whose concentrations are known, and reject a mechanism."
+msgstr "**Objetivo:** ajustar dos compuestos de concentración conocida y rechazar un mecanismo."
+
+#: ../../tutorials/t12.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t12.md:8
+msgid "An aromatic anhydride (An) hydrolyses to two molecules of acid (Ac). The first step may be reversible: the acid attacks an intermediate I and gives the anhydride back."
+msgstr "Un anhídrido aromático (An) se hidroliza a dos moléculas de ácido (Ac). El primer paso puede ser reversible: el ácido ataca a un intermedio I y regenera el anhídrido."
+
+#: ../../tutorials/t12.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t12.md:12
+#, python-brace-format
+msgid "**Real data** of Baral, Gunn and Hartley {ref}`[7] <ref-baral>` (CC BY 4.0): experiment without pyridine. Integrals already converted to mM; time in minutes; 11 times."
+msgstr "**Datos reales** de Baral, Gunn y Hartley {ref}`[7] <ref-baral>` (CC BY 4.0): experimento sin piridina. Integrales ya convertidas a mM; tiempo en minutos; 11 tiempos."
+
+#: ../../tutorials/t12.md:14
+#, python-brace-format
+msgid "Files: {download}`T12_anhydride_nmr.csv <../data/tutorials/T12_anhydride_nmr.csv>`."
+msgstr "Archivos: {download}`T12_anhydride_nmr.csv <../data/tutorials/T12_anhydride_nmr.csv>`."
+
+#: ../../tutorials/t12.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t12.md:18
+msgid "*Model 1:* An → 2 Ac ($k_1$)."
+msgstr "*Modelo 1:* An → 2 Ac ($k_1$)."
+
+#: ../../tutorials/t12.md:20
+msgid "*Model 2:* An → Ac + I ($k_1$); I + Ac → An ($k_r$); I → Ac ($k_3$)."
+msgstr "*Modelo 2:* An → Ac + I ($k_1$); I + Ac → An ($k_r$); I → Ac ($k_3$)."
+
+#: ../../tutorials/t12.md:22
+msgid "Integrals in mM are concentrations, so each response is known and equal to 1. I does not accumulate and is silent. Only the ratio $k_r/k_3$ can be found. So $k_3$ is **fixed** at 100 min⁻¹: a value large enough to keep I small. Initial concentrations: An = 21.57, Ac = 4.42 mM, from the authors."
+msgstr "Las integrales en mM son concentraciones, así que cada respuesta es conocida e igual a 1. I no se acumula y es silenciosa. Solo se puede hallar el cociente $k_r/k_3$. Por eso $k_3$ se **fija** en 100 min⁻¹: un valor bastante grande para que I sea pequeña. Concentraciones iniciales: An = 21.57, Ac = 4.42 mM, de los autores."
+
+#: ../../tutorials/t12.md:24
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t12.md:26
+msgid "Import as *NMR: integrals*; time unit `min`; concentration unit `mM`."
+msgstr "Importe como *NMR: integrals*; unidad de tiempo `min`; unidad de concentración `mM`."
+
+#: ../../tutorials/t12.md:27
+msgid "Write the model and *Validate*."
+msgstr "Escriba el modelo y pulse *Validate*."
+
+#: ../../tutorials/t12.md:28
+msgid "*Signal species…* → *Species chosen per channel*: `anhydride_mM` → An, *known*, 1; `acid_mM` → Ac, *known*, 1."
+msgstr ""
+
+#: ../../tutorials/t12.md:29
+msgid "Model 1: k1 = 0.005. Model 2: k1 = 0.005, kr = 10, k3 = 100 with *Fixed* ticked."
+msgstr "Modelo 1: k1 = 0.005. Modelo 2: k1 = 0.005, kr = 10, k3 = 100 con *Fixed* marcado."
+
+#: ../../tutorials/t12.md:31
+msgid "Tutorial 12: model 1"
+msgstr "Tutorial 12: modelo 1"
+
+#: ../../tutorials/t12.md:35
+msgid "Tutorial 12: model 1."
+msgstr "Tutorial 12: modelo 1."
+
+#: ../../tutorials/t12.md:38
+msgid "Tutorial 12: *Parameters* with the starting values"
+msgstr "Tutorial 12: *Parameters* con los valores iniciales"
+
+#: ../../tutorials/t12.md:42
+msgid "Tutorial 12: *Parameters* with the starting values."
+msgstr "Tutorial 12: *Parameters* con los valores iniciales."
+
+#: ../../tutorials/t12.md:45
+msgid "Tutorial 12: model 2, with the silent intermediate"
+msgstr "Tutorial 12: modelo 2, con el intermedio silencioso"
+
+#: ../../tutorials/t12.md:49
+msgid "Tutorial 12: model 2, with the silent intermediate."
+msgstr "Tutorial 12: modelo 2, con el intermedio silencioso."
+
+#: ../../tutorials/t12.md:53
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t12.md:55
+msgid "Press *Process Data* with each model. *Duplicate* the hypothesis to keep both."
+msgstr "Pulse *Process Data* con cada modelo. Use *Duplicate* en la hipótesis para conservar los dos."
+
+#: ../../tutorials/t12.md:57
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t12.md:59
+msgid "**Model 1**"
+msgstr "**Modelo 1**"
+
+#: ../../tutorials/t12.md:61
+msgid "RMS = 0.76076 mM; RSS = 12.73253; observations = 22; degrees of freedom = 21."
+msgstr "RMS = 0.76076 mM; RSS = 12.73253; observaciones = 22; grados de libertad = 21."
+
+#: ../../tutorials/t12.md:64
+msgid "Tutorial 12: model 1: first order"
+msgstr "Tutorial 12: modelo 1: primer orden"
+
+#: ../../tutorials/t12.md:68
+msgid "Tutorial 12: model 1: first order."
+msgstr "Tutorial 12: modelo 1: primer orden."
+
+#: ../../tutorials/t12.md:71 ../../tutorials/t12.md:90
+msgid "Tutorial 12: residuals against time"
+msgstr "Tutorial 12: residuos frente al tiempo"
+
+#: ../../tutorials/t12.md:75 ../../tutorials/t12.md:94
+msgid "Tutorial 12: residuals against time."
+msgstr "Tutorial 12: residuos frente al tiempo."
+
+#: ../../tutorials/t12.md:78
+msgid "**Model 2**"
+msgstr "**Modelo 2**"
+
+#: ../../tutorials/t12.md:80
+msgid "RMS = 0.30833 mM; RSS = 2.09153; observations = 22; degrees of freedom = 20."
+msgstr "RMS = 0.30833 mM; RSS = 2.09153; observaciones = 22; grados de libertad = 20."
+
+#: ../../tutorials/t12.md:83
+msgid "Tutorial 12: model 2: reversible first step"
+msgstr "Tutorial 12: modelo 2: primer paso reversible"
+
+#: ../../tutorials/t12.md:87
+msgid "Tutorial 12: model 2: reversible first step."
+msgstr "Tutorial 12: modelo 2: primer paso reversible."
+
+#: ../../tutorials/t12.md:98
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t12.md:100
+#, python-brace-format
+msgid "The sum of squares falls from 12.73 to 2.09 mM² with one more parameter, and the correlation between neighbouring residuals from 0.68 to 0.02 ({numref}`fig-t12`). Model 1 is rejected. The initial rate constant is not 0.0027 but 0.0072 min⁻¹: the acid formed slows the reaction down."
+msgstr "La suma de cuadrados baja de 12.73 a 2.09 mM² con un parámetro más, y la correlación entre residuos vecinos de 0.68 a 0.02 ({numref}`fig-t12`). El modelo 1 queda rechazado. La constante de velocidad inicial no es 0.0027 sino 0.0072 min⁻¹: el ácido formado frena la reacción."
+
+#: ../../tutorials/t12.md:102
+msgid "The result of model 2 is $k_1$ and the ratio $k_r/k_3=0.135$ mM⁻¹. The value 13.5 of $k_r$ has no meaning alone, because $k_3$ was chosen by us."
+msgstr "El resultado del modelo 2 es $k_1$ y el cociente $k_r/k_3=0.135$ mM⁻¹. El valor 13.5 de $k_r$ no significa nada por sí solo, porque $k_3$ lo elegimos nosotros."
+
+#: ../../tutorials/t12.md:104
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t12.md:106
+msgid "Leaving the responses free when they are known: the constants become much less certain."
+msgstr "Dejar libres las respuestas cuando se conocen: las constantes quedan mucho menos determinadas."
+
+#: ../../tutorials/t12.md:107
+msgid "Reporting $k_r$ without saying that $k_3$ was fixed."
+msgstr "Comunicar $k_r$ sin decir que $k_3$ estaba fija."
+
+#: ../../tutorials/t12.md:108
+msgid "Saying that the mechanism is proved. It is compatible with the data."
+msgstr "Decir que el mecanismo está demostrado. Es compatible con los datos."
+
+#: ../../tutorials/t12.md:110
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t12.md:112
+msgid "Repeat model 2 with k3 = 1000. Check that kr/k3 and k1 hardly change. Then free k3 and see what *Diagnostics* says."
+msgstr "Repita el modelo 2 con k3 = 1000. Compruebe que kr/k3 y k1 apenas cambian. Después libere k3 y vea qué dice *Diagnostics*."
+

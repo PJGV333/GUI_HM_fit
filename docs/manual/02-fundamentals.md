@@ -6,7 +6,7 @@
 
 $$\mathrm{H}+\mathrm{G}\rightleftharpoons\mathrm{HG}$$
 
-the {index}`law of mass action <mass action, law of>` states that, at a given temperature,
+the {index}`law of mass action <mass action>` states that, at a given temperature,
 
 $$K=\frac{[\mathrm{HG}]}{[\mathrm H][\mathrm G]}$$ (eq-mass-action)
 

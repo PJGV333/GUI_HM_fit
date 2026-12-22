@@ -1,0 +1,162 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t03.md:2
+msgid "Tutorial 3 · NMR, 1:1 complex"
+msgstr "Tutorial 3 · RMN, complejo 1:1"
+
+#: ../../tutorials/t03.md:4
+msgid "**Objective:** fit three proton signals with one constant, and learn to distrust a good curve."
+msgstr "**Objetivo:** ajustar tres señales de protón con una constante, y aprender a desconfiar de una buena curva."
+
+#: ../../tutorials/t03.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t03.md:8
+msgid "The protons NH and ArH of a host move when it binds a guest. Exchange is fast."
+msgstr "Los protones NH y ArH de un anfitrión se mueven cuando este une un huésped. El intercambio es rápido."
+
+#: ../../tutorials/t03.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t03.md:12
+#, python-brace-format
+msgid "**Real data** from the examples of Musketeer (MIT licence; article {ref}`[1] <ref-soloviev>`, CC BY). ¹H NMR titration of Fig. 3b: 13 samples, three signals. The published constant with a 1:1 model is 293 M⁻¹."
+msgstr "**Datos reales** de los ejemplos de Musketeer (licencia MIT; artículo {ref}`[1] <ref-soloviev>`, CC BY). Valoración por RMN ¹H de la Fig. 3b: 13 muestras, tres señales. La constante publicada con un modelo 1:1 es 293 M⁻¹."
+
+#: ../../tutorials/t03.md:14
+#, python-brace-format
+msgid "Files: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+msgstr "Archivos: {download}`T03_nmr_musketeer_H1.xlsx <../data/tutorials/T03_nmr_musketeer_H1.xlsx>`."
+
+#: ../../tutorials/t03.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t03.md:18
+#, python-brace-format
+msgid "$\\delta_{obs}=\\dfrac{[\\mathrm H]}{H_t}\\delta_H+\\dfrac{[\\mathrm{HG}]}{H_t}\\delta_{HG}$ for each signal. The matrix is that of tutorial 1. Starting value: log K = 3."
+msgstr "$\\delta_{obs}=\\dfrac{[\\mathrm H]}{H_t}\\delta_H+\\dfrac{[\\mathrm{HG}]}{H_t}\\delta_{HG}$ para cada señal. La matriz es la del tutorial 1. Valor inicial: log K = 3."
+
+#: ../../tutorials/t03.md:20
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t03.md:22
+msgid "*NMR* → *Choose File…*. Concentrations: `C`. Shifts: `D`. Tick `H` and `G`."
+msgstr "*NMR* → *Choose File…*. Concentraciones: `C`. Desplazamientos: `D`. Marque `H` y `G`."
+
+#: ../../tutorials/t03.md:23
+msgid "Tick the three signals and choose *Assign all to…* → `H`. Weights: *Unit*."
+msgstr "Marque las tres señales y elija *Assign all to…* → `H`. Pesos: *Unit*."
+
+#: ../../tutorials/t03.md:24
+msgid "*Model*: 2 components, 1 additional species."
+msgstr "*Model*: 2 componentes, 1 especie adicional."
+
+#: ../../tutorials/t03.md:25
+msgid "*Optimization*: K1 = 3."
+msgstr ""
+
+#: ../../tutorials/t03.md:27
+msgid "Tutorial 3: data panel after loading the file"
+msgstr "Tutorial 3: panel de datos después de cargar el archivo"
+
+#: ../../tutorials/t03.md:32
+msgid "Tutorial 3: data panel after loading the file."
+msgstr "Tutorial 3: panel de datos después de cargar el archivo."
+
+#: ../../tutorials/t03.md:35
+msgid "Tutorial 3: *Model* tab with the matrix of this tutorial"
+msgstr "Tutorial 3: pestaña *Model* con la matriz de este tutorial"
+
+#: ../../tutorials/t03.md:40
+msgid "Tutorial 3: *Model* tab with the matrix of this tutorial."
+msgstr "Tutorial 3: pestaña *Model* con la matriz de este tutorial."
+
+#: ../../tutorials/t03.md:43
+msgid "Tutorial 3: *Optimization* tab with the starting values"
+msgstr "Tutorial 3: pestaña *Optimization* con los valores iniciales"
+
+#: ../../tutorials/t03.md:48
+msgid "Tutorial 3: *Optimization* tab with the starting values."
+msgstr "Tutorial 3: pestaña *Optimization* con los valores iniciales."
+
+#: ../../tutorials/t03.md:52
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t03.md:54
+msgid "Press *Process Data*."
+msgstr "Pulse *Process Data*."
+
+#: ../../tutorials/t03.md:56
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t03.md:58
+msgid "RMS = 0.005148 ppm; RSS = 0.001034 ppm²; observations = 39; degrees of freedom = 32."
+msgstr "RMS = 0.005148 ppm; RSS = 0.001034 ppm²; observaciones = 39; grados de libertad = 32."
+
+#: ../../tutorials/t03.md:61
+msgid "Result of tutorial 3"
+msgstr "Resultado del tutorial 3"
+
+#: ../../tutorials/t03.md:65
+msgid "Result of tutorial 3."
+msgstr "Resultado del tutorial 3."
+
+#: ../../tutorials/t03.md:69
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t03.md:71
+#, python-brace-format
+msgid "K = 293 M⁻¹, the published value. But look at {numref}`fig-t03`: the residuals of NH go from +0.010 to −0.009, back to +0.011 and down to −0.015 ppm. An error of a shift is about 0.001 ppm, and it is random. The model is incomplete. The standard error, 0.0101, assumes the opposite, so it is too optimistic."
+msgstr "K = 293 M⁻¹, el valor publicado. Pero mire la {numref}`fig-t03`: los residuos de NH van de +0.010 a −0.009, vuelven a +0.011 y bajan a −0.015 ppm. El error de un desplazamiento es de unas 0.001 ppm, y es aleatorio. El modelo está incompleto. El error estándar, 0.0101, supone lo contrario, así que es demasiado optimista."
+
+#: ../../tutorials/t03.md:73
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t03.md:75
+#, python-brace-format
+msgid "Assigning the signals to G: the RMS is *lower* (0.00404) and the model is wrong ({numref}`fig-wrong-parent`)."
+msgstr "Asignar las señales a G: el RMS es *menor* (0.00404) y el modelo es incorrecto ({numref}`fig-wrong-parent`)."
+
+#: ../../tutorials/t03.md:76
+msgid "Entering Δδ in one sheet and δ in another. Both are possible, but the same for all."
+msgstr "Poner Δδ en una hoja y δ en otra. Las dos opciones son posibles, pero la misma para todas."
+
+#: ../../tutorials/t03.md:77
+msgid "Concluding from the picture of the fit without looking at the residuals."
+msgstr "Sacar conclusiones de la imagen del ajuste sin mirar los residuos."
+
+#: ../../tutorials/t03.md:79
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t03.md:81
+msgid "Fit each signal alone. Do the three constants agree within their errors? What does that say about the model?"
+msgstr "Ajuste cada señal sola. ¿Coinciden las tres constantes dentro de sus errores? ¿Qué dice eso del modelo?"
+

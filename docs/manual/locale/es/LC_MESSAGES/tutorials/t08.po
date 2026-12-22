@@ -1,0 +1,154 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, the HM Fit authors. GPL-3.0-or-later
+# This file is distributed under the same license as the HM Fit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: HM Fit 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:30-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../tutorials/t08.md:2
+msgid "Tutorial 8 · Several pKa values"
+msgstr "Tutorial 8 · Varios valores de pKa"
+
+#: ../../tutorials/t08.md:4
+msgid "**Objective:** find two pKa values of a diprotic acid at once."
+msgstr "**Objetivo:** hallar a la vez los dos valores de pKa de un ácido diprótico."
+
+#: ../../tutorials/t08.md:6
+msgid "Chemistry"
+msgstr "Química"
+
+#: ../../tutorials/t08.md:8
+msgid "H₂L loses two protons in separate steps. The intermediate HL⁻ has its own spectrum."
+msgstr "H₂L pierde dos protones en pasos separados. El intermedio HL⁻ tiene su propio espectro."
+
+#: ../../tutorials/t08.md:10
+msgid "Data"
+msgstr "Datos"
+
+#: ../../tutorials/t08.md:12
+msgid "**Simulated data**, calculated with a solver independent of HM Fit and a fixed random seed (`tools/make_data.py`). True pKa values: 4.20 and 8.10. It is the example of the folder `examples/acid_base`."
+msgstr "**Datos simulados**, calculados con un programa independiente de HM Fit y una semilla fija (`tools/make_data.py`). Valores verdaderos de pKa: 4.20 y 8.10. Es el ejemplo de la carpeta `examples/acid_base`."
+
+#: ../../tutorials/t08.md:14
+#, python-brace-format
+msgid "Files: {download}`T08_pka_diprotic.csv <../data/tutorials/T08_pka_diprotic.csv>`."
+msgstr "Archivos: {download}`T08_pka_diprotic.csv <../data/tutorials/T08_pka_diprotic.csv>`."
+
+#: ../../tutorials/t08.md:16
+msgid "Model"
+msgstr "Modelo"
+
+#: ../../tutorials/t08.md:18
+msgid "H₂L ⇌ HL⁻ + H⁺ (pKa₁) and HL⁻ ⇌ L²⁻ + H⁺ (pKa₂). Species of the core: L, HL and H₂L, with 0, 1 and 2 protons. Starting values: 5 and 9."
+msgstr "H₂L ⇌ HL⁻ + H⁺ (pKa₁) y HL⁻ ⇌ L²⁻ + H⁺ (pKa₂). Especies del núcleo: L, HL y H₂L, con 0, 1 y 2 protones. Valores iniciales: 5 y 9."
+
+#: ../../tutorials/t08.md:20
+msgid "Settings in the program"
+msgstr "Configuración en el programa"
+
+#: ../../tutorials/t08.md:22
+msgid "As in tutorial 7, with *Start from an example* → diprotic acid. Write 5.0 for pKa₁ and 9.0 for pKa₂."
+msgstr "Como en el tutorial 7, con *Start from an example* → ácido diprótico. Escriba 5.0 en pKa₁ y 9.0 en pKa₂."
+
+#: ../../tutorials/t08.md:24
+msgid "Tutorial 8: data page after the import"
+msgstr "Tutorial 8: página de datos después de importar"
+
+#: ../../tutorials/t08.md:28
+msgid "Tutorial 8: data page after the import."
+msgstr "Tutorial 8: página de datos después de importar."
+
+#: ../../tutorials/t08.md:31
+msgid "Tutorial 8: *Equilibria*: the acid of this tutorial"
+msgstr "Tutorial 8: *Equilibria*: el ácido de este tutorial"
+
+#: ../../tutorials/t08.md:35
+msgid "Tutorial 8: *Equilibria*: the acid of this tutorial."
+msgstr "Tutorial 8: *Equilibria*: el ácido de este tutorial."
+
+#: ../../tutorials/t08.md:38
+msgid "Tutorial 8: *Parameters*: starting values"
+msgstr "Tutorial 8: *Parameters*: valores iniciales"
+
+#: ../../tutorials/t08.md:42
+msgid "Tutorial 8: *Parameters*: starting values."
+msgstr "Tutorial 8: *Parameters*: valores iniciales."
+
+#: ../../tutorials/t08.md:46
+msgid "Run"
+msgstr "Ejecutar"
+
+#: ../../tutorials/t08.md:48
+msgid "Press *Process Data*."
+msgstr "Pulse *Process Data*."
+
+#: ../../tutorials/t08.md:50
+msgid "Expected results"
+msgstr "Resultados esperados"
+
+#: ../../tutorials/t08.md:52
+msgid "RMS = 0.00184 absorbance (a.u.); RSS = 0.001849 absorbance (a.u.)²; observations = 546."
+msgstr "RMS = 0.00184 absorbancia (u.a.); RSS = 0.001849 absorbancia (u.a.)²; observaciones = 546."
+
+#: ../../tutorials/t08.md:55
+msgid "Result of tutorial 8"
+msgstr "Resultado del tutorial 8"
+
+#: ../../tutorials/t08.md:59
+msgid "Result of tutorial 8."
+msgstr "Resultado del tutorial 8."
+
+#: ../../tutorials/t08.md:62
+msgid "Tutorial 8: species distribution with the fitted constants"
+msgstr "Tutorial 8: distribución de especies con las constantes ajustadas"
+
+#: ../../tutorials/t08.md:66
+msgid "Tutorial 8: species distribution with the fitted constants."
+msgstr "Tutorial 8: distribución de especies con las constantes ajustadas."
+
+#: ../../tutorials/t08.md:70
+msgid "Interpretation"
+msgstr "Interpretación"
+
+#: ../../tutorials/t08.md:72
+msgid "The true values are recovered. The derived rows are the cumulative constants: log β₁ = pKa₂ = 8.0975 and log β₂ = pKa₁ + pKa₂ = 12.2948. The distribution shows a wide region where HL⁻ is almost alone, so its spectrum is well determined and the two constants are nearly independent."
+msgstr "Se recuperan los valores verdaderos. Las filas derivadas son las constantes acumuladas: log β₁ = pKa₂ = 8.0975 y log β₂ = pKa₁ + pKa₂ = 12.2948. La distribución muestra una región ancha donde HL⁻ está casi solo, así que su espectro está bien determinado y las dos constantes son casi independientes."
+
+#: ../../tutorials/t08.md:74
+msgid "Frequent errors"
+msgstr "Errores frecuentes"
+
+#: ../../tutorials/t08.md:76
+msgid "Confusing the numbering: here pKa₁ is the first proton lost. The core calls it pKa2 (column *Technical*)."
+msgstr "Confundir la numeración: aquí pKa₁ es el primer protón que se pierde. El núcleo lo llama pKa2 (columna *Technical*)."
+
+#: ../../tutorials/t08.md:77
+msgid "Taking log β₂ for a pKa."
+msgstr "Tomar log β₂ por un pKa."
+
+#: ../../tutorials/t08.md:78
+msgid "Using a monoprotic model at one wavelength where only one step is visible."
+msgstr "Usar un modelo monoprótico a una longitud de onda donde solo se ve un paso."
+
+#: ../../tutorials/t08.md:80
+msgid "Exercise"
+msgstr "Ejercicio"
+
+#: ../../tutorials/t08.md:82
+msgid "Fit the same data as a monoprotic acid. What value do you obtain, and what do the residuals look like?"
+msgstr "Ajuste los mismos datos como un ácido monoprótico. ¿Qué valor obtiene, y cómo son los residuos?"
+
