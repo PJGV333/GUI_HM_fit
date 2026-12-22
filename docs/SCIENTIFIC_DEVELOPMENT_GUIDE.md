@@ -169,6 +169,26 @@ Notes on the study:
 - **Close pKa and correlated spectra of the held component.** These do not prevent locating the fitted pKa, because only one component's constants are refined. The SE grows about 5× when the pKa are 0.3 units apart.
 - **J vs FD.** The analytic reduced Jacobian agrees with central differences to 1e-8 relative in identifiable cases. In the flat cases both are at round-off (analytic 4e-16, FD 3e-10).
 
+## Spectroscopy: the estimator of the absorptivities and its matrices
+
+New calculations use unconstrained OLS/WLS (`eps_solver_mode = "unconstrained"`). Negative responses are kept: they are informative. A penalty, a bound or NNLS is always an explicit choice and is recorded with the result.
+
+| Where the key is missing | What is used |
+|---|---|
+| `run_spectroscopy(config)`, batch or a script | unconstrained, with a notice in the progress messages |
+| a project file opened in the interface | the soft penalty (μ from the file), because files without the key were written when that was the only behaviour; the selector shows it and it is saved explicitly from then on |
+| the record of an earlier result (errors panel, refit) | the soft penalty, for the same reason: it describes a calculation already done |
+
+To repeat an old project through the API, write `"eps_solver_mode": "soft_penalty"` and its `mu`.
+
+| Exported matrix | What it is | Use |
+|---|---|---|
+| `A_solver` | responses of the chosen estimator at the final constants | **the final prediction**: `yfit = C · A_solverᵀ`, residuals, RMS, plots and XLSX |
+| `A_analytic_unconstrained` | auxiliary OLS/WLS projection of the data on the same `C`, computed by the error analysis | comparison only; with a penalty or a bound it does not reproduce `yfit` |
+| `A` | earlier name of `A_analytic_unconstrained`, kept for compatibility | do not use it to rebuild the prediction |
+
+`A_solver` and `A` are channels × species. A 2 × 2 case cannot show a transposition; the check uses D04 (4 channels × 2 species). With the unconstrained estimator both matrices coincide. With a penalty they do not, and the constants differ too, because the objective is another one. Reference case F01: log K = 4.90590, RMS = 0.00877896 (unconstrained) and log K = 5.08032, RMS = 0.0234235 (soft penalty, μ = 0.01).
+
 ## Uncertainties that are not reported
 
 Every module follows the same convention: the fitted value stays, the uncertainty is NaN (never 0 or a finite number that looks reliable) and the reason is written next to it.

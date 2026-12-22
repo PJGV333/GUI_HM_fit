@@ -320,6 +320,7 @@ def _spectro_fixture(tmp_path, n_points=10, n_lam=15, noise=2e-4, seed=101):
 def _cfg(path, extra=None):
     cfg = {
         "file_path": path, "spectra_sheet": "Spectra", "conc_sheet": "Conc",
+        "eps_solver_mode": "soft_penalty",  # the estimator these tests were written for
         "column_names": ["H", "G"], "receptor_label": "H", "guest_label": "G",
         "efa_enabled": False, "efa_eigenvalues": 0,
         "modelo": [[1, 0], [0, 1], [1, 1]], "non_abs_species": [],

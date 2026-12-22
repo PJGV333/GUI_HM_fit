@@ -97,3 +97,24 @@ def test_spectroscopy_api_without_estimator_key_is_unconstrained(monkeypatch):
     assert seen["eps_solver_mode"] == "unconstrained" and any("soft_penalty" in m for m in messages)
     run_spectroscopy({**base, "eps_solver_mode": "soft_penalty"}, progress_cb=messages.append)
     assert seen["eps_solver_mode"] == "soft_penalty"
+
+
+def test_kinetics_full_refit_bootstrap_with_recorded_seeds():
+    """The refit of the bootstrap uses the starts of the fit (their recorded seeds)."""
+    pytest.importorskip("PySide6")
+    from hmfit.kinetics.data.fit_dataset import KineticsFitDataset
+    from hmfit.kinetics.mechanism_editor.parser import parse_mechanism
+    from hmfit.kinetics.model.kinetics_model import KineticsModel
+    from hmfit_gui_qt.tabs.kinetics_tab import _run_kinetics_fit
+
+    model = KineticsModel(parse_mechanism("species: A, B\nA -> B; k1"))
+    t, y0 = np.linspace(0, 100, 15), {"A": 1.0, "B": 0.0}
+    D = model.solve_concentrations(t, y0, {"k1": 0.05}) @ np.array([[1.0, 0.1], [0.2, 0.8]])
+    out = _run_kinetics_fit(
+        {"model": model, "datasets": [KineticsFitDataset(t=t, y0=y0, D=D)], "params0": [0.03],
+         "bounds": (np.zeros(1), np.full(1, 10.0)), "param_names": ["k1"], "log_params": [], "fixed_mask": [False],
+         "method": "trust-region", "backend": "scipy", "nnls": False, "multi_start_runs": 3,
+         "multi_start_seeds": [4, 5, 6]}, progress_cb=lambda *_a, **_k: None)
+    theta, ok, _info = out["refit_fn"]([D], [0.04])
+    assert ok and theta[0] == pytest.approx(0.05, rel=1e-5)
+    assert np.array_equal(theta, out["refit_fn"]([D], [0.04])[0])

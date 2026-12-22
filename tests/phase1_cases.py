@@ -45,6 +45,7 @@ def _spectro_dataset(path, k_true, model, n_points=10, noise=2e-4, seed=300, g_m
 def _spectro_cfg(path, model, k0, bounds):
     return {
         "file_path": str(path), "spectra_sheet": "Spectra", "conc_sheet": "Conc",
+        "eps_solver_mode": "soft_penalty",  # estimator of the archived references
         "column_names": ["H", "G"], "receptor_label": "H", "guest_label": "G",
         "efa_enabled": False, "efa_eigenvalues": 0, "modelo": model, "non_abs_species": [],
         "algorithm": "Newton-Raphson", "model_settings": "Free", "optimizer": "powell",

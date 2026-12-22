@@ -280,7 +280,7 @@ class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
         outer.addWidget(self._main_split, 1)
         left_scroll = QScrollArea(self._main_split)
         left_scroll.setWidgetResizable(True)
-        left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)  # large fonts: never cut
         left = QWidget(left_scroll)
         left_scroll.setWidget(left)
         ll = QVBoxLayout(left)
@@ -288,6 +288,7 @@ class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
         ll.setSpacing(8)
         self.lbl_mode = QLabel("", left)
         set_text_kind(self.lbl_mode, "muted")
+        self.lbl_mode.setWordWrap(True)
         ll.addWidget(self.lbl_mode)
         self._build_data_group(left, ll)
         self.known_panel = KnownPHDataPanel(left)
