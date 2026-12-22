@@ -232,13 +232,16 @@ def identifiability(J, free, *, r=None, dof=None, names=None, held=None):
             "weak_parameters": [nm[j] for j in weak], "se_linearized": se, "reasons": reasons}
 
 
-def assess_point(model, theta, bounds, fixed_mask, *, dof=None, names=None):
+def assess_point(model, theta, bounds, fixed_mask, *, dof=None, names=None, noise_ratio=None):
     """First-order and identifiability checks with the residual model's Jacobian.
 
     dof: residual degrees of freedom of the estimator (observations minus linear and
     nonlinear parameters).  ``None`` means unknown: len(r) - free constants is used and
     flagged.  dof <= 0 leaves the first-order test and the practical identifiability
-    ``not_assessed`` (s^2 is undefined)."""
+    ``not_assessed`` (s^2 is undefined).
+    noise_ratio: residual sum of squares against the experimental data divided by the objective's
+    own, when the objective is computed with preprocessed data (EFA): s^2 is that of the
+    experimental data."""
     theta = np.asarray(theta, float).ravel()
     lo, hi = _bounds_arrays(bounds, theta.size)
     free = ~(np.asarray(fixed_mask, bool).ravel()[:theta.size] if fixed_mask is not None and len(fixed_mask)
@@ -264,22 +267,24 @@ def assess_point(model, theta, bounds, fixed_mask, *, dof=None, names=None):
            "gauss_newton_dchi2_tolerance": GN_DCHI2_TOL,
            "held_by_active_bound": [int(h) for h in held]}
     rnorm = float(np.linalg.norm(r))
+    ratio = 1.0 if not noise_ratio or not np.isfinite(noise_ratio) else 1.0 / float(noise_ratio)
     scale = getattr(model, "data_norm", None)       # norm of the data in the residual's units
     if dof <= 0:
         out.update(local_optimality_status=NOT_ASSESSED, local_optimality_verified=None, gauss_newton_dchi2=None,
                    local_optimality_reason="no residual degrees of freedom: s^2 is undefined")
     elif scale is not None and np.isfinite(scale) and scale > 0 and rnorm <= ROUNDOFF_RMS * scale:
         out.update(local_optimality_status="first_order_satisfied", local_optimality_verified=True,
-                   gauss_newton_dchi2=gauss_newton_dchi2(J, r, theta, lo, hi, free, dof),
+                   gauss_newton_dchi2=ratio * gauss_newton_dchi2(J, r, theta, lo, hi, free, dof),
                    local_optimality_reason="residual at round-off level of the data (exact fit)")
     else:
-        dchi2 = gauss_newton_dchi2(J, r, theta, lo, hi, free, dof)
+        dchi2 = ratio * gauss_newton_dchi2(J, r, theta, lo, hi, free, dof)
         ok = bool(dchi2 <= GN_DCHI2_TOL)
         out.update(local_optimality_status="first_order_satisfied" if ok else "first_order_not_satisfied",
                    local_optimality_verified=ok, gauss_newton_dchi2=dchi2,
                    local_optimality_reason="first-order test (Gauss-Newton chi^2 decrease, active bounds "
                                            f"excluded) with the {src} Jacobian")
-    out["identifiability"] = identifiability(J, free, r=r, dof=dof if dof > 0 else None, names=names, held=held)
+    out["identifiability"] = identifiability(J, free, r=r if ratio == 1.0 else r / np.sqrt(ratio),
+                                             dof=dof if dof > 0 else None, names=names, held=held)
     return out
 
 
@@ -289,6 +294,8 @@ def _assess_uncertainty(*, technique_status, ident_status, dof, held, alt_status
         return "not_available", ["the result is not feasible"]
     if dof is not None and dof <= 0:
         return "not_available", ["no residual degrees of freedom"]
+    if str(technique_status or "").startswith("not_available"):
+        return "not_available", [str(technique_status).partition(": ")[2] or str(technique_status)]
     if ident_status == "not_identifiable":
         return "not_available", ["a free constant is not identifiable (infinite standard error)"]
     if ident_status in (NOT_ASSESSED, None):
@@ -299,6 +306,8 @@ def _assess_uncertainty(*, technique_status, ident_status, dof, held, alt_status
         reasons.append("a constant is held by an active bound: its standard error is not valid")
     if alt_status == "found":
         reasons.append("an alternative minimum fits equally well")
+    if alt_status == "better_found":
+        reasons.append("a better minimum exists: the standard error describes the reported local minimum only")
     if technique_status and str(technique_status).startswith("not_validated"):
         reasons.append(f"technique: {technique_status}")
         return ("unreliable" if len(reasons) > 1 else "not_validated"), reasons
@@ -328,6 +337,7 @@ def build_optimization_validation(
     uncertainty_status: str | None = None,
     search_log: list | None = None,
     extra: dict | None = None,
+    scan: dict | None = None,
 ) -> dict[str, Any]:
     th0 = np.asarray(theta_start, float).ravel()
     th = np.asarray(theta_final, float).ravel()
@@ -411,9 +421,31 @@ def build_optimization_validation(
         alt_status = "found" if alt else "none_found"
     else:
         alt_status = NOT_ASSESSED
+    scope = "among the minima the search strategy explored"
+    areasons = []
+    if scan is not None:
+        # one free constant: the deterministic scan of its interval (search.scan_one_constant)
+        near = [m for m in scan["minima"] if m.get("delta_chi2") is not None
+                and abs(m["delta_chi2"]) < ALTERNATIVE_DCHI2]
+        alt += [m for m in near if all(abs(m["value"] - a["theta"][scan["parameter_index"]]) > 0.05 for a in alt)]
+        alt_status = "better_found" if scan["better"] else ("found" if alt else "none_found")
+        lo_s, hi_s = scan["interval"]
+        scope = (f"scan of the only free constant from {lo_s:g} to {hi_s:g} in steps of {scan['step']:g} log units; "
+                 "not a proof of a global minimum")
+        for m in scan["minima"]:
+            kind = ("better" if scan["better"] and m["rms"] < scan["fitted_rms"] * (1 - 1e-6) else
+                    "equivalent" if m in near else "worse")
+            areasons.append(f"{kind} minimum at {m['value']:.4f}: objective RMS {m['rms']:.4g} against "
+                            f"{scan['fitted_rms']:.4g}" + ("" if m.get("delta_chi2") is None else
+                                                           f" (delta chi^2 = {m['delta_chi2']:+.3g})")
+                            + (", at the limit of the interval" if m["at_limit"] else ""))
+        if not scan["minima"]:
+            areasons.append("no other minimum in the scanned interval")
     alternatives_block = {"status": alt_status, "threshold_delta_chi2": ALTERNATIVE_DCHI2,
-                          "count": len(alt), "alternatives": alt,
-                          "scope": "among the minima the search strategy explored"}
+                          "count": len(alt), "alternatives": alt, "scope": scope}
+    if scan is not None:
+        alternatives_block["reasons"] = areasons
+        alternatives_block["better"] = scan["better"]
 
     # 5. uncertainty ------------------------------------------------------------
     technique = uncertainty_status if uncertainty_status is not None else sci.get("uncertainty_status")
@@ -436,6 +468,8 @@ def build_optimization_validation(
             limitations.append(f"uncertainty: {unc_status}")
         if alt_status == "found":
             limitations.append("alternative minimum within delta chi^2 < 1")
+        if alt_status == "better_found":
+            limitations.append(f"a better minimum exists at {scan['better']['value']:.4f}")
         if fallback_used:
             limitations.append("a fallback optimizer was used")
         overall = "locally_verified_with_limitations" if limitations else "locally_verified"
@@ -455,7 +489,7 @@ def build_optimization_validation(
         "returned_start": returned_start,
         "inside_user_bounds": inside,
         "local_optimality_verified": None if lo_status == NOT_ASSESSED else lo_status == "first_order_satisfied",
-        "alternative_solution_found": None if alt_status == NOT_ASSESSED else alt_status == "found",
+        "alternative_solution_found": None if alt_status == NOT_ASSESSED else alt_status in ("found", "better_found"),
         "search_strategy": str(search_strategy),
         "requested_optimizer": str(requested_optimizer),
         "actual_optimizer": str(actual_optimizer),
@@ -477,6 +511,8 @@ def build_optimization_validation(
     }
     if extra:
         out["diagnostics"].update(extra)
+    if scan is not None:
+        out["one_constant_scan"] = scan
     return out
 
 

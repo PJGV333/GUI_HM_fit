@@ -192,14 +192,27 @@ def _equilibrium_identity(record) -> ModelIdentity:
                                                   "equilibrium_note": eq_note}
             prev = sp
     elif len(params) == 1 and n_complex >= 1 and settings in ("Non-cooperative", "Statistical"):
-        sp = ident.species[n_comp]
+        der = res.get("derived_noncoop") or ed.get("derived_noncoop") or {}
+        cols = [int(c) for c in der.get("species_by_j") or [] if int(c) < n_species]
+        cols = cols if len(cols) == n_complex else list(range(n_comp, n_species))
+        sp = ident.species[cols[0]]
         p = params[0]
         sp["parameter"], sp["parameter_type"], sp["status"] = p.get("id") or "", symbol, p.get("status") or ""
         ident.parameters[str(p.get("id"))] = {"species": sp["id"], "type": symbol,
-                                              "equilibrium": "", "equilibrium_note":
-                                              "K1 of the statistical series; see the derived constants"}
-        for s in ident.species[n_comp + 1:]:
+                                              "equilibrium": f"{sp['composition']} ⇌ {sp['id']}", "equilibrium_note":
+                                              "K1 of the statistical series; the other constants are derived"}
+        derived = [q for q in record.parameters if q.get("derived")]
+        steps = [q for q in derived if str(q.get("id")).startswith("K")]
+        totals = [q for q in derived if str(q.get("id")).startswith("beta")]
+        for m, c in enumerate(cols[1:]):
+            s, before = ident.species[c], ident.species[cols[m]]
             s["parameter_type"], s["status"] = "derived (statistical factor)", "Derived"
+            s["parameter"] = str(totals[m].get("id")) if m < len(totals) else ""
+            for group, prev, kind in ((steps, before, "log10 K (derived)"), (totals, None, "log10 β (derived)")):
+                if len(group) == len(cols) - 1:
+                    eq, note = _equilibrium_text("Step by step", s, prev, comp_ids)
+                    ident.parameters[str(group[m].get("id"))] = {"species": s["id"], "equilibrium": eq, "type": kind,
+                                                                 "equilibrium_note": note}
     elif params:
         ident.notes.append(f"{len(params)} constants for {n_complex} complexes: the association of constants with "
                            "species is not stated (not inferred).")

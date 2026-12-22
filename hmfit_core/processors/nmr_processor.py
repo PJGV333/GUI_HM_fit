@@ -54,7 +54,7 @@ from .spectroscopy_processor import (
     generate_figure_base64,
     generate_figure2_base64,
 )
-from ..utils.noncoop_utils import noncoop_derived_from_logK1  # type: ignore
+from ..utils.noncoop_utils import noncoop_block  # type: ignore
 
 # --- Progress callback (optional) ---
 _progress_callback = None
@@ -305,7 +305,7 @@ def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weight
     fixed = np.asarray(fixed_mask, dtype=bool).ravel()
     # fixed constants carry their value as (v, v) bounds for the check
     bounds = [(float(k_final[i]), float(k_final[i])) if fixed[i] else bounds[i] for i in range(k_final.size)]
-    point_check, rms_start = None, None
+    point_check, rms_start, scan = None, None, None
     try:
         model = nmr_residual_model(solver=solver, dq=dq, d_cols=d_cols, mask=mask, weights_per_signal=weights,
                                    stoichiometry=stoich_mat)
@@ -318,6 +318,10 @@ def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weight
         point_check = assess_point(model, k_final, bounds, fixed, dof=dof,
                                    names=[f"K{i + 1}" for i in range(k_final.size)])
         rms_final = float(model.objective(k_final))
+        if int((~fixed).sum()) == 1:
+            from hmfit_core.optimization.search import scan_one_constant
+            scan = scan_one_constant(model.objective, k_final, k_start, bounds, fixed, dof=dof, n_obs=n_obs,
+                                     cancel_check=_raise_if_cancelled)
     except Exception as exc:
         if _is_fit_cancelled(exc):
             raise
@@ -332,7 +336,7 @@ def _nmr_optimization_validation(*, solver, dq, d_cols, mask, stoich_mat, weight
         rms_start=rms_start, rms_final=rms_final, theta_start=k_start, theta_final=k_final, bounds=bounds,
         fixed_mask=fixed, search_strategy=search_strategy, requested_optimizer=optimizer, actual_optimizer=optimizer,
         jacobian_source=jac, fallback_used=False, point_check=point_check,
-        uncertainty_status=scientific_status.get("uncertainty_status"), extra=extra)
+        uncertainty_status=scientific_status.get("uncertainty_status"), extra=extra, scan=scan)
 
 
 _NMR_STRATEGIES = ("local", "multistart", "global", "profile", "auto")
@@ -751,42 +755,6 @@ def process_nmr_data(
         except ValueError:
             pass
         model_raw = np.asarray(model_matrix, dtype=float) if model_matrix is not None else np.zeros((0, 0))
-        model_cols = model_raw.shape[1] if model_raw.ndim == 2 else 0
-        model_rows = model_raw.shape[0] if model_raw.ndim == 2 else 0
-        guest_missing = (guest_label is None) or (str(guest_label).strip() == "") or (G is None)
-        expand_dummy_guest = guest_missing and model_cols == 1 and model_rows > 0
-        if expand_dummy_guest:
-            dummy_name = "__DUMMY_GUEST__"
-            if dummy_name not in C_T_df.columns:
-                C_T_df[dummy_name] = 0.0
-                column_names = list(column_names) + [dummy_name]
-                C_T = C_T_df.to_numpy(dtype=float)
-            G = None
-            if model_rows > 0:
-                dummy_col = np.zeros((model_rows, 1), dtype=float)
-                model_raw = np.concatenate([model_raw, dummy_col], axis=1)
-                dummy_row = np.zeros((1, model_cols + 1), dtype=float)
-                dummy_row[0, model_cols] = 1.0
-                model_raw = np.concatenate(
-                    [model_raw[:model_cols, :], dummy_row, model_raw[model_cols:, :]], axis=0
-                )
-                model_matrix = model_raw.tolist()
-            if non_absorbent_species:
-                non_absorbent_species = [
-                    (int(idx) + 1) if int(idx) >= model_cols else int(idx)
-                    for idx in non_absorbent_species
-                ]
-            if stoichiometry_map is not None and model_rows > 0:
-                try:
-                    stoich_arr = np.asarray(stoichiometry_map, dtype=float)
-                    if stoich_arr.ndim == 2 and stoich_arr.shape[0] == model_rows:
-                        zero_row = np.zeros((1, stoich_arr.shape[1]), dtype=float)
-                        stoich_arr = np.concatenate(
-                            [stoich_arr[:model_cols, :], zero_row, stoich_arr[model_cols:, :]], axis=0
-                        )
-                        stoichiometry_map = stoich_arr.tolist()
-                except Exception:
-                    pass
         if H is None and G is None:
             return {"error": "Could not identify Receptor or Guest columns."}
         if H is None:
@@ -855,7 +823,7 @@ def process_nmr_data(
     ms_selection = {"index": None, "equivalent": [], "differ": False}     # strategies choose by themselves
     if ms_info["duplicates"]:
         log_progress(f"[MS] repeated seeds {ms_info['duplicates']}: those runs start from the same point.")
-    log_progress("Iniciando procesamiento NMR…")
+    log_progress("NMR processing started…")
     log_progress(f"Optimizer: {optimizer} | Algorithm: {algorithm}")
     log_progress("Using the explicit per-signal stoichiometry map.")
     # 3. Initialize Algorithm
@@ -1487,6 +1455,12 @@ def process_nmr_data(
         )
         if bound_note:
             results_text += f"\n\n>>> WARNING: {bound_note}"
+        from hmfit_core.optimization.search import scan_note as _scan_note
+        _scan = optimization_validation.get("one_constant_scan")
+        minimum_note = _scan_note(_scan, f"K{_scan['parameter_index'] + 1}") if _scan else None
+        if minimum_note:
+            results_text += f"\n\n>>> WARNING: {minimum_note}"
+            log_progress("WARNING: " + minimum_note)
         results_text += "\n\n" + status_text(scientific_status)
         results_text += "\n\n" + validation_text(optimization_validation)
         if 'stability_diag' in locals() and stability_diag:
@@ -1511,23 +1485,14 @@ def process_nmr_data(
         derived_noncoop = None
         if str(model_settings) in ("Non-cooperative", "Statistical") and np.asarray(k_opt_full).size == 1:
             try:
-                derived = noncoop_derived_from_logK1(
-                    np.asarray(modelo, dtype=float), float(np.asarray(k_opt_full).ravel()[0])
-                )
-                derived_noncoop = {
-                    "N": int(derived["N"]),
-                    "logK_by_j": np.asarray(derived["logK_by_j"], dtype=float).tolist(),
-                }
-                lines = ["", "Derived (Non-cooperative):", "j | log10(Kj)"]
-                for j in range(1, int(derived["N"]) + 1):
-                    lines.append(f"{j} | {derived['logK_by_j'][j-1]:.6g}")
-                results_text += "\n" + "\n".join(lines)
+                derived_noncoop, _text = noncoop_block(
+                    np.asarray(modelo, dtype=float), float(np.asarray(k_opt_full).ravel()[0]))
+                results_text += "\n\n" + _text
             except Exception:
                 derived_noncoop = None
         extra_stats = [
             f"LOF: {lof:.2e} %",
             f"MAE: {MAE:.2e}",
-            f"Diferencia en C total (%): {dif_en_ct:.2f}",
             f"Optimizer: {optimizer}",
             f"Algorithm: {algorithm}",
             f"Model settings: {model_settings}",
@@ -1537,7 +1502,7 @@ def process_nmr_data(
             "Final weights per signal: " + ", ".join(
                 f"{name}={weight:.8g}" for name, weight in zip(signal_names, weights_used_for_fit)),
         ]
-        results_text += "\n\nEstadísticas:\n" + "\n".join(extra_stats)
+        results_text += "\n\nStatistics:\n" + "\n".join(extra_stats)
         graphs = {}
         t_graph_start = time.perf_counter()
         x_axis_conc = G if G is not None else H
@@ -1578,8 +1543,8 @@ def process_nmr_data(
             "stoichiometry_map": stoich_mat.tolist() if stoich_mat is not None else [],
             "stats_table": [
                 ["RMS", float(rms)],
-                ["Error absoluto medio", float(MAE)],
-                ["Diferencia en C total (%)", float(dif_en_ct)],
+                ["MAE", float(MAE)],
+                ["Legacy C-sum indicator (%)", float(dif_en_ct)],
                 ["covfit", float(covfit_val)],
                 ["LOF", float(lof)],
                 ["optimizer", optimizer],
@@ -1606,7 +1571,7 @@ def process_nmr_data(
             "non_absorbent_species": non_absorbent_species,
             "objective_evaluations": int(objective_eval_count_total),
         }
-        log_progress("Procesamiento NMR completado.")
+        log_progress("NMR processing finished.")
         availablePlots = []
         if dq is not None:
             availablePlots.append({"id": "nmr_shifts_fit", "title": "Chemical shifts fit", "kind": "plotly"})
@@ -1683,6 +1648,7 @@ def process_nmr_data(
         return sanitize_for_json({
             "success": True,
             "results_text": results_text,
+            "warnings": [minimum_note] if minimum_note else [],
             "graphs": graphs,
             "availablePlots": availablePlots,
             "plotData": {"nmr": nmr_plot_data},
