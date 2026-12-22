@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 06:33-0700\n"
+"POT-Creation-Date: 2026-12-22 06:38-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -926,8 +926,8 @@ msgid "A coverage calculated from 1000 repetitions has an uncertainty of 0.7 %."
 msgstr "Una cobertura calculada con 1000 repeticiones tiene una incertidumbre del 0.7 %."
 
 #: ../../10-statistics.md:237
-msgid "Conditions of the equation: those of any linear SE (independent errors, correct weights, a correct model) and a $k$ that is not lower than the number of independent species. With a lower $k$ HM Fit gives no SE, neither here nor with the two fast bootstraps. The bootstrap with full refit can still be run. It repeats the reconstruction in each replicate with *your* $k$, and it measures the spread, not a shift caused by the signal that was removed. If you chose $k$ by looking at the same data, no method here includes that choice."
-msgstr "Condiciones de la ecuación: las de cualquier SE lineal (errores independientes, pesos correctos, modelo correcto) y un $k$ que no sea menor que el número de especies independientes. Con un $k$ menor HM Fit no da SE, ni aquí ni con los dos bootstraps rápidos. El bootstrap con reajuste completo sí se puede ejecutar. Repite la reconstrucción en cada réplica con *su* $k$, y mide la dispersión, no un desplazamiento causado por la señal eliminada. Si usted eligió $k$ mirando los mismos datos, ningún método de aquí incluye esa elección."
+msgid "Conditions of the equation: those of any linear SE (independent errors, correct weights, a correct model) and a $k$ that is not lower than the number of independent species. With a lower $k$ HM Fit gives no SE, neither here nor with the bootstraps: they would take the chemical signal that was removed for noise. With enough values, the bootstrap with full refit repeats the reconstruction in each replicate with *your* $k$. If you chose $k$ by looking at the same data, no method here includes that choice."
+msgstr "Condiciones de la ecuación: las de cualquier SE lineal (errores independientes, pesos correctos, modelo correcto) y un $k$ que no sea menor que el número de especies independientes. Con un $k$ menor HM Fit no da SE, ni aquí ni con los bootstraps: tomarían por ruido la señal química eliminada. Con valores suficientes, el bootstrap con reajuste completo repite la reconstrucción en cada réplica con *su* $k$. Si usted eligió $k$ mirando los mismos datos, ningún método de aquí incluye esa elección."
 
 #: ../../10-statistics.md:239
 #, python-format

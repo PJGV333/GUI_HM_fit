@@ -1053,6 +1053,11 @@ class ModelOptPlotsWidget(QWidget):
                 experimental=efa_ctx,
             )
             efa_rank_low = bool(base_metrics["rank_insufficient"])
+            if efa_rank_low and method == "bootstrap_full_refit_audit":
+                raise ValueError(
+                    "This bootstrap is not available: EFA keeps fewer singular values than independently absorbing "
+                    "species, and the chemical signal that was removed would be resampled as if it were noise. "
+                    "Keep more singular values, or switch EFA off, and run the fit again.")
             if efa_ctx is not None:
                 base_metrics["RMS"] = base_metrics["RMS_noise"]      # experimental spectra, as in Results
 
@@ -1446,9 +1451,6 @@ class ModelOptPlotsWidget(QWidget):
             if method in ("bootstrap_onestep", "bootstrap_full_refit_audit"):
                 extra_lines.append(BOOTSTRAP_NOTE.format(rank=efa_ctx["rank"], last=(
                     "takes one step" if method == "bootstrap_onestep" else "refits the constants")))
-            if efa_rank_low and method == "bootstrap_full_refit_audit":
-                extra_lines.append("WARNING: this bootstrap measures the scatter of the constants, not a shift "
-                                   "caused by the chemical signal that EFA removed.")
         if method == "analytic":
             extra_lines.append(f"CI from Student-t (dof={base_metrics.get('dof')})")
         for _note in base_metrics.get("notes") or []:

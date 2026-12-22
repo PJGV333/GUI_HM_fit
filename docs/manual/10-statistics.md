@@ -234,7 +234,7 @@ Why cleaning the data does not make the constants better: 1000 **simulated** rep
 
 A coverage calculated from 1000 repetitions has an uncertainty of 0.7 %.
 
-Conditions of the equation: those of any linear SE (independent errors, correct weights, a correct model) and a $k$ that is not lower than the number of independent species. With a lower $k$ HM Fit gives no SE, neither here nor with the two fast bootstraps. The bootstrap with full refit can still be run. It repeats the reconstruction in each replicate with *your* $k$, and it measures the spread, not a shift caused by the signal that was removed. If you chose $k$ by looking at the same data, no method here includes that choice.
+Conditions of the equation: those of any linear SE (independent errors, correct weights, a correct model) and a $k$ that is not lower than the number of independent species. With a lower $k$ HM Fit gives no SE, neither here nor with the bootstraps: they would take the chemical signal that was removed for noise. With enough values, the bootstrap with full refit repeats the reconstruction in each replicate with *your* $k$. If you chose $k$ by looking at the same data, no method here includes that choice.
 
 Correlated noise breaks the linear SE with and without EFA. In simulations of tutorial 2 with a correlation of 0.8 between neighbouring wavelengths, its intervals of 95 % contained the true constant only 66 % of the times. Taking each whole spectrum as one unit gave 94 %. That is *Resample by: titration point* in the next section.
 

@@ -208,6 +208,14 @@ def test_errors_tab_export_and_reopen(spectro_tab, t20, qapp, tmp_path, monkeypa
                                                                                "wild_block": block})
                                  ["se_log10"], float) for c in (ctx, ctx_ref))
         np.testing.assert_allclose(se, se_ref, rtol=2e-3, err_msg=f"{method} {block}")
+    # with too few values the discarded chemistry would be resampled as noise: refused, not reported
+    low = t20[2]["export_data"]
+    ctx_low = {**ctx, "k_hat": low["k"], "Y": low["Y"], "y_fit_hat": low["yfit"], "efa_context": svd.errors_context(low)}
+    with pytest.raises(ValueError, match="not available"):
+        panel._compute_errors_from_context(ctx_low, options={**base, "method": "bootstrap_full_refit_audit", "B": 5})
+    for method in ("analytic", "bootstrap_linear", "bootstrap_onestep"):
+        out = panel._compute_errors_from_context(ctx_low, options={**base, "method": method, "B": 20})
+        assert np.isnan(np.asarray(out["se_log10"], float)).all() and out["param_status"] == ["efa_rank"] * 2
     path = tmp_path / "efa.xlsx"
     _save(tab, path, monkeypatch, tab._on_save_results_clicked)
     names = _assert_consolidated(path)
