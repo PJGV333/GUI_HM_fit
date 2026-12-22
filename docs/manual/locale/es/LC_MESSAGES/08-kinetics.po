@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-21 23:40-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -203,8 +203,8 @@ msgid "Units"
 msgstr "Unidades"
 
 #: ../../08-kinetics.md:68
-msgid "The time unit of the file is the time unit of the constant. HM Fit does not convert. It recognizes seconds, minutes, hours and milliseconds; with another unit, such as days, the constant is right but its label reads *time unit unspecified*. It is then in the inverse of the unit of your file. A second-order constant also needs the concentration unit: a $k$ of 5 M⁻¹ s⁻¹ is 0.005 mM⁻¹ s⁻¹."
-msgstr "La unidad de tiempo del archivo es la unidad de tiempo de la constante. HM Fit no convierte. Reconoce segundos, minutos, horas y milisegundos; con otra unidad, como días, la constante es correcta pero su etiqueta dice *time unit unspecified*. Está entonces en la inversa de la unidad de su archivo. Una constante de segundo orden necesita además la unidad de concentración: una $k$ de 5 M⁻¹ s⁻¹ es 0.005 mM⁻¹ s⁻¹."
+msgid "The time unit of the file is the time unit of the constant. HM Fit does not convert. It recognizes milliseconds, seconds, minutes, hours and days, with their usual abbreviations (`s`, `min`, `h`, `d`, `day`, `days`). With another unit, such as weeks, the constant is right but its label reads *time unit unspecified*: it is in the inverse of the unit of your file. In the Eyring law, which needs seconds, HM Fit uses the exact factor (a day is 86 400 s). A second-order constant also needs the concentration unit: a $k$ of 5 M⁻¹ s⁻¹ is 0.005 mM⁻¹ s⁻¹."
+msgstr "La unidad de tiempo del archivo es la unidad de tiempo de la constante. HM Fit no convierte. Reconoce milisegundos, segundos, minutos, horas y días, con sus abreviaturas habituales en inglés (`s`, `min`, `h`, `d`, `day`, `days`). Con otra unidad, como las semanas, la constante es correcta pero su etiqueta dice *time unit unspecified*: está en la inversa de la unidad de su archivo. En la ley de Eyring, que necesita segundos, HM Fit usa el factor exacto (un día son 86 400 s). Una constante de segundo orden necesita además la unidad de concentración: una $k$ de 5 M⁻¹ s⁻¹ es 0.005 mM⁻¹ s⁻¹."
 
 #: ../../08-kinetics.md:70
 msgid "From concentrations to signals"
