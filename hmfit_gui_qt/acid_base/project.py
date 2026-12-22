@@ -28,6 +28,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Sequence
 
+from hmfit_core.acid_base_model_utils import parse_model_integer
 from hmfit_gui_qt.acid_base.chemistry import core_to_steps, steps_to_core, template
 
 SCHEMA = "hmfit.acid_base_project"
@@ -157,6 +158,8 @@ class KnownPHMeasurement:
     shown_channel: int = 0             # the signal drawn (a view choice, not a fit input)
     included: list[bool] = field(default_factory=list)       # samples included in the fit
     pairing: str = ""                  # how the conditions were paired with the samples (handover)
+    #: totals of every sample (hmfit_core.acid_base_samples); empty: the same in all of them
+    sample_concentrations: dict[str, Any] = field(default_factory=dict)
     pairing_pending: bool = False      # ambiguous pairing not yet confirmed: no fit until it is
 
     @property
@@ -178,6 +181,16 @@ class KnownPHMeasurement:
 
     def fitted_indices(self) -> list[int]:
         return [j for j, on in enumerate(self.fit_channels) if on]
+
+    def sample_concentrations_for(self, name: str) -> dict[str, Any]:
+        """The declaration under the current name of the compound (one component here, so a
+        renamed analyte keeps its concentrations)."""
+        out = dict(self.sample_concentrations or {})
+        for key in ("totals", "initial", "titrant"):
+            values = dict(out.get(key) or {})
+            if len(values) == 1:
+                out[key] = {str(name): next(iter(values.values()))}
+        return out
 
 
 @dataclass
@@ -288,6 +301,10 @@ class AcidBaseProject:
         values = [m.channel_values[j] for j in cols]
         if m.technique != "nmr" and values and all(v is not None for v in values):
             cfg["channel_values"] = [float(v) for v in values]
+        if m.sample_concentrations:
+            from hmfit_core.acid_base_samples import subset
+
+            cfg["sample_concentrations"] = subset(m.sample_concentrations_for(chem.name), rows)
         return cfg
 
     def fit_fingerprint(self, technique: str | None = None) -> str:
@@ -304,6 +321,8 @@ class AcidBaseProject:
             "fit_channels": m.fit_channels, "name": c.name, "charge": c.base_charge,
             "start": c.pka_steps, "fit": c.fit_steps, "bounds": c.bounds_steps,
         }
+        if m.sample_concentrations:
+            payload["sample_concentrations"] = m.sample_concentrations
         text = json.dumps(_finite(payload), sort_keys=True, default=str)
         return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
@@ -378,6 +397,8 @@ class AcidBaseProject:
         if data.get("schema") != SCHEMA:
             raise ValueError("Not an HM fit acid-base project.")
         chem = Chemistry(**_known(Chemistry, data.get("chemistry") or {}))
+        # an integer as saved (2 or 2.0); a fraction or text is an error, never truncated
+        chem.base_charge = int(parse_model_integer(chem.base_charge, field="base charge", row=chem.name))
         chem.normalise()
         titrations = []
         for t in data.get("titrations") or []:
@@ -484,7 +505,7 @@ def from_legacy_config(cfg: dict[str, Any]) -> AcidBaseProject | None:
             bounds_core.append([float(b.get("min", -5.0)), float(b.get("max", 25.0))])
         else:
             bounds_core.append([float(b[0]), float(b[1])])
-    chem = Chemistry(name=str(cfg.get("component_name") or "L"), base_charge=int(cfg.get("base_charge", -1) or -1),
+    chem = Chemistry(name=str(cfg.get("component_name") or "L"), base_charge=_config_base_charge(cfg),
                      pka_steps=steps, fit_steps=list(reversed(fit_core)) or [True] * n,
                      bounds_steps=list(reversed(bounds_core)) or [[-5.0, 25.0]] * n, template="custom")
     chem.normalise()
@@ -577,3 +598,11 @@ __all__ = [
     "Chemistry", "Medium", "Calibration", "Titration", "KnownPHMeasurement", "Simulation",
     "ConstantsRecord", "AcidBaseProject", "fitted_record", "from_legacy_config",
 ]
+
+
+def _config_base_charge(cfg: dict[str, Any]) -> int:
+    """The analyte charge of a configuration: as written (an explicit 0 stays 0); -1 only when
+    the key is absent or blank; a fraction or text is an error."""
+    value = parse_model_integer(cfg.get("base_charge"), field="base charge", row=cfg.get("component_name") or "L",
+                                allow_empty=True)
+    return -1 if value is None else int(value)

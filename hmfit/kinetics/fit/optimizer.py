@@ -8,7 +8,7 @@ from typing import Mapping, Sequence
 import numpy as np
 from scipy.optimize import OptimizeResult, least_squares
 
-from ..observation.linear_matrix import effective_rank
+from ..observation.signal_assignment import n_linear_blocks
 from .objective import GlobalKineticsObjective
 
 
@@ -462,9 +462,17 @@ def fit_global(
         if J.size:
             n_data = result.fun.size if result.fun is not None else J.shape[0]
             m = J.shape[1]
-            n_linear = _count_linear_parameters(objective, result.x)
             Jf = J[:, free]
-            lin = linearized_covariance(Jf, 2.0 * result.cost, n_data, n_linear)
+            try:
+                n_linear = _count_linear_parameters(objective, result.x)
+            except Exception as exc:
+                # dof unknown: no residual variance, no covariance (never n_linear = 0)
+                n_linear = None
+                notes.append(f"The number of linear coefficients could not be determined ({exc}); "
+                             "degrees of freedom, residual variance and uncertainties are not available.")
+            lin = linearized_covariance(Jf, 2.0 * result.cost, n_data, n_linear) if n_linear is not None else {
+                "dof": None, "s2": float("nan"), "notes": [], "cov": np.full((free.size, free.size), np.nan),
+                "nonidentifiable": np.zeros(free.size, dtype=bool)}
             dof = lin["dof"]
             sigma2 = lin["s2"]
             notes.extend(lin["notes"])
@@ -548,15 +556,18 @@ def _scaled_condition_number(J: np.ndarray) -> float | None:
 
 
 def _count_linear_parameters(objective: GlobalKineticsObjective, x: np.ndarray) -> int:
-    """Linear observation coefficients (A matrices) estimated by variable projection."""
+    """Linear observation coefficients (A matrices) estimated by variable projection.
+
+    A failure to count them is raised, never read as 0: 0 linear coefficients would
+    overstate the degrees of freedom and understate every uncertainty."""
     total = 0
-    try:
-        for dataset in objective.datasets:
-            C, A, _ = objective.predict_dataset(x, dataset)
-            rank = effective_rank(np.asarray(C, dtype=float))
-            total += rank * int(np.asarray(A).shape[1])
-    except Exception:
-        return 0
+    for dataset in objective.datasets:
+        C, _A, _ = objective.predict_dataset(x, dataset)
+        C = np.asarray(C, dtype=float)
+        if not np.all(np.isfinite(C)):
+            raise ValueError(f"{getattr(dataset, 'name', 'dataset')}: non-finite concentrations at the solution")
+        # only the coefficients the observation model estimates (rank of each design)
+        total += n_linear_blocks(C, objective.observation_blocks(dataset))
     return total
 
 

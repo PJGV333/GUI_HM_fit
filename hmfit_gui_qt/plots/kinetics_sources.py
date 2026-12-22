@@ -262,8 +262,8 @@ def build_kinetics_plot_sources(result: dict[str, Any]) -> dict[str, Any]:
                 a_prof_data["x_label"] = _with_unit("channel", dataset.x_unit)
             A_arr = np.asarray(A, dtype=float)
             for s_idx, sp in enumerate(species):
-                if s_idx >= A_arr.shape[0]:
-                    continue
+                if s_idx >= A_arr.shape[0] or not np.any(A_arr[s_idx, :]):
+                    continue                       # silent species: no response to draw
                 series_id = _series_id("a", d_idx, s_idx)
                 a_prof_data["seriesOptions"].append({"id": series_id, "label": f"{pre}{sp}"})
                 a_prof_data["seriesData"][series_id] = {

@@ -305,6 +305,7 @@ class ChannelSpecWidget(QWidget):
         super().__init__(parent)
         self._items: list[ChannelItem] = []
         self._component_names: list[str] = []
+        self._parent_selection = True
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -327,6 +328,15 @@ class ChannelSpecWidget(QWidget):
                                          "Each assignment can still be changed individually.")
         self.assign_all_combo.activated.connect(self._on_assign_all_activated)
         self._refresh_assign_all()
+
+    def set_parent_selection_visible(self, visible: bool) -> None:
+        """Channel selection only (no parent selector) where the model does not use a parent:
+        kinetics full NMR spectra are fitted as D = C A^T with every species free at every
+        point, so a per-point parent would look like a constraint that is not applied."""
+        self._parent_selection = bool(visible)
+        self.assign_all_combo.setVisible(self._parent_selection)
+        for item in self._items:
+            item.combo_parent.setVisible(self._parent_selection)
 
     def _refresh_assign_all(self) -> None:
         c = self.assign_all_combo
@@ -374,6 +384,7 @@ class ChannelSpecWidget(QWidget):
             self._items.append(item)
             self.container_layout.addWidget(item)
             item.set_parent_options(self._component_names)
+            item.combo_parent.setVisible(self._parent_selection)
 
         self.container_layout.addStretch(1)
 

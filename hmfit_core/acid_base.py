@@ -53,6 +53,10 @@ class SpectroscopicAcidBaseDataset:
     signal: np.ndarray
     wavelengths: np.ndarray | None = None
     technique: str = "uvvis"
+    #: total concentration of each component in each sample (samples x components) and path
+    #: length of each sample; None: the same in every sample (hmfit_core.acid_base_samples)
+    totals: np.ndarray | None = None
+    path_length: np.ndarray | None = None
 
 
 @dataclass
@@ -96,6 +100,8 @@ class AcidBaseFitResult:
     #: Jacobian used by the optimizer ("analytic", "finite-difference") and evaluation counts
     jacobian_source: str = "finite-difference"
     optimizer_stats: dict = field(default_factory=dict)
+    # several components at known pH: fitted/held components, signal components or absorbing species
+    known_ph_layout: dict | None = None
 
 
 _PKA_RE = re.compile(r"^pka(?:[_\-\s]*|\[)?(\d+)\]?$", re.IGNORECASE)
@@ -629,6 +635,8 @@ def predict_spectroscopy_acid_base(
     Y, was_1d = _normalise_observed_matrix(dataset.signal, name="signal")
     if Y.shape[0] != pH.size:
         raise ValueError("dataset.pH and dataset.signal have incompatible lengths.")
+    if uses_component_model(system, dataset):
+        return _predict_known_ph_multi("spectroscopy", dataset, system, opts, was_1d)
     comp = system.components[int(opts.get("component_index", 0) or 0)]
     fractions = distribution_fractions_from_pH(pH, component_log_beta(comp))
     calc, coeff, residual = _linear_observable_prediction(
@@ -646,6 +654,55 @@ def predict_spectroscopy_acid_base(
         "residuals": residual[:, 0] if was_1d else residual,
         "species_names": component_species_names(comp),
     }
+
+
+def uses_component_model(system: AcidBaseSystem, dataset) -> bool:
+    """Known pH: several components, or concentrations / path that change along the samples
+    (:class:`hmfit_core.acid_base_multicomponent.MultiComponentKnownPHModel`). Otherwise the
+    single-component path at constant concentration."""
+    return (len(system.components) > 1 or getattr(dataset, "totals", None) is not None
+            or getattr(dataset, "path_length", None) is not None)
+
+
+def _fitted_component_option(opts: Mapping[str, Any]):
+    """The component whose constants are the parameters: explicit with several components
+    (``fitted_component`` or ``component_index``), never component 0 by default."""
+    if opts.get("fitted_component") is not None:
+        return opts.get("fitted_component")
+    return opts.get("component_index")
+
+
+def _predict_known_ph_multi(kind, dataset, system, opts, was_1d) -> dict[str, Any]:
+    """Known-pH prediction with several components (hmfit_core.acid_base_multicomponent)."""
+    from hmfit_core.acid_base_multicomponent import MultiComponentKnownPHModel
+
+    o = dict(opts)
+    o["fitted_component"] = _fitted_component_option(opts)
+    model = MultiComponentKnownPHModel(dataset, system, o, kind=kind)
+    theta = system_pka_values(system, component_index=model.fitted)
+    R, calc, coeffs, F = model._residual_matrix(theta)
+    names = [component_species_names(c) for c in system.components]
+    flat = [(c, k) for c in range(len(system.components)) for k in range(len(names[c]))]
+    pos = {pair: i for i, pair in enumerate(flat)}
+    coefficient = np.zeros((len(flat) + (1 if model.baseline else 0), model.Y.shape[1]))
+    for cols, pairs, E in coeffs:
+        for r, pair in enumerate(pairs):
+            coefficient[pos[pair], cols] = E[r]
+        if model.baseline:
+            coefficient[-1, cols] = E[-1]
+    out = {
+        "pH": model.pH,
+        "fractions": np.column_stack(F),
+        "calculated": calc[:, 0] if was_1d else calc,
+        "coefficients": coefficient[:, 0] if was_1d else coefficient,
+        "residuals": (R[:, 0] if was_1d else R),
+        "species_names": [n for group in names for n in group],
+        "n_linear": model.n_linear(theta),
+        "known_ph_layout": model.layout_record(theta),
+    }
+    if kind == "nmr":
+        out["nuclei_labels"] = list(getattr(dataset, "nuclei_labels", None) or [])
+    return out
 
 
 def spectroscopy_acid_base_residuals(
@@ -676,6 +733,8 @@ def predict_nmr_acid_base(
     Y, was_1d = _normalise_observed_matrix(dataset.shifts, name="shifts")
     if Y.shape[0] != pH.size:
         raise ValueError("dataset.pH and dataset.shifts have incompatible lengths.")
+    if len(system.components) > 1:
+        return _predict_known_ph_multi("nmr", dataset, system, opts, was_1d)
     comp = system.components[int(opts.get("component_index", 0) or 0)]
     fractions = distribution_fractions_from_pH(pH, component_log_beta(comp))
     calc, coeff, residual = _linear_observable_prediction(
@@ -1047,9 +1106,10 @@ def _build_fit_result(
     fixed_mask: Sequence[bool] | None = None,
     parameter_space: str = "pka",
     n_linear: int = 0,
+    component_index: int = 0,
 ) -> AcidBaseFitResult:
-    pka = system_pka_values(system)
-    log_beta = system_log_beta_values(system)
+    pka = system_pka_values(system, component_index=component_index)
+    log_beta = system_log_beta_values(system, component_index=component_index)
     residuals = np.asarray(residuals, dtype=float).reshape(-1)
     n_params = len(parameter_names)
     fixed_list = [
@@ -1175,6 +1235,8 @@ def _count_linear_coefficients(pred: Mapping[str, Any], opts: Mapping[str, Any],
     """
     if opts.get(fixed_key) is not None:
         return 0
+    if pred.get("n_linear") is not None:          # several components: counted by their model
+        return int(pred["n_linear"])
     F = np.asarray(pred.get("fractions"), dtype=float)
     if F.ndim != 2:
         return 0
@@ -1202,6 +1264,8 @@ def _fit_imposed_ph(kind, dataset, system_template, initial_pka, fit_options):
     finite-difference path. The returned residuals and Jacobian are those of the original
     data at the solution."""
     opts = dict(fit_options or {})
+    if uses_component_model(system_template, dataset):
+        return _fit_imposed_ph_multi(kind, dataset, system_template, initial_pka, opts)
     x0 = _default_pka_start(system_template, initial_pka)
     bounds = opts.get("bounds", (-5.0, 25.0))
     parameter_names = [f"pKa{i+1}" for i in range(x0.size)]
@@ -1253,6 +1317,41 @@ def _fit_imposed_ph(kind, dataset, system_template, initial_pka, fit_options):
                                       nfev=int(getattr(opt, "nfev", 0) or 0), njev=int(getattr(opt, "njev", 0) or 0))
     else:
         result.optimizer_stats = {"nfev": int(getattr(opt, "nfev", 0) or 0)}
+    return result
+
+
+def _fit_imposed_ph_multi(kind, dataset, system_template, initial_pka, opts):
+    """Known pH, several components: the pKa of the fitted component are the parameters,
+    the other components keep the model constants (hmfit_core.acid_base_multicomponent)."""
+    from hmfit_core.acid_base_multicomponent import MultiComponentKnownPHModel
+
+    opts = dict(opts)
+    opts["fitted_component"] = _fitted_component_option(opts)
+    model = MultiComponentKnownPHModel(dataset, system_template, opts, kind=kind)
+    ci = model.fitted
+    opts["component_index"] = ci
+    start = system_pka_values(system_template, component_index=ci)
+    x0 = np.asarray(start if initial_pka is None else _as_1d_float(initial_pka, name="initial_pka"), dtype=float)
+    if x0.size != len(start):
+        raise ValueError(f"Expected {len(start)} initial pKa values for {system_template.components[ci].name!r}, "
+                         f"got {x0.size}.")
+    bounds = opts.get("bounds", (-5.0, 25.0))
+    parameter_names = [f"pKa{i+1}" for i in range(x0.size)]
+    opt, fixed = _least_squares_with_fixed(model.residual, x0, bounds, opts.get("fixed_mask"), jac=model.jacobian,
+                                           xtol=1e-10, ftol=1e-10, gtol=1e-10)
+    opt.fun = model.residual(opt.x)
+    J = model.jacobian(opt.x)
+    J[:, np.asarray(fixed, dtype=bool)] = 0.0
+    opt.jac = J
+    fitted_system = clone_system_with_pka(system_template, opt.x, component_index=ci)
+    result = _build_fit_result(opt, fitted_system, model.residual(opt.x), parameter_names, bounds=bounds,
+                               fixed_mask=fixed.tolist(), parameter_space="pka", n_linear=model.n_linear(opt.x),
+                               component_index=ci)
+    result.jacobian_source = "analytic" if model.stats["fd_jacobians"] == 0 else (
+        "finite-difference" if model.stats["analytic_jacobians"] == 0 else "mixed")
+    result.optimizer_stats = dict(model.stats, row_reduction=model.row_reduction,
+                                  nfev=int(getattr(opt, "nfev", 0) or 0), njev=int(getattr(opt, "njev", 0) or 0))
+    result.known_ph_layout = model.layout_record(opt.x)
     return result
 
 

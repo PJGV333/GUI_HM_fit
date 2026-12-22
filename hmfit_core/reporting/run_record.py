@@ -708,6 +708,76 @@ def _diag(section: str, check: str, status: str, details: str = "", technical: b
             "details": details, "technical": bool(technical), "data": data}
 
 
+def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) -> list[dict[str, Any]]:
+    """Decisions that shape the fit and must be visible: the multi-start seeds (requested,
+    used, origin), the species each kinetic NMR integral follows, and the components of a
+    known-pH acid-base fit (docs/SCIENTIFIC_DEVELOPMENT_GUIDE.md, explicit decisions)."""
+    S = DIAGNOSTIC_SECTIONS
+    rows: list[dict[str, Any]] = []
+    ms = ed.get("multistart") or result.get("multistart")
+    if module in ("nmr", "spectroscopy", "kinetics") and isinstance(ms, dict):
+        seeds = ", ".join(str(s) for s in ms.get("seeds_used") or [])
+        det = (f"{ms.get('runs')} run(s); seeds used: {seeds} ({ms.get('seed_source')}"
+               + ("; recorded, reused on replay" if ms.get("seed_source") == "generated" else "") + ")"
+               + (f"; repeated: {ms.get('duplicate_seeds')}" if ms.get("duplicate_seeds") else "")
+               + f"; strategy: {ms.get('strategy')}; {ms.get('selection')}")
+        if ms.get("selected_run") and int(ms.get("runs") or 1) > 1:
+            det += (f"; selected: run {ms['selected_run']}; equivalent runs: "
+                    + ", ".join(str(v) for v in ms.get("equivalent_runs") or []))
+        rows.append(_diag(S[6], "Multi-start seeds", WARNING if ms.get("duplicate_seeds") else PASSED, det, data=ms))
+        if ms.get("equivalent_runs_differ"):
+            rows.append(_diag(S[6], "Equivalent multi-start solutions", WARNING,
+                              "Runs with the same objective have different parameters: the data do not tell these "
+                              "solutions apart. The reported one is the lowest run index, not a better solution.",
+                              data=ms.get("equivalent_runs")))
+    for rec in result.get("signal_assignments") or []:
+        det = "; ".join(f"{r['signal']}: {r['description']} [{', '.join(r['species_ids'])}]"
+                        for r in rec.get("signals") or [])
+        if (rec.get("technique") or "nmr_integrals") != "nmr_integrals":  # records without it predate the others
+            seen = ", ".join(f"{n} [{i}]" for n, i in zip(rec.get("observed_species") or [],
+                                                          rec.get("observed_species_ids") or []))
+            silent = ", ".join(f"{n} [{i}]" for n, i in zip(rec.get("silent_species") or [],
+                                                            rec.get("silent_species_ids") or []))
+            text = "; ".join(t for t in (f"observed: {seen}" if seen else "",
+                                         f"silent (contribution fixed at 0): {silent}" if silent else "", det) if t)
+            what = "NMR spectra observation model" if rec.get("technique") == "nmr_full" else "Observed species"
+            rows.append(_diag(S[4], f"{what} ({rec.get('dataset')})", PASSED if silent or det else NOT_APPLICABLE,
+                              (text + ". " if text else "") + str(rec.get("observation_model") or ""), data=rec))
+            continue
+        neg = rec.get("negative_responses") or []
+        if neg:
+            det += (". Negative response factors (not physical for an integral; check the assignment, a missing "
+                    "species, a baseline or phasing): " + "; ".join(neg))
+        rows.append(_diag(S[4], f"NMR integral species ({rec.get('dataset')})", WARNING if neg else PASSED,
+                          det + ". " + str(rec.get("observation_model") or ""), data=rec))
+    conc = ed.get("sample_concentrations")
+    if module == "acid_base" and isinstance(conc, dict) and conc.get("mode"):
+        det = str(conc.get("description") or conc["mode"])
+        for name, values in (conc.get("totals") or {}).items():
+            det += f"; {name}: {min(values):.6g} to {max(values):.6g} M"
+        if conc.get("mode") == "volumes":
+            det += f"; V0 = {conc.get('initial_volume'):g}, V added up to {max(conc.get('added_volume')):g}"
+        if conc.get("path_length") is not None:
+            det += "; path length given"
+        if conc.get("use"):
+            det += f". Totals {conc['use']}"
+        rows.append(_diag(S[4], "Sample concentrations", PASSED if conc["mode"] != "constant" else NOT_APPLICABLE,
+                          det, data=conc))
+    lay = ed.get("known_ph_layout")
+    if module == "acid_base" and isinstance(lay, dict):
+        held = ", ".join(f"{h['component']} ({h['component_id']}) pKa {h['pKa']}" for h in lay.get("held_components") or [])
+        if lay.get("kind") == "nmr":
+            what = "; ".join(f"{s['signal']}: {s['component']} ({s['component_id']})" for s in lay.get("signals") or [])
+        else:
+            what = "absorbing: " + ", ".join(f"{s['species']} ({s['component']})" for s in lay.get("absorbing_species") or [])
+        det = (f"fitted: {lay.get('fitted_component')} ({lay.get('fitted_component_id')}); held at model values: "
+               f"{held or 'none'}; {what}; design rank {lay.get('design_rank')} of {lay.get('design_columns')}"
+               + (f". {lay['identifiability_note']}" if lay.get("identifiability_note") else ""))
+        rows.append(_diag(S[4], "Known-pH components", WARNING if lay.get("identifiability_note") else PASSED,
+                          det, data=lay))
+    return rows
+
+
 def diagnostics_rows(module: str, config: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
     ed = result.get("export_data") or {}
     sci = result.get("scientific_status") or ed.get("scientific_status") or {}
@@ -921,6 +991,7 @@ def diagnostics_rows(module: str, config: dict[str, Any], result: dict[str, Any]
                 det.append(f"{label} {result.get(key)}")
     rows.append(_diag(S[9], "Evaluations and time", NOT_APPLICABLE if det else NOT_ASSESSED, "; ".join(det),
                       data={"timings": t, "optimizer_result": opt}))
+    rows += _assumption_rows(module, result, ed)
     return rows
 
 

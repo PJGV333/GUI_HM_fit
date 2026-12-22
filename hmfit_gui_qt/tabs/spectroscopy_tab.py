@@ -1153,8 +1153,14 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
                     else [f"K{i+1}" for i in range(edge_log_beta.size)]
                 )
                 config["model_settings"] = "Free"
-        if seeds is not None:
-            config["multi_start_seeds"] = seeds
+        # the seeds are fixed here, before the run, and stored with its configuration: a
+        # replay of the project uses exactly the same starts
+        from hmfit_core.optimization.multistart_seeds import resolve_multistart_seeds
+
+        ms = resolve_multistart_seeds(runs, seeds)
+        config["multi_start_runs"] = ms["runs"]
+        config["multi_start_seeds"] = ms["seeds"]
+        config["multi_start_seed_source"] = ms["seed_source"]
         return config
 
     @staticmethod

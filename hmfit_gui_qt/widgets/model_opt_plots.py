@@ -513,7 +513,7 @@ class ModelOptPlotsWidget(QWidget):
 
         self.chk_multistart = QCheckBox("Multi-start", opt_tab)
         self.edit_multistart = QLineEdit(opt_tab)
-        self.edit_multistart.setPlaceholderText("runs or seed range (e.g. 10 or 1-10)")
+        self.edit_multistart.setPlaceholderText("runs (10), seed range (1-10), seeds (3, 7, 11) or seed 7")
         self.edit_multistart.setEnabled(False)
         self.chk_multistart.toggled.connect(self.edit_multistart.setEnabled)
         multi_widget = QWidget(opt_tab)
@@ -1456,6 +1456,14 @@ class ModelOptPlotsWidget(QWidget):
 
         from hmfit_core.utils.errors import enforce_uncertainty_convention, parameter_status_codes
 
+        # a constant the linearized analysis does not locate stays without uncertainty in the
+        # methods built on that linearization; a full refit has its own (percentile) interval
+        loose = np.asarray(base_metrics.get("not_located") if base_metrics.get("not_located") is not None
+                           else np.zeros(k_hat.size, bool), dtype=bool).ravel()
+        if loose.size != k_hat.size or method.startswith("bootstrap_full_refit"):
+            loose = np.zeros(k_hat.size, dtype=bool)
+        nonid_base = np.asarray(base_metrics.get("nonidentifiable") if base_metrics.get("nonidentifiable") is not None
+                                else np.zeros(k_hat.size, bool), dtype=bool).ravel()
         # One convention for every method: fixed -> SE 0; non-identifiable or dof <= 0
         # -> NaN SE/intervals; any correlation involving them -> NaN.
         se_log10, ci_2p5, ci_97p5, corr, (ci_16, ci_84), conv_notes = enforce_uncertainty_convention(
@@ -1465,7 +1473,7 @@ class ModelOptPlotsWidget(QWidget):
             ci_97p5,
             corr,
             fixed_mask=fixed_mask,
-            nonidentifiable=base_metrics.get("nonidentifiable"),
+            nonidentifiable=(nonid_base | loose) if nonid_base.size == k_hat.size else base_metrics.get("nonidentifiable"),
             dof=base_metrics.get("dof"),
             extra_ci=(ci_16, ci_84),
         )
@@ -1534,7 +1542,7 @@ class ModelOptPlotsWidget(QWidget):
                 "bound" if bound_mask[i] else code
                 for i, code in enumerate(parameter_status_codes(
                     se_log10, fixed_mask=fixed_mask,
-                    nonidentifiable=base_metrics.get("nonidentifiable"), dof=dof_val,
+                    nonidentifiable=base_metrics.get("nonidentifiable"), dof=dof_val, not_located=loose,
                 ))
             ],
         }
@@ -2475,60 +2483,35 @@ class ModelOptPlotsWidget(QWidget):
         self._sync_strategy_ui()
 
     def get_multi_start(self) -> tuple[int, list[int] | None]:
+        """(runs, seeds) of the Multi-start field: ``N`` (N runs, seeds generated and recorded
+        when the run starts), ``a-b`` or ``s1, s2, …`` (those seeds, one run each). Text that
+        is none of these raises ValueError naming it: it is never replaced by a default."""
         if not self.chk_multistart.isChecked():
             return 1, None
-        raw = (self.edit_multistart.text() or "").strip()
-        if not raw:
-            return 10, None
-        if "-" in raw:
-            try:
-                a_str, b_str = raw.split("-", 1)
-                a = int(a_str.strip())
-                b = int(b_str.strip())
-                if a > b:
-                    a, b = b, a
-                seeds = list(range(a, b + 1))
-                return len(seeds), seeds
-            except Exception:
-                pass
-        try:
-            runs = int(raw)
-            return max(1, runs), None
-        except Exception:
-            return 10, None
+        from hmfit_core.optimization.multistart_seeds import parse_multistart_text
+
+        return parse_multistart_text(self.edit_multistart.text())
 
     def set_multi_start(self, runs: int | None, seeds: list[int] | None = None) -> None:
-        runs_val = 1
-        try:
-            if runs is not None:
-                runs_val = int(runs)
-        except Exception:
-            runs_val = 1
+        """Show a stored configuration: its seeds exactly (a range, or the list), else its
+        number of runs. Values that are not valid stay visible as text, so that Process Data
+        names them instead of the field silently changing them."""
+        from hmfit_core.optimization.multistart_seeds import format_multistart_text
 
-        seeds_list: list[int] | None = None
-        if seeds is not None and isinstance(seeds, (list, tuple)):
-            tmp: list[int] = []
-            for s in seeds:
-                try:
-                    tmp.append(int(s))
-                except Exception:
-                    continue
-            if tmp:
-                seeds_list = tmp
-
-        if seeds_list:
-            seq = list(seeds_list)
-            is_range = len(seq) >= 2 and all(seq[i] + 1 == seq[i + 1] for i in range(len(seq) - 1))
-            if is_range:
-                text = f"{seq[0]}-{seq[-1]}"
-            elif len(seq) == 1:
-                text = str(seq[0])
-            else:
-                text = str(max(runs_val, len(seq)))
+        if seeds:
+            try:
+                text = format_multistart_text(len(list(seeds)), [int(s) for s in seeds])
+            except (TypeError, ValueError):
+                text = ", ".join(str(s) for s in seeds)
             self.chk_multistart.setChecked(True)
             self.edit_multistart.setText(text)
             return
-
+        try:
+            runs_val = int(runs) if runs is not None else 1
+        except (TypeError, ValueError):
+            self.chk_multistart.setChecked(True)
+            self.edit_multistart.setText(str(runs))
+            return
         if runs_val > 1:
             self.chk_multistart.setChecked(True)
             self.edit_multistart.setText(str(runs_val))

@@ -10,7 +10,7 @@ import numpy as np
 from .dataset import KineticsDataset
 
 
-TechniqueType = Literal["spec_full", "spec_channels", "nmr_integrals", "nmr_full"]
+TechniqueType = Literal["spec_full", "spec_channels", "nmr_integrals", "nmr_full", "scalar"]
 
 
 @dataclass
@@ -36,6 +36,14 @@ class KineticsFitDataset(KineticsDataset):
     loader_shift_sheet: str | None = None
     channel_indices: list[int] = field(default_factory=list)
     channel_parents: list[str] = field(default_factory=list)
+    # Species seen by the signals: "" (default of the data type) | "all" | "common" |
+    # "per_channel"; the species of "common"; and, per channel, {"species": [...], "mode":
+    # "single" | "independent" | "ratio" | "known", "ratios" | "coefficients": [...]} or None
+    # while unassigned
+    # (hmfit.kinetics.observation.signal_assignment)
+    observation_mode: str = ""
+    observed_species: list[str] = field(default_factory=list)
+    signal_assignment: list = field(default_factory=list)
     fit_C: np.ndarray | None = None
     fit_A: np.ndarray | None = None
     fit_D_hat: np.ndarray | None = None

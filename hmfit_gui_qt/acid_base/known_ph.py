@@ -421,10 +421,12 @@ def core_log_beta(pka_steps: Sequence[float]) -> list[float]:
 
 def predict(technique: str, pH: Sequence[float], signal: np.ndarray, pka_steps: Sequence[float],
             *, name: str = "L", base_charge: int = -1, grid_points: int = 300,
-            grid: Sequence[float] | None = None) -> dict[str, Any]:
+            grid: Sequence[float] | None = None, totals=None, path_length=None) -> dict[str, Any]:
     """Core predictions for the given pKa: limiting responses of each species at each channel
     (solved linearly, as in the fit), calculated values at the measured pH, and model curves on
-    a fine pH grid. Species columns are in core order (L first)."""
+    a fine pH grid. Species columns are in core order (L first). With ``totals`` (UV-Vis,
+    concentration of each sample) the signal is not a function of pH alone: the "curve" is the
+    calculated value at each sample, in pH order."""
     from hmfit_core.acid_base import (
         NMRAcidBaseDataset,
         SpectroscopicAcidBaseDataset,
@@ -443,10 +445,18 @@ def predict(technique: str, pH: Sequence[float], signal: np.ndarray, pka_steps: 
         key = "species_shifts"
     else:
         def run(x, y, opts=None):
-            return predict_spectroscopy_acid_base(SpectroscopicAcidBaseDataset(pH=x, signal=y), system, opts)
+            return predict_spectroscopy_acid_base(SpectroscopicAcidBaseDataset(
+                pH=x, signal=y, totals=None if totals is None else np.asarray(totals, float).reshape(-1, 1),
+                path_length=path_length), system, opts)
         key = "species_signals"
     at = run(pH, Y)
     coeff = np.asarray(at["coefficients"], float).reshape(-1, Y.shape[1])
+    if technique != NMR and (totals is not None or path_length is not None):
+        order = np.argsort(pH, kind="stable")
+        calc = np.asarray(at["calculated"], float).reshape(Y.shape)
+        return {"coefficients": coeff, "species_names": list(at["species_names"]), "calculated": calc,
+                "residuals": Y - calc, "grid": pH[order], "curves": calc[order],
+                "fractions_at_data": np.asarray(at["fractions"], float)}
     if grid is None:
         lo, hi = float(np.nanmin(pH)), float(np.nanmax(pH))
         pad = 0.04 * (hi - lo or 1.0)

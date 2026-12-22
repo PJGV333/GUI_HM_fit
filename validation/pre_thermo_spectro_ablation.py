@@ -110,6 +110,7 @@ def write_xlsx(data, path):
 def base_config(path, unit_power=0):
     shift = float(unit_power)
     return {
+        "eps_solver_mode": "soft_penalty",  # the estimator studied here
         "file_path": str(path), "spectra_sheet": "Spectra", "conc_sheet": "Conc",
         "column_names": ["H", "G"], "receptor_label": "H", "guest_label": "G",
         "efa_enabled": False, "efa_eigenvalues": 0,

@@ -477,8 +477,8 @@ def _ws_model(wb, record: RunRecord, ident: ModelIdentity) -> None:
             header = ["Species ID", "Chemical name", "Component", "Protonation number", "Charge",
                       "Associated parameters"]
         else:
-            rows = [[s["id"], s["name"], s["role"]] for s in ident.species]
-            header = ["Species ID", "Species name", "Role"]
+            rows = [[s["id"], s["name"], s["role"], s["observed"]] for s in ident.species]
+            header = ["Species ID", "Species name", "Role", "Observed (signal)"]
         r = _write_table(ws, header, rows, start_row=r, filters=False, freeze=False, wrap_cols=(4,)) + 1
     # 5. Equilibria / reactions and parameters
     params = {str(p.get("id")): p for p in record.parameters}

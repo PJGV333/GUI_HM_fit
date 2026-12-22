@@ -296,10 +296,15 @@ def _kinetics_identity(record) -> ModelIdentity:
             if s not in names:
                 names.append(s)
     sid = {name: species_id(i) for i, name in enumerate(names)}
+    runs = [r for r in (record.result or {}).get("signal_assignments") or [] if r.get("mode")]
+    n_runs = len(runs)
     for i, name in enumerate(names):
+        seen = sum(name in (r.get("observed_species") or []) for r in runs)
+        observed = ("" if not runs or name in fixed else "Observed" if seen == n_runs else
+                    "Silent (contribution fixed at 0)" if seen == 0 else f"Observed in {seen} of {n_runs} runs")
         ident.species.append({"id": species_id(i), "name": name, "coeffs": None, "composition": "",
                               "role": "Fixed concentration (not integrated)" if name in fixed else "Dynamic",
-                              "observed": "", "parameter": "", "parameter_type": "", "status": ""})
+                              "observed": observed, "parameter": "", "parameter_type": "", "status": ""})
     ident.orientation = ("Rows: reactions (Rxn IDs); columns: species (Sp IDs); entry = net stoichiometric "
                          "coefficient (products positive, reactants negative).")
     ident.convention = "mass action (each step treated as elementary)"

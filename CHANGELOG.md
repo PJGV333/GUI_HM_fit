@@ -7,6 +7,24 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- **Acid–base at known pH: concentrations that change along the samples.** The totals of each
+  sample can be declared constant, already corrected in the file, given per sample, or computed
+  from the volumes added (dilution and titrant that carries a component), with an optional path
+  length, in both acid–base interfaces and in the configuration (`sample_concentrations`).
+  UV-Vis uses them in the model (Beer–Lambert) and never modifies the measured signal; for NMR
+  shifts they cancel and are only recorded. Declaring corrected signals and totals together is
+  an error, so a dilution is not corrected twice. Before, an undeclared dilution 1 → 0.7 biased
+  the pKa by about −0.06 with no warning.
+- **Kinetics: observed and silent species.** Each run states which species its signals see:
+  every species (the full-spectrum model, still the default for spectra), the same observed
+  species for all channels, or a choice per channel. A species that is not observed is silent:
+  its contribution is exactly zero, it is not estimated and it does not count in the degrees of
+  freedom. New data type for scalar signals (concentration, % remaining, instrument reading),
+  which has no default: the observed species must be chosen. A signal may also have known
+  coefficients (e.g. 1 when it is the concentration itself), which are not refined. No
+  intercept is ever added. The choice is saved in projects, configurations and workbooks
+  (Model and Diagnostics sheets). Before, a parent-only decay (S03 of the validation bank)
+  could only be fitted with the product also responding: k = 0.4568 instead of 0.4159 1/d.
 - The input/settings divider can be dragged vertically in NMR, Spectroscopy,
   classic Acid–Base and Kinetics. *Restore layout* returns it to automatic sizing.
   Short lists fit their contents and long lists scroll. Parameter tables reserve
@@ -207,6 +225,67 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Acid–base at known pH, classic page: a column used for concentrations is not fitted as a
+  signal.** Filling the volumes or totals from a file column copied the values but forgot the
+  column, and UV-Vis fitted it as one more absorbance channel. The column is now saved with the
+  declaration (`source_columns`).
+- **Titration test with a different σ per channel.** Channels with proportional σ were compared
+  with the σ of the first one, so a clear titration could be reported as not located.
+- **Potentiometry with several components fitted the first one** whatever `component_name` said:
+  the pKa shown as those of the chosen analyte belonged to another component. The named component
+  is fitted now, and an unknown name is an error. One-component titrations are not affected.
+- **Potentiometry with refined conditions** (analyte or titrant concentration, volume offset):
+  the exported curve, residuals and speciation used the values entered, not the refined ones. The
+  constants and their uncertainties were right.
+- **Uncertainties that mislead are no longer shown as ordinary ones.** A log10 constant whose
+  linearized 95 % interval exceeds ±3 decades is reported as *not located*, without SE and with
+  the reason (it used to show, e.g., SE(log K) = 651 as valid). Acid–base at known pH applies the
+  practical criteria of several components to one component too, tells structural
+  non-identifiability from insufficient evidence, and calls the scan conditional when the other
+  pKa are held. Fitted values do not change.
+- **Spectroscopy, configuration API:** a configuration without `eps_solver_mode` used the soft
+  penalty silently. It is now unconstrained least squares, as documented, with a notice. Projects
+  saved without the key still open in the interface with the soft penalty they were fitted with.
+- **Acid–base at known pH, several components: bootstrap** refitted the replicates with the
+  single-component model. It now uses the model of the fit.
+- **Multi-start selection** is one rule in NMR, Spectroscopy, Kinetics and the search
+  strategies: the minimum over all valid runs, then the lowest run index among those equivalent
+  to it. Runs with the same objective and different parameters are reported as such.
+- **Kinetics multi-start:** seeds not typed by the user are generated, recorded and reused on
+  replay (they were lost), and a stored list of seeds is restored as it was. Text that is not a
+  run count or seeds is an error instead of 10 runs.
+- **Explicit scientific decisions** (`docs/SCIENTIFIC_DEVELOPMENT_GUIDE.md`):
+  - Acid–base model integers (stoichiometric coefficients, h_count, charges) are read exactly:
+    fractions, NaN, inf, text and blank matrix cells are errors located by species, component
+    and value (the cell is highlighted and Process Data does not start); they were truncated
+    or read as 0. Matrix columns now follow the species when these are sorted; a charge of 0
+    is no longer turned into -1.
+  - Multi-start (NMR, Spectroscopy): explicit seeds are used exactly or rejected (they were
+    silently dropped when invalid or mismatched); generated seeds are recorded and reused on
+    replay; the result no longer depends on the number of workers or completion order. The
+    field accepts `10`, `1-10`, `3, 7, 11` and `seed 7`.
+  - Kinetics, NMR integrals: each integral follows only the species assigned to it (one
+    species, several with independent coefficients, or a known ratio with one scale factor);
+    unassigned integrals block the fit. Previously every species contributed to every integral.
+  - Acid–base at known pH with several components: NMR signals have an explicit parent
+    component and UV-Vis is Beer–Lambert over the absorbing species of every component; the
+    fitted component is the analyte, never component 0 by default.
+  - Acid–base at known pH with several components, identifiability: a structurally rank
+    deficient design is replaced by a basis of the same column space (same fit, analytic
+    Jacobian); responses that are not identifiable on their own are NaN; a pKa that the data
+    do not locate (flat, no significant titration, open likelihood-ratio interval, interval
+    wider than the pH range) has no reported uncertainty. Synthetic study in the scientific
+    development guide.
+  - Acid–base model: custom species names are kept by normalisation and export/import;
+    h_count is explicit, read from the proton row of the matrix, or not applicable, and an
+    unknown h_count is an error (the free custom matrix sent 0 for every species).
+  - Kinetics: a failure to count the linear coefficients leaves dof and uncertainties
+    undefined (it returned 0); full NMR spectra no longer ask for a parent per ppm point,
+    which the full-spectrum model never used; negative response factors of NMR integrals
+    are reported.
+  - Multi-start: only valid runs (finite objective and parameters) are selected; round-off
+    ties go to the lowest run index; Spectroscopy with no valid run is an error instead of
+    continuing from the starting values.
 - **NMR: explicit parent component of every signal** (scientific correction). The retired
   *Auto (1:1)* option (and *Mezcla*) gave each signal a stoichiometry column of ones, so
   species without the observed nucleus contributed a limiting shift: extra linear

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import logging
 from dataclasses import asdict, is_dataclass
 from typing import Any, Callable, Mapping, Optional
 
@@ -26,17 +27,30 @@ def run_spectroscopy(config: Mapping[str, Any] | Any, progress_cb: ProgressCallb
 
     _reject_retired_optimizer(cfg)
     from hmfit_core.processors.spectroscopy_processor import (
-        LEGACY_EPS_SOLVER_MODE,
+        normalize_eps_solver_mode,
         process_spectroscopy_data,
         set_progress_callback,
     )
 
     set_progress_callback(progress_cb, loop=None)
 
-    multi_runs = int(cfg.get("multi_start_runs", 1) or 1)
+    eps_solver_mode = normalize_eps_solver_mode(cfg.get("eps_solver_mode"))
+    if not str(cfg.get("eps_solver_mode") or "").strip():
+        # Never a silent penalty. The interface opens files of earlier versions with the
+        # estimator they used (SpectroscopyTab.LEGACY_EPS_SOLVER_MODE) and writes the key.
+        notice = ("eps_solver_mode not given: unconstrained least squares (OLS/WLS). To repeat a project saved "
+                  "without this key by an earlier version, set eps_solver_mode = 'soft_penalty'.")
+        if progress_cb is not None:
+            progress_cb(notice)
+        else:
+            logging.getLogger(__name__).info(notice)
+
+    multi_runs = cfg.get("multi_start_runs", 1)  # validated (with the seeds) by the processor
     multi_seeds = cfg.get("multi_start_seeds")
 
-    return process_spectroscopy_data(
+    from hmfit_core.optimization.multistart_seeds import apply_config_seed_source
+
+    result = process_spectroscopy_data(
         file_path=str(cfg["file_path"]),
         spectra_sheet=str(cfg["spectra_sheet"]),
         conc_sheet=str(cfg["conc_sheet"]),
@@ -74,8 +88,7 @@ def run_spectroscopy(config: Mapping[str, Any] | Any, progress_cb: ProgressCallb
         weighting_normalize=bool(cfg.get("weighting_normalize", True)),
         weights_matrix=cfg.get("weights_matrix"),
         weight_regularization_mode=cfg.get("weight_regularization_mode", "legacy"),
-        # a project file without the key predates the unconstrained default: soft penalty
-        eps_solver_mode=str(cfg.get("eps_solver_mode") or LEGACY_EPS_SOLVER_MODE),
+        eps_solver_mode=eps_solver_mode,
         eps_mu=cfg.get("mu", 1e-2),
         delta_mode=str(cfg.get("delta_mode") or "off"),
         delta_rel=cfg.get("delta_rel", 0.01),
@@ -89,3 +102,4 @@ def run_spectroscopy(config: Mapping[str, Any] | Any, progress_cb: ProgressCallb
         optimization_strategy=str(cfg.get("optimization_strategy") or "local"),
         strategy_options=cfg.get("strategy_options"),
     )
+    return apply_config_seed_source(result, cfg)

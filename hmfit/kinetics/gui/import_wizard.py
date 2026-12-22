@@ -126,6 +126,7 @@ class ImportWizard(QDialog):
             ("spec_channels", "Spectroscopy: few channels"),
             ("nmr_integrals", "NMR: integrals (time x peaks)"),
             ("nmr_full", "NMR: full spectrum (time x ppm)"),
+            ("scalar", "Other signals: concentration, % remaining, instrument reading"),
         ]
         for technique, label in options:
             button = QRadioButton(label, group)
@@ -244,6 +245,9 @@ class ImportWizard(QDialog):
         spec_page = QWidget(self._channels_stack)
         spec_layout = QVBoxLayout(spec_page)
         self._channel_spec_widget = ChannelSpecWidget(spec_page)
+        # full NMR spectra: D = C A^T, every species free at every ppm point; no parent
+        # per point is applied by the fit, so none is asked (channel selection only)
+        self._channel_spec_widget.set_parent_selection_visible(False)
         spec_layout.addWidget(self._channel_spec_widget, 1)
         spec_btns = QHBoxLayout()
         btn_spec_all = QPushButton("Select all", spec_page)
@@ -289,7 +293,8 @@ class ImportWizard(QDialog):
     def _apply_technique_ui(self) -> None:
         technique = self._current_technique()
         is_spec = technique in {"spec_full", "spec_channels"}
-        self._sheet_label.setText("Spectra sheet" if is_spec else "Integrals sheet")
+        self._sheet_label.setText("Spectra sheet" if is_spec else
+                                  "Data sheet" if technique == "scalar" else "Integrals sheet")
         # Sheet choices only mean something for workbooks (shown once one is chosen).
         is_book = Path(self._current_path() or "").suffix.lower() in {".xlsx", ".xls"}
         self._sheet_label.setVisible(is_book)
@@ -707,8 +712,7 @@ class ImportWizard(QDialog):
                 if name not in label_to_index:
                     continue
                 indices.append(label_to_index[name])
-                parents.append(str(entry.get("parent") or ""))
-            self._selected_channel_parents = parents
+            self._selected_channel_parents = parents          # none: not part of the model
             return indices
 
         indices = []
@@ -756,6 +760,8 @@ class ImportWizard(QDialog):
 def _default_units(technique: TechniqueType) -> tuple[str, str, str]:
     if technique in {"spec_full", "spec_channels"}:
         return "s", "nm", "a.u."
+    if technique == "scalar":
+        return "s", "", ""                 # the unit is that of the quantity measured: the user's
     return "s", "ppm", "a.u."
 
 

@@ -10,7 +10,7 @@ import numpy as np
 from ..data.dataset import KineticsDataset
 from ..model.kinetics_model import KineticsModel
 from ..observation.linear_matrix import prepare_weights
-from .variable_projection import solve_A_ls, solve_A_nnls
+from ..observation.signal_assignment import observation_blocks, solve_blocks
 
 
 @dataclass
@@ -39,10 +39,7 @@ class GlobalKineticsObjective:
             name = dataset.name or "dataset"
             raise RuntimeError(f"ODE solver failed for {name}: {exc}") from exc
         weights = _dataset_weights(dataset)
-        if self.nnls:
-            A, D_hat = solve_A_nnls(C, dataset.D, weights=weights)
-        else:
-            A, D_hat = solve_A_ls(C, dataset.D, weights=weights)
+        A, D_hat = self._solve_linear(C, dataset, weights)
         return C, A, D_hat
 
     def residuals(self, params: Mapping[str, float] | np.ndarray) -> np.ndarray:
@@ -61,10 +58,7 @@ class GlobalKineticsObjective:
                 name = dataset.name or "dataset"
                 raise RuntimeError(f"ODE solver failed for {name}: {exc}") from exc
             weights = _dataset_weights(dataset)
-            if self.nnls:
-                A, D_hat = solve_A_nnls(C, dataset.D, weights=weights)
-            else:
-                A, D_hat = solve_A_ls(C, dataset.D, weights=weights)
+            A, D_hat = self._solve_linear(C, dataset, weights)
             resid = dataset.D - D_hat
 
             if weights is not None:
@@ -76,6 +70,18 @@ class GlobalKineticsObjective:
             return np.array([], dtype=float)
 
         return np.concatenate(residuals)
+
+    def _solve_linear(self, C: np.ndarray, dataset: KineticsDataset, weights):
+        """The linear coefficients of one data set, each channel only over the species it sees
+        (hmfit.kinetics.observation.signal_assignment); with every species active this is the
+        full ``D = C A`` fit."""
+        return solve_blocks(C, dataset.D, self.observation_blocks(dataset), weights=weights, nonneg=self.nnls)
+
+    def observation_blocks(self, dataset: KineticsDataset):
+        """Channels grouped by design. Raises SignalAssignmentError naming the signals (or the
+        data set) whose observed species have not been chosen."""
+        n_channels = int(np.asarray(dataset.D).shape[1])
+        return observation_blocks(dataset, list(self.model.dynamic_species), n_channels)
 
     def _coerce_params(self, params: Mapping[str, float] | np.ndarray) -> dict[str, float]:
         if isinstance(params, Mapping):

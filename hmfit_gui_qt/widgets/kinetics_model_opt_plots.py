@@ -600,66 +600,29 @@ class KineticsModelOptPlotsWidget(QWidget):
 
     # ---- Multi-start ----
     def get_multi_start(self) -> tuple[int, list[int] | None]:
+        """Runs and seeds typed (None: generated and recorded). Text that is not a run count, a
+        seed range or a seed list is an error, never a silent default."""
+        from hmfit_core.optimization.multistart_seeds import parse_multistart_text
+
         if not self.chk_multistart.isChecked():
             return 1, None
         raw = (self.edit_multistart.text() or "").strip()
-        if not raw:
-            return 10, None
-        if "-" in raw:
-            try:
-                a_str, b_str = raw.split("-", 1)
-                a = int(a_str.strip())
-                b = int(b_str.strip())
-                if a > b:
-                    a, b = b, a
-                seeds = list(range(a, b + 1))
-                return len(seeds), seeds
-            except Exception:
-                pass
-        try:
-            runs = int(raw)
-            return max(1, runs), None
-        except Exception:
-            return 10, None
+        return parse_multistart_text(raw) if raw else (10, None)
 
     def set_multi_start(self, runs: int | None, seeds: list[int] | None = None) -> None:
-        runs_val = 1
+        from hmfit_core.optimization.multistart_seeds import MultiStartSeedError, format_multistart_text, parse_seed
+
         try:
-            if runs is not None:
-                runs_val = int(runs)
-        except Exception:
+            runs_val = max(1, int(runs or 1))
+        except (TypeError, ValueError):
             runs_val = 1
-
-        seeds_list: list[int] | None = None
-        if seeds is not None and isinstance(seeds, (list, tuple)):
-            tmp: list[int] = []
-            for s in seeds:
-                try:
-                    tmp.append(int(s))
-                except Exception:
-                    continue
-            if tmp:
-                seeds_list = tmp
-
-        if seeds_list:
-            seq = list(seeds_list)
-            is_range = len(seq) >= 2 and all(seq[i] + 1 == seq[i + 1] for i in range(len(seq) - 1))
-            if is_range:
-                text = f"{seq[0]}-{seq[-1]}"
-            elif len(seq) == 1:
-                text = str(seq[0])
-            else:
-                text = str(max(runs_val, len(seq)))
-            self.chk_multistart.setChecked(True)
-            self.edit_multistart.setText(text)
-            return
-
-        if runs_val > 1:
-            self.chk_multistart.setChecked(True)
-            self.edit_multistart.setText(str(runs_val))
-        else:
-            self.chk_multistart.setChecked(False)
-            self.edit_multistart.setText("")
+        try:                       # files of earlier versions may hold None: seeds that were not recorded
+            seq = [parse_seed(v) for v in seeds] if isinstance(seeds, (list, tuple)) else []
+        except MultiStartSeedError:
+            seq = []
+        on = runs_val > 1 or len(seq) > 1
+        self.chk_multistart.setChecked(on)
+        self.edit_multistart.setText(format_multistart_text(runs_val, seq if on else None) if on else "")
 
     # ---- Errors tab ----
     def _build_errors_tab(self, parent: QWidget) -> None:
@@ -774,7 +737,11 @@ class KineticsModelOptPlotsWidget(QWidget):
                 raise ValueError(f"fixed_mask has {fm.size} entries for {p} parameters.")
         # NOTE: a zero Jacobian column means "not identifiable", never "fixed".
         free_idx = np.where(~fixed_arr)[0]
-        n_linear = int(ctx.get("n_linear") or 0)
+        if ctx.get("n_linear") is None:
+            # the fit could not count its linear coefficients: no dof, no error analysis
+            raise ValueError("The number of linear coefficients of this fit is unknown; degrees of freedom and "
+                             "uncertainties cannot be computed (see the fit notes).")
+        n_linear = int(ctx.get("n_linear"))
         dof_ctx = ctx.get("dof")
         # titration/time point index of each residual (datasets concatenated, rows=time)
         groups = None
@@ -983,6 +950,15 @@ class KineticsModelOptPlotsWidget(QWidget):
         if jac_lin.size and free_idx.size:
             nonid_mask[free_idx] = nonidentifiable_parameters(np.asarray(jac_lin, dtype=float)[:, free_idx].T)
         dof_eff = dof_ctx if dof_ctx is not None else nobs - int(free_idx.size) - n_linear
+        # log10 constants the data do not locate: no uncertainty from a linearization
+        loose, loose_notes = np.zeros(p, dtype=bool), []
+        if method != "bootstrap_full_refit" and se is not None:
+            from hmfit_core.utils.errors import not_located_log10
+
+            with np.errstate(all="ignore"):
+                se_log_all = np.where([n in log_params for n in param_names],
+                                      np.asarray(se, dtype=float) / (np.log(10.0) * np.abs(k_hat)), np.nan)
+            loose, loose_notes = not_located_log10(se_log_all, dof_eff, names=param_names, exclude=fixed_arr | nonid_mask)
         se, ci_2p5, ci_97p5, corr, (ci_16, ci_84), conv_notes = enforce_uncertainty_convention(
             k_hat,
             se,
@@ -990,7 +966,7 @@ class KineticsModelOptPlotsWidget(QWidget):
             ci_97p5,
             corr,
             fixed_mask=fixed_arr,
-            nonidentifiable=nonid_mask,
+            nonidentifiable=nonid_mask | loose,
             dof=dof_eff,
             extra_ci=(ci_16, ci_84),
         )
@@ -1026,7 +1002,7 @@ class KineticsModelOptPlotsWidget(QWidget):
         if method == "bootstrap_full_refit" and n_success is not None:
             for note in bootstrap_quality_notes(int(n_success or 0), int(n_fail or 0), B):
                 extra.append(f"WARNING: {note}")
-        extra.extend(f"WARNING: {note}" for note in conv_notes)
+        extra.extend(f"WARNING: {note}" for note in [*conv_notes, *loose_notes])
         # Conditions of the fit under which no error method is trustworthy (not converged,
         # serially correlated residuals): repeated here so they travel with the numbers.
         extra.extend(f"WARNING: {note}" for note in (ctx.get("fit_warnings") or []))
@@ -1053,7 +1029,8 @@ class KineticsModelOptPlotsWidget(QWidget):
             "tol": tol,
             "n_success": n_success,
             "n_fail": n_fail,
-            "param_status": parameter_status_codes(se, fixed_mask=fixed_arr, nonidentifiable=nonid_mask, dof=dof_eff),
+            "param_status": parameter_status_codes(se, fixed_mask=fixed_arr, nonidentifiable=nonid_mask, dof=dof_eff,
+                                                   not_located=loose),
         }
 
     def _build_errors_summary(

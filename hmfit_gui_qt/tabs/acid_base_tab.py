@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import os
 
 import json
@@ -50,12 +51,14 @@ from hmfit_core.run_acid_base import graph_png
 from hmfit_core.acid_base import inverted_pka_warning, log_beta_to_pka, pka_to_log_beta
 from hmfit_core.acid_base_errors import compute_errors_acid_base_from_context
 from hmfit_core.acid_base_model_utils import (
+    StoichiometryValueError,
     acid_base_constant_blocks,
     acid_base_model_from_equations,
     build_acid_base_template,
     canonicalize_acid_base_model,
     normalize_constant_mode,
     parameter_rows_from_model,
+    parse_model_integer,
     proton_component_name,
     validate_acid_base_model,
 )
@@ -108,6 +111,68 @@ def _table_text(table: QTableWidget, row: int, col: int, default: str = "") -> s
 
 def _set_table_text(table: QTableWidget, row: int, col: int, value: Any) -> None:
     table.setItem(row, col, QTableWidgetItem(str(value)))
+
+
+def _cell_int(table: QTableWidget, row: int, col: int, *, field: str, row_label: Any,
+              col_label: Any = None, allow_empty: bool = False) -> int | None:
+    """The integer typed in a cell, exactly (2, 2.0, -1): a fraction, text, NaN or inf raises
+    StoichiometryValueError carrying the table and cell, so the tab can point at it. A blank
+    cell raises unless ``allow_empty`` (then None: the value is derived, as documented)."""
+    item = table.item(row, col)
+    text = "" if item is None else str(item.text())
+    try:
+        return parse_model_integer(text, field=field, row=row_label, column=col_label, row_index=row,
+                                   column_index=col, allow_empty=allow_empty)
+    except StoichiometryValueError as exc:
+        exc.table = table
+        exc.cell = (row, col)
+        raise
+
+
+def _mark_cell(table: QTableWidget, row: int, col: int, message: str | None) -> None:
+    """Error tint and tooltip on a cell (``message``), or back to the normal look (None)."""
+    from PySide6.QtGui import QBrush, QColor
+
+    from hmfit_gui_qt.style.theme import current_tokens
+
+    item = table.item(row, col)
+    if item is None:
+        if message is None:
+            return
+        item = QTableWidgetItem("")
+        table.setItem(row, col, item)
+    blocker = QSignalBlocker(table)
+    if message is None:
+        if item.data(Qt.ItemDataRole.UserRole + 41):
+            item.setBackground(QBrush())
+            item.setToolTip("")
+            item.setData(Qt.ItemDataRole.UserRole + 41, None)
+    else:
+        item.setBackground(QBrush(QColor(current_tokens().error_bg)))
+        item.setToolTip(message)
+        item.setData(Qt.ItemDataRole.UserRole + 41, True)
+    del blocker
+
+
+def _mark_integer_cells(table: QTableWidget, columns: dict[int, tuple[str, bool]],
+                        row_label=None, col_label=None) -> list[str]:
+    """Check every cell of ``columns`` ({col: (field, allow_empty)}; all columns when the dict
+    has the key -1) and tint the invalid ones. Returns the messages."""
+    messages: list[str] = []
+    cols = range(table.columnCount()) if -1 in columns else sorted(columns)
+    for row in range(table.rowCount()):
+        for col in cols:
+            field, allow_empty = columns.get(col, columns.get(-1))
+            try:
+                _cell_int(table, row, col, field=field,
+                          row_label=row_label(row) if row_label else row + 1,
+                          col_label=col_label(col) if col_label else None, allow_empty=allow_empty)
+            except StoichiometryValueError as exc:
+                messages.append(str(exc))
+                _mark_cell(table, row, col, str(exc))
+            else:
+                _mark_cell(table, row, col, None)
+    return messages
 
 
 def _volume_unit_factor_to_mL(unit: str) -> float:
@@ -248,6 +313,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self._worker: FitWorker | None = None
         self._thread: QThread | None = None
         self._file_path = ""
+        self._nmr_signal_components: dict[str, str] = {}
         self._current_data_frame: pd.DataFrame | None = None
         self._potentiometry_warning_messages: list[str] = []
         self._last_result: dict[str, Any] | None = None
@@ -333,6 +399,18 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             "nuclei such as H1, H2: NMR) and can be changed here."
         )
         form.addRow(self.lbl_data_type, self.combo_data_type)
+        # NMR at known pH with several acid-base components: the component of each signal
+        self.btn_signal_components = QPushButton("Signal components...", self._data_group)
+        self.btn_signal_components.setToolTip("Choose the acid-base component that carries each NMR signal.")
+        self.btn_signal_components.clicked.connect(self._on_signal_components_clicked)
+        self.btn_signal_components.setVisible(False)
+        form.addRow("", self.btn_signal_components)
+        # known pH: total concentration of each sample (dilution, independent solutions)
+        self._sample_concentrations: dict[str, Any] = {}
+        self.btn_sample_concentrations = QPushButton("Concentrations...", self._data_group)
+        self.btn_sample_concentrations.clicked.connect(self._on_sample_concentrations_clicked)
+        self.btn_sample_concentrations.setVisible(False)
+        form.addRow("", self.btn_sample_concentrations)
         # Always visible: it used to be hidden, which left the spectroscopy-vs-pH and
         # NMR-vs-pH analyses unreachable from the interface (only a saved config selected them).
 
@@ -1230,9 +1308,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self._generate_basic_species(n_pka)
 
     def _default_species_name(self, h_count: int) -> str:
-        if h_count <= 0:
-            return str(self.edit_analyte_name.text() or "L").strip() or "L"
-        return f"H{h_count}L" if h_count > 1 else "HL"
+        # the same names as the core (HB, H2B for analyte B): what the table shows is the model
+        from hmfit_core.acid_base_model_utils import _default_species_name
+
+        return _default_species_name(str(self.edit_analyte_name.text() or "L").strip() or "L", int(h_count))
 
     def _insert_basic_species_row(
         self,
@@ -1263,12 +1342,15 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             include_widget = self.table_basic_species.cellWidget(row, 3)
             observable_widget = self.table_basic_species.cellWidget(row, 4)
             fixed_widget = self.table_basic_species.cellWidget(row, 5)
-            h_count = int(float(_table_text(self.table_basic_species, row, 1, "0")))
+            label = _table_text(self.table_basic_species, row, 0, f"row {row + 1}")
+            h_count = int(_cell_int(self.table_basic_species, row, 1, field="h_count", row_label=label))
+            charge = _cell_int(self.table_basic_species, row, 2, field="charge", row_label=label, allow_empty=True)
             rows.append(
                 {
                     "name": _table_text(self.table_basic_species, row, 0, self._default_species_name(h_count)),
                     "h_count": h_count,
-                    "charge": int(float(_table_text(self.table_basic_species, row, 2, str(int(self.spin_base_charge.value()) + h_count)))),
+                    # a blank charge is derived from the base charge, as when the table fills it
+                    "charge": int(self.spin_base_charge.value()) + h_count if charge is None else int(charge),
                     "include": True if not isinstance(include_widget, QCheckBox) else include_widget.isChecked(),
                     "observable": True if not isinstance(observable_widget, QCheckBox) else observable_widget.isChecked(),
                     "fixed": False if not isinstance(fixed_widget, QCheckBox) else fixed_widget.isChecked(),
@@ -1320,7 +1402,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self.table_basic_species.blockSignals(True)
         try:
             for row in range(self.table_basic_species.rowCount()):
-                h_count = int(float(_table_text(self.table_basic_species, row, 1, "0")))
+                try:
+                    h_count = int(_cell_int(self.table_basic_species, row, 1, field="h_count", row_label=row + 1))
+                except StoichiometryValueError:
+                    continue            # the invalid h_count stays marked; its charge is not derived
                 _set_table_text(self.table_basic_species, row, 2, int(value) + h_count)
         finally:
             self.table_basic_species.blockSignals(False)
@@ -1329,16 +1414,21 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_basic_species_item_changed(self, item: QTableWidgetItem) -> None:
         if self._updating_basic_fields or self._updating_tables:
             return
-        if item.column() == 1:
+        if item.column() in (1, 2):
+            label = _table_text(self.table_basic_species, item.row(), 0, f"row {item.row() + 1}")
             try:
-                h_count = int(float(item.text()))
-            except Exception:
-                item.setToolTip("h_count must be an integer greater than or equal to 0.")
+                value = _cell_int(self.table_basic_species, item.row(), item.column(),
+                                  field="h_count" if item.column() == 1 else "charge", row_label=label,
+                                  allow_empty=item.column() == 2)
+            except StoichiometryValueError as exc:
+                _mark_cell(self.table_basic_species, item.row(), item.column(), str(exc))
                 return
-            if h_count < 0:
-                item.setToolTip("h_count must be greater than or equal to 0.")
+            if item.column() == 1 and value < 0:
+                _mark_cell(self.table_basic_species, item.row(), 1, "h_count must be greater than or equal to 0.")
                 return
-            item.setText(str(h_count))
+            _mark_cell(self.table_basic_species, item.row(), item.column(), None)
+        if item.column() == 1:
+            h_count = int(value)
             _set_table_text(self.table_basic_species, item.row(), 2, int(self.spin_base_charge.value()) + h_count)
             if not _table_text(self.table_basic_species, item.row(), 0, ""):
                 _set_table_text(self.table_basic_species, item.row(), 0, self._default_species_name(h_count))
@@ -1488,7 +1578,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _refresh_basic_matrix(self) -> None:
         if not hasattr(self, "basic_matrix_table"):
             return
-        rows = self._basic_species_rows() if hasattr(self, "table_basic_species") else []
+        try:
+            rows = self._basic_species_rows() if hasattr(self, "table_basic_species") else []
+        except StoichiometryValueError:
+            return              # the invalid cell is marked; the preview keeps its last valid state
         self.basic_matrix_table.setVisible(bool(rows) and bool(self.btn_show_matrix.isChecked()))
         self.basic_matrix_table.setRowCount(len(rows))
         self.basic_matrix_table.setColumnCount(2)
@@ -2057,7 +2150,101 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         for row in rows:
             self.custom_titrant_table.removeRow(row)
 
+    def _nmr_signal_columns(self) -> list[str]:
+        """The signal columns of the data file (every column but pH), as the core reads them."""
+        from hmfit_core.run_acid_base import _csv_column, _read_table
+
+        if not self._file_path:
+            return []
+        df = _read_table(self._file_path, str(self.combo_sheet.currentData() or "") or None)
+        ph_col = _csv_column(df, ["pH", "ph"])
+        return [str(c) for c in df.columns if str(c) != ph_col]
+
+    def _on_sample_concentrations_clicked(self) -> None:
+        from hmfit_core.run_acid_base import _csv_column, _read_table
+        from hmfit_gui_qt.acid_base.known_ph import is_volume_name
+        from hmfit_gui_qt.widgets.sample_concentrations import SampleConcentrationsDialog
+
+        if not self._file_path:
+            QMessageBox.information(self, "Concentrations", "Choose the data file first.")
+            return
+        try:
+            df = _read_table(self._file_path, str(self.combo_sheet.currentData() or "") or None)
+            components = self._model_components()
+        except Exception as exc:
+            QMessageBox.warning(self, "Concentrations", str(exc))
+            return
+        ph_col = _csv_column(df, ["pH", "ph"])
+        numeric = {str(c): pd.to_numeric(df[c], errors="coerce").tolist() for c in df.columns if str(c) != ph_col}
+        dialog = SampleConcentrationsDialog(
+            [str(i + 1) for i in range(len(df.index))], components, self._sample_concentrations, self,
+            pH=[] if ph_col is None else pd.to_numeric(df[ph_col], errors="coerce").tolist(),
+            nmr=str(self.combo_data_type.currentData() or "") == "nmr", file_columns=numeric,
+            volume_hint=next((c for c in numeric if is_volume_name(c)), ""))
+        if dialog.exec():
+            self._sample_concentrations = dialog.spec()
+            self._sync_sample_concentrations()
+
+    def _sync_sample_concentrations(self) -> None:
+        from hmfit_gui_qt.widgets.sample_concentrations import summary_text
+
+        kind = str(self.combo_data_type.currentData() or "")
+        self.btn_sample_concentrations.setVisible(kind in ("nmr", "spectroscopy"))
+        self.btn_sample_concentrations.setText(summary_text(self._sample_concentrations, nmr=kind == "nmr") + "…")
+        self.btn_sample_concentrations.setToolTip(
+            "Total concentration of each component in each sample: constant, corrected in the file, given per sample "
+            "or computed from the volumes added.")
+
+    def _model_components(self, model: dict[str, Any] | None = None) -> list[str]:
+        model = model if model is not None else self._current_model_from_ui()
+        return [str(c.get("name")) for c in list(model.get("components") or [])
+                if not bool(c.get("is_proton")) and str(c.get("name") or "").strip()]
+
+    def _on_signal_components_clicked(self) -> None:
+        from hmfit_gui_qt.widgets.acid_base_signal_components import SignalComponentsDialog
+
+        try:
+            signals = self._nmr_signal_columns()
+            components = self._model_components()
+        except Exception as exc:
+            QMessageBox.warning(self, "Signal components", str(exc))
+            return
+        if not signals:
+            QMessageBox.information(self, "Signal components", "Choose the data file first.")
+            return
+        dialog = SignalComponentsDialog(signals, components, self._nmr_signal_components, self)
+        if dialog.exec():
+            self._nmr_signal_components = dialog.assignments()
+
+    def _known_ph_assignment(self, cfg: dict[str, Any], model: dict[str, Any], analysis_kind: str) -> None:
+        """Record in the run configuration what each known-pH observable follows: the parent
+        component of every NMR signal (explicit; automatic and logged only when one component
+        is eligible) and the absorbing species of UV-Vis (the observable species of the model)."""
+        from hmfit_gui_qt.widgets.acid_base_signal_components import pending_signals
+
+        components = self._model_components(model)
+        if analysis_kind == "nmr":
+            signals = self._nmr_signal_columns()
+            if len(components) == 1:
+                cfg["signal_components"] = {s: components[0] for s in signals}
+                cfg["signal_component_source"] = "only eligible component"
+                self.log.append_text(f"NMR signals assigned to {components[0]} (the only acid-base component).")
+                return
+            pending = pending_signals(signals, self._nmr_signal_components, components)
+            if pending:
+                raise ValueError("Assign a parent component to the following NMR signals before fitting: "
+                                 f"{', '.join(pending)}. Use Signal components....")
+            cfg["signal_components"] = {s: self._nmr_signal_components[s] for s in signals}
+            cfg["signal_component_source"] = "explicit"
+        elif analysis_kind == "spectroscopy":
+            species = [dict(sp) for sp in list(model.get("species") or []) if bool(dict(sp).get("include", True))]
+            cfg["absorbing_species"] = [str(sp.get("name")) for sp in species
+                                        if bool(sp.get("observable", True)) and not bool(sp.get("non_observable", False))]
+
     def _on_data_type_changed(self) -> None:
+        if hasattr(self, "btn_signal_components"):
+            self.btn_signal_components.setVisible(str(self.combo_data_type.currentData() or "") == "nmr")
+            self._sync_sample_concentrations()
         is_pot = str(self.combo_data_type.currentData() or "") == "potentiometry"
         self.titration_group.setVisible(is_pot and self._advanced_visible())
         if hasattr(self, "_data_import_stack"):
@@ -2082,6 +2269,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_component_table_changed(self) -> None:
         if self._updating_tables:
             return
+        self._mark_integer_tables()
         self._sync_component_role_flags()
         self._sync_matrix_headers()
         self._sync_basic_fields_from_model()
@@ -2090,6 +2278,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_species_table_changed(self) -> None:
         if self._updating_tables:
             return
+        self._mark_integer_tables()
         self._sync_matrix_headers()
         self._sync_basic_fields_from_model()
         self._refresh_parameter_table()
@@ -2097,6 +2286,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_stoich_table_changed(self) -> None:
         if self._updating_tables:
             return
+        self._mark_integer_tables()
         self._sync_basic_fields_from_model()
         self._refresh_parameter_table()
 
@@ -2124,7 +2314,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             return
         component_names = self._component_names_for_matrix_headers()
         species_names = self._species_names_for_matrix_headers()
-        previous = self._stoich_matrix_rows()
+        previous = self._stoich_matrix_texts()
         self.stoich_table.blockSignals(True)
         self.stoich_table.setRowCount(len(species_names))
         self.stoich_table.setColumnCount(len(component_names))
@@ -2245,7 +2435,8 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
                     "name": name,
                     "role": output_role,
                     "analytical_concentration": _optional_float(_table_text(self.components_table, row, 2, "")),
-                    "charge": int(float(_table_text(self.components_table, row, 3, "1" if is_proton else "0"))),
+                    "charge": (1 if is_proton and not _table_text(self.components_table, row, 3, "") else
+                               _cell_int(self.components_table, row, 3, field="charge", row_label=name)),
                     "is_proton": is_proton,
                     "is_titrant": is_titrant,
                     "is_background": is_background,
@@ -2263,11 +2454,13 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
                 header = self.stoich_table.verticalHeaderItem(row)
                 name = str(header.text() if header is not None else f"sp{row + 1}")
                 non_observable = row in selected_non_observable
+                # h_count and charge are not set here: they follow the matrix (proton row) and
+                # the components, or are not applicable without a proton (never an implicit 0)
                 rows.append(
                     {
                         "name": name,
-                        "charge": 0,
-                        "h_count": 0,
+                        "charge": None,
+                        "h_count": None,
                         "include": True,
                         "observable": not non_observable,
                         "fixed": False,
@@ -2291,8 +2484,11 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             rows.append(
                 {
                     "name": _table_text(self.species_table, row, 0, ""),
-                    "charge": _optional_float(_table_text(self.species_table, row, 1, "")),
-                    "h_count": int(float(_table_text(self.species_table, row, 2, "0"))),
+                    "charge": _cell_int(self.species_table, row, 1, field="charge",
+                                        row_label=_table_text(self.species_table, row, 0, f"row {row + 1}"),
+                                        allow_empty=True),
+                    "h_count": _cell_int(self.species_table, row, 2, field="h_count",
+                                         row_label=_table_text(self.species_table, row, 0, f"row {row + 1}")),
                     "include": True if not isinstance(include_widget, QCheckBox) else include_widget.isChecked(),
                     "observable": observable,
                     "fixed": False if not isinstance(fixed_widget, QCheckBox) else fixed_widget.isChecked(),
@@ -2303,13 +2499,53 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         return rows
 
     def _stoich_matrix_rows(self) -> list[list[int]]:
+        """The matrix (components x species) as typed: every cell an exact integer. A blank,
+        fractional, non-finite or text cell raises StoichiometryValueError naming species,
+        component and value (it is never truncated or read as 0)."""
         n_components = self.stoich_table.columnCount()
         n_species = self.stoich_table.rowCount()
         matrix: list[list[int]] = [[0 for _ in range(n_species)] for _ in range(n_components)]
         for species_row in range(n_species):
             for comp_col in range(n_components):
-                matrix[comp_col][species_row] = int(float(_table_text(self.stoich_table, species_row, comp_col, "0")))
+                matrix[comp_col][species_row] = int(_cell_int(
+                    self.stoich_table, species_row, comp_col, field="stoichiometric coefficient",
+                    row_label=self._stoich_header(species_row, vertical=True),
+                    col_label=self._stoich_header(comp_col, vertical=False)))
         return matrix
+
+    def _stoich_header(self, index: int, *, vertical: bool) -> str:
+        item = (self.stoich_table.verticalHeaderItem(index) if vertical
+                else self.stoich_table.horizontalHeaderItem(index))
+        return str(item.text()) if item is not None else str(index + 1)
+
+    def _stoich_matrix_texts(self) -> list[list[str]]:
+        """The matrix cells as typed (components x species), for re-laying the table out."""
+        return [[(self.stoich_table.item(r, c).text() if self.stoich_table.item(r, c) is not None else "")
+                 for r in range(self.stoich_table.rowCount())] for c in range(self.stoich_table.columnCount())]
+
+    def _mark_integer_tables(self) -> list[str]:
+        """Tint every model cell that is not an integer (matrix, species, components); the
+        messages, in table order. Empty when all are valid."""
+        messages: list[str] = []
+        if self._advanced_visible():
+            if hasattr(self, "stoich_table"):
+                messages += _mark_integer_cells(
+                    self.stoich_table, {-1: ("stoichiometric coefficient", False)},
+                    row_label=lambda r: self._stoich_header(r, vertical=True),
+                    col_label=lambda c: self._stoich_header(c, vertical=False))
+            if hasattr(self, "species_table") and not self._free_custom_model_selected():
+                messages += _mark_integer_cells(
+                    self.species_table, {1: ("charge", True), 2: ("h_count", False)},
+                    row_label=lambda r: _table_text(self.species_table, r, 0, f"row {r + 1}"))
+            if hasattr(self, "components_table"):
+                messages += _mark_integer_cells(
+                    self.components_table, {3: ("charge", True)},
+                    row_label=lambda r: _table_text(self.components_table, r, 1, f"row {r + 1}"))
+        elif hasattr(self, "table_basic_species"):
+            messages += _mark_integer_cells(
+                self.table_basic_species, {1: ("h_count", False), 2: ("charge", True)},
+                row_label=lambda r: _table_text(self.table_basic_species, r, 0, f"row {r + 1}"))
+        return messages
 
     def _set_stoich_matrix_rows(self, matrix: list[list[Any]]) -> None:
         was_updating = self._updating_tables
@@ -2942,11 +3178,13 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         errors: list[str] = []
         rows: list[dict[str, Any]] = []
         for row in range(self.table_basic_species.rowCount()):
+            label = _table_text(self.table_basic_species, row, 0, f"row {row + 1}")
             try:
-                h_count = int(float(_table_text(self.table_basic_species, row, 1, "")))
-                charge = int(float(_table_text(self.table_basic_species, row, 2, "")))
-            except Exception:
-                errors.append("Each acid-base species needs numeric h_count and charge values.")
+                h_count = int(_cell_int(self.table_basic_species, row, 1, field="h_count", row_label=label))
+                charge = int(_cell_int(self.table_basic_species, row, 2, field="charge", row_label=label))
+            except StoichiometryValueError as exc:
+                _mark_cell(self.table_basic_species, *exc.cell, str(exc))
+                errors.append(str(exc))
                 continue
             if h_count < 0:
                 errors.append("h_count must be an integer greater than or equal to 0.")
@@ -3114,7 +3352,8 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             "component_name": str(analyte.get("name") or "L"),
             "pka_initial": ", ".join(str(v) for v in first_pka) if first_pka else "5.0",
             "analyte_concentration": float(analyte.get("analytical_concentration", 0.0) or 0.0),
-            "base_charge": int(analyte.get("charge", -1) or -1),
+            # as defined (an explicit 0 stays 0; -1 only when the component has no charge)
+            "base_charge": -1 if analyte.get("charge") in (None, "") else int(analyte.get("charge")),
             "initial_volume": float(self.spin_initial_volume.value()),
             "titrant_concentration": float(self.spin_titrant_conc.value()),
             "titrant_type": titrant_type,
@@ -3160,6 +3399,10 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         if titrant_type == "custom":
             cfg["titrant_concentrations"] = titrant_concentrations
             cfg["titrant_strong_charge"] = custom_strong_charge
+        if analysis_kind in ("nmr", "spectroscopy"):
+            self._known_ph_assignment(cfg, model, analysis_kind)
+            if self._sample_concentrations:
+                cfg["sample_concentrations"] = copy.deepcopy(self._sample_concentrations)
         # figures are drawn when a page is first shown or exported (docs/LAZY_PLOTTING.md)
         cfg["defer_graphs"] = True
         return cfg
@@ -3623,6 +3866,11 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             issue = self._model_definition_issue()
             if issue:
                 raise ValueError(issue)
+            integer_issues = self._mark_integer_tables()
+            if integer_issues:
+                raise StoichiometryValueError(
+                    "The model has values that are not integers; correct the highlighted cells:\n"
+                    + "\n".join(integer_issues), field="model", value="", reason="cells")
             config = self._collect_config()
         except Exception as exc:
             self.log.append_text(f"ERROR: {exc}")
@@ -3940,6 +4188,13 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def load_config(self, config: dict[str, Any]) -> None:
         if self._worker is not None:
             raise RuntimeError("Cancel the running fit before importing config.")
+        # NMR signal components as stored (a configuration without them leaves the signals
+        # unassigned: Process Data names them)
+        stored = config.get("signal_components")
+        self._nmr_signal_components = ({str(k): str(v) for k, v in stored.items() if v}
+                                       if isinstance(stored, dict) else {})
+        stored = config.get("sample_concentrations")
+        self._sample_concentrations = copy.deepcopy(stored) if isinstance(stored, dict) else {}
         file_path = str(config.get("file_path") or "")
         if file_path and Path(file_path).exists():
             self._set_file_path(file_path)

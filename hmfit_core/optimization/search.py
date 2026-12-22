@@ -24,6 +24,8 @@ import math
 
 import numpy as np
 
+from hmfit_core.optimization.multistart_seeds import select_run, valid_run
+
 
 def reference_scales(M, totals):
     """C_ref per complex (geometric mean of the positive totals of its components)."""
@@ -273,10 +275,11 @@ def distinct_minima(problem, cands, theta_tol=0.05, dchi2_max=None):
 
 
 def _finish(problem, strategy, cands, t0, profile=None, flags=None):
-    ok = [c for c in cands if np.isfinite(c.rms)]
+    ok = [c for c in cands if valid_run(c.rms, c.theta)]
     if not ok:
         raise RuntimeError("no feasible candidate was found")
-    best = min(ok, key=lambda c: c.rms)
+    # the same rule as the multi-start fits: the first candidate equivalent to the minimum
+    best = ok[select_run({i: (c.rms, c.theta) for i, c in enumerate(ok)})["index"]]
     alts = distinct_minima(problem, ok)
     return SearchResult(best=best, candidates=cands, alternatives=alts, strategy=strategy, log=list(problem.log),
                         objective_evaluations=problem.evals, local_runs=problem.local_runs,

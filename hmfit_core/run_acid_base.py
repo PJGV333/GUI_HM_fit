@@ -35,6 +35,7 @@ from hmfit_core.acid_base_errors import compute_errors_acid_base_from_context
 from hmfit_core.acid_base_model_utils import (
     acid_base_model_from_simple_config,
     acid_base_system_from_model,
+    parse_model_integer,
     serializable_model_definition_from_system,
 )
 from hmfit_core.potentiometry import (
@@ -165,7 +166,10 @@ def _build_system(cfg: Mapping[str, Any]):
 
     pka = _parse_float_list(cfg.get("pka_initial") or cfg.get("initial_pka"), default=[5.0])
     concentration = float(cfg.get("analyte_concentration", cfg.get("concentration", 1.0e-3)) or 1.0e-3)
-    base_charge = int(cfg.get("base_charge", -1) or -1)
+    # as written (an explicit 0 stays 0); -1 only when absent; a fraction or text is an error
+    base_charge = parse_model_integer(cfg.get("base_charge"), field="base charge",
+                                      row=cfg.get("component_name") or "L", allow_empty=True)
+    base_charge = -1 if base_charge is None else int(base_charge)
     return make_simple_acid_base_system(
         name=str(cfg.get("component_name") or "L"),
         analytical_concentration=concentration,
@@ -189,12 +193,26 @@ def _build_system_from_model(model_def: Mapping[str, Any], cfg: Mapping[str, Any
     )
 
 
+def _analyte_index(cfg: Mapping[str, Any], system: AcidBaseSystem) -> int:
+    """Component whose pKa are fitted: ``component_name``. With several components an unknown
+    name is an error, never the first component in its place."""
+    names = [str(c.name) for c in system.components]
+    wanted = str(cfg.get("component_name") or "")
+    if wanted in names:
+        return names.index(wanted)
+    if len(names) > 1 and wanted:
+        raise ValueError(f"The component to fit, {wanted!r}, is not in the model ({', '.join(names)}).")
+    return 0
+
+
 def _initial_pka_from_config(cfg: Mapping[str, Any], system: AcidBaseSystem) -> list[float]:
+    # the analyte's pKa (component_name), not component 0, when the system has several
+    ci = _analyte_index(cfg, system)
     raw = cfg.get("pka_initial") or cfg.get("initial_pka")
     if raw not in (None, ""):
-        return _parse_float_list(raw, default=system_pka_values(system))
+        return _parse_float_list(raw, default=system_pka_values(system, component_index=ci))
     try:
-        return system_pka_values(system)
+        return system_pka_values(system, component_index=ci)
     except Exception:
         return [5.0]
 
@@ -349,10 +367,10 @@ PKA_CONVENTION_NOTE = (
 )
 
 
-def _warn_inverted_initial_pka(initial_pka, system, log) -> None:
+def _warn_inverted_initial_pka(initial_pka, system, log, component_index: int = 0) -> None:
     """Warn (never reorder) when the entered pKa imply inverted protonation constants."""
     try:
-        message = inverted_pka_warning(list(initial_pka), pka_equilibria(system))
+        message = inverted_pka_warning(list(initial_pka), pka_equilibria(system, component_index=component_index))
     except Exception:
         message = ""
     if message:
@@ -450,7 +468,7 @@ def _build_errors_context(
     parameter_names = list(result.parameter_names or [row["parameter"] for row in _fit_result_tables(result)[0]])
     fitted_pka = np.asarray(result.fitted_pka, dtype=float).reshape(-1)
     try:
-        equilibria = pka_equilibria(system)
+        equilibria = pka_equilibria(system, component_index=int((fit_options or {}).get("component_index", 0) or 0))
     except Exception:
         equilibria = []
     if len(equilibria) != fitted_pka.size:
@@ -684,7 +702,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
 
     system = _build_system(cfg)
     initial_pka = _initial_pka_from_config(cfg, system)
-    _warn_inverted_initial_pka(initial_pka, system, log)
+    _warn_inverted_initial_pka(initial_pka, system, log, _analyte_index(cfg, system))
     experiment = PotentiometryExperiment(
         initial_volume=float(cfg.get("initial_volume", 10.0) or 10.0),
         titrant_volumes=volumes,
@@ -702,6 +720,9 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         "sigma_E": float(cfg.get("sigma_E", cfg.get("sigma_emf", 1.0)) or 1.0),
         "fit_signal": str(cfg.get("fit_signal") or "auto"),
     }
+    ci = _analyte_index(cfg, system)
+    if ci:
+        fit_options["component_index"] = ci       # the analyte is not the first component
     if cfg.get("volume_offset") not in (None, ""):
         fit_options["volume_offset"] = float(cfg.get("volume_offset"))
     if cfg.get("pH_bounds") not in (None, ""):
@@ -815,9 +836,16 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         for name, value in zip(result.parameter_names or [], np.asarray(result.theta_hat, dtype=float).reshape(-1))
     }
     fitted_pkw = float(fitted_params.get("pkw", _pkw_from_kw(system.kw)))
-    fitted_system = clone_system_with_pka(system, result.fitted_pka)
+    fitted_system = clone_system_with_pka(system, result.fitted_pka, component_index=ci)
     fitted_system.kw = 10.0 ** (-fitted_pkw)
-    calc_pH = simulate_pH_titration(experiment, fitted_system, fit_options)
+    # refined concentrations, volumes and offsets also apply to the curves, the residuals and
+    # the speciation that are shown and exported, not only to the objective
+    from hmfit_core.potentiometry import _apply_potentiometry_local_params
+    chemical = np.array([str(n).strip().lower().startswith(("pka", "log")) for n in result.parameter_names or []], bool)
+    fitted_experiment, _sys, shown_options = _apply_potentiometry_local_params(
+        np.asarray(result.theta_hat, dtype=float).reshape(-1), chemical, experiment, fitted_system,
+        {**fit_options, "parameter_names": list(result.parameter_names or [])})
+    calc_pH = simulate_pH_titration(fitted_experiment, fitted_system, shown_options)
     obs_ph = observed_pH(experiment)
     obs_for_plot = measured_pH if measured_pH is not None else obs_ph
     residuals = np.asarray(obs_for_plot, dtype=float).reshape(-1) - calc_pH
@@ -827,7 +855,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         electrode_slope=fitted_params.get("electrode_slope", experiment.electrode_slope),
     )
     dist_ph = simulate_species_vs_pH(fitted_system)
-    dist_vol = simulate_species_vs_volume(experiment, fitted_system, fit_options)
+    dist_vol = simulate_species_vs_volume(fitted_experiment, fitted_system, shown_options)
     specs: dict[str, Any] = {}
     graphs = {
         "fit": _graph(cfg, specs, "fit", "overlay", volumes, obs_for_plot, calc_pH, title="pH vs titrant volume", xlabel="volume_mL", ylabel="pH"),
@@ -1005,12 +1033,57 @@ def _known_ph_data(cfg: Mapping[str, Any], *, what: str) -> tuple[np.ndarray, np
     if ph_col is None:
         raise ValueError(f"{what} data needs a pH column.")
     pH = pd.to_numeric(df[ph_col], errors="coerce").to_numpy(dtype=float)
+    from hmfit_core.acid_base_samples import used_columns
+
     wanted = [str(c) for c in (cfg.get("signal_columns") or [])]
-    value_cols = [col for col in df.columns if str(col) != ph_col and (not wanted or str(col) in wanted)]
+    conditions = used_columns(cfg.get("sample_concentrations"))      # totals, volume: not signals
+    value_cols = [col for col in df.columns if str(col) != ph_col and str(col) not in conditions
+                  and (not wanted or str(col) in wanted)]
     if not value_cols:
         raise ValueError(f"{what} data needs signal columns.")
     signal = df[value_cols].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
     return pH, signal, [str(c) for c in value_cols]
+
+
+def _sample_concentrations(cfg: Mapping[str, Any], system, n: int, log: Callable[[str], None]) -> dict[str, Any]:
+    """Totals of each sample as declared (hmfit_core.acid_base_samples); logged when they are
+    not the same in every sample."""
+    from hmfit_core import acid_base_samples as samples
+
+    spec = cfg.get("sample_concentrations")
+    table = None
+    if spec and samples.used_columns(spec) and cfg.get("file_path"):
+        table = _read_table(cfg["file_path"], _configured_sheet(cfg))
+    out = samples.resolve(spec, [str(c.name) for c in system.components], n, table)
+    if out["mode"] != samples.CONSTANT:
+        log(f"Sample concentrations: {out['record']['description']}.")
+    return out
+
+
+def _known_ph_layout_options(cfg: Mapping[str, Any], system, kind: str, labels: Sequence[str]) -> dict[str, Any]:
+    """Options of a known-pH fit with several acid-base components: the component whose pKa
+    are fitted (the analyte, ``component_name``), the component of each NMR signal
+    (``signal_components``: list or {signal: component}) and the absorbing species of UV-Vis
+    (``absorbing_species``; default: the observable species of the model). One component:
+    nothing to choose (the historical path)."""
+    if len(system.components) <= 1:
+        return {}
+    names = [str(c.name) for c in system.components]
+    analyte = str(cfg.get("component_name") or "")
+    if analyte not in names:
+        raise ValueError(f"Known pH with several components ({', '.join(names)}): name the component whose "
+                         "pKa are fitted.")
+    opts: dict[str, Any] = {"fitted_component": analyte}
+    if kind == "nmr":
+        opts["signal_components"] = cfg.get("signal_components")
+    else:
+        absorbing = cfg.get("absorbing_species")
+        if absorbing is None and isinstance(cfg.get("acid_base_model"), Mapping):
+            species = [dict(sp) for sp in cfg["acid_base_model"].get("species") or [] if dict(sp).get("include", True)]
+            absorbing = [str(sp.get("name")) for sp in species
+                         if bool(sp.get("observable", True)) and not bool(sp.get("non_observable", False))]
+        opts["absorbing_species"] = absorbing
+    return opts
 
 
 def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
@@ -1023,10 +1096,13 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
         wavelengths = np.asarray([float(c) for c in (raw_wl if raw_wl else value_cols)], dtype=float)
     except Exception:
         wavelengths = None
-    dataset = SpectroscopicAcidBaseDataset(pH=pH, signal=signal, wavelengths=wavelengths)
     system = _build_system(cfg)
+    conc = _sample_concentrations(cfg, system, pH.size, log)
+    dataset = SpectroscopicAcidBaseDataset(pH=pH, signal=signal, wavelengths=wavelengths, totals=conc["totals"],
+                                           path_length=conc["path"])
+    layout = _known_ph_layout_options(cfg, system, "spectroscopy", value_cols)
     initial_pka = _initial_pka_from_config(cfg, system)
-    _warn_inverted_initial_pka(initial_pka, system, log)
+    _warn_inverted_initial_pka(initial_pka, system, log, _analyte_index(cfg, system))
     log("Fitting spectroscopic acid-base data...")
     fixed_pka, pka_bounds = _pka_fit_controls(cfg, len(initial_pka))
     # fixed pKa keep their value: bounds of fixed entries are irrelevant to the optimiser
@@ -1041,10 +1117,13 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
             "baseline": bool(cfg.get("baseline", False)),
             "fixed_mask": fixed_pka,
             "bounds": pka_bounds,
+            **layout,
         },
     )
-    fitted_system = clone_system_with_pka(system, result.fitted_pka)
-    pred = predict_spectroscopy_acid_base(dataset, fitted_system, {"baseline": bool(cfg.get("baseline", False))})
+    ci = _layout_component_index(system, layout)
+    fitted_system = clone_system_with_pka(system, result.fitted_pka, component_index=ci)
+    pred = predict_spectroscopy_acid_base(dataset, fitted_system, {"baseline": bool(cfg.get("baseline", False)),
+                                                                   **layout})
     residuals = np.asarray(dataset.signal, dtype=float) - np.asarray(pred["calculated"], dtype=float)
     dist_ph = simulate_species_vs_pH(fitted_system)
     specs: dict[str, Any] = {}
@@ -1068,7 +1147,10 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
             columns=["pH"] + dist_ph.species_names,
         ).to_dict(orient="list"),
         "pure_signals": np.asarray(pred["coefficients"], dtype=float).tolist(),
+        "sample_concentrations": conc["record"],
     }
+    if result.known_ph_layout:
+        export_data["known_ph_layout"] = result.known_ph_layout
     errors_context = _build_errors_context(
         cfg=cfg,
         system=system,
@@ -1079,8 +1161,10 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
             "signal_observed": np.asarray(dataset.signal, dtype=float).tolist(),
             "signal_calculated": np.asarray(pred["calculated"], dtype=float).tolist(),
             "wavelengths": None if dataset.wavelengths is None else np.asarray(dataset.wavelengths, dtype=float).tolist(),
+            "totals": None if dataset.totals is None else np.asarray(dataset.totals, dtype=float).tolist(),
+            "path_length": None if dataset.path_length is None else np.asarray(dataset.path_length, dtype=float).tolist(),
         },
-        fit_options={"baseline": bool(cfg.get("baseline", False))},
+        fit_options={"baseline": bool(cfg.get("baseline", False)), **layout, **_layout_index_option(system, layout)},
     )
     error_output = None
     try:
@@ -1101,12 +1185,29 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
     )
 
 
+def _layout_component_index(system, layout: Mapping[str, Any]) -> int:
+    if not layout:
+        return 0
+    return [str(c.name) for c in system.components].index(str(layout["fitted_component"]))
+
+
+def _layout_index_option(system, layout: Mapping[str, Any]) -> dict[str, Any]:
+    """component_index for the parameter mapping of the error analysis (several components)."""
+    return {"component_index": _layout_component_index(system, layout)} if layout else {}
+
+
 def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
     pH, shifts, shift_cols = _known_ph_data(cfg, what="NMR")
     dataset = NMRAcidBaseDataset(pH=pH, shifts=shifts, nuclei_labels=[str(c) for c in shift_cols])
     system = _build_system(cfg)
+    conc = _sample_concentrations(cfg, system, pH.size, log)
+    if conc["totals"] is not None:
+        from hmfit_core.acid_base_samples import NMR_NOTE
+
+        conc["record"]["use"] = NMR_NOTE
+    layout = _known_ph_layout_options(cfg, system, "nmr", shift_cols)
     initial_pka = _initial_pka_from_config(cfg, system)
-    _warn_inverted_initial_pka(initial_pka, system, log)
+    _warn_inverted_initial_pka(initial_pka, system, log, _analyte_index(cfg, system))
     log("Fitting fast-exchange 1H NMR acid-base data...")
     fixed_pka, pka_bounds = _pka_fit_controls(cfg, len(initial_pka))
     pka_bounds = (
@@ -1114,10 +1215,11 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
     )
     result = fit_nmr_acid_base(
         dataset, system, initial_pka=initial_pka,
-        fit_options={"fixed_mask": fixed_pka, "bounds": pka_bounds},
+        fit_options={"fixed_mask": fixed_pka, "bounds": pka_bounds, **layout},
     )
-    fitted_system = clone_system_with_pka(system, result.fitted_pka)
-    pred = predict_nmr_acid_base(dataset, fitted_system)
+    ci = _layout_component_index(system, layout)
+    fitted_system = clone_system_with_pka(system, result.fitted_pka, component_index=ci)
+    pred = predict_nmr_acid_base(dataset, fitted_system, dict(layout))
     residuals = np.asarray(dataset.shifts, dtype=float) - np.asarray(pred["calculated"], dtype=float)
     dist_ph = simulate_species_vs_pH(fitted_system)
     specs: dict[str, Any] = {}
@@ -1141,7 +1243,10 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
             columns=["pH"] + dist_ph.species_names,
         ).to_dict(orient="list"),
         "limiting_shifts": np.asarray(pred["coefficients"], dtype=float).tolist(),
+        "sample_concentrations": conc["record"],
     }
+    if result.known_ph_layout:
+        export_data["known_ph_layout"] = result.known_ph_layout
     errors_context = _build_errors_context(
         cfg=cfg,
         system=system,
@@ -1153,7 +1258,7 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
             "shifts_calculated": np.asarray(pred["calculated"], dtype=float).tolist(),
             "nuclei_labels": [str(value) for value in dataset.nuclei_labels],
         },
-        fit_options={},
+        fit_options={**layout, **_layout_index_option(system, layout)},
     )
     error_output = None
     try:

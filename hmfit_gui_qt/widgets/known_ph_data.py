@@ -181,6 +181,12 @@ class KnownPHDataPanel(QGroupBox):
         set_text_kind(self.lbl_samples, "muted")
         head.addWidget(self.lbl_samples, 1)
         v.addLayout(head)
+        self.btn_concentrations = QPushButton("Concentrations…", self)
+        self.btn_concentrations.setToolTip(
+            "Total concentration of the compound in each sample: constant, corrected in the file, given per sample "
+            "or computed from the volumes added.")
+        self.btn_concentrations.clicked.connect(self._on_concentrations)
+        v.addWidget(self.btn_concentrations)
         self.table_samples = QTableWidget(0, 4, self)
         self.table_samples.setHorizontalHeaderLabels(["Sample", "pH", "Use", "Signal shown"])
         hh = self.table_samples.horizontalHeader()
@@ -455,6 +461,31 @@ class KnownPHDataPanel(QGroupBox):
             return
         self.load_file(m.source_path, str(self.combo_sheet.currentData() or ""))
 
+    def _on_concentrations(self) -> None:
+        """The totals of the samples of the measurement (those that have a pH)."""
+        from hmfit_gui_qt.widgets.sample_concentrations import SampleConcentrationsDialog
+
+        m = self.measurement
+        if m is None or not m.n_samples:
+            return
+        columns, hint = {}, ""
+        ok = self._rows.get("row_ok") if self._rows else None
+        if self.df is not None and self.detection is not None and ok is not None and len(ok) == len(self.df.index) \
+                and self.detection.layout == kp.SAMPLES_IN_ROWS:
+            for c in self.detection.columns:
+                if c.role in (kp.ROLE_VOLUME, kp.ROLE_UNUSED) and c.n_numeric:
+                    values = pd.to_numeric(self.df[c.name], errors="coerce").tolist()
+                    columns[c.name] = [x for x, on in zip(values, ok) if on]
+                    hint = hint or (c.name if c.role == kp.ROLE_VOLUME else "")
+        dialog = SampleConcentrationsDialog(m.sample_names, ["Compound"], m.sample_concentrations_for("Compound"), self,
+                                            pH=m.pH, nmr=self.technique == kp.NMR, file_columns=columns,
+                                            volume_hint=hint)
+        if dialog.exec():
+            spec = dialog.spec()
+            m.sample_concentrations = {} if spec == {"mode": "constant"} else spec
+            self.refresh()
+            self.changed.emit("data")
+
     # ----------------------------------------------------------------- measurement
     def _rebuild_measurement(self, *, fit_labels: list[str] | None = None) -> None:
         """Arrays of the measurement from the table and the assignment, keeping the user's
@@ -466,6 +497,7 @@ class KnownPHDataPanel(QGroupBox):
         old_fit = {lab: on for lab, on in zip(m.channel_labels, m.fit_channels)}
         old_use = {name: on for name, on in zip(m.sample_names, m.included)}
         old_shown = m.channel_labels[m.shown_channel] if 0 <= m.shown_channel < m.n_channels else ""
+        old_samples = (list(m.sample_names), list(m.pH))
         manual = list(m.manual_pH)
         a = kp.build_arrays(self.df, det, manual)
         if len(manual) != len(a["row_names"]):
@@ -476,6 +508,9 @@ class KnownPHDataPanel(QGroupBox):
         m.channel_labels = a["channel_labels"]
         m.channel_values = a["channel_values"]
         m.sample_names = a["sample_names"]
+        if m.sample_concentrations and len(old_samples[1]) != len(m.pH):
+            # the values were given for other samples: they are asked again, never re-paired
+            m.sample_concentrations = {"mode": m.sample_concentrations.get("mode", "constant")}
         m.scale = det.scale
         m.layout = det.layout
         m.column_roles = {c.name: c.role for c in det.columns}
@@ -498,6 +533,13 @@ class KnownPHDataPanel(QGroupBox):
     # ---------------------------------------------------------------------- refresh
     def refresh(self) -> None:
         self._syncing = True
+        from hmfit_gui_qt.widgets.sample_concentrations import summary_text
+
+        shown = self.measurement is not None and self.measurement.n_samples > 0
+        self.btn_concentrations.setVisible(shown)
+        if shown:
+            self.btn_concentrations.setText(
+                summary_text(self.measurement.sample_concentrations, nmr=self.technique == kp.NMR) + "…")
         try:
             self._refresh_source()
             self._refresh_columns()

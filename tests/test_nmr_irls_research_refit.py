@@ -121,6 +121,9 @@ def test_memory_fit_matches_file_fit_without_reading_excel(tmp_path, monkeypatch
     monkeypatch.setattr(pd, 'read_excel', reject_read)
     memory_cfg = dict(cfg)
     del memory_cfg['file_path']
+    # without explicit seeds a run draws and records its own; the replay uses those
+    memory_cfg['multi_start_seeds'] = original['export_data']['multistart']['seeds_used']
+    memory_cfg['multi_start_seed_source'] = 'generated'
     result = run_nmr_fit(memory_cfg, progress_cb=lambda _: None, data_frames=(signals, concentrations))
     assert original['success'] and result['success']
     a, b = original['export_data'], result['export_data']
