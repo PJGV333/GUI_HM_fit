@@ -74,9 +74,11 @@ OUTCOME_CANCELLED = "Calculation cancelled"
 def software_versions() -> dict[str, str]:
     versions = {"python": platform.python_version(), "platform": platform.platform(terse=True)}
     try:
-        from hmfit_gui_qt.version import VERSION
+        from hmfit_gui_qt.version import BUILD_COMMIT, VERSION
 
         versions["hmfit"] = str(VERSION)
+        if BUILD_COMMIT:
+            versions["commit"] = str(BUILD_COMMIT)
     except Exception:
         versions["hmfit"] = "unknown"
     for name in ("numpy", "scipy", "pandas", "openpyxl", "matplotlib"):
