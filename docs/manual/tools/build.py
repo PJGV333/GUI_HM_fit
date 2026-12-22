@@ -55,6 +55,74 @@ def pages_of(pdf):
     return {k.lstrip("/"): r.get_destination_page_number(d) + 1 for k, d in r.named_destinations.items()}, len(r.pages)
 
 
+REPO = "https://github.com/PJGV333/GUI_HM_fit"
+LOCAL = "https://local.invalid/"             # Chromium makes every relative link absolute: these are made relative afterwards
+
+
+def data_ref():
+    """Tag or commit of the public links to the data: HMFIT_MANUAL_REF, the tag being built, or the last commit that changed the data."""
+    if os.getenv("HMFIT_MANUAL_REF"):
+        return os.environ["HMFIT_MANUAL_REF"]
+    if os.getenv("GITHUB_REF_TYPE") == "tag":
+        return os.environ["GITHUB_REF_NAME"]
+    r = subprocess.run(["git", "log", "-1", "--format=%H", "--", str(M / "data")], cwd=M, capture_output=True, text=True)
+    return r.stdout.strip() or "main"
+
+
+def data_files():
+    """Files offered to the reader: name -> path inside docs/manual."""
+    files = {}
+    for p in sorted((M / "data").rglob("*")):
+        if p.is_file() and p.suffix in (".xlsx", ".csv", ".md"):
+            assert p.name not in files, f"two data files are called {p.name}"
+            files[p.name] = p.relative_to(M).as_posix()
+    return files
+
+
+def copy_data(root):
+    """The folder data/ beside the pages and the PDF, for the links that need no network."""
+    shutil.rmtree(root / "data", ignore_errors=True)
+    for rel in data_files().values():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(M / rel, root / rel)
+
+
+def portable_links(body, es):
+    """Pictures lose their link. A data file gets two: the public copy of this version and the copy in the folder data/."""
+    body = re.sub(r'<a class="[^"]*image-reference[^"]*"[^>]*>(.*?)</a>', r"\1", body, flags=re.S)
+    files, ref = data_files(), data_ref()
+
+    def two(m):
+        rel = files[html.unescape(re.search(r'href="([^"]+)"', m[1])[1]).rsplit("/", 1)[1]]
+        label = "copia local" if es else "local copy"
+        return f'<a href="{REPO}/raw/{ref}/docs/manual/{rel}">{m[2]}</a> [<a href="{LOCAL}{rel}">{label}</a>]'
+    body = re.sub(r'<a (class="reference download internal"[^>]*)>(.*?)</a>', two, body, flags=re.S)
+    left = [u for u in re.findall(r'href="([^"]+)"', body) if not re.match(r"#|https?://|mailto:", u)]
+    assert not left, f"links that would point to this computer: {left[:4]}"
+    return body
+
+
+def finish_pdf(path, lang, title):
+    """Local links made relative to the PDF, data files attached, title and language."""
+    from pypdf import PdfWriter
+    from pypdf.generic import NameObject, TextStringObject
+
+    w = PdfWriter(clone_from=str(path))
+    used = set()
+    for page in w.pages:
+        for a in page.get("/Annots") or []:
+            act = a.get_object().get("/A")
+            uri = act and act.get_object().get("/URI")
+            if uri and str(uri).startswith(LOCAL):
+                used.add(str(uri)[len(LOCAL):])
+                act.get_object()[NameObject("/URI")] = TextStringObject(str(uri)[len(LOCAL):])
+    for rel in sorted(used):
+        w.add_attachment(rel.rsplit("/", 1)[1], (M / rel).read_bytes())
+    w.add_metadata({"/Title": title, "/Author": "The HM Fit authors"})
+    w.root_object[NameObject("/Lang")] = TextStringObject(lang)
+    w.write(str(path))
+
+
 def pdf(lang, out):
     single = B / f"single-{lang}"
     sphinx("singlehtml", single, lang)
@@ -89,6 +157,7 @@ def pdf(lang, out):
             title = re.sub(r'<a class="headerlink".*?</a>', "", m[3], flags=re.S)
             toc.append((m[2], int(m[1]), re.sub(r"<[^>]+>", "", title)))
     assert len(toc) > 50, "headings not found"
+    body = portable_links(body, es)
     ids = set(re.findall(r'id="([^"]+)"', body))
     broken = {h for h in re.findall(r'href="#([^"]+)"', body) if h not in ids}
     assert not broken, sorted(broken)[:5]
@@ -143,6 +212,8 @@ ul.listof.index {{ columns: 3; column-gap: 7mm; font-size: 8.4pt; }}
         print_pdf(page, out)
         pages3, n = pages_of(out)
         assert pages3 == pages2, "page numbers do not settle"
+    finish_pdf(out, lang, "Manual de HM Fit" if es else "HM Fit manual")
+    copy_data(out.parent)
     missing = [t for t in toc if t[0] not in pages] + re.findall(r'<a class="[^"]*pgref[^"]*" href="[^"]*">·</a>', page.read_text())
     assert not missing, missing[:3]
     print(f"{out}: {n} pages, {out.stat().st_size / 1e6:.1f} MB")
@@ -160,6 +231,7 @@ if __name__ == "__main__":
         subprocess.run([sys.executable, "-m", "sphinx_intl", "update", "-p", str(B / "gettext"), "-d", str(M / "locale"), "-l", a.lang if a.lang != "en" else "es"], check=True)
     elif a.what == "html":
         sphinx("html", root, a.lang, *(["-W", "--keep-going"] if a.strict else []))
+        copy_data(root)
     else:
         root.mkdir(parents=True, exist_ok=True)
         pdf(a.lang, root / "HMFit_Manual.pdf")
