@@ -143,7 +143,7 @@ Every row needs a value in every channel. If two compounds were measured at diff
 
 ### The rate constant says "time unit unspecified"
 
-The unit written in the file is not one that HM Fit recognizes, for example days. The number is right, in the inverse of your unit.
+The unit written in the file is not one that HM Fit recognizes, for example weeks. The number is right, in the inverse of your unit. Milliseconds, seconds, minutes, hours and days are recognized.
 
 ### The manual does not open from the Help menu
 

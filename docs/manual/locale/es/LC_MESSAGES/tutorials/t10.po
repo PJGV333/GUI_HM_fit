@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-21 23:40-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -141,8 +141,8 @@ msgstr "Interpretación"
 
 #: ../../tutorials/t10.md:66
 #, python-brace-format
-msgid "k = 0.416 ± 0.035 d⁻¹: a half-life of ln 2/0.416 = 1.67 days. The last three points are above the curve, which is already at zero. Something may decay more slowly, or there is a background; these data cannot say which. With the product also responding, k would be 0.457 ({numref}`fig-s03`). The label *time unit unspecified* appears because HM Fit does not recognize days; the number is in d⁻¹."
-msgstr "k = 0.416 ± 0.035 d⁻¹: una vida media de ln 2/0.416 = 1.67 días. Los tres últimos puntos están por encima de la curva, que ya está en cero. Puede que algo decaiga más despacio, o que haya un fondo; estos datos no pueden decir cuál. Si el producto también respondiera, k sería 0.457 ({numref}`fig-s03`). La etiqueta *time unit unspecified* aparece porque HM Fit no reconoce los días; el número está en d⁻¹."
+msgid "k = 0.416 ± 0.035 d⁻¹: a half-life of ln 2/0.416 = 1.67 days. The last three points are above the curve, which is already at zero. Something may decay more slowly, or there is a background; these data cannot say which. With the product also responding, k would be 0.457 ({numref}`fig-s03`)."
+msgstr "k = 0.416 ± 0.035 d⁻¹: una vida media de ln 2/0.416 = 1.67 días. Los tres últimos puntos están por encima de la curva, que ya está en cero. Puede que algo decaiga más despacio, o que haya un fondo; estos datos no pueden decir cuál. Si el producto también respondiera, k sería 0.457 ({numref}`fig-s03`)."
 
 #: ../../tutorials/t10.md:68
 msgid "Frequent errors"

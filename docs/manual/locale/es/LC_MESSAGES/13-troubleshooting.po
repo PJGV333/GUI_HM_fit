@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-21 23:40-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -345,8 +345,8 @@ msgid "The rate constant says \"time unit unspecified\""
 msgstr "La constante de velocidad dice «time unit unspecified»"
 
 #: ../../13-troubleshooting.md:146
-msgid "The unit written in the file is not one that HM Fit recognizes, for example days. The number is right, in the inverse of your unit."
-msgstr "La unidad escrita en el archivo no es una de las que reconoce HM Fit, por ejemplo días. El número es correcto, en la inversa de su unidad."
+msgid "The unit written in the file is not one that HM Fit recognizes, for example weeks. The number is right, in the inverse of your unit. Milliseconds, seconds, minutes, hours and days are recognized."
+msgstr "La unidad escrita en el archivo no es una de las que HM Fit reconoce, por ejemplo las semanas. El número es correcto, en la inversa de su unidad. Se reconocen milisegundos, segundos, minutos, horas y días."
 
 #: ../../13-troubleshooting.md:148
 msgid "The manual does not open from the Help menu"

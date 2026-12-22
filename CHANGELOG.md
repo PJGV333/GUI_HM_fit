@@ -233,6 +233,12 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Kinetics recognizes days** (`d`, `day`, `days`): the constants are labelled d⁻¹ (M⁻¹·d⁻¹ for second
+  order) in place of *time unit unspecified*, the Eyring law uses 86 400 s, and a global fit of runs in days
+  and in another unit is refused, as for the other units. No value is converted.
+- The sheet *Statistics* of Spectroscopy described LOF as 100·RSS/Σy². The value always was
+  100·RSS/Σ(y−ȳ)², and now the description says so.
+- The tooltip of the disabled option *EFA* was in Spanish.
 - **Acid–base at known pH, classic page: a column used for concentrations is not fitted as a
   signal.** Filling the volumes or totals from a file column copied the values but forgot the
   column, and UV-Vis fitted it as one more absorbance channel. The column is now saved with the

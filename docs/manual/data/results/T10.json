@@ -18,7 +18,7 @@
    "CI lower": 0.3404165065149522,
    "CI upper": 0.5081159876014862,
    "CI level": 0.95,
-   "Units": "time unit unspecified⁻¹",
+   "Units": "d⁻¹",
    "Lower bound": 0,
    "Upper bound": null,
    "Status": "Free",

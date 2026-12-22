@@ -741,8 +741,8 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
             self.chk_efa.setToolTip("")
         else:
             self.chk_efa.setToolTip(
-                f"EFA requiere al menos {self._MIN_CHANNELS_FOR_EFA} canales seleccionados "
-                f"(actual: {num_channels})."
+                f"EFA needs at least {self._MIN_CHANNELS_FOR_EFA} selected channels "
+                f"(now: {num_channels})."
             )
 
     def _update_channels_usage(self) -> None:

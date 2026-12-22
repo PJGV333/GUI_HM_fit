@@ -65,7 +65,7 @@ Calculated concentrations for those mechanisms, with $k_1=0.10$ and $k_2=k_{-1}=
 
 ## Units
 
-The time unit of the file is the time unit of the constant. HM Fit does not convert. It recognizes seconds, minutes, hours and milliseconds; with another unit, such as days, the constant is right but its label reads *time unit unspecified*. It is then in the inverse of the unit of your file. A second-order constant also needs the concentration unit: a $k$ of 5 M⁻¹ s⁻¹ is 0.005 mM⁻¹ s⁻¹.
+The time unit of the file is the time unit of the constant. HM Fit does not convert. It recognizes milliseconds, seconds, minutes, hours and days, with their usual abbreviations (`s`, `min`, `h`, `d`, `day`, `days`). With another unit, such as weeks, the constant is right but its label reads *time unit unspecified*: it is in the inverse of the unit of your file. In the Eyring law, which needs seconds, HM Fit uses the exact factor (a day is 86 400 s). A second-order constant also needs the concentration unit: a $k$ of 5 M⁻¹ s⁻¹ is 0.005 mM⁻¹ s⁻¹.
 
 ## From concentrations to signals
 
