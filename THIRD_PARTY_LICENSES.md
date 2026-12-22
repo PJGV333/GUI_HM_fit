@@ -14,6 +14,8 @@ HM Fit is distributed under the GNU General Public License, version 3 (see `LICE
 | Pillow | 12.1.1 | MIT-CMU |
 | contourpy, kiwisolver, cycler | 1.3.3, 1.4.9, 0.12.1 | BSD-3-Clause |
 | fontTools, pyparsing, six | 4.61.1, 3.3.2, 1.17.0 | MIT |
+| MathJax, in the HTML manual (`docs/manual/_static/tex-svg.js`) | 3.2.2 | Apache-2.0 |
+| Furo and Sphinx styles, in the HTML manual | 2025.12.19, 9.2 | MIT, BSD-2-Clause |
 | python-dateutil | 2.9.0.post0 | Apache-2.0 or BSD-3-Clause |
 | packaging | 26.0 | Apache-2.0 or BSD-2-Clause |
 | PyInstaller bootloader (AppImage and Windows) | at build time | GPL-2.0 with an exception for the packaged program |

@@ -7,7 +7,7 @@ Nothing here is done automatically. The authors decide the version, the tag and 
 - [ ] The six jobs pass on the commit to be released.
 - [ ] `CHANGELOG.md`: *Unreleased* becomes the new version, with the changes that alter results first.
 - [ ] The version is set with `python scripts/set_version.py --version X.Y.Z`.
-- [ ] `docs/manual/KNOWN_LIMITATIONS.md` is current.
+- [ ] the limitations in `docs/manual/11-interpretation.md` are current.
 - [ ] `python examples/run_examples.py` passes in a clean environment.
 
 **Trial with a beta version**

@@ -165,7 +165,7 @@ Install the Qt application dependencies from the repository root:
 python -m pip install -r requirements_qt.txt -c constraints.txt
 ```
 
-[INSTALL.md](docs/manual/INSTALL.md) gives the steps for each system.
+[Installation](docs/manual/01-introduction.md#installation) gives the steps for each system.
 
 ## Running
 
@@ -193,10 +193,10 @@ See [build_all.md](build_all.md) for the GitHub Actions release flow and local p
 
 ## Documentation
 
-- [Manual](docs/manual/README.md): installation, quick start, each module, equations, file formats
-- [Interpreting results](docs/manual/INTERPRETING_RESULTS.md) and [uncertainty](docs/manual/UNCERTAINTY.md)
-- [Known limitations](docs/manual/KNOWN_LIMITATIONS.md)
-- [Reproducible examples](docs/manual/EXAMPLES.md): `python examples/run_examples.py`
+- [Manual](docs/manual/README.md): first steps, chemistry, each module, mathematics, statistics and 16 tutorials. HM Fit opens it from the *Help* menu
+- [Interpreting results](docs/manual/11-interpretation.md) and [uncertainty](docs/manual/10-statistics.md)
+- [Known limitations](docs/manual/11-interpretation.md#limitations-of-the-program)
+- [Tutorials](docs/manual/tutorials/index.md) and reproducible examples: `python examples/run_examples.py`
 - [Acid-base and potentiometric analysis](docs/ACID_BASE_POTENTIOMETRY.md)
 - [Architecture notes](docs/ARCHITECTURE.md)
 - [Release and packaging guide](build_all.md)
