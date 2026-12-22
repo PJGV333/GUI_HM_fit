@@ -200,6 +200,25 @@ def test_nmr_totals_cancel_and_are_recorded(tmp_path):
     assert r.known_ph_layout is None
 
 
+def test_titration_test_keeps_the_sigma_of_each_channel():
+    """Channels with proportional sigma share a design; each keeps its own weight in both SSE."""
+    system, F = _two()
+    rng = np.random.default_rng(7)
+    flat = 0.3 + rng.normal(0, 1.0, PH.size)                                   # sigma 1: no information
+    resolved = 0.3 + 0.05 * F[0][:, 1] + rng.normal(0, 1e-3, PH.size)          # sigma 1e-3: clear titration
+    for order in ([0, 1], [1, 0]):
+        Y = np.column_stack([flat, resolved])[:, order]
+        sigma = np.array([1.0, 1e-3])[order]
+        m = MultiComponentKnownPHModel(
+            SpectroscopicAcidBaseDataset(pH=PH, signal=Y), system,
+            {"fitted_component": "A", "absorbing_species": ["A", "HA"], "baseline": False,
+             "sigma": np.tile(sigma, (PH.size, 1))}, kind="spectroscopy")
+        t = m.titration_test([4.5])
+        # without the titration each channel is a constant
+        assert t["sse_without_component"] == pytest.approx(float(np.sum(((Y - Y.mean(axis=0)) / sigma) ** 2)))
+        assert t["F"] > 0 and t["significant"]
+
+
 def test_multicomponent_bootstrap_uses_the_fitted_model():
     """Regression: refits of a two-component fit used the single-component model."""
     system, F = _two()
@@ -241,6 +260,40 @@ def test_dialog(qapp):
         d.table.setCurrentCell(0, 3)
         d.paste("1\t2\n3\t4\n")
         assert d.spec()["totals"] == {"A": [1.0, 3.0], "B": [2.0, 4.0]}
+    finally:
+        d.deleteLater()
+
+
+def test_column_that_fills_the_volumes_is_not_a_signal(qapp, tmp_path):
+    """The dialog copies the values; the file column stays a condition, also after reopening."""
+    from hmfit_gui_qt.widgets.sample_concentrations import SampleConcentrationsDialog
+
+    path = _file(tmp_path)
+    df = pd.read_csv(path) if str(path).endswith(".csv") else pd.read_excel(path)
+    columns = {str(c): df[c].tolist() for c in df.columns if str(c) != "pH"}
+    names = [str(i) for i in range(len(df))]
+    spec = {"mode": "volumes", "initial_volume": 1.0, "initial": {"L": 1e-3}}
+    for _ in range(2):                                     # second time: reopened with its own result
+        d = SampleConcentrationsDialog(names, ["L"], spec, file_columns=columns, volume_hint="V")
+        try:
+            spec = d.spec()
+        finally:
+            d.deleteLater()
+        assert spec["source_columns"] == {"added_volume": "V"}
+    out = run_acid_base({"data_type": "spectroscopy", "file_path": str(path), "component_name": "L",
+                         "base_charge": -1, "pka_initial": "6.0", "sample_concentrations": spec,
+                         "defer_graphs": True}, progress_cb=lambda _m: None)
+    ctx = out["errors_context"]
+    assert np.asarray(ctx["dataset"]["signal_observed"]).shape == (24, 2)
+    assert ctx["theta_hat"][0] == pytest.approx(6.5, abs=0.02)
+    d = SampleConcentrationsDialog(names, ["L"], None, file_columns=columns)
+    try:
+        d.combo_mode.setCurrentIndex(d.combo_mode.findData("per_sample"))
+        d.combo_fill.setCurrentIndex(d.combo_fill.findData("V"))
+        d._on_fill(d.combo_fill.currentIndex())
+        assert S.used_columns(d.spec()) == {"V"}
+        d.combo_mode.setCurrentIndex(d.combo_mode.findData("constant"))
+        assert S.used_columns(d.spec()) == set()
     finally:
         d.deleteLater()
 

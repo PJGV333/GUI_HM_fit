@@ -156,6 +156,8 @@ def used_columns(spec: Mapping[str, Any] | None) -> set[str]:
     out = {str(v) for v in dict(spec.get("columns") or {}).values() if v}
     if spec.get("volume_column"):
         out.add(str(spec["volume_column"]))
+    # columns whose values were copied into the declaration (the dialog)
+    out |= {str(v) for v in dict(spec.get("source_columns") or {}).values() if v}
     return out
 
 

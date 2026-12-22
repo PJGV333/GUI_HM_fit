@@ -76,6 +76,9 @@ class SampleConcentrationsDialog(QDialog):
         self.volume_hint = volume_hint
         self._pH = list(pH) if len(list(pH)) == len(self.names) else [None] * len(self.names)
         spec = dict(spec or {})
+        # file column copied into each target ("added_volume" or a component): it holds
+        # conditions, so the fit must not read it as a signal
+        self._sources = {str(k): str(c) for k, c in dict(spec.get("source_columns") or {}).items()}
         v = QVBoxLayout(self)
         self.combo_mode = QComboBox(self)
         for m in samples.MODES:
@@ -215,6 +218,7 @@ class SampleConcentrationsDialog(QDialog):
         self._preview()
 
     def _fill(self, column: int, name: str) -> None:
+        self._sources["added_volume" if column == 2 else self.components[column - 3]] = name
         self._busy = True
         for i, value in enumerate(self.file_columns[name]):
             self._set(self.table, i, column, _num(value))
@@ -294,6 +298,10 @@ class SampleConcentrationsDialog(QDialog):
                               for r, c in enumerate(self.components)}
         else:
             return out
+        targets = ["added_volume"] if mode == samples.VOLUMES else self.components
+        sources = {t: self._sources[t] for t in targets if t in self._sources}
+        if sources:
+            out["source_columns"] = sources
         if self._path_list is not None:
             out["path_length"] = self._path_list
         elif self.edit_path.text().strip():

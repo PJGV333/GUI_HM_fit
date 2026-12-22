@@ -225,6 +225,12 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Acid–base at known pH, classic page: a column used for concentrations is not fitted as a
+  signal.** Filling the volumes or totals from a file column copied the values but forgot the
+  column, and UV-Vis fitted it as one more absorbance channel. The column is now saved with the
+  declaration (`source_columns`).
+- **Titration test with a different σ per channel.** Channels with proportional σ were compared
+  with the σ of the first one, so a clear titration could be reported as not located.
 - **Potentiometry with several components fitted the first one** whatever `component_name` said:
   the pKa shown as those of the chosen analyte belonged to another component. The named component
   is fitted now, and an unknown name is an error. One-component titrations are not affected.

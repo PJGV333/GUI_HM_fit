@@ -576,7 +576,9 @@ def _titration_test(self, theta) -> dict[str, Any]:
             Yw = self.Y[np.ix_(rows, cols[gcols])] * w[:, None]
             X0 = X[np.ix_(rows, keep)] * w[:, None] if keep else np.zeros((rows.size, 0))
             R0 = Yw - (X0 @ np.linalg.lstsq(X0, Yw, rcond=None)[0] if X0.shape[1] else 0.0)
-            sse0 += float(np.sum(R0 ** 2))
+            # the group shares the multipliers of its first channel: restore those of each one
+            scale = (1.0 / np.maximum(self.weights[rows[0], cols[gcols]], 1e-300)) / w[0]
+            sse0 += float(np.sum((R0 * scale[None, :]) ** 2))
             q += (len(columns) - len(keep)) * gcols.size
     n = r1.size
     dof1 = n - theta.size - n_lin1
