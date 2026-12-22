@@ -40,10 +40,10 @@ species, cell, seed) and, in the interface, by a highlighted control that blocks
 - **Model selection.** The fitted acid-base component is the analyte named in the model; the
   other components keep their model constants and are reported as held. UV-Vis absorbing
   species are the observable species of the model (Beer–Lambert over all components).
-- **Random seeds.** Multi-start (NMR, Spectroscopy): explicit seeds are used exactly or
+- **Random seeds.** Multi-start (NMR, Spectroscopy, Kinetics): explicit seeds are used exactly or
   rejected; missing seeds are generated before dispatch and stored with the run; the best run
-  is the lowest objective with ties to the lowest run index, independent of the number of
-  workers.
+  is the lowest run index among those equivalent to the minimum objective, independent of the
+  number of workers.
 - **Numerical fallbacks.** Analytic → finite-difference Jacobians, parallel → sequential
   multi-start: equivalent, and the source is reported in Diagnostics.
 
@@ -53,6 +53,7 @@ species, cell, seed) and, in the interface, by a highlighted control that blocks
 |---|---|---|---|
 | NMR signal parents | `signal_parents`, `signal_data` | `signal_assignment` | Model › Signals (C/Sp ids) |
 | Acid-base known-pH components | `component_name`, `signal_components`, `signal_component_source`, `absorbing_species` | `known_ph_layout` (fitted/held components, design rank) | Diagnostics › Known-pH components |
+| Known-pH sample concentrations | `sample_concentrations` | `export_data.sample_concentrations` (mode, totals of each sample) | Diagnostics › Sample concentrations; HMFit_Project |
 | Kinetic observed / silent species | dataset `observation_mode`, `observed_species`, `signal_assignment` | `signal_assignments` (mode, observed and silent species, Sp ids, signals) | Model › Species; Diagnostics › Observed species |
 | Kinetic NMR integral species | dataset `signal_assignment` | `signal_assignments` (Sp ids, mode, ratios, coefficients refined) | Diagnostics › NMR integral species |
 | Multi-start seeds | `multi_start_runs`, `multi_start_seeds`, `multi_start_seed_source` | `multistart` (requested, used, source, strategy, selection) | Diagnostics › Multi-start seeds; HMFit_Project |
@@ -155,15 +156,26 @@ Synthetic study (`validation/acid_base_multicomponent_identifiability.py`, resul
 | NMR close | 2e-3 | 30 | −4.5e-4 | 4.0e-3 | 3.5e-3 | 0.93 | 0 | 4/4 | 6 / 86 | 5e-9 |
 
 Notes on the study:
-- **Known-pH model assumption.** The model assumes a constant analytical concentration of each component over the series. Uncorrected dilution or a varying concentration is a model error, not an identifiability issue, and the uncertainty does not cover it (coverage 0 for dilution). It shows as a lack of fit: residual lag-1 autocorrelation 0.79 and 0.82 against −0.07, and a reduced χ² 280 and 1270 times the noise variance. Correct the signals for dilution before fitting.
+- **Known-pH model assumption.** With `sample_concentrations` absent the model assumes the same analytical concentration of each component in every sample. An undeclared dilution is then a model error, not an identifiability issue, and the uncertainty does not cover it (coverage 0 for dilution 1 → 0.7, bias −0.062). It shows as a lack of fit: residual lag-1 autocorrelation 0.79 and 0.82 against −0.07, and a reduced χ² 280 and 1270 times the noise variance. Declare the volumes or the concentrations (next section); do not divide the signals.
 - **Close pKa and correlated spectra of the held component.** These do not prevent locating the fitted pKa, because only one component's constants are refined. The SE grows about 5× when the pKa are 0.3 units apart.
 - **J vs FD.** The analytic reduced Jacobian agrees with central differences to 1e-8 relative in identifiable cases. In the flat cases both are at round-off (analytic 4e-16, FD 3e-10).
+
+## Acid–base at known pH: concentrations that change along the samples
+
+`sample_concentrations` (`hmfit_core/acid_base_samples.py`) says how the totals of each sample are taken: `constant` (default), `corrected` (the file already holds corrected signals: totals are then refused, so nothing is corrected twice), `per_sample` (values given) or `volumes`, C = (C₀V₀ + CₜV)/(V₀ + V) with additive volumes, for each component.
+
+**UV-Vis.** A_jw = l_j Σ_c C_cj Σ_k α_ck(pH_j) ε_ckw [+ baseline]. The factor l_j C_cj multiplies the design columns; the measured signal, its noise and its weights are not touched. The responses obtained are the molar ones.
+
+**Structural rank.** A component whose species all absorb contributes its total column w_c whatever the pKa. With constant or proportional totals (a pure dilution) the total columns of two components are dependent: deficiency 1, as before. With independent totals they are not, and every response is determined. A baseline is dependent only on constant totals. The rank of the matrix of total columns (relative tolerance 1e-10) decides, it does not depend on the pKa, and the basis spans exactly the column space of the species design. A response is NaN only if its entry in the null space is not zero.
+
+**NMR.** In fast exchange at known pH the total of the parent component cancels in the population-weighted shift, so totals are recorded and not applied. This assumes species mononuclear in the component, one parent component per signal, and constants that do not change with the dilution (ionic strength). No activity correction is made.
 
 ## Multi-start selection (NMR, Spectroscopy, Kinetics)
 
 - **Valid runs.** Only runs that finished, with a finite objective and every parameter finite, can be selected.
-- **Order.** Runs are taken in index order, so completion order and the number of workers do not matter.
-- **Replacement.** A later run replaces the current best only when its objective is lower by more than 1e-9 relative. Differences at round-off level (another platform, BLAS or summation order) leave the lowest run index; equal parameters across platforms are therefore expected to tolerance, not bit for bit.
+- **Choice.** Three steps over all the runs (`select_run`): (1) the minimum objective of the valid runs; (2) the runs equivalent to it, i.e. within 1e-9 relative, or within 1e-12 of the RMS of the data when the objective is zero to round-off; (3) the lowest run index among them. Comparing each run with the best so far, as before, let a chain of small steps end above the minimum by more than the tolerance and depended on the order.
+- **Consequences.** Completion order, number of workers and round-off (another platform, BLAS) do not change the chosen run. Equal parameters across platforms are expected to tolerance, not bit for bit.
+- **Equivalent runs that differ.** If runs with the same objective have parameters more than 0.01 apart (refined scale), the data do not tell those solutions apart. Diagnostics says so; the reported one is the lowest index, not a better solution.
 - **No valid run.**
   - Spectroscopy: an error. It previously continued from the unoptimised starting values.
   - NMR: the user's start is run again in the main process (same start, same optimizer: an equivalent fallback), recorded as `fallback` and accepted only if valid.

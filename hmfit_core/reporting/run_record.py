@@ -715,13 +715,21 @@ def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) ->
     S = DIAGNOSTIC_SECTIONS
     rows: list[dict[str, Any]] = []
     ms = ed.get("multistart") or result.get("multistart")
-    if module in ("nmr", "spectroscopy") and isinstance(ms, dict):
+    if module in ("nmr", "spectroscopy", "kinetics") and isinstance(ms, dict):
         seeds = ", ".join(str(s) for s in ms.get("seeds_used") or [])
         det = (f"{ms.get('runs')} run(s); seeds used: {seeds} ({ms.get('seed_source')}"
                + ("; recorded, reused on replay" if ms.get("seed_source") == "generated" else "") + ")"
                + (f"; repeated: {ms.get('duplicate_seeds')}" if ms.get("duplicate_seeds") else "")
                + f"; strategy: {ms.get('strategy')}; {ms.get('selection')}")
+        if ms.get("selected_run") and int(ms.get("runs") or 1) > 1:
+            det += (f"; selected: run {ms['selected_run']}; equivalent runs: "
+                    + ", ".join(str(v) for v in ms.get("equivalent_runs") or []))
         rows.append(_diag(S[6], "Multi-start seeds", WARNING if ms.get("duplicate_seeds") else PASSED, det, data=ms))
+        if ms.get("equivalent_runs_differ"):
+            rows.append(_diag(S[6], "Equivalent multi-start solutions", WARNING,
+                              "Runs with the same objective have different parameters: the data do not tell these "
+                              "solutions apart. The reported one is the lowest run index, not a better solution.",
+                              data=ms.get("equivalent_runs")))
     for rec in result.get("signal_assignments") or []:
         det = "; ".join(f"{r['signal']}: {r['description']} [{', '.join(r['species_ids'])}]"
                         for r in rec.get("signals") or [])
@@ -742,6 +750,19 @@ def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) ->
                     "species, a baseline or phasing): " + "; ".join(neg))
         rows.append(_diag(S[4], f"NMR integral species ({rec.get('dataset')})", WARNING if neg else PASSED,
                           det + ". " + str(rec.get("observation_model") or ""), data=rec))
+    conc = ed.get("sample_concentrations")
+    if module == "acid_base" and isinstance(conc, dict) and conc.get("mode"):
+        det = str(conc.get("description") or conc["mode"])
+        for name, values in (conc.get("totals") or {}).items():
+            det += f"; {name}: {min(values):.6g} to {max(values):.6g} M"
+        if conc.get("mode") == "volumes":
+            det += f"; V0 = {conc.get('initial_volume'):g}, V added up to {max(conc.get('added_volume')):g}"
+        if conc.get("path_length") is not None:
+            det += "; path length given"
+        if conc.get("use"):
+            det += f". Totals {conc['use']}"
+        rows.append(_diag(S[4], "Sample concentrations", PASSED if conc["mode"] != "constant" else NOT_APPLICABLE,
+                          det, data=conc))
     lay = ed.get("known_ph_layout")
     if module == "acid_base" and isinstance(lay, dict):
         held = ", ".join(f"{h['component']} ({h['component_id']}) pKa {h['pKa']}" for h in lay.get("held_components") or [])

@@ -53,6 +53,10 @@ class SpectroscopicAcidBaseDataset:
     signal: np.ndarray
     wavelengths: np.ndarray | None = None
     technique: str = "uvvis"
+    #: total concentration of each component in each sample (samples x components) and path
+    #: length of each sample; None: the same in every sample (hmfit_core.acid_base_samples)
+    totals: np.ndarray | None = None
+    path_length: np.ndarray | None = None
 
 
 @dataclass
@@ -631,7 +635,7 @@ def predict_spectroscopy_acid_base(
     Y, was_1d = _normalise_observed_matrix(dataset.signal, name="signal")
     if Y.shape[0] != pH.size:
         raise ValueError("dataset.pH and dataset.signal have incompatible lengths.")
-    if len(system.components) > 1:
+    if uses_component_model(system, dataset):
         return _predict_known_ph_multi("spectroscopy", dataset, system, opts, was_1d)
     comp = system.components[int(opts.get("component_index", 0) or 0)]
     fractions = distribution_fractions_from_pH(pH, component_log_beta(comp))
@@ -650,6 +654,14 @@ def predict_spectroscopy_acid_base(
         "residuals": residual[:, 0] if was_1d else residual,
         "species_names": component_species_names(comp),
     }
+
+
+def uses_component_model(system: AcidBaseSystem, dataset) -> bool:
+    """Known pH: several components, or concentrations / path that change along the samples
+    (:class:`hmfit_core.acid_base_multicomponent.MultiComponentKnownPHModel`). Otherwise the
+    single-component path at constant concentration."""
+    return (len(system.components) > 1 or getattr(dataset, "totals", None) is not None
+            or getattr(dataset, "path_length", None) is not None)
 
 
 def _fitted_component_option(opts: Mapping[str, Any]):
@@ -1252,7 +1264,7 @@ def _fit_imposed_ph(kind, dataset, system_template, initial_pka, fit_options):
     finite-difference path. The returned residuals and Jacobian are those of the original
     data at the solution."""
     opts = dict(fit_options or {})
-    if len(system_template.components) > 1:
+    if uses_component_model(system_template, dataset):
         return _fit_imposed_ph_multi(kind, dataset, system_template, initial_pka, opts)
     x0 = _default_pka_start(system_template, initial_pka)
     bounds = opts.get("bounds", (-5.0, 25.0))

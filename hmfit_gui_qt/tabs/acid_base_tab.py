@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import os
 
 import json
@@ -404,6 +405,12 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         self.btn_signal_components.clicked.connect(self._on_signal_components_clicked)
         self.btn_signal_components.setVisible(False)
         form.addRow("", self.btn_signal_components)
+        # known pH: total concentration of each sample (dilution, independent solutions)
+        self._sample_concentrations: dict[str, Any] = {}
+        self.btn_sample_concentrations = QPushButton("Concentrations...", self._data_group)
+        self.btn_sample_concentrations.clicked.connect(self._on_sample_concentrations_clicked)
+        self.btn_sample_concentrations.setVisible(False)
+        form.addRow("", self.btn_sample_concentrations)
         # Always visible: it used to be hidden, which left the spectroscopy-vs-pH and
         # NMR-vs-pH analyses unreachable from the interface (only a saved config selected them).
 
@@ -2153,6 +2160,41 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         ph_col = _csv_column(df, ["pH", "ph"])
         return [str(c) for c in df.columns if str(c) != ph_col]
 
+    def _on_sample_concentrations_clicked(self) -> None:
+        from hmfit_core.run_acid_base import _csv_column, _read_table
+        from hmfit_gui_qt.acid_base.known_ph import is_volume_name
+        from hmfit_gui_qt.widgets.sample_concentrations import SampleConcentrationsDialog
+
+        if not self._file_path:
+            QMessageBox.information(self, "Concentrations", "Choose the data file first.")
+            return
+        try:
+            df = _read_table(self._file_path, str(self.combo_sheet.currentData() or "") or None)
+            components = self._model_components()
+        except Exception as exc:
+            QMessageBox.warning(self, "Concentrations", str(exc))
+            return
+        ph_col = _csv_column(df, ["pH", "ph"])
+        numeric = {str(c): pd.to_numeric(df[c], errors="coerce").tolist() for c in df.columns if str(c) != ph_col}
+        dialog = SampleConcentrationsDialog(
+            [str(i + 1) for i in range(len(df.index))], components, self._sample_concentrations, self,
+            pH=[] if ph_col is None else pd.to_numeric(df[ph_col], errors="coerce").tolist(),
+            nmr=str(self.combo_data_type.currentData() or "") == "nmr", file_columns=numeric,
+            volume_hint=next((c for c in numeric if is_volume_name(c)), ""))
+        if dialog.exec():
+            self._sample_concentrations = dialog.spec()
+            self._sync_sample_concentrations()
+
+    def _sync_sample_concentrations(self) -> None:
+        from hmfit_gui_qt.widgets.sample_concentrations import summary_text
+
+        kind = str(self.combo_data_type.currentData() or "")
+        self.btn_sample_concentrations.setVisible(kind in ("nmr", "spectroscopy"))
+        self.btn_sample_concentrations.setText(summary_text(self._sample_concentrations, nmr=kind == "nmr") + "…")
+        self.btn_sample_concentrations.setToolTip(
+            "Total concentration of each component in each sample: constant, corrected in the file, given per sample "
+            "or computed from the volumes added.")
+
     def _model_components(self, model: dict[str, Any] | None = None) -> list[str]:
         model = model if model is not None else self._current_model_from_ui()
         return [str(c.get("name")) for c in list(model.get("components") or [])
@@ -2202,6 +2244,7 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
     def _on_data_type_changed(self) -> None:
         if hasattr(self, "btn_signal_components"):
             self.btn_signal_components.setVisible(str(self.combo_data_type.currentData() or "") == "nmr")
+            self._sync_sample_concentrations()
         is_pot = str(self.combo_data_type.currentData() or "") == "potentiometry"
         self.titration_group.setVisible(is_pot and self._advanced_visible())
         if hasattr(self, "_data_import_stack"):
@@ -3358,6 +3401,8 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
             cfg["titrant_strong_charge"] = custom_strong_charge
         if analysis_kind in ("nmr", "spectroscopy"):
             self._known_ph_assignment(cfg, model, analysis_kind)
+            if self._sample_concentrations:
+                cfg["sample_concentrations"] = copy.deepcopy(self._sample_concentrations)
         # figures are drawn when a page is first shown or exported (docs/LAZY_PLOTTING.md)
         cfg["defer_graphs"] = True
         return cfg
@@ -4148,6 +4193,8 @@ class AcidBaseTab(ResultsWorkspaceMixin, QWidget):
         stored = config.get("signal_components")
         self._nmr_signal_components = ({str(k): str(v) for k, v in stored.items() if v}
                                        if isinstance(stored, dict) else {})
+        stored = config.get("sample_concentrations")
+        self._sample_concentrations = copy.deepcopy(stored) if isinstance(stored, dict) else {}
         file_path = str(config.get("file_path") or "")
         if file_path and Path(file_path).exists():
             self._set_file_path(file_path)

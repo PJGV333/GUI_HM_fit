@@ -12,6 +12,9 @@ constants: alpha_c(pH; log beta_c). The observable model is linear in the specie
   alpha_ci(pH) e'_ciw [+ baseline], e' = (analytical concentration x path) x epsilon, the
   scale each component's constant concentration carries in the fraction-based single
   component path (unchanged). ``absorbing_species`` lists them (default: every species).
+  With totals or path lengths that change along the samples (``dataset.totals``,
+  ``dataset.path_length``; hmfit_core.acid_base_samples) the columns of component c are
+  w_cj alpha_ci, w_cj = l_j C_cj, and the responses are the molar ones.
 
 The constants of one component (``fitted_component``, the analyte) are the parameters; the
 other components keep the constants of the model (reported as held). The linear responses
@@ -19,14 +22,16 @@ are estimated by ordinary or weighted least squares per channel, exactly as in t
 component path (no automatic NNLS or penalty). Residual and analytic Jacobian follow
 :class:`hmfit_core.acid_base.AcidBaseLinearModel` (Golub-Pereyra per group of channels).
 
-Structural rank deficiency. The fractions of every component sum to 1, so when all species of
-two components absorb (or one component and a baseline), the columns of the design are
-linearly dependent for every pH: the constant vector is represented twice. The design is
-then replaced by a basis of the same column space (one constant column; the h = 0 column of
-each complete component removed, since alpha_c0 = 1 - sum_k alpha_ck). Residual, fitted
-values and pKa are identical; the Jacobian is analytic (no rank-deficient projection); the
-individual responses that are not identifiable are reported as NaN, with the identifiable
-combinations (differences within a component, sum of the constant terms). See
+Structural rank deficiency. The fractions of every component sum to 1, so a component whose
+species all absorb contributes its total column w_c (the constant vector when the totals do
+not change) whatever the pH. Let W hold those columns and the baseline. Its rank depends only on the
+totals, never on the pKa: with constant (or proportional) totals two components give rank 1,
+with independent totals rank 2. The design is replaced by a basis of the same column space: a
+full-rank subset of W plus w_c alpha_ck for k >= 1 (the h = 0 column of each complete component
+removed, since alpha_c0 = 1 - sum_k alpha_ck). Residual, fitted values and pKa are identical;
+the Jacobian is analytic (no rank-deficient projection); a response is reported NaN exactly
+when it is not determined on its own (its entry in the null space of W is not zero), with the
+identifiable combinations (differences within a component, combined constant terms). See
 ``identifiability`` for the linear and nonlinear (pKa) assessment and its criteria.
 """
 from __future__ import annotations
@@ -45,6 +50,11 @@ from hmfit_core.acid_base import (
     linear_column_groups,
     log_beta_to_pka,
 )
+
+
+#: relative singular value below which the total columns count as linearly dependent: changes
+#: of the totals smaller than this carry no experimental information
+TOTALS_RCOND = 1e-10
 
 
 class AcidBaseAssignmentError(ValueError):
@@ -148,6 +158,7 @@ class MultiComponentKnownPHModel:
             raise ValueError("pH and observations have incompatible lengths.")
         self.Y = Y
         self.system = system
+        self.sample_scale, self.column_scale = self._sample_scale(dataset)
         self.fitted = resolve_fitted_component(system, opts.get("fitted_component"))
         self.base_log_beta = [np.asarray(component_log_beta(c), dtype=float) for c in system.components]
         self.baseline = bool(opts.get("baseline", False))
@@ -184,40 +195,76 @@ class MultiComponentKnownPHModel:
             F.append(distribution_fractions_from_pH(self.pH, list(np.asarray(lb, dtype=float))))
         return F
 
+    def _sample_scale(self, dataset):
+        """w_cj = l_j C_cj (samples x components), each column divided by its maximum, and those
+        maxima. Constant totals: ones (the factor belongs to the responses, as before)."""
+        m, nc = self.pH.size, len(self.system.components)
+        totals = getattr(dataset, "totals", None)
+        path = getattr(dataset, "path_length", None)
+        self.variable_totals = totals is not None or path is not None
+        if self.kind == "nmr" or not self.variable_totals:
+            self.variable_totals = False
+            return np.ones((m, nc)), np.ones(nc)
+        W = np.ones((m, nc)) if totals is None else np.asarray(totals, dtype=float).reshape(m, -1)
+        if W.shape != (m, nc):
+            raise ValueError(f"Total concentrations: {W.shape[1]} columns for {nc} components.")
+        if path is not None:
+            W = W * np.asarray(path, dtype=float).reshape(m, 1)
+        if not np.all(np.isfinite(W)) or np.any(W < 0) or np.any(W.max(axis=0) <= 0):
+            raise ValueError("Total concentrations and path lengths must be finite, not negative, and not zero in "
+                             "every sample.")
+        top = W.max(axis=0)
+        return W / top[None, :], top
+
     def _basis(self, pairs) -> dict[str, Any]:
-        """Columns of a basis of span{alpha_ck (pairs), baseline}: ("one",) or (c, k)."""
+        """Columns of a basis of span{w_c alpha_ck (pairs), baseline}: ("total", i), the i-th
+        column of W (complete components, then the baseline), or (c, k)."""
         sizes = {c: self.base_log_beta[c].size + 1 for c, _k in pairs}
         complete = sorted(c for c in sizes if {k for cc, k in pairs if cc == c} == set(range(sizes[c])))
-        n_ones = len(complete) + (1 if self.baseline else 0)
-        columns: list[tuple] = [("one",)] if n_ones else []
+        W = [self.sample_scale[:, c] for c in complete] + ([np.ones(self.pH.size)] if self.baseline else [])
+        W = np.column_stack(W) if W else np.zeros((self.pH.size, 0))
+        pivots, T, own = _independent_columns(W)
+        columns: list[tuple] = [("total", int(i)) for i in pivots]
         columns += [(c, k) for c, k in pairs if not (c in complete and k == 0)]
-        return {"columns": columns, "complete": complete, "n_ones": n_ones,
-                "structural_deficiency": max(0, n_ones - 1), "n_species_columns": len(pairs) + (1 if self.baseline else 0)}
+        return {"columns": columns, "complete": complete, "W": W, "T": T, "own": own,
+                "structural_deficiency": W.shape[1] - len(pivots),
+                "n_species_columns": len(pairs) + (1 if self.baseline else 0)}
+
+    def _basis_of(self, pairs):
+        for (_cols, bp), basis in zip(self.blocks, self.bases):
+            if bp is pairs:
+                return basis
+        return self._basis(pairs)
 
     def _design(self, F, pairs) -> np.ndarray:
-        m = self.pH.size
-        return np.column_stack([np.ones(m) if col == ("one",) else F[col[0]][:, col[1]]
-                                for col in self._design_columns(pairs)])
+        basis = self._basis_of(pairs)
+        return np.column_stack([basis["W"][:, col[1]] if col[0] == "total" else
+                                self.sample_scale[:, col[0]] * F[col[0]][:, col[1]] for col in basis["columns"]])
 
     def _species_design(self, F, pairs) -> np.ndarray:
         """The design with one column per species (+ baseline), as written in the model."""
-        X = np.column_stack([F[c][:, k] for c, k in pairs])
+        X = np.column_stack([self.sample_scale[:, c] * F[c][:, k] for c, k in pairs])
         return np.column_stack([X, np.ones(X.shape[0])]) if self.baseline else X
 
     def _species_coefficients(self, basis, pairs, G) -> np.ndarray:
         """Responses per species (+ baseline row) from the basis coefficients G; NaN where a
-        response is not identifiable on its own (the constant represented more than once)."""
+        response is not identifiable on its own. W = W_pivots T, so the coefficients g of W (the
+        h = 0 responses, the baseline) satisfy T g = G_pivots."""
         cols = basis["columns"]
         pos = {col: i for i, col in enumerate(cols)}
         E = np.full((len(pairs) + (1 if self.baseline else 0), G.shape[1]), np.nan)
-        gamma = G[pos[("one",)]] if ("one",) in pos else None
+        n_piv = basis["T"].shape[0]
+        g = np.linalg.pinv(basis["T"]) @ G[:n_piv] if n_piv else np.zeros((0, G.shape[1]))
+        g[~basis["own"]] = np.nan
         for r, (c, k) in enumerate(pairs):
             if c not in basis["complete"]:
                 E[r] = G[pos[(c, k)]]
-            elif basis["n_ones"] == 1:                     # this component carries the constant alone
-                E[r] = gamma if k == 0 else gamma + G[pos[(c, k)]]
-        if self.baseline and basis["n_ones"] == 1 and not basis["complete"]:
-            E[-1] = gamma
+            else:
+                g_c = g[basis["complete"].index(c)]
+                E[r] = g_c if k == 0 else g_c + G[pos[(c, k)]]
+            E[r] /= self.column_scale[c]
+        if self.baseline:
+            E[-1] = g[-1]
         return E
 
     def _d_design(self, F, pairs) -> np.ndarray:
@@ -233,15 +280,12 @@ class MultiComponentKnownPHModel:
         columns = self._design_columns(pairs)
         out = np.zeros((n, self.pH.size, len(columns)))
         for j, col in enumerate(columns):
-            if col != ("one",) and col[0] == self.fitted:
-                out[:, :, j] = dF[:, :, col[1]]
+            if col[0] == self.fitted:
+                out[:, :, j] = self.sample_scale[None, :, self.fitted] * dF[:, :, col[1]]
         return out
 
     def _design_columns(self, pairs):
-        for (_cols, bp), basis in zip(self.blocks, self.bases):
-            if bp is pairs:
-                return basis["columns"]
-        return self._basis(pairs)["columns"]
+        return self._basis_of(pairs)["columns"]
 
     # --------------------------------------------------------------- residual
     def _residual_matrix(self, theta):
@@ -337,6 +381,8 @@ class MultiComponentKnownPHModel:
             "assignment_source": self.assignment_source,
             "baseline": self.baseline,
         }
+        if self.variable_totals:
+            rec["response_unit"] = "signal / (concentration unit x path unit): totals of each sample used"
         ident = self.identifiability(theta)
         rec["design_columns"] = ident["linear"]["species_columns"]
         rec["design_rank"] = ident["linear"]["rank"]
@@ -359,6 +405,30 @@ class MultiComponentKnownPHModel:
 #               matrix X^T X or J^T J then has cond > 1/eps, i.e. no correct digit is left
 #               in a covariance built from it.
 ILL_CONDITIONED = float(np.finfo(float).eps) ** -0.5
+
+
+def _independent_columns(W: np.ndarray) -> tuple[list[int], np.ndarray, np.ndarray]:
+    """Pivot columns (in order), T with W = W[:, pivots] T, and which coefficients of W are
+    determined on their own (zero row in the null space of W)."""
+    n = W.shape[1]
+    if n == 0:
+        return [], np.zeros((0, 0)), np.zeros(0, dtype=bool)
+    norms = np.linalg.norm(W, axis=0)
+    Ws = W / norms[None, :]
+    _u, sv, Vt = np.linalg.svd(Ws, full_matrices=True)
+    rank = int(np.count_nonzero(sv > TOTALS_RCOND * sv[0]))
+    pivots: list[int] = []
+    for j in range(n):                             # the first independent columns, in model order
+        trial = pivots + [j]
+        if np.linalg.svd(Ws[:, trial], compute_uv=False)[-1] > TOTALS_RCOND * sv[0]:
+            pivots = trial
+        if len(pivots) == rank:
+            break
+    T = np.linalg.lstsq(W[:, pivots], W, rcond=None)[0]
+    T[np.abs(T) < 1e-12] = 0.0
+    null = Vt[rank:]
+    own = np.all(np.abs(null) < 1e-8, axis=0) if null.size else np.ones(n, dtype=bool)
+    return pivots, T, own
 
 
 def _scaled_svd(M: np.ndarray) -> tuple[np.ndarray, int, float, np.ndarray]:
@@ -393,7 +463,7 @@ def _identifiability(self, theta) -> dict[str, Any]:
         sv, rank, cond, zero = _scaled_svd(X)
         sp_names = [component_species_names(self.system.components[c])[k] for c, k in pairs]
         not_ident = [sp_names[r] for r, (c, _k) in enumerate(pairs)
-                     if c in basis["complete"] and basis["n_ones"] > 1]
+                     if c in basis["complete"] and not basis["own"][basis["complete"].index(c)]]
         b = {"columns": [n for n in sp_names] + (["baseline"] if self.baseline else []),
              "species_columns": basis["n_species_columns"], "basis_columns": len(basis["columns"]),
              "structural_deficiency": basis["structural_deficiency"],
@@ -407,10 +477,13 @@ def _identifiability(self, theta) -> dict[str, Any]:
         total_cols += basis["n_species_columns"]
         total_rank += rank
         if basis["structural_deficiency"]:
-            comps = ", ".join(names[c] for c in basis["complete"]) + (" and the baseline" if self.baseline else "")
+            tied = [names[c] for i, c in enumerate(basis["complete"]) if not basis["own"][i]]
+            comps = ", ".join(tied) + (" and the baseline" if self.baseline and not basis["own"][-1] else "")
+            why = ("and their totals (concentration x path) are linearly dependent along the samples, "
+                   if self.variable_totals else "")
             notes.append(
                 f"Structural rank deficiency {basis['structural_deficiency']}: the fractions of {comps} each sum to 1 "
-                f"at every pH, so the responses of {', '.join(not_ident)} are not identifiable on their own "
+                f"at every pH, {why}so the responses of {', '.join(not_ident)} are not identifiable on their own "
                 "(reported NaN); differences within each component and the sum of the constant terms are.")
         if b["numerically_rank_deficient"]:
             notes.append(f"The design has numerical rank {rank} < {len(basis['columns'])} beyond the structural "
@@ -497,7 +570,7 @@ def _titration_test(self, theta) -> dict[str, Any]:
     n_lin1 = self.n_linear(theta)
     for (cols, pairs), groups in zip(self.blocks, self.groups):
         columns = self._design_columns(pairs)
-        keep = [j for j, col in enumerate(columns) if col == ("one",) or col[0] != self.fitted]
+        keep = [j for j, col in enumerate(columns) if col[0] != self.fitted]
         X = self._design(F, pairs)
         for gcols, rows, w in groups:
             Yw = self.Y[np.ix_(rows, cols[gcols])] * w[:, None]

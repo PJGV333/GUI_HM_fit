@@ -7,6 +7,14 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- **Acid–base at known pH: concentrations that change along the samples.** The totals of each
+  sample can be declared constant, already corrected in the file, given per sample, or computed
+  from the volumes added (dilution and titrant that carries a component), with an optional path
+  length, in both acid–base interfaces and in the configuration (`sample_concentrations`).
+  UV-Vis uses them in the model (Beer–Lambert) and never modifies the measured signal; for NMR
+  shifts they cancel and are only recorded. Declaring corrected signals and totals together is
+  an error, so a dilution is not corrected twice. Before, an undeclared dilution 1 → 0.7 biased
+  the pKa by about −0.06 with no warning.
 - **Kinetics: observed and silent species.** Each run states which species its signals see:
   every species (the full-spectrum model, still the default for spectra), the same observed
   species for all channels, or a choice per channel. A species that is not observed is silent:
@@ -217,6 +225,14 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Acid–base at known pH, several components: bootstrap** refitted the replicates with the
+  single-component model. It now uses the model of the fit.
+- **Multi-start selection** is one rule in NMR, Spectroscopy, Kinetics and the search
+  strategies: the minimum over all valid runs, then the lowest run index among those equivalent
+  to it. Runs with the same objective and different parameters are reported as such.
+- **Kinetics multi-start:** seeds not typed by the user are generated, recorded and reused on
+  replay (they were lost), and a stored list of seeds is restored as it was. Text that is not a
+  run count or seeds is an error instead of 10 runs.
 - **Explicit scientific decisions** (`docs/SCIENTIFIC_DEVELOPMENT_GUIDE.md`):
   - Acid–base model integers (stoichiometric coefficients, h_count, charges) are read exactly:
     fractions, NaN, inf, text and blank matrix cells are errors located by species, component

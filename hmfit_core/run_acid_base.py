@@ -1012,12 +1012,31 @@ def _known_ph_data(cfg: Mapping[str, Any], *, what: str) -> tuple[np.ndarray, np
     if ph_col is None:
         raise ValueError(f"{what} data needs a pH column.")
     pH = pd.to_numeric(df[ph_col], errors="coerce").to_numpy(dtype=float)
+    from hmfit_core.acid_base_samples import used_columns
+
     wanted = [str(c) for c in (cfg.get("signal_columns") or [])]
-    value_cols = [col for col in df.columns if str(col) != ph_col and (not wanted or str(col) in wanted)]
+    conditions = used_columns(cfg.get("sample_concentrations"))      # totals, volume: not signals
+    value_cols = [col for col in df.columns if str(col) != ph_col and str(col) not in conditions
+                  and (not wanted or str(col) in wanted)]
     if not value_cols:
         raise ValueError(f"{what} data needs signal columns.")
     signal = df[value_cols].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
     return pH, signal, [str(c) for c in value_cols]
+
+
+def _sample_concentrations(cfg: Mapping[str, Any], system, n: int, log: Callable[[str], None]) -> dict[str, Any]:
+    """Totals of each sample as declared (hmfit_core.acid_base_samples); logged when they are
+    not the same in every sample."""
+    from hmfit_core import acid_base_samples as samples
+
+    spec = cfg.get("sample_concentrations")
+    table = None
+    if spec and samples.used_columns(spec) and cfg.get("file_path"):
+        table = _read_table(cfg["file_path"], _configured_sheet(cfg))
+    out = samples.resolve(spec, [str(c.name) for c in system.components], n, table)
+    if out["mode"] != samples.CONSTANT:
+        log(f"Sample concentrations: {out['record']['description']}.")
+    return out
 
 
 def _known_ph_layout_options(cfg: Mapping[str, Any], system, kind: str, labels: Sequence[str]) -> dict[str, Any]:
@@ -1056,8 +1075,10 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
         wavelengths = np.asarray([float(c) for c in (raw_wl if raw_wl else value_cols)], dtype=float)
     except Exception:
         wavelengths = None
-    dataset = SpectroscopicAcidBaseDataset(pH=pH, signal=signal, wavelengths=wavelengths)
     system = _build_system(cfg)
+    conc = _sample_concentrations(cfg, system, pH.size, log)
+    dataset = SpectroscopicAcidBaseDataset(pH=pH, signal=signal, wavelengths=wavelengths, totals=conc["totals"],
+                                           path_length=conc["path"])
     layout = _known_ph_layout_options(cfg, system, "spectroscopy", value_cols)
     initial_pka = _initial_pka_from_config(cfg, system)
     _warn_inverted_initial_pka(initial_pka, system, log)
@@ -1105,6 +1126,7 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
             columns=["pH"] + dist_ph.species_names,
         ).to_dict(orient="list"),
         "pure_signals": np.asarray(pred["coefficients"], dtype=float).tolist(),
+        "sample_concentrations": conc["record"],
     }
     if result.known_ph_layout:
         export_data["known_ph_layout"] = result.known_ph_layout
@@ -1118,6 +1140,8 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
             "signal_observed": np.asarray(dataset.signal, dtype=float).tolist(),
             "signal_calculated": np.asarray(pred["calculated"], dtype=float).tolist(),
             "wavelengths": None if dataset.wavelengths is None else np.asarray(dataset.wavelengths, dtype=float).tolist(),
+            "totals": None if dataset.totals is None else np.asarray(dataset.totals, dtype=float).tolist(),
+            "path_length": None if dataset.path_length is None else np.asarray(dataset.path_length, dtype=float).tolist(),
         },
         fit_options={"baseline": bool(cfg.get("baseline", False)), **layout, **_layout_index_option(system, layout)},
     )
@@ -1155,6 +1179,11 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
     pH, shifts, shift_cols = _known_ph_data(cfg, what="NMR")
     dataset = NMRAcidBaseDataset(pH=pH, shifts=shifts, nuclei_labels=[str(c) for c in shift_cols])
     system = _build_system(cfg)
+    conc = _sample_concentrations(cfg, system, pH.size, log)
+    if conc["totals"] is not None:
+        from hmfit_core.acid_base_samples import NMR_NOTE
+
+        conc["record"]["use"] = NMR_NOTE
     layout = _known_ph_layout_options(cfg, system, "nmr", shift_cols)
     initial_pka = _initial_pka_from_config(cfg, system)
     _warn_inverted_initial_pka(initial_pka, system, log)
@@ -1193,6 +1222,7 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
             columns=["pH"] + dist_ph.species_names,
         ).to_dict(orient="list"),
         "limiting_shifts": np.asarray(pred["coefficients"], dtype=float).tolist(),
+        "sample_concentrations": conc["record"],
     }
     if result.known_ph_layout:
         export_data["known_ph_layout"] = result.known_ph_layout

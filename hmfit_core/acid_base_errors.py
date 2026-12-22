@@ -1224,6 +1224,8 @@ def _spectroscopy_objects(context: Mapping[str, Any], observed_override: np.ndar
             if dataset.get("wavelengths") is None
             else np.asarray(dataset.get("wavelengths"), dtype=float)
         ),
+        totals=None if dataset.get("totals") is None else np.asarray(dataset["totals"], dtype=float),
+        path_length=None if dataset.get("path_length") is None else np.asarray(dataset["path_length"], dtype=float),
     )
     return obj, fit_options
 
@@ -1345,12 +1347,17 @@ def _imposed_ph_model(context: Mapping[str, Any], data_star: np.ndarray | None, 
         return None
     if (context.get("fit_options") or {}).get("analytic_jacobian") is False:
         return None
-    from hmfit_core.acid_base import AcidBaseLinearModel
+    from hmfit_core.acid_base import AcidBaseLinearModel, uses_component_model
 
     objects = _spectroscopy_objects if kind == "spectroscopy" else _nmr_objects
     dataset, fit_options = objects(context, observed_override=data_star)
-    return AcidBaseLinearModel(dataset, _system_from_context(context), fit_options, kind=kind,
-                               row_reduction=row_reduction)
+    system = _system_from_context(context)
+    if uses_component_model(system, dataset):
+        # the model of the main fit; the single-component one would use the wrong fractions
+        from hmfit_core.acid_base_multicomponent import MultiComponentKnownPHModel
+
+        return MultiComponentKnownPHModel(dataset, system, fit_options, kind=kind)
+    return AcidBaseLinearModel(dataset, system, fit_options, kind=kind, row_reduction=row_reduction)
 
 
 #: tolerances of the acid-base main fits (hmfit_core/acid_base.py), reused by bootstrap refits

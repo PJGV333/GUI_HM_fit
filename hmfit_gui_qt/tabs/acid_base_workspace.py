@@ -1332,6 +1332,14 @@ class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
             issues.insert(0, Issue("data", f"import the {t.signal.lower()} measured at known pH.", "Import data…",
                                    panel._on_import))
             return issues
+        if m.sample_concentrations:
+            from hmfit_core.acid_base_samples import SampleConcentrationError, resolve
+
+            try:
+                resolve(m.sample_concentrations_for(c.name), [c.name], m.n_samples)
+            except SampleConcentrationError as exc:
+                issues.append(Issue("data", f"concentrations of the samples: {exc}", "Concentrations…",
+                                    panel._on_concentrations))
         if det is not None and det.looks_like_titration:
             issues.insert(0, Issue("data", f"this file has a volume and pH but no {t.signal.lower()}: it looks like "
                                            f"a potentiometric titration.", "Open in Potentiometry",
@@ -1729,11 +1737,24 @@ class AcidBaseWorkspace(ResultsWorkspaceMixin, QWidget):
         pH = np.asarray(m.pH, float)
         Y = np.asarray(m.signal, float).reshape(pH.size, -1)
         used = np.asarray(m.included, bool)
-        out = kp.predict(self.project.mode, pH[used], Y[used], rec.pka_steps, name=c.name, base_charge=c.base_charge)
+        factor = np.ones(pH.size)                    # concentration x path of every sample (UV-Vis)
+        extra: dict[str, Any] = {}
+        if m.sample_concentrations and self.project.mode == kp.UVVIS:
+            from hmfit_core.acid_base_samples import resolve
+
+            conc = resolve(m.sample_concentrations_for(c.name), [c.name], pH.size)
+            if conc["totals"] is not None:
+                extra["totals"] = conc["totals"][used, 0]
+                factor = factor * conc["totals"][:, 0]
+            if conc["path"] is not None:
+                extra["path_length"] = conc["path"][used]
+                factor = factor * conc["path"]
+        out = kp.predict(self.project.mode, pH[used], Y[used], rec.pka_steps, name=c.name, base_charge=c.base_charge,
+                         **extra)
         from hmfit_core.acid_base import distribution_fractions_from_pH
 
         F_all = distribution_fractions_from_pH(pH, kp.core_log_beta(rec.pka_steps))
-        out["calculated_all"] = F_all @ out["coefficients"]
+        out["calculated_all"] = factor[:, None] * (F_all @ out["coefficients"])
         out["residuals_all"] = Y - out["calculated_all"]
         self._pred_cache = (key, out)
         return out
