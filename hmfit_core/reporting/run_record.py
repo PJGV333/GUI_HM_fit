@@ -32,6 +32,9 @@ from typing import Any
 
 import numpy as np
 
+from hmfit_core.utils.svd_reconstruction import (LEGACY_NOTE, METHOD_RECONSTRUCTED, UNCERTAINTY_SCHEMA,
+                                                 legacy_reconstruction)
+
 from .formatting import as_float
 
 RUN_RECORD_SCHEMA = "hmfit.run_record"
@@ -151,6 +154,18 @@ def _float_list(value: Any, n: int) -> list[float | None]:
     return out
 
 
+def noncoop_stages(derived, config, export_data) -> tuple[list[str], list[list[float]]]:
+    """(species names, stoichiometry) of the stages 1..N of a non-cooperative series."""
+    from .identity import _species_matrix
+
+    cols = (derived or {}).get("species_by_j") if isinstance(derived, dict) else None
+    M, labels = _species_matrix(config, export_data)
+    if not cols or M is None or max(cols) >= M.shape[0]:
+        return [], []
+    coeffs = [[float(v) for v in M[int(c)]] for c in cols]
+    return [species_formula(labels, c) if labels else "" for c in coeffs], coeffs
+
+
 def _bound_pair(b: Any) -> tuple[float | None, float | None]:
     if isinstance(b, dict):
         return as_float(b.get("min")), as_float(b.get("max"))
@@ -216,6 +231,8 @@ class RunRecord:
         if run_id is not None and run_id != self.run_id:
             return False
         self.error_analysis = analysis
+        self.diagnostics = [d for d in self.diagnostics if d.get("check") not in ANALYSIS_CHECKS]
+        self.diagnostics += error_analysis_rows(analysis)
         return True
 
     def to_dict(self) -> dict[str, Any]:
@@ -233,6 +250,22 @@ class RunRecord:
             "source": self.source, "extra": json_safe(self.extra),
         }
 
+    def _mark_previous_methods(self) -> None:
+        """Stored runs of earlier versions are shown as they were written; the statistics that a
+        later version defines in another way are pointed out."""
+        if self.module != "spectroscopy" or self.versions.get("uncertainty_schema"):
+            return
+        if not legacy_reconstruction(self.config):
+            return
+        stat = {s.get("name"): as_float(s.get("value")) for s in self.statistics}
+        n_obs, n_spec = stat.get("Number of observations"), stat.get("Spectra")
+        if n_obs and n_spec and int(self.config.get("efa_eigenvalues") or 0) >= min(n_spec, n_obs / n_spec):
+            return      # every singular value was kept: the data were not changed
+        if LEGACY_NOTE not in self.warnings:
+            self.warnings.insert(0, LEGACY_NOTE)
+            self.diagnostics.append(_diag(DIAGNOSTIC_SECTIONS[5], "Uncertainty method of an earlier version", WARNING,
+                                          LEGACY_NOTE))
+
     @classmethod
     def from_dict(cls, data: dict[str, Any], *, config: dict[str, Any] | None = None,
                   inputs: dict[str, Any] | None = None) -> "RunRecord":
@@ -245,6 +278,7 @@ class RunRecord:
         rec = cls(**kwargs)
         rec.config = copy.deepcopy(config or {})
         rec.inputs = inputs
+        rec._mark_previous_methods()
         return rec
 
 
@@ -340,6 +374,43 @@ _PARAMETERIZATION = {
 }
 
 
+def _noncoop_derived_rows(derived, k1, species, stoich, labels) -> list[dict[str, Any]]:
+    """Derived constants of a non-cooperative series: K_j (step j) and beta of stage j, j >= 2.
+    K1 itself is the refined parameter and is not repeated. Exact propagation: log K_j is
+    log K1 plus a constant (same SE); log beta_j is j log K1 plus a constant (j times the SE)."""
+    logk = [as_float(v) for v in derived.get("logK_by_j") or []]
+    logb = [as_float(v) for v in derived.get("logbeta_by_j") or np.cumsum(logk).tolist()]
+    se1 = k1["se"]
+    step_rows, cum_rows = [], []
+    for j in range(2, len(logk) + 1):
+        sp = species[j - 1] if len(species) == len(logk) else ""
+        cj = stoich[j - 1] if len(stoich) == len(logk) else []
+        step = ""
+        if cj:
+            delta = [a - b for a, b in zip(cj, stoich[j - 2])]
+            step = f"{species[j - 2]} + {_reaction_text(labels, delta, sp)}" if all(d >= 0 for d in delta) else ""
+        code = "".join(_int_text(c) for c in cj) or f"1{j}"
+        for rows, pid, name, v, m, reaction, what in (
+                (step_rows, f"K{j}_derived", f"K{j}", logk[j - 1], 1, step, "stepwise, derived from K1"),
+                (cum_rows, f"beta{code}_derived", f"β{code}", logb[j - 1], j, _reaction_text(labels, cj, sp),
+                 "cumulative, derived from K1")):
+            lin = 10.0 ** v if v is not None and abs(v) < 300 else None
+            se = None if se1 is None else m * se1
+            lin_se = math.log(10.0) * lin * se if (lin and se) else None
+            symbol = name[0]
+            rows.append(_parameter_row(
+                id=pid, species=sp, name=name, parameterization=f"log10 {symbol} ({what})", units="log10 units", value=v,
+                se=se, rel_se_pct=100.0 * lin_se / lin if lin_se else None, reaction=reaction,
+                uncertainty_method="" if se is None else
+                f"exact propagation: SE(log10 {name}) = {'' if m == 1 else f'{m}·'}SE(log10 K1)",
+                status="Derived", derived=True, linear_value=lin, linear_se=lin_se, linear_name=symbol))
+    return step_rows + cum_rows
+
+
+def _int_text(c) -> str:
+    return str(int(c)) if float(c).is_integer() else str(c)
+
+
 def equilibrium_parameters(config: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
     """Spectroscopy and NMR: one row per equilibrium constant (+ derived constants)."""
     ed = result.get("export_data") or {}
@@ -367,10 +438,17 @@ def equilibrium_parameters(config: dict[str, Any], result: dict[str, Any]) -> li
     settings = str(ed.get("solver_model_settings") or config.get("model_settings") or "Free")
     user_settings = str(config.get("model_settings") or settings)
     species, stoich = _equilibrium_species(config, ed, n)
+    # Non-cooperative: the constant belongs to the first stage, whatever the order of the species
+    stages, stage_coeffs = noncoop_stages(result.get("derived_noncoop") or ed.get("derived_noncoop"), config, ed)
+    if stages:
+        species, stoich = stages[:1], stage_coeffs[:1]
     rows: list[dict[str, Any]] = []
     method = "Linearized covariance (Jacobian), variable projection"
     if str(result.get("weights_mode") or ed.get("weights_mode") or "") == "irls":
         method += "; conditional on the final IRLS weights"
+    efa = ed.get("efa") or (result.get("statistics") or {}).get("efa")
+    if efa:
+        method = METHOD_RECONSTRUCTED
     for i in range(n):
         v = as_float(values[i])
         s = None if fixed[i] else se[i]
@@ -394,19 +472,12 @@ def equilibrium_parameters(config: dict[str, Any], result: dict[str, Any]) -> li
             status=_status_of(fixed[i], at_bound[i]), linear_value=lin, linear_se=None if fixed[i] else lin_se,
             linear_name="β" if pname.startswith("β") else "K",
             reaction=_reaction_text(config.get("column_names") or [], coeffs, sp),
+            notes="SE not reported: EFA keeps fewer singular values than independently absorbing species"
+            if efa and not efa.get("rank_sufficient", True) and not fixed[i] else "",
         ))
     derived = result.get("derived_noncoop") or ed.get("derived_noncoop")
     if isinstance(derived, dict) and derived.get("logK_by_j") and rows:
-        base_se = rows[0]["se"]
-        for j, lk in enumerate(derived.get("logK_by_j") or [], start=1):
-            v = as_float(lk)
-            lin = 10.0 ** v if v is not None else None
-            rows.append(_parameter_row(
-                id=f"K{j}_derived", name=f"K{j}", parameterization="log10 Kj (derived: K1 times a statistical factor)",
-                units="log10 units", value=v, se=base_se, rel_se_pct=rows[0]["rel_se_pct"],
-                uncertainty_method="propagated exactly (constant statistical offset of log10 K1)" if base_se else "",
-                status="Derived", derived=True, linear_value=lin,
-                linear_se=(math.log(10.0) * lin * base_se) if (lin and base_se) else None, linear_name="K"))
+        rows += _noncoop_derived_rows(derived, rows[0], stages, stage_coeffs, config.get("column_names") or [])
     return rows
 
 
@@ -548,13 +619,32 @@ def statistics_rows(module: str, config: dict[str, Any], result: dict[str, Any])
     dof = ((validation.get("assessments") or {}).get("local_optimality") or {}).get("residual_dof")
     if module == "spectroscopy":
         unit = "absorbance (a.u.)"
-        rows += [_stat("RMS (unweighted residuals)", st.get("RMS"), unit, core="RMS"),
-                 _stat("MAE (unweighted residuals)", st.get("MAE"), unit, core="MAE"),
-                 _stat("RSS (unweighted)", st.get("SSE"), f"{unit}²", core="SSE"),
-                 _stat("LOF", st.get("lof"), "%", description="Lack of fit, 100·RSS/Σ(y−ȳ)²", core="lof")]
+        efa = st.get("efa") or ed.get("efa") or {}
+        lof = "Lack of fit, 100·RSS/Σ(y−ȳ)²"
+        ref = "Experimental minus calculated spectra" if efa else ""
+        what = "experimental spectra, unweighted" if efa else "unweighted residuals"
+        rows += [_stat(f"RMS ({what})", st.get("RMS"), unit, description=ref, core="RMS"),
+                 _stat(f"MAE ({what})", st.get("MAE"), unit, description=ref, core="MAE"),
+                 _stat("RSS (unweighted)", st.get("SSE"), f"{unit}²", description=ref, core="SSE"),
+                 _stat("LOF", st.get("lof"), "%", description=lof + ("; experimental spectra" if efa else ""), core="lof")]
+        if efa:
+            rec, out = efa.get("reconstruction") or {}, efa.get("removed") or {}
+            text = "Spectra reconstructed by EFA minus calculated: a measure of the fit, not of the experimental error"
+            rows += [_stat("RMS (reconstructed spectra)", rec.get("RMS"), unit, "secondary", text),
+                     _stat("RSS (reconstructed spectra)", rec.get("RSS"), f"{unit}²", "secondary", text),
+                     _stat("LOF (reconstructed spectra)", rec.get("LOF"), "%", "secondary", text),
+                     _stat("RMS discarded by EFA", out.get("RMS"), unit, "secondary",
+                           "Experimental minus reconstructed spectra (noise and any signal that was discarded)"),
+                     _stat("RSS discarded by EFA", out.get("RSS"), f"{unit}²", "secondary"),
+                     _stat("Norm discarded by EFA", out.get("norm"), unit, "technical", "Frobenius norm"),
+                     _stat("Sum of squares kept by EFA", 100.0 * float(efa.get("energy_kept_fraction") or 0.0), "%",
+                           "technical", "Share of the sum of squares of the spectra, not a measure of chemical signal"),
+                     _stat("EFA rank", f"{efa.get('rank')} of {efa.get('rank_max')}", "", "secondary",
+                           "Singular values kept by the global truncated SVD; set by the user")]
         if as_float(st.get("RMS_weighted_fit")) is not None and st.get("RMS_weighted_fit") != st.get("RMS"):
             rows.append(_stat("RMS (weighted objective)", st.get("RMS_weighted_fit"), unit, "secondary",
-                              "Residuals multiplied by the per-wavelength weights"))
+                              "Quantity minimized by the optimizer" + ("; reconstructed spectra" if efa else
+                              ": residuals multiplied by the per-wavelength weights")))
         if as_float(st.get("RMS_analytic_unconstrained_weighted")) is not None:
             rows.append(_stat("RMS (unconstrained analytic projection, weighted)",
                               st.get("RMS_analytic_unconstrained_weighted"), unit, "technical",
@@ -569,7 +659,7 @@ def statistics_rows(module: str, config: dict[str, Any], result: dict[str, Any])
         if dof is not None:
             rows.append(_stat("Degrees of freedom", dof, "", "secondary",
                               "Observations minus linear (absorptivities) and free nonlinear parameters"))
-        if st.get("eigenvalues") is not None:
+        if st.get("eigenvalues") is not None and not efa:
             rows.append(_stat("EFA eigenvalues used", st.get("eigenvalues"), "", "technical"))
         if st.get("dif_en_ct") is not None:
             rows.append(_stat("Legacy C-sum indicator", st.get("dif_en_ct"), "%", "technical",
@@ -580,8 +670,7 @@ def statistics_rows(module: str, config: dict[str, Any], result: dict[str, Any])
         table = {str(k): v for k, v in (ed.get("stats_table") or [])}
         n_obs = _count_finite(ed.get("Chemical_Shifts"))
         rows += [_stat("RMS (unweighted residuals)", table.get("RMS"), unit, core="RMS"),
-                 _stat("MAE (unweighted residuals)", table.get("Error absoluto medio"), unit,
-                       core="Error absoluto medio")]
+                 _stat("MAE (unweighted residuals)", table.get("MAE"), unit, core="MAE")]
         uss = ed.get("unweighted_ssq")
         if as_float(uss) is not None:
             rows.append(_stat("RSS (unweighted)", uss, f"{unit}²"))
@@ -597,10 +686,10 @@ def statistics_rows(module: str, config: dict[str, Any], result: dict[str, Any])
                               "Observations minus estimable limiting shifts and free constants"))
         rows.append(_stat("Weights", str(ed.get("weights_mode") or result.get("weights_mode") or "unit"), "", "secondary",
                           core="weights_mode" if "weights_mode" in table else ""))
-        if "Diferencia en C total (%)" in table:
-            rows.append(_stat("Legacy C-sum indicator", table.get("Diferencia en C total (%)"), "%", "technical",
+        if "Legacy C-sum indicator (%)" in table:
+            rows.append(_stat("Legacy C-sum indicator", table.get("Legacy C-sum indicator (%)"), "%", "technical",
                               "max over points of 100 − 100·Σ_species C / max(C_T,1): not a mass balance "
-                              "(see Mass balance in Diagnostics)", core="Diferencia en C total (%)"))
+                              "(see Mass balance in Diagnostics)", core="Legacy C-sum indicator (%)"))
         # the rest of the core's statistics table (settings are in the Optimization sheet)
         named = {r["core"] for r in rows if r.get("core")} | {"optimizer", "algorithm", "irls_cycles"}
         for key, value in table.items():
@@ -666,7 +755,7 @@ _STATUS_MAP = {
     "first_order_satisfied": PASSED, "none_found": PASSED, "excellent": PASSED, "good": PASSED,
     "linearized": PASSED, "no_improvement": PASSED, "no_improvement_found": PASSED, "true": PASSED,
     "warning": WARNING, "warn": WARNING, "poorly_conditioned": WARNING, "weakly_identified": WARNING,
-    "found": WARNING, "improvement_found": WARNING, "conditional": WARNING, "limited": WARNING,
+    "found": WARNING, "better_found": WARNING, "improvement_found": WARNING, "conditional": WARNING, "limited": WARNING,
     "with_limitations": WARNING, "not_validated": WARNING, "locally_verified_with_limitations": WARNING,
     "failed": FAILED, "invalid": FAILED, "not_identifiable": FAILED, "critical": FAILED,
     "first_order_not_satisfied": FAILED, "not_available": FAILED, "false": FAILED,
@@ -708,6 +797,53 @@ def _diag(section: str, check: str, status: str, details: str = "", technical: b
           data: Any = None) -> dict[str, Any]:
     return {"section": section, "check": check, "status": status if status in STATUSES else NOT_ASSESSED,
             "details": details, "technical": bool(technical), "data": data}
+
+
+#: rows of Diagnostics that belong to the analysis of the Errors tab (replaced with it)
+ANALYSIS_CHECKS = ("Bootstrap of the Errors tab", "Errors tab: limitation")
+
+
+def error_analysis_rows(analysis: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """What the attached uncertainty analysis resampled, and its limitations."""
+    a = analysis or {}
+    rows: list[dict[str, Any]] = []
+    if a.get("resample_by"):
+        eff = as_float(a.get("n_effective_units"))
+        valid, asked = a.get("n_valid"), a.get("n_requested")
+        det = [f"resampled by {a['resample_by']}: {a.get('n_resampling_units')} units"
+               + (f", about {eff:.0f} effective" if eff is not None else "")]
+        if valid is not None and asked:
+            det.append(f"{valid} of {asked} replicates valid")
+        det.append("conditional on the model, on the selected minimum and on the concentrations")
+        short = valid is not None and asked and int(valid) < int(asked)
+        rows.append(_diag(DIAGNOSTIC_SECTIONS[5], ANALYSIS_CHECKS[0],
+                          WARNING if a.get("notes") or short else PASSED, "; ".join(det)))
+    rows += [_diag(DIAGNOSTIC_SECTIONS[5], ANALYSIS_CHECKS[1], WARNING, str(n)) for n in a.get("notes") or []]
+    return rows
+
+
+def _residual_rows(module: str, ed: dict[str, Any]) -> list[dict[str, Any]]:
+    """Correlation of the residuals (Spectroscopy and NMR): the assumption behind every SE."""
+    from hmfit_core.utils.residual_diagnostics import WARN_R1, titration_residual_checks
+
+    checks = titration_residual_checks(module, ed)
+    rows = []
+    for key, note, name in (("serial", "serial_note", "Residuals independent along the titration"),
+                            ("channels", "channel_note", "Residuals independent between wavelengths")):
+        d = checks.get(key)
+        if not d:
+            continue
+        if d["level"] == "insufficient":
+            rows.append(_diag(DIAGNOSTIC_SECTIONS[5], name, NOT_ASSESSED, "Too few points."))
+        elif not checks[note] and d["r1"] >= WARN_R1:       # suspicious, but the statistic cannot decide
+            rows.append(_diag(DIAGNOSTIC_SECTIONS[5], name, NOT_ASSESSED,
+                              f"lag-1 autocorrelation {d['r1']:.2f}, too few points ({d['n_points']}) to decide: look at the "
+                              "plot of the residuals"))
+        else:
+            text = checks[note]
+            rows.append(_diag(DIAGNOSTIC_SECTIONS[5], name, WARNING if text else PASSED,
+                              text or f"lag-1 autocorrelation {d['r1']:.2f} (about 0 for independent noise)"))
+    return rows
 
 
 def _assumption_rows(module: str, result: dict[str, Any], ed: dict[str, Any]) -> list[dict[str, Any]]:
@@ -915,6 +1051,23 @@ def diagnostics_rows(module: str, config: dict[str, Any], result: dict[str, Any]
         rows.append(_diag(S[5], "Note", WARNING, n))
     if not un and not ustatus and not notes:
         rows.append(_diag(S[5], "Uncertainty reliability", NOT_ASSESSED))
+    rows += _residual_rows(module, ed)
+
+    efa = ed.get("efa") or {}
+    if efa:
+        ok = efa.get("rank_sufficient", True)
+        rows.append(_diag(S[5], "EFA: singular values kept", PASSED if ok else WARNING,
+                          f"{efa.get('rank')} of {efa.get('rank_max')}, set by the user; "
+                          f"{efa.get('absorbing_profiles')} independently absorbing species or groups. "
+                          + ("The SE propagates the experimental noise through the truncated SVD." if ok else
+                             "SE not reported: chemical signal may have been removed."), data=efa))
+        out = efa.get("removed") or {}
+        st7 = out.get("structure_above_noise")
+        rows.append(_diag(S[5], "EFA: structure in the discarded part",
+                          NOT_ASSESSED if st7 is None else (WARNING if st7 else PASSED),
+                          "" if st7 is None else
+                          f"first discarded singular value {float(out.get('largest_singular_value') or 0):.3g}; "
+                          f"level expected from white noise {float(out.get('white_noise_edge') or 0):.3g}"))
 
     # 7. alternative minima
     am = asm.get("alternative_minima") or {}
@@ -922,6 +1075,7 @@ def diagnostics_rows(module: str, config: dict[str, Any], result: dict[str, Any]
         det = f"scope: {_human(am.get('scope'))}" if am.get("scope") else ""
         if am.get("count"):
             det += f"; {am.get('count')} alternative(s) within Δχ² {_human(am.get('threshold_delta_chi2'))}"
+        det = "; ".join([det.strip("; ")] + [str(r) for r in am.get("reasons") or []])
         rows.append(_diag(S[6], "Alternative minima search", map_status(am.get("status")), det.strip("; "),
                           data=am.get("alternatives")))
     elif module == "kinetics":
@@ -1074,6 +1228,8 @@ def build_run_record(module: str, config: dict[str, Any] | None, result: dict[st
     rec = RunRecord(module=module, run_id=run_id or new_run_id(module, when), status=status,
                     created_at=when.astimezone().isoformat(timespec="seconds"), elapsed_s=elapsed_s,
                     fit_number=fit_number, error_message=str(error_message or ""), versions=software_versions())
+    if module == "spectroscopy":       # how the statistics and SE of this run are defined
+        rec.versions["uncertainty_schema"] = UNCERTAINTY_SCHEMA
     rec.config = json_safe(copy.deepcopy(config)) if isinstance(config, dict) else {}
     rec.inputs = inputs
     rec.technique = _technique(module, config, res)

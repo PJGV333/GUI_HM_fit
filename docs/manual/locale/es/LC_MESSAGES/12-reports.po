@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:42-0700\n"
+"POT-Creation-Date: 2026-12-22 12:11-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -199,8 +199,8 @@ msgid "Uncertainty"
 msgstr "Uncertainty"
 
 #: ../../12-reports.md:73
-msgid "how the errors were obtained, and the bootstrap if you ran one"
-msgstr "cómo se obtuvieron los errores, y el bootstrap si lo ejecutó"
+msgid "how the errors were obtained and, if you used the *Errors* tab, its method, unit, intervals and limits"
+msgstr "cómo se obtuvieron los errores y, si usó la pestaña *Errors*, su método, unidad, intervalos y límites"
 
 #: ../../12-reports.md:74
 msgid "Covariance, Correlation"
@@ -259,8 +259,8 @@ msgid "everything needed to repeat the calculation. Do not edit it"
 msgstr "todo lo necesario para repetir el cálculo. No la modifique"
 
 #: ../../12-reports.md:83
-msgid "Useful module sheets are `All_species` (concentrations), `Calculated_Chemical_Shifts` and `Shift_Residuals` in NMR; `Species_vs_pH` in Acid–base. In Spectroscopy, rebuild the calculated spectra with the sheet of the responses used by the solver (`A_solver`)."
-msgstr "Hojas útiles de los módulos son `All_species` (concentraciones), `Calculated_Chemical_Shifts` y `Shift_Residuals` en NMR; `Species_vs_pH` en Acid–base. En Spectroscopy, reconstruya los espectros calculados con la hoja de las respuestas que usó el programa (`A_solver`)."
+msgid "Useful module sheets are `All_species` (concentrations), `Calculated_Chemical_Shifts` and `Shift_Residuals` in NMR; `Species_vs_pH` in Acid–base. With *EFA*, `Y_experimental` has the spectra without the reconstruction, `Y_observed` the reconstructed ones that were fitted, `Residuals` the calculated minus the experimental values, `Residuals_recon` the calculated minus the reconstructed ones, and `Discarded_EFA` what the reconstruction removed. In Spectroscopy, rebuild the calculated spectra with the sheet of the responses used by the solver (`A_solver`)."
+msgstr "Hojas útiles de los módulos son `All_species` (concentraciones), `Calculated_Chemical_Shifts` y `Shift_Residuals` en NMR; `Species_vs_pH` en Acid–base. Con *EFA*, `Y_experimental` tiene los espectros sin la reconstrucción; `Y_observed`, los reconstruidos que se ajustaron; `Residuals`, los valores calculados menos los experimentales; `Residuals_recon`, los calculados menos los reconstruidos; y `Discarded_EFA`, lo que eliminó la reconstrucción. En Spectroscopy, reconstruya los espectros calculados con la hoja de las respuestas que usó el programa (`A_solver`)."
 
 #: ../../12-reports.md:85
 msgid "Numbers have full precision. Excel shows fewer digits; select the cell to see them all."
@@ -401,10 +401,14 @@ msgid "yes; it needs the data file"
 msgstr "sí; necesita el archivo de datos"
 
 #: ../../12-reports.md:133
+msgid "A stored fit with *EFA* made before version 0.3.0-beta.1 opens with a warning: its errors were calculated from the reconstructed spectra and are too small. The stored numbers are not touched. Press *Process Data* to obtain the corrected ones."
+msgstr "Un ajuste con *EFA* guardado antes de la versión 0.3.0-beta.1 se abre con un aviso: sus errores se calcularon con los espectros reconstruidos y son demasiado pequeños. Los números guardados no se tocan. Pulse *Process Data* para obtener los corregidos."
+
+#: ../../12-reports.md:135
 msgid "Versions"
 msgstr "Versiones"
 
-#: ../../12-reports.md:135
-msgid "*Run_Info* stores the version of HM Fit, Python, NumPy and SciPy. The installed packages also store the *commit*: the exact state of the source code from which they were built. For an article, quote the version of HM Fit and archive the workbook. If a later version gives another value, compare *Optimization* and *Statistics* of both files before concluding that something is wrong: a different default is the usual cause."
-msgstr "*Run_Info* guarda la versión de HM Fit, Python, NumPy y SciPy. Los paquetes instalados guardan además el *commit*: el estado exacto del código fuente con el que se construyeron. En un artículo, cite la versión de HM Fit y archive el libro. Si una versión posterior da otro valor, compare *Optimization* y *Statistics* de los dos archivos antes de concluir que algo está mal: la causa habitual es una opción inicial distinta."
+#: ../../12-reports.md:137
+msgid "*Run_Info* stores the version of HM Fit, Python, NumPy and SciPy. It also stores the definition used for the errors (`uncertainty_schema`). The installed packages also store the *commit*: the exact state of the source code from which they were built. For an article, quote the version of HM Fit and archive the workbook. If a later version gives another value, compare *Optimization* and *Statistics* of both files before concluding that something is wrong: a different default is the usual cause."
+msgstr "*Run_Info* guarda la versión de HM Fit, Python, NumPy y SciPy. Guarda también la definición usada para los errores (`uncertainty_schema`). Los paquetes instalados guardan además el *commit*: el estado exacto del código fuente con el que se construyeron. En un artículo, cite la versión de HM Fit y archive el libro. Si una versión posterior da otro valor, compare *Optimization* y *Statistics* de los dos archivos antes de concluir que algo está mal: la causa habitual es una opción inicial distinta."
 

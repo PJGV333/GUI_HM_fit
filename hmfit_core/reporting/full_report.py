@@ -91,9 +91,16 @@ def report_sections(record: RunRecord) -> list[tuple[str, list[Block]]]:
     unc.append(("kv", [("Standard errors", "; ".join(methods) or "not available")]))
     if record.error_analysis:
         ea = record.error_analysis
-        unc.append(("kv", [(k, ea[k]) for k in ("method", "strategy", "bootstrap_type", "resample_by", "seed",
+        unc.append(("kv", [(k, ea[k]) for k in ("method", "strategy", "bootstrap_type", "resample_by",
+                                                 "n_resampling_units", "n_effective_units", "interval", "seed",
                                                  "B", "n_requested", "n_valid", "n_failed", "computed_at")
                            if ea.get(k) is not None]))
+        table = ea.get("parameters") or []
+        if table and isinstance(table[0], dict):
+            head = list(table[0])
+            unc.append(("table", head, [["" if row.get(h) is None else _fmt(row.get(h)) for h in head] for row in table]))
+        if ea.get("notes"):
+            unc.append(("text", "\n".join(f"• {n}" for n in ea["notes"])))
     else:
         unc.append(("text", "No separate uncertainty analysis (bootstrap / Monte Carlo) was run for this calculation."))
     S.append(("Uncertainty estimates", unc))

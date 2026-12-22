@@ -137,19 +137,19 @@ class LevenbergMarquardt:
         ms = self.model_sett
         if ms == "Free":
             if k_in.size != n_complex:
-                raise ValueError(f"Para 'Free' se esperan {n_complex} constantes, llegaron {k_in.size}.")
+                raise ValueError(f"'Free' expects {n_complex} constants, got {k_in.size}.")
             K_log_eff = K_log_in
 
         elif ms == "Step by step":
             if k_in.size != n_complex:
-                raise ValueError(f"Para 'Step by step' se esperan {n_complex} constantes, llegaron {k_in.size}.")
+                raise ValueError(f"'Step by step' expects {n_complex} constants, got {k_in.size}.")
             K_log_eff = self.step_by_step(K_log_in)
 
         elif ms in ("Non-cooperative", "Statistical"):
             if not (k_in.size == 1 or k_in.size == n_complex):
                 raise ValueError(
-                    f"Para 'Non-cooperative' se esperan 1 o {n_complex} constantes, "
-                    f"llegaron {k_in.size}."
+                    f"'Non-cooperative' expects 1 or {n_complex} constants, "
+                    f"got {k_in.size}."
                 )
             K_log_eff = self.non_coop(K_log_in) if k_in.size == 1 else self.step_by_step(K_log_in)
 
@@ -191,7 +191,7 @@ class LevenbergMarquardt:
 
         K_num = self._prepare_K_numeric(K)
         if K_num.size != self.nspec:
-            raise ValueError(f"K_num tiene tamaño {K_num.size}, pero nspec={self.nspec}.")
+            raise ValueError(f"K_num has {K_num.size} values but nspec={self.nspec}.")
         c_calculada = onp.zeros((self.n_reac, self.nspec), dtype=float)
         # Shared log-concentration core with Marquardt damping (lam0, adapted per
         # accepted step): same per-component convergence test and exact zeros as

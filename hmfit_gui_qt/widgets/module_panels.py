@@ -237,6 +237,8 @@ def format_stability(indicator: dict[str, Any] | None) -> str:
             parts.append(f"{name}=n/a")
     reasons = indicator.get("reasons", []) or []
     reason = " (singular)" if "singular" in reasons else (" (high correlation)" if "high correlation" in reasons else "")
+    if reason and reason.strip(" ()").lower() in str(label).lower():
+        reason = ""                                # the label already says it
     return f"Stability: {label}{reason} ({', '.join(parts)})"
 
 

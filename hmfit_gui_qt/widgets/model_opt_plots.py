@@ -39,7 +39,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget
+from hmfit_gui_qt.widgets.error_analysis_widget import ErrorAnalysisWidget, limitations_first
 from hmfit_gui_qt.widgets.equation_editor import EquationEditorWidget
 from hmfit_gui_qt.workers.errors_worker import ErrorsWorker
 
@@ -1023,6 +1023,8 @@ class ModelOptPlotsWidget(QWidget):
         boot_summary = None
         n_fallback = None
         fallback_methods = None
+        efa_ctx = ctx.get("efa_context") if technique == "spectro" else None
+        efa_rank_low = False
 
         if technique == "spectro":
             Y_raw = ctx.get("Y")
@@ -1048,7 +1050,16 @@ class ModelOptPlotsWidget(QWidget):
                 group_map=group_map,
                 param_transform=solver_param_transform,
                 fixed_mask=fixed_mask,
+                experimental=efa_ctx,
             )
+            efa_rank_low = bool(base_metrics["rank_insufficient"])
+            if efa_rank_low and method == "bootstrap_full_refit_audit":
+                raise ValueError(
+                    "This bootstrap is not available: EFA keeps fewer singular values than independently absorbing "
+                    "species, and the chemical signal that was removed would be resampled as if it were noise. "
+                    "Keep more singular values, or switch EFA off, and run the fit again.")
+            if efa_ctx is not None:
+                base_metrics["RMS"] = base_metrics["RMS_noise"]      # experimental spectra, as in Results
 
             if method == "bootstrap_linear":
                 free_idx = np.where(~fixed_mask)[0]
@@ -1058,7 +1069,7 @@ class ModelOptPlotsWidget(QWidget):
                     boot = bootstrap_linearized_wild(
                         k_hat[free_idx],
                         np.asarray(base_metrics["J"], dtype=float)[free_idx, :],
-                        base_metrics["r"],
+                        base_metrics["r_noise"],
                         B,
                         seed=seed,
                         wild=wild,
@@ -1070,9 +1081,12 @@ class ModelOptPlotsWidget(QWidget):
                             else None
                         ),
                         n_linear=int(base_metrics.get("n_linear", 0) or 0),
+                        J_noise=np.asarray(base_metrics["J_noise"], dtype=float)[free_idx, :],
                     )
                     samples = np.tile(k_hat, (B, 1))
                     samples[:, free_idx] = boot["samples"]
+                    if efa_rank_low:
+                        samples[:, free_idx] = np.nan
             elif method == "bootstrap_onestep":
                 boot = bootstrap_one_step_spectro(
                     k_hat,
@@ -1091,6 +1105,7 @@ class ModelOptPlotsWidget(QWidget):
                     param_transform=solver_param_transform,
                     wild_block=wild_block,
                     fixed_mask=fixed_mask,
+                    experimental=efa_ctx,
                 )
                 samples = boot["samples"]
             elif method == "bootstrap_full_refit_audit":
@@ -1103,9 +1118,14 @@ class ModelOptPlotsWidget(QWidget):
                         f"y_fit shape {y_fit_hat.shape} does not match Y {Y.shape}."
                     )
                 # Y is (n_lambda x n_points): titration points live on axis 1.
+                fitted0, observed0 = y_fit_hat, Y
+                if efa_ctx is not None:   # new experimental spectra; the refit repeats SVD and baseline
+                    from hmfit_core.utils.svd_reconstruction import simulated_origin
+
+                    fitted0, observed0 = simulated_origin(efa_ctx, y_fit_hat)
                 make_data_star_fn = make_wild_data_star_fn(
-                    y_fit_hat,
-                    Y,
+                    fitted0,
+                    observed0,
                     point_axis=1,
                     block=wild_block,
                     n_params_total=int(np.count_nonzero(~fixed_mask))
@@ -1402,28 +1422,47 @@ class ModelOptPlotsWidget(QWidget):
             fallback_methods=fallback_methods,
         )
         extra_lines = []
+        resampling = {}
         if base_metrics.get("n_linear") is not None:
             extra_lines.append(
                 f"n_obs={int(base_metrics.get('nobs') or 0)}, linear params (VarPro)={int(base_metrics.get('n_linear') or 0)}"
             )
         if method != "analytic":
-            from hmfit_core.utils.errors import resampling_notes
+            from hmfit_core.utils.errors import describe_resampling
 
-            extra_lines.append(
-                f"resampling unit={'titration point' if wild_block == 'row' else 'data element'}; "
-                "residuals rescaled by the global HC1-type factor sqrt(n/(n-p_total))"
-            )
             if technique == "spectro":
                 n_points = int(np.asarray(ctx.get("Y")).shape[1]) if np.asarray(ctx.get("Y")).ndim == 2 else 0
+                groups = np.repeat(np.arange(n_points), np.asarray(ctx.get("Y")).shape[0])
             else:
                 _dq = np.asarray(ctx.get("dq"), dtype=float)
                 n_points = int(np.count_nonzero(np.any(np.isfinite(_dq), axis=1))) if _dq.ndim == 2 else 0
-            for _note in resampling_notes(
-                n_points if wild_block == "row" else int(base_metrics.get("nobs") or 0),
-                wild_block,
-                int(np.count_nonzero(~fixed_mask)),
-            ):
-                extra_lines.append(f"NOTE: {_note}")
+                groups = base_metrics.get("row_index")
+            _free = np.where(~fixed_mask)[0]
+            _J = base_metrics.get("J_noise") if efa_ctx is not None else base_metrics.get("J")
+            resampling = describe_resampling(
+                block=wild_block, n_units=n_points if wild_block == "row" else int(base_metrics.get("nobs") or 0),
+                J=None if _J is None or not _free.size else np.asarray(_J, dtype=float)[_free, :], groups=groups,
+                n_params_free=int(_free.size))
+            extra_lines.append(resampling["text"])
+            extra_lines.extend(f"NOTE: {_note}" for _note in resampling["notes"])
+        # correlated residuals: the same check as in Diagnostics, next to the numbers it affects
+        from hmfit_core.utils.residual_diagnostics import titration_residual_checks
+
+        _checks = titration_residual_checks("spectroscopy" if technique == "spectro" else "nmr", {
+            "Y": ctx.get("Y"), "Y_experimental": None if efa_ctx is None else np.asarray(efa_ctx["Y_exp"]).tolist(),
+            "yfit": ctx.get("y_fit_hat"), "Chemical_Shifts": ctx.get("dq"),
+            "Calculated_Chemical_Shifts": ctx.get("dq_fit")})
+        if _checks.get("serial_note"):
+            extra_lines.append(f"WARNING: {_checks['serial_note']}")
+        if _checks.get("channel_note") and (method == "analytic" or wild_block != "row"):
+            extra_lines.append(f"WARNING: {_checks['channel_note']}")
+        if efa_ctx is not None:
+            from hmfit_core.utils.svd_reconstruction import BOOTSTRAP_NOTE
+
+            extra_lines.append("EFA: RMS, s2 and dof refer to the experimental spectra, not to the reconstructed ones")
+            if method in ("bootstrap_onestep", "bootstrap_full_refit_audit"):
+                extra_lines.append(BOOTSTRAP_NOTE.format(rank=efa_ctx["rank"], last=(
+                    "takes one step" if method == "bootstrap_onestep" else "refits the constants")))
         if method == "analytic":
             extra_lines.append(f"CI from Student-t (dof={base_metrics.get('dof')})")
         for _note in base_metrics.get("notes") or []:
@@ -1535,6 +1574,8 @@ class ModelOptPlotsWidget(QWidget):
                     "n_requested", "n_executed", "n_converged", "n_valid", "n_discarded", "discard_reasons",
                     "failure_fraction", "n_valid_unconverged", "optimizers_requested", "optimizers_used",
                     "seed", "seed_policy", "wild", "refit_strategy", "failure_side_test", "replicates")},
+            **{k: resampling.get(k) for k in ("resample_by", "n_resampling_units", "n_effective_units")},
+            "bootstrap_strategy": None if boot_summary is None else boot_summary.get("strategy"),
             "rms": rms_val,
             "s2": s2_val,
             "dof": dof_val,
@@ -1543,6 +1584,7 @@ class ModelOptPlotsWidget(QWidget):
                 for i, code in enumerate(parameter_status_codes(
                     se_log10, fixed_mask=fixed_mask,
                     nonidentifiable=base_metrics.get("nonidentifiable"), dof=dof_val, not_located=loose,
+                    efa_rank=efa_rank_low,
                 ))
             ],
         }
@@ -1677,8 +1719,7 @@ class ModelOptPlotsWidget(QWidget):
         else:
             self._clear_corr_table()
 
-        summary = str(output.get("summary") or "")
-        self.text_error_summary.setPlainText(summary)
+        self.text_error_summary.setPlainText(limitations_first(output.get("summary")))
 
         self._errors_last_output = output
         self.btn_error_export.setEnabled(True)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:40-0700\n"
+"POT-Creation-Date: 2026-12-22 12:11-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -187,188 +187,198 @@ msgid "When should I use bootstrap?"
 msgstr "¿Cuándo debo usar el bootstrap?"
 
 #: ../../13-troubleshooting.md:77
-msgid "When the residuals are larger in one part of the titration, when the model is strongly non-linear (error above 20 %), or as a check of an important constant. Not to rescue a bad model, nor in place of repeating the experiment."
-msgstr "Cuando los residuos son mayores en una parte de la valoración, cuando el modelo es muy no lineal (error mayor del 20 %), o para comprobar una constante importante. No para salvar un modelo malo ni en lugar de repetir el experimento."
+#, python-brace-format
+msgid "When the residuals are larger in one part of the titration, when the model is strongly non-linear (error above 20 %), or as a check of an important constant. Not to rescue a bad model, nor in place of repeating the experiment. {numref}`tab-which-error` helps you to choose."
+msgstr "Cuando los residuos son mayores en una parte de la valoración, cuando el modelo es muy no lineal (error superior al 20 %), o para comprobar una constante importante. No para rescatar un mal modelo ni en lugar de repetir el experimento. {numref}`tab-which-error` le ayuda a elegir."
 
 #: ../../13-troubleshooting.md:79
+msgid "HM Fit says that few points decide the constant. What now?"
+msgstr "HM Fit dice que pocos puntos deciden la constante. ¿Y ahora qué?"
+
+#: ../../13-troubleshooting.md:81
+#, python-format
+msgid "The bootstrap by *Titration point* learns the noise from the samples. If only two or three of them inform about K, its interval is too short: in simulations it contained the true value in 60 to 85 % of the cases in place of 95 %. A larger B changes nothing. Compare it with the analytical error and keep the larger one. Better: add samples in the part of the titration where the signal changes most, or repeat it. See [Titration point or data element?](10-statistics.md#bootstrap-unit)."
+msgstr "El bootstrap por *Titration point* aprende el ruido de las muestras. Si solo dos o tres informan sobre K, su intervalo es demasiado corto: en simulaciones contuvo el valor verdadero en el 60 a 85 % de los casos en lugar del 95 %. Un B mayor no cambia nada. Compárelo con el error analítico y quédese con el mayor. Mejor aún: añada muestras en la parte de la valoración donde más cambia la señal, o repítala. Vea [¿Titration point o Data element?](10-statistics.md#bootstrap-unit)."
+
+#: ../../13-troubleshooting.md:83
 msgid "The fit does not start"
 msgstr "El ajuste no empieza"
 
-#: ../../13-troubleshooting.md:81
+#: ../../13-troubleshooting.md:85
 msgid "The button says why when the pointer rests on it. Usual reasons: no file, an NMR signal without component, number of components different from the ticked columns, an empty starting value, or an unfinished step (marked `!`)."
 msgstr "El botón dice por qué al dejar el puntero sobre él. Razones habituales: no hay archivo, una señal de RMN sin componente, un número de componentes distinto del de columnas marcadas, un valor inicial vacío o una etapa sin terminar (marcada con `!`)."
 
-#: ../../13-troubleshooting.md:83
+#: ../../13-troubleshooting.md:87
 msgid "The calculation is slow"
 msgstr "El cálculo es lento"
 
-#: ../../13-troubleshooting.md:85
+#: ../../13-troubleshooting.md:89
 msgid "Kinetics: is there a very fast step? Give bounds; start nearer; simplify."
 msgstr "Cinética: ¿hay un paso muy rápido? Dé límites; empiece más cerca; simplifique."
 
-#: ../../13-troubleshooting.md:86
+#: ../../13-troubleshooting.md:90
 msgid "Bootstrap with full refit: reduce B while you explore."
 msgstr "Bootstrap con reajuste completo: reduzca B mientras explora."
 
-#: ../../13-troubleshooting.md:87
+#: ../../13-troubleshooting.md:91
 msgid "*Global search* evaluates hundreds of points by design."
 msgstr "*Global search* evalúa cientos de puntos por diseño."
 
-#: ../../13-troubleshooting.md:88
+#: ../../13-troubleshooting.md:92
 msgid "*Cancel* stops the calculation and keeps the previous results."
 msgstr "*Cancel* detiene el cálculo y conserva los resultados anteriores."
 
-#: ../../13-troubleshooting.md:90
+#: ../../13-troubleshooting.md:94
 msgid "About the plots"
 msgstr "Sobre las gráficas"
 
-#: ../../13-troubleshooting.md:92
+#: ../../13-troubleshooting.md:96
 msgid "Why does my plot look like a vertical line?"
 msgstr "¿Por qué mi gráfica parece una línea vertical?"
 
-#: ../../13-troubleshooting.md:94
+#: ../../13-troubleshooting.md:98
 msgid "One value is far from the rest and stretches the axis, or the X axis is not what you think. Check:"
 msgstr "Un valor está lejos del resto y estira el eje, o el eje X no es el que usted cree. Compruebe:"
 
-#: ../../13-troubleshooting.md:96
+#: ../../13-troubleshooting.md:100
 msgid "a concentration typed in another unit in one row;"
 msgstr "una concentración escrita en otra unidad en una fila;"
 
-#: ../../13-troubleshooting.md:97
+#: ../../13-troubleshooting.md:101
 msgid "a 0 or a missing decimal point in a signal;"
 msgstr "un 0 o un punto decimal que falta en una señal;"
 
-#: ../../13-troubleshooting.md:98
+#: ../../13-troubleshooting.md:102
 msgid "*X axis* in the *Plots* tab: with a host of constant concentration, the total of H is the same in every sample, and all the points fall on one vertical line. Choose the guest."
 msgstr "*X axis* en la pestaña *Plots*: con un anfitrión de concentración constante, el total de H es igual en todas las muestras y todos los puntos caen en una vertical. Elija el huésped."
 
-#: ../../13-troubleshooting.md:100
+#: ../../13-troubleshooting.md:104
 msgid "The plot is empty"
 msgstr "La gráfica está vacía"
 
-#: ../../13-troubleshooting.md:102
+#: ../../13-troubleshooting.md:106
 msgid "Press *Process Data*, or choose a *Preset*. In Kinetics, choose *All channels* in *Channels drawn*."
 msgstr "Pulse *Process Data*, o elija un *Preset*. En Kinetics, elija *All channels* en *Channels drawn*."
 
-#: ../../13-troubleshooting.md:104
+#: ../../13-troubleshooting.md:108
 msgid "The panels have disappeared or are tiny"
 msgstr "Los paneles han desaparecido o son diminutos"
 
-#: ../../13-troubleshooting.md:106
+#: ../../13-troubleshooting.md:110
 msgid "*Restore layout*."
 msgstr "*Restore layout*."
 
-#: ../../13-troubleshooting.md:108
+#: ../../13-troubleshooting.md:112
 msgid "About comparison and publication"
 msgstr "Sobre la comparación y la publicación"
 
-#: ../../13-troubleshooting.md:110
+#: ../../13-troubleshooting.md:114
 msgid "How do I compare with HypNMR, Musketeer or another program?"
 msgstr "¿Cómo comparo con HypNMR, Musketeer u otro programa?"
 
-#: ../../13-troubleshooting.md:112
+#: ../../13-troubleshooting.md:116
 msgid "Make the two problems equal before comparing the answers:"
 msgstr "Iguale los dos problemas antes de comparar las respuestas:"
 
-#: ../../13-troubleshooting.md:114
+#: ../../13-troubleshooting.md:118
 msgid "the same species and the same definition (log β in HypNMR and Hyperquad; look at the definition in others);"
 msgstr "las mismas especies y la misma definición (log β en HypNMR e Hyperquad; mire la definición en los demás);"
 
-#: ../../13-troubleshooting.md:115
+#: ../../13-troubleshooting.md:119
 msgid "the same points and signals;"
 msgstr "los mismos puntos y señales;"
 
-#: ../../13-troubleshooting.md:116
+#: ../../13-troubleshooting.md:120
 msgid "unit weights in HM Fit, unless the other program weights;"
 msgstr "pesos unidad en HM Fit, salvo que el otro programa pondere;"
 
-#: ../../13-troubleshooting.md:117
+#: ../../13-troubleshooting.md:121
 msgid "the same fixed constants (pK<sub>w</sub>, pK<sub>a</sub> of the ligand);"
 msgstr "las mismas constantes fijas (pK<sub>w</sub>, pK<sub>a</sub> del ligando);"
 
-#: ../../13-troubleshooting.md:118
+#: ../../13-troubleshooting.md:122
 msgid "no constraints on the responses."
 msgstr "ninguna restricción sobre las respuestas."
 
-#: ../../13-troubleshooting.md:120
+#: ../../13-troubleshooting.md:124
 msgid "Then compare log K *and* RMS. Equal RMS and different constants: not determined. Different RMS: different problems, or one is in a local minimum. The published Musketeer value of tutorial 3 (293 M⁻¹) is reproduced exactly."
 msgstr "Después compare log K *y* RMS. RMS igual y constantes distintas: no determinadas. RMS distinto: problemas distintos, o uno está en un mínimo local. El valor publicado de Musketeer del tutorial 3 (293 M⁻¹) se reproduce exactamente."
 
-#: ../../13-troubleshooting.md:122
+#: ../../13-troubleshooting.md:126
 msgid "How many replicates do I need?"
 msgstr "¿Cuántas réplicas necesito?"
 
-#: ../../13-troubleshooting.md:124
+#: ../../13-troubleshooting.md:128
 #, python-brace-format
 msgid "At least three independent titrations with new stock solutions for a constant to be published. Three give a rough idea of the spread; its own uncertainty is about 50 %. More points in one titration do not replace them ({numref}`fig-coverage`)."
 msgstr "Al menos tres valoraciones independientes con disoluciones madre nuevas para una constante que se va a publicar. Tres dan una idea aproximada de la dispersión, que se conoce ella misma con una incertidumbre cercana al 50 %. Más puntos en una valoración no las sustituyen ({numref}`fig-coverage`)."
 
-#: ../../13-troubleshooting.md:126
+#: ../../13-troubleshooting.md:130
 msgid "What must I report in an article?"
 msgstr "¿Qué debo comunicar en un artículo?"
 
-#: ../../13-troubleshooting.md:128
+#: ../../13-troubleshooting.md:132
 msgid "The [list in Part XI](11-interpretation.md#what-to-report)."
 msgstr "La [lista de la Parte XI](11-interpretation.md#what-to-report)."
 
-#: ../../13-troubleshooting.md:130
+#: ../../13-troubleshooting.md:134
 msgid "How do I reproduce a calculation from months ago?"
 msgstr "¿Cómo reproduzco un cálculo de hace meses?"
 
-#: ../../13-troubleshooting.md:132
+#: ../../13-troubleshooting.md:136
 msgid "If you kept the results workbook: *Import Config*, choose it, *Process Data*. If you kept only the `.json`, you also need the data file. If you kept only a picture, repeat the fit: from today, use *Save results*. See [Part XII](12-reports.md#opening-a-workbook-again)."
 msgstr "Si conservó el libro de resultados: *Import Config*, elíjalo, *Process Data*. Si conservó solo el `.json`, necesita también el archivo de datos. Si conservó solo una imagen, repita el ajuste: desde hoy, use *Save results*. Vea la [Parte XII](12-reports.md#opening-a-workbook-again)."
 
-#: ../../13-troubleshooting.md:134
+#: ../../13-troubleshooting.md:138
 msgid "About files and installation"
 msgstr "Sobre los archivos y la instalación"
 
-#: ../../13-troubleshooting.md:136
+#: ../../13-troubleshooting.md:140
 msgid "HM Fit does not read my file"
 msgstr "HM Fit no lee mi archivo"
 
-#: ../../13-troubleshooting.md:138
+#: ../../13-troubleshooting.md:142
 msgid "Check decimal commas, headers in the first row, text in number cells, merged cells and empty rows at the end. If the file came from an instrument, copy the *values* to the template of [Part III](03-data.md#templates)."
 msgstr "Compruebe las comas decimales, los encabezados en la primera fila, el texto en celdas numéricas, las celdas combinadas y las filas vacías al final. Si el archivo viene de un instrumento, copie los *valores* a la plantilla de la [Parte III](03-data.md#templates)."
 
-#: ../../13-troubleshooting.md:140
+#: ../../13-troubleshooting.md:144
 msgid "Kinetics refuses my file with \"missing\" values"
 msgstr "Kinetics rechaza mi archivo por valores que faltan («missing»)"
 
-#: ../../13-troubleshooting.md:142
+#: ../../13-troubleshooting.md:146
 #, python-brace-format
 msgid "Every row needs a value in every channel. If two compounds were measured at different times, save them in two files, import both, and give each one its species. {ref}`Tutorial 13 <tutorial-13>` does so."
 msgstr "Cada fila necesita un valor en cada canal. Si dos compuestos se midieron a tiempos distintos, guárdelos en dos archivos, importe los dos y dé a cada uno su especie. El {ref}`tutorial 13 <tutorial-13>` lo hace."
 
-#: ../../13-troubleshooting.md:144
+#: ../../13-troubleshooting.md:148
 msgid "The rate constant says \"time unit unspecified\""
 msgstr "La constante de velocidad dice «time unit unspecified»"
 
-#: ../../13-troubleshooting.md:146
+#: ../../13-troubleshooting.md:150
 msgid "The unit written in the file is not one that HM Fit recognizes, for example weeks. The number is right, in the inverse of your unit. Milliseconds, seconds, minutes, hours and days are recognized."
 msgstr "La unidad escrita en el archivo no es una de las que HM Fit reconoce, por ejemplo las semanas. El número es correcto, en la inversa de su unidad. Se reconocen milisegundos, segundos, minutos, horas y días."
 
-#: ../../13-troubleshooting.md:148
+#: ../../13-troubleshooting.md:152
 msgid "The manual does not open from the Help menu"
 msgstr "El manual no se abre desde el menú Help"
 
-#: ../../13-troubleshooting.md:150
+#: ../../13-troubleshooting.md:154
 msgid "A copy without the manual says so. If the browser shows a page without format, open *User Manual (PDF)* instead: some sandboxed browsers cannot read a folder of local files."
 msgstr "Una copia sin manual lo dice. Si el navegador muestra una página sin formato, abra *User Manual (PDF)*: algunos navegadores aislados no pueden leer una carpeta de archivos locales."
 
-#: ../../13-troubleshooting.md:152
+#: ../../13-troubleshooting.md:156
 msgid "Windows warns about an unknown publisher"
 msgstr "Windows avisa de un editor desconocido"
 
-#: ../../13-troubleshooting.md:154
+#: ../../13-troubleshooting.md:158
 msgid "The files are not signed. Compare the SHA-256 with the published one ([Part I](01-introduction.md#windows))."
 msgstr "Los archivos no están firmados. Compare el SHA-256 con el publicado ([Parte I](01-introduction.md#windows))."
 
-#: ../../13-troubleshooting.md:156
+#: ../../13-troubleshooting.md:160
 msgid "How do I report a problem?"
 msgstr "¿Cómo comunico un problema?"
 
-#: ../../13-troubleshooting.md:158
+#: ../../13-troubleshooting.md:162
 msgid "Open an issue on the GitHub page of the project. Attach the results workbook, or a small example with invented data if yours are private, and the text of the *Console*."
 msgstr "Abra una incidencia (*issue*) en la página de GitHub del proyecto. Adjunte el libro de resultados, o un ejemplo pequeño con datos inventados si los suyos son privados, y el texto de la *Console*."
 

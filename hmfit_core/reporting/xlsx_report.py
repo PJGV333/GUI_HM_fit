@@ -91,11 +91,14 @@ SHEET_DESCRIPTIONS = {
     "Molar_Absortivities": "Fitted molar absorptivities by absorbing group.",
     "Molar_Absortivities_Species": "Molar absorptivities by species.",
     "Absorptivity_Groups": "Species sharing one absorptivity.",
-    "Y_observed": "Absorbances fitted (after preprocessing).",
-    "Y_raw": "Absorbances before baseline correction.",
+    "Y_observed": "Absorbances fitted (after preprocessing; with EFA, the reconstructed spectra).",
+    "Y_raw": "Absorbances as measured (before baseline correction and EFA).",
+    "Y_experimental": "Experimental absorbances of the fitted channels (own baseline correction, without EFA).",
+    "Residuals_recon": "Calculated minus reconstructed absorbances (EFA; unweighted): the residuals of the objective.",
+    "Discarded_EFA": "Experimental minus reconstructed absorbances: what EFA discarded.",
     "Y_corrected": "Absorbances after baseline correction.",
     "Y_calculated": "Calculated absorbances.",
-    "Residuals": "Residuals, calculated minus observed (unweighted).",
+    "Residuals": "Residuals, calculated minus experimental values (unweighted).",
     "Baseline": "Per-spectrum baseline values.",
     "Weights": "Weights used in the residuals.",
     "Chemical_Shifts": "Observed chemical shifts (ppm); missing observations are empty cells.",
@@ -277,7 +280,7 @@ def _scale(record: RunRecord, p: dict[str, Any], ident: ModelIdentity) -> str:
     if record.module in ("spectroscopy", "nmr"):
         link = ident.parameters.get(str(p.get("id"))) or {}
         if p.get("derived"):
-            return "log10 K (derived)"
+            return link.get("type") or "log10 K (derived)"
         return link.get("type") or "log10"
     if record.module == "acid_base":
         name = str(p.get("name") or "").lower()
@@ -587,6 +590,7 @@ def _constraints(record: RunRecord, ident: ModelIdentity, cfg: dict[str, Any]) -
 # --------------------------------------------------------------------------- Uncertainty
 _UNC_LABELS = {
     "method": "Method", "strategy": "Strategy", "bootstrap_type": "Bootstrap type", "resample_by": "Resampling unit",
+    "n_resampling_units": "Number of units", "n_effective_units": "Effective units (least supported constant)",
     "seed": "Seed", "seed_mechanism": "Seed mechanism", "B": "Replicates requested (B)",
     "n_requested": "Replicates requested", "n_valid": "Replicates accepted", "n_failed": "Replicates failed",
     "fail_policy": "Failure policy", "refit_strategy": "Refit strategy", "n_starts": "Starts per refit",
@@ -625,7 +629,10 @@ def _ws_uncertainty(wb, record: RunRecord) -> None:
             ["Role", "Separate analysis; its values are reported here and do not replace the SE in Parameters"]]
     for key, label in _UNC_LABELS.items():
         if key in ea and ea[key] is not None:
-            rows.append([label, _cell_value(ea[key])])
+            value = ea[key]
+            if isinstance(value, list):
+                value = "\n".join(str(v) for v in value)
+            rows.append([label, round(value, 1) if key == "n_effective_units" else _cell_value(value)])
     r = _write_table(ws, ["Field", "Value"], rows, start_row=r, filters=False, freeze=False, widths=[34, 110],
                      wrap_cols=(2,)) + 1
     table = ea.get("parameters") or []

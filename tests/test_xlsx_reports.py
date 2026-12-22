@@ -303,7 +303,7 @@ def test_nmr_report_both_modes_and_reproducibility(nmr_run, tmp_path):
     stats = _rows(req, "Statistics")
     assert "0" not in [str(c) for c in stats[0]] and stats[0][-1] == "Core name"
     core = {r[-1]: r for r in stats[1:] if r and r[-1]}           # every core statistic kept, by its core name
-    assert {"RMS", "Error absoluto medio", "LOF", "covfit", "objective_evaluations", "weight NH-2"} <= set(core)
+    assert {"RMS", "MAE", "LOF", "covfit", "objective_evaluations", "weight NH-2"} <= set(core)
     shifts = _rows(req, "Chemical_Shifts")
     assert shifts[1][:4] == ["Point", "NH-2", "NH-1", "Me"] and shifts[2][1] is None   # missing stays missing
     # Summary index: every hyperlink points to a sheet of the workbook

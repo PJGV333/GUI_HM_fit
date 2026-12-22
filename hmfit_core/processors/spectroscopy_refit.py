@@ -83,6 +83,12 @@ class SpectroscopyRefit:
             )
 
             Y_star = np.asarray(data_star, dtype=float)
+            efa = ctx.get("efa_context")
+            if efa:
+                # simulated *experimental* spectra: the SVD reconstruction (same rank) and the
+                # baseline are repeated on every replicate, then the constants are refitted
+                from hmfit_core.utils.svd_reconstruction import SpectralPreprocessing
+                Y_star = SpectralPreprocessing.from_dict(efa["preprocessing"])(Y_star.T).T
             c_t_raw = ctx.get("C_T")
             C_T = np.asarray(c_t_raw if c_t_raw is not None else [], dtype=float)
             modelo_raw = ctx.get("modelo_solver")

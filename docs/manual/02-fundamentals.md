@@ -149,7 +149,7 @@ The same equilibrium written with stepwise and with overall constants, and what 
 | Sensible start for this system | 3 and 4 | 3 and 1 | 2.5 |
 | Refined by the optimizer | log β₁₁, log β₁₂ | log K₁, log K₂ | log K₁ |
 | Used to solve the equilibria | β₁₁, β₁₂ | β₁₁ = K₁, β₁₂ = K₁K₂ | β₁₁ = K₁, β₁₂ = K₁·K₁/4 |
-| Shown in *Results* | `K1` = 2.516, `β12` = 4.541 | `K1` = 2.516, `K2` = 2.025 | `K1` = 2.474, and `K2` = 1.872 *Derived* |
+| Shown in *Results* | `K1` = 2.516, `β12` = 4.541 | `K1` = 2.516, `K2` = 2.025 | `K1` = 2.474; `K2` = 1.872 and `β12` = 4.346 *Derived* |
 | Unit of the linear value | M⁻¹, M⁻² | M⁻¹, M⁻¹ | M⁻¹, M⁻¹ |
 | RMS (ppm) | 0.00157 | 0.00157 | 0.00160 |
 ```
@@ -177,7 +177,9 @@ $$\log K_2=4.5411-2.5164=2.0247 .$$
 
 $$K_j=\kappa\,\frac{N-j+1}{j},\quad\Longrightarrow\quad K_j=K_1\,\frac{N-j+1}{jN} .$$ (eq-noncoop)
 
-*Model settings: Non-cooperative* imposes this relation and refines one constant.
+*Model settings: Non-cooperative* imposes this relation and refines one constant, $K_1$. The others are $K_1$ times fixed numbers, so they are not new information and do not count as parameters. Their errors follow exactly, for $K_j$ and for $\beta_{1j}=K_1K_2\cdots K_j$:
+
+$$\mathrm{SE}(\log K_j)=\mathrm{SE}(\log K_1),\qquad \mathrm{SE}(\log\beta_{1j})=j\;\mathrm{SE}(\log K_1) .$$ (eq-se-noncoop)
 
 **Then chemistry.** The {index}`cooperativity` factor compares the measured constants with the statistical ones:
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.3.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -83,106 +83,113 @@ msgid "The balance is a quadratic: $[\\mathrm D]=\\left(\\sqrt{1+8\\beta D_t}-1\
 msgstr "El balance es una ecuación de segundo grado: $[\\mathrm D]=\\left(\\sqrt{1+8\\beta D_t}-1\\right)/(4\\beta)$. Valor inicial: 4."
 
 #: ../../tutorials/t24.md:27
+msgid "Only D and D₂ exist in this model: *Results* has one row, `β2`, and there is no guest anywhere. The same matrix with a 3 describes a trimer, and with a 1 an isomerization D ⇌ D′."
+msgstr "En este modelo solo existen D y D₂: *Results* tiene una fila, `β2`, y no aparece ningún huésped. La misma matriz con un 3 describe un trímero, y con un 1 una isomerización D ⇌ D′."
+
+#: ../../tutorials/t24.md:29
 msgid "Settings in the program"
 msgstr "Configuración en el programa"
 
-#: ../../tutorials/t24.md:29
+#: ../../tutorials/t24.md:31
 msgid "*Spectroscopy*: load the file, sheets `D` and `C`; tick the only component, `D`."
 msgstr "*Spectroscopy*: cargue el archivo, hojas `D` y `C`; marque el único componente, `D`."
 
-#: ../../tutorials/t24.md:30
+#: ../../tutorials/t24.md:32
 msgid "*Model*: **1** component, 1 additional species; write 2 in the last row."
 msgstr "*Model*: **1** componente, 1 especie adicional; escriba 2 en la última fila."
 
-#: ../../tutorials/t24.md:31
+#: ../../tutorials/t24.md:33
 msgid "K1 = 4."
 msgstr "K1 = 4."
 
-#: ../../tutorials/t24.md:33
+#: ../../tutorials/t24.md:35
 msgid "Tutorial 24: all the settings"
 msgstr "Tutorial 24: todos los ajustes"
 
-#: ../../tutorials/t24.md:37
+#: ../../tutorials/t24.md:39
 msgid "Tutorial 24: all the settings. 1: file. 2 and 3: sheets of spectra and concentrations. 4: components. 5 and 6: complexes and matrix. 7: starting values. 8: *Process Data*."
 msgstr "Tutorial 24: todos los ajustes. 1: archivo. 2 y 3: hojas de espectros y concentraciones. 4: componentes. 5 y 6: complejos y matriz. 7: valores iniciales. 8: *Process Data*."
 
-#: ../../tutorials/t24.md:40
+#: ../../tutorials/t24.md:42
 msgid "Run"
 msgstr "Ejecutar"
 
-#: ../../tutorials/t24.md:42
+#: ../../tutorials/t24.md:44
 msgid "Press *Process Data*."
 msgstr "Pulse *Process Data*."
 
-#: ../../tutorials/t24.md:44
+#: ../../tutorials/t24.md:46
 msgid "Expected results"
 msgstr "Resultados esperados"
 
-#: ../../tutorials/t24.md:46
-msgid "RMS = 0.00456 absorbance (a.u.); RSS = 0.01385 absorbance (a.u.)²; observations = 666; degrees of freedom = 554."
-msgstr "RMS = 0.00456 absorbancia (u.a.); RSS = 0.01385 absorbancia (u.a.)²; observaciones = 666; grados de libertad = 554."
+#: ../../tutorials/t24.md:48
+msgid "RMS = 0.00456 absorbance (a.u.); RSS = 0.01385 absorbance (a.u.)²; observations = 666; degrees of freedom = 591."
+msgstr "RMS = 0.00456 absorbancia (u.a.); RSS = 0.01385 absorbancia (u.a.)²; observaciones = 666; grados de libertad = 591."
 
-#: ../../tutorials/t24.md:49
+#: ../../tutorials/t24.md:51
 msgid "Tutorial 24: the result in the window"
 msgstr "Tutorial 24: el resultado en la ventana"
 
-#: ../../tutorials/t24.md:53
+#: ../../tutorials/t24.md:55
 msgid "Tutorial 24: the result in the window."
 msgstr "Tutorial 24: el resultado en la ventana."
 
-#: ../../tutorials/t24.md:56
+#: ../../tutorials/t24.md:58
 msgid "Tutorial 24: data, residuals and species"
 msgstr "Tutorial 24: datos, residuos y especies"
 
-#: ../../tutorials/t24.md:60
+#: ../../tutorials/t24.md:62
 msgid "Tutorial 24: data, residuals and species. Left: data and fit. Centre: residuals. Right: distribution of the species."
 msgstr "Tutorial 24: datos, residuos y especies. Izquierda: datos y ajuste. Centro: residuos. Derecha: distribución de las especies."
 
-#: ../../tutorials/t24.md:63
+#: ../../tutorials/t24.md:65
 msgid "Uncertainty"
 msgstr "Incertidumbre"
 
-#: ../../tutorials/t24.md:65
+#: ../../tutorials/t24.md:67
 msgid "SE 0.0074, a relative SE of 1.7 %. The real error is 0.007. The noise is not the same in every sample, because dividing by a short path multiplies it. *Weights* or the bootstrap would take it into account."
 msgstr "SE 0.0074, un SE relativo del 1.7 %. El error real es 0.007. El ruido no es igual en todas las muestras, porque dividir por un paso óptico corto lo multiplica. *Weights* o el bootstrap lo tendrían en cuenta."
 
-#: ../../tutorials/t24.md:67
+#: ../../tutorials/t24.md:69
 msgid "Interpretation"
 msgstr "Interpretación"
 
-#: ../../tutorials/t24.md:69
+#: ../../tutorials/t24.md:71
 msgid "log β = 4.493, $\\beta=31\\,100$ M⁻¹. Half of the dye is in dimers when $\\beta[\\mathrm D]=1/2$, that is at $D_t=1/\\beta=32$ µM. The concentrations go from well below to well above that value: the condition for a good constant."
 msgstr "log β = 4.493, $\\beta=31\\,100$ M⁻¹. La mitad del colorante está en dímeros cuando $\\beta[\\mathrm D]=1/2$, es decir, a $D_t=1/\\beta=32$ µM. Las concentraciones van de muy por debajo a muy por encima de ese valor: la condición para una buena constante."
 
-#: ../../tutorials/t24.md:71
+#: ../../tutorials/t24.md:73
 msgid "If the solutions of a *titration* contain a dye like this one at 50 µM, the dimer belongs in the matrix of that titration."
 msgstr "Si las disoluciones de una *valoración* contienen un colorante como este a 50 µM, el dímero debe estar en la matriz de esa valoración."
 
-#: ../../tutorials/t24.md:73
+#: ../../tutorials/t24.md:75
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
-#: ../../tutorials/t24.md:75
-msgid "Writing 1 in the last row: the complex would be another monomer."
-msgstr "Escribir 1 en la última fila: el complejo sería otro monómero."
+#: ../../tutorials/t24.md:77
+msgid "Writing 1 in the last row: the complex would be another monomer, D′. Its proportion does not change with dilution, so these data could not give its constant."
+msgstr "Escribir 1 en la última fila: el complejo sería otro monómero, D′. Su proporción no cambia al diluir, así que estos datos no podrían dar su constante."
 
-#: ../../tutorials/t24.md:76
+#: ../../tutorials/t24.md:78
 msgid "Confusing β with its inverse, the dissociation constant."
 msgstr "Confundir β con su inversa, la constante de disociación."
 
-#: ../../tutorials/t24.md:77
+#: ../../tutorials/t24.md:79
 msgid "Measuring a single concentration at several temperatures and calling it a dilution experiment."
 msgstr "Medir una sola concentración a varias temperaturas y llamarlo experimento de dilución."
 
-#: ../../tutorials/t24.md:79
+#: ../../tutorials/t24.md:81
 msgid "Exercise"
 msgstr "Ejercicio"
 
-#: ../../tutorials/t24.md:81
+#: ../../tutorials/t24.md:83
 msgid "Calculate the fraction of dye present as dimer at $D_t$ = 2 µM, 32 µM and 0.4 mM with log β = 4.50."
 msgstr "Calcule la fracción de colorante presente como dímero a $D_t$ = 2 µM, 32 µM y 0.4 mM con log β = 4.50."
 
-#: ../../tutorials/t24.md:83
+#: ../../tutorials/t24.md:85
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-24)."
 msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-24)."
+
+#~ msgid "Writing 1 in the last row: the complex would be another monomer."
+#~ msgstr "Escribir 1 en la última fila: el complejo sería otro monómero."
 

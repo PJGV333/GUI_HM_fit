@@ -31,7 +31,8 @@ from ..utils.regularization import CONVENTIONS as REGULARIZATION_CONVENTIONS
 from ..utils.scientific_status import build_scientific_status, solver_balance_inputs, status_text
 from ..optimization.validation import validation_text
 from ..utils.nnls_utils import WeightedLinearSolveError, _solve_weighted_penalty_newton, solve_A_nnls_pgd, solve_A_nnls_pgd2
-from ..utils.noncoop_utils import noncoop_derived_from_logK1
+from ..utils.noncoop_utils import noncoop_block
+from ..utils import svd_reconstruction as _svd_rec
 from ..utils.solver_param_transform import (
     SolverParamTransformWrapper,
     coerce_param_transform,
@@ -133,7 +134,8 @@ def _build_bounds_list(bounds):
 
 
 # === Result formatting (Historical reference to previous UI output) ===
-def format_results_table(k, SE_log10K, percK, rms, covfit, lof=None, fixed_mask=None, param_names=None):
+def format_results_table(k, SE_log10K, percK, rms, covfit, lof=None, fixed_mask=None, param_names=None,
+                         undefined_reason="not identifiable / dof<=0"):
     """
     Build an ASCII table with aligned columns for constants and diagnostics.
     Build an ASCII table with aligned columns for constants and diagnostics.
@@ -151,7 +153,7 @@ def format_results_table(k, SE_log10K, percK, rms, covfit, lof=None, fixed_mask=
         "log10(K) ± SE(log10K)",
         "% Error (K, Δ-method)",
         "RMS",
-        "s² (var. reducida)",
+        "s² (reduced variance)",
     ]
 
     rows = []
@@ -167,7 +169,7 @@ def format_results_table(k, SE_log10K, percK, rms, covfit, lof=None, fixed_mask=
             perc_str = ""
         elif not onp.isfinite(SE_log10K[i]):
             se_str = "undefined"
-            perc_str = "not identifiable / dof<=0"
+            perc_str = undefined_reason
         else:
             se_str = f"{SE_log10K[i]:.2e}"
             perc_str = f"{percK[i]:.2f} %"
@@ -192,7 +194,7 @@ def format_results_table(k, SE_log10K, percK, rms, covfit, lof=None, fixed_mask=
         table_lines.append(line)
 
     table = "\n".join(table_lines)
-    return "=== RESULTADOS ===\n" + table
+    return "=== RESULTS ===\n" + table
 
 def pinv_cs_local(A, rcond=1e-12):
     """
@@ -338,6 +340,7 @@ def baseline_correct(
 
     n_base = int(onp.count_nonzero(baseline_idx))
     meta["n_baseline_channels"] = n_base
+    meta["channel_indices"] = onp.flatnonzero(baseline_idx).tolist()
     if n_base <= 0:
         return Y_arr.copy(), baseline_vals, meta
 
@@ -2061,7 +2064,7 @@ DEFAULT_MULTISTART_STARTS = 5
 
 
 def _run_spectro_strategy(strategy, options, *, common_payload, solver, k_start, processed_bounds, fixed_mask,
-                          c_t, modelo, model_settings, solver_param_transform, seed, consume):
+                          c_t, modelo, model_settings, solver_param_transform, seed, consume, removed_rss=0.0):
     """Search strategy around the user's optimizer (hmfit_core.optimization.search).
 
     Every local run is one call of _run_spectro_single_start with the optimizer
@@ -2111,7 +2114,7 @@ def _run_spectro_strategy(strategy, options, *, common_payload, solver, k_start,
         max(onp.asarray(modelo).shape[1] - len(common_payload["non_abs_species"]), 1))
     n_linear = n_abs * int(onp.asarray(common_payload["y_transposed"]).shape[1])
     problem = S.SearchProblem(objective, local, processed_bounds, k_start, fixed_mask=fixed_mask, guided=guided,
-                              seed=seed_val, n_obs=n_obs, n_linear=n_linear)
+                              seed=seed_val, n_obs=n_obs, n_linear=n_linear, removed_rss=removed_rss)
     if guided is not None:
         problem.log.append("guided start (suggestion, run in addition to the user's start): "
                            + str(onp.round(problem.guided, 4).tolist()))
@@ -2156,7 +2159,8 @@ def _run_spectro_strategy(strategy, options, *, common_payload, solver, k_start,
 
 def _spectro_optimization_validation(*, solver, common_payload, k_start, k_final, processed_bounds, fixed_mask,
                                      optimizer, strategy, search_result, optimizer_summary, rms_final,
-                                     scientific_status, uncertainty_status, skipped, param_names=None):
+                                     scientific_status, uncertainty_status, skipped, param_names=None,
+                                     noise_rss=None, noise_ratio=None):
     """Result-validation fields (hmfit_core.optimization.validation) of the returned constants."""
     from hmfit_core.optimization.validation import assess_point, build_optimization_validation
     est = {key: common_payload[key] for key in (
@@ -2165,6 +2169,7 @@ def _spectro_optimization_validation(*, solver, common_payload, k_start, k_final
     run_info = dict(optimizer_summary.get("run_info") or {})
     point_check = None
     rms_start = None
+    scan = None
     try:
         model = spectro_residual_model(solver=solver, **est)
         rms_start = float(model.objective(onp.asarray(k_start, dtype=float)))
@@ -2174,9 +2179,20 @@ def _spectro_optimization_validation(*, solver, common_payload, k_start, k_final
             n_abs = int(onp.asarray(gm).shape[1]) if gm is not None else int(
                 max(onp.asarray(common_payload["modelo"]).shape[1] - len(common_payload["non_abs_species"]), 1))
             n_free = int(sum(1 for f in fixed_mask if not f)) if len(fixed_mask) else len(k_final)
+            try:                       # absorptivities that the data determine (rank per channel)
+                C_final = onp.asarray(solver.concentraciones(onp.asarray(k_final, dtype=float))[0], dtype=float)
+                n_abs = int(onp.linalg.matrix_rank(C_final if gm is None else C_final @ onp.asarray(gm, dtype=float)))
+            except (onp.linalg.LinAlgError, ValueError):
+                pass
             dof = n_obs - n_abs * int(onp.asarray(common_payload["y_transposed"]).shape[1]) - n_free
             point_check = assess_point(model, onp.asarray(k_final, dtype=float), processed_bounds, fixed_mask,
-                                       dof=dof, names=param_names)
+                                       dof=dof, names=param_names, noise_ratio=noise_ratio)
+            if n_free == 1:
+                from hmfit_core.optimization.search import scan_one_constant
+                scan = scan_one_constant(
+                    spectro_residual_model(solver=solver, row_reduction="auto", **est).objective, k_final, k_start,
+                    processed_bounds, fixed_mask, dof=dof, n_obs=n_obs, noise_rss=noise_rss,
+                    cancel_check=_raise_if_cancelled)
     except Exception as exc:
         if _is_fit_cancelled(exc):
             raise
@@ -2208,7 +2224,7 @@ def _spectro_optimization_validation(*, solver, common_payload, k_start, k_final
         actual_optimizer="none" if skipped else actual, jacobian_source="none" if skipped else jac,
         fallback_used=False, point_check=point_check, alternatives=alternatives,
         explored_multiple_starts=multiple, uncertainty_status=uncertainty_status, search_log=log_lines,
-        extra=extra)
+        extra=extra, scan=scan)
 
 
 def _run_spectro_single_start_worker(payload: dict):
@@ -2317,7 +2333,7 @@ def process_spectroscopy_data(
             pass
         log_progress(str(msg))
 
-    log_progress("Iniciando procesamiento...")
+    log_progress("Processing started...")
     t_parse_start = time.perf_counter()
 
     weight_regularization_mode = str(weight_regularization_mode).strip().lower()
@@ -2419,31 +2435,8 @@ def process_spectroscopy_data(
         H = C_T[:, receptor_index_in_C_T]
 
     guest_missing = (guest_label is None) or (str(guest_label).strip() == "") or (G is None)
-    expand_dummy_guest = guest_missing and model_cols == 1 and model_rows > 0
-    if expand_dummy_guest:
-        dummy_name = "__DUMMY_GUEST__"
-        if dummy_name not in concentracion.columns:
-            concentracion[dummy_name] = 0.0
-            column_names = list(column_names) + [dummy_name]
-            C_T = concentracion[column_names].to_numpy()
-            n_comp = len(column_names)
-        G = None
-        if model_rows > 0:
-            dummy_col = np.zeros((model_rows, 1), dtype=float)
-            model_raw = np.concatenate([model_raw, dummy_col], axis=1)
-            dummy_row = np.zeros((1, model_cols + 1), dtype=float)
-            dummy_row[0, model_cols] = 1.0
-            model_raw = np.concatenate(
-                [model_raw[:model_cols, :], dummy_row, model_raw[model_cols:, :]], axis=0
-            )
-            modelo = model_raw.tolist()
-        if non_abs_species:
-            non_abs_species = [
-                (int(idx) + 1) if int(idx) >= model_cols else int(idx)
-                for idx in non_abs_species
-            ]
     guest_label_display = str(receptor_label or "") if guest_missing else str(guest_label or "")
-    n_comp_plot = n_comp - 1 if expand_dummy_guest else n_comp
+    n_comp_plot = n_comp
     
     nc = len(C_T)
     nw = len(spec)
@@ -2483,6 +2476,16 @@ def process_spectroscopy_data(
     )
     if baseline_meta.get("warning"):
         warnings_list.append(str(baseline_meta["warning"]))
+    # With EFA (fewer singular values than the maximum) three matrices are kept apart, in the
+    # scale of the fit: experimental, reconstructed (the one the optimizer uses) and calculated.
+    efa_active = bool(efa_enabled) and _svd_rec.is_active(efa_ev_used, A_exp_raw.shape)
+    preprocessing = _svd_rec.SpectralPreprocessing(
+        efa_ev_used if efa_active else None, baseline_meta.pop("channel_indices", None), baseline_apply_per_spectrum)
+    Y_experimental = Y_used_matrix_corr if not efa_active else A_exp_raw - preprocessing.baseline(A_exp_raw)[:, None]
+    experimental_data = None
+    if efa_active:
+        experimental_data = {"Y_exp": Y_experimental.T, "Y_raw": onp.asarray(A_exp_raw, dtype=float).T,
+                             "rank": int(efa_ev_used), "preprocessing": preprocessing.to_dict()}
 
     baseline_mode_used = str(baseline_meta.get("mode", baseline_mode))
     if baseline_mode_used == "range":
@@ -2526,7 +2529,7 @@ def process_spectroscopy_data(
     )
 
     Y = np.asarray(Y_used_matrix_corr.T)
-    Y_raw = np.asarray(Y_used_matrix_raw.T)
+    Y_raw = np.asarray(A_exp_raw.T)              # as measured, also with EFA
     weights_lambda = np.asarray(weights_per_lambda, dtype=float)
     weights_row = weights_lambda[None, :]
     # Phase 2: optional per-point weight matrix (n_points x n_lambda), in the
@@ -2695,6 +2698,8 @@ def process_spectroscopy_data(
     processed_bounds = []
     for i in range(n_params):
         raw = bounds[i] if i < len(bounds) else None
+        if isinstance(raw, dict):
+            raw = (raw.get("min"), raw.get("max"))
         if isinstance(raw, (list, tuple)) and len(raw) >= 2:
             min_raw, max_raw = raw[0], raw[1]
         else:
@@ -2811,7 +2816,7 @@ def process_spectroscopy_data(
 
     # Optimization
     log(f"Optimizer: {optimizer}")
-    log(f"Bounds (procesados): {processed_bounds}")  # keep visible for debugging powell with ±inf
+    log(f"Bounds (processed): {processed_bounds}")  # keep visible for debugging powell with ±inf
 
     if optimizer in ("differential_evolution", "dual_annealing", "global_local"):
         # differential_evolution/dual_annealing/global_local requieren límites finitos
@@ -2920,6 +2925,8 @@ def process_spectroscopy_data(
             log_progress(f"[MS] run {ms_idx+1}/{ms_runs} best={best_msg}")
 
     k_user_start = onp.asarray(k, dtype=float).ravel().copy()
+    # noise that EFA removed: the objective does not see it, the variance must include it
+    removed_rss = float(onp.sum(((Y_experimental - y_transposed) * onp.asarray(weights_row)) ** 2)) if efa_active else 0.0
     search_result = None
     if optimization_strategy != "local" and not skip_optimization:
         if ms_runs > 1:
@@ -2931,7 +2938,7 @@ def process_spectroscopy_data(
             c_t=onp.asarray(C_T, dtype=float), modelo=onp.asarray(modelo, dtype=float),
             model_settings=model_settings, solver_param_transform=solver_param_transform_arr,
             seed=(seed_list[0] if ms_info["seed_source"] == "explicit" else None),
-            consume=lambda r: _consume_run(0, r),
+            consume=lambda r: _consume_run(0, r), removed_rss=removed_rss,
         )
         for line in search_result.log:
             log_progress("[strategy] " + line)
@@ -3025,7 +3032,7 @@ def process_spectroscopy_data(
     k = np.ravel(best_result["k"])
     k_solver = expand_solver_params(k, solver_param_transform_arr)
 
-    log("Optimización completada")
+    log("Optimization finished")
     log_progress(f"Objective evaluations (f_m): {int(objective_eval_count)}")
     t_post_start = time.perf_counter()
     
@@ -3039,6 +3046,7 @@ def process_spectroscopy_data(
         group_map=abs_group_map,
         param_transform=solver_param_transform_arr,
         fixed_mask=fixed_from_bounds if len(fixed_from_bounds) == len(k) else None,
+        experimental=experimental_data,
     )
     
     SE_log10K = metrics["SE_log10K"]
@@ -3146,6 +3154,8 @@ def process_spectroscopy_data(
     uncertainty_status = ("not_validated_for_constrained_smoothed_estimator"
                           if eps_solver_mode in {"soft_bound", "nnls_hard"} or delta_mode != "off"
                           or alpha_smooth > 0 or eps_mu > 0 else "not_assessed")
+    if metrics["rank_insufficient"]:
+        uncertainty_status = "not_available: EFA keeps fewer singular values than independently absorbing species"
     _bal_model, _bal_totals = solver_balance_inputs(res)
     scientific_status = build_scientific_status(
         optimizer_success=bool(optimizer_summary.get("success", onp.isfinite(best_result["rms"]))),
@@ -3169,6 +3179,12 @@ def process_spectroscopy_data(
         for _reason in scientific_status["invalid_reasons"]:
             warnings_list.append("INVALID RESULT: " + _reason)
             log_progress("WARNING: INVALID RESULT: " + _reason)
+    noise_rss = noise_ratio = None
+    if efa_active:             # weighted residuals against the experimental and the fitted spectra
+        _fit = onp.asarray(y_cal, dtype=float)
+        noise_rss = float(onp.sum(((_fit - Y_experimental) * onp.asarray(weights_row)) ** 2))
+        _rec = float(onp.sum(((_fit - onp.asarray(Y.T, dtype=float)) * onp.asarray(weights_row)) ** 2))
+        noise_ratio = noise_rss / _rec if _rec > 0 else None
     optimization_validation = _spectro_optimization_validation(
         solver=res, common_payload=common_payload, k_start=k_user_start, k_final=k,
         processed_bounds=processed_bounds, fixed_mask=fixed_from_bounds, optimizer=optimizer,
@@ -3176,7 +3192,14 @@ def process_spectroscopy_data(
         rms_final=float(best_result["rms"]), scientific_status=scientific_status,
         uncertainty_status=uncertainty_status, skipped=bool(skip_optimization),
         param_names=[str(n) for n in k_names] if k_names is not None else None,
+        noise_rss=noise_rss, noise_ratio=noise_ratio,
     )
+    from hmfit_core.optimization.search import scan_note as _scan_note
+    _scan = optimization_validation.get("one_constant_scan")
+    minimum_note = _scan_note(_scan, str(k_names[_scan["parameter_index"]])) if _scan else None
+    if minimum_note:
+        warnings_list.append(minimum_note)
+        log_progress("WARNING: " + minimum_note)
     constraint_report = absorptivity_constraint_report(
         A_solver,
         eps_solver_mode=eps_solver_mode,
@@ -3219,7 +3242,7 @@ def process_spectroscopy_data(
                 np.log10(onp.asarray(eigenvalues, dtype=float)),
                 "o",
                 "log(EV)",
-                "# de autovalores",
+                "Eigenvalue number",
                 "Eigenvalues",
                 figsize=render_figsize,
                 dpi=render_dpi,
@@ -3243,9 +3266,9 @@ def process_spectroscopy_data(
                 H,
                 C,
                 ":o",
-                "[Especies], M",
+                "[Species], M",
                 "[H], M",
-                "Perfil de concentraciones",
+                "Concentration profile",
                 figsize=render_figsize,
                 dpi=render_dpi,
             )
@@ -3256,9 +3279,9 @@ def process_spectroscopy_data(
                 nm,
                 A_plot.T,
                 eps_mark,
-                "Epsilon (u. a.)",
+                "Epsilon (a.u.)",
                 "$\\lambda$ (nm)",
-                "Absortividades molares",
+                "Molar absorptivities",
                 figsize=render_figsize,
                 dpi=render_dpi,
                 series_labels=abs_grouping["group_labels_with_members"],
@@ -3271,10 +3294,10 @@ def process_spectroscopy_data(
                     y_cal[:, idx],
                     "ko",
                     ":",
-                    "Y observada (u. a.)",
+                    "Observed absorbance (a.u.)",
                     "[X], M",
                     1,
-                    "Ajuste",
+                    "Fit",
                     figsize=render_figsize,
                     dpi=render_dpi,
                 )
@@ -3285,10 +3308,10 @@ def process_spectroscopy_data(
                     y_cal.T,
                     "-k",
                     "k:",
-                    "Y observada (u. a.)",
+                    "Observed absorbance (a.u.)",
                     "$\\lambda$ (nm)",
                     0.5,
-                    "Ajuste",
+                    "Fit",
                     figsize=render_figsize,
                     dpi=render_dpi,
                 )
@@ -3299,7 +3322,7 @@ def process_spectroscopy_data(
                 ":o",
                 "[Species], M",
                 "[G], M",
-                "Perfil de concentraciones",
+                "Concentration profile",
                 figsize=render_figsize,
                 dpi=render_dpi,
             )
@@ -3312,9 +3335,9 @@ def process_spectroscopy_data(
                     nm,
                     A_plot.T,
                     eps_mark,
-                    "Epsilon (u. a.)",
+                    "Epsilon (a.u.)",
                     "$\\lambda$ (nm)",
-                    "Absortividades molares",
+                    "Molar absorptivities",
                     figsize=render_figsize,
                     dpi=render_dpi,
                     series_labels=abs_grouping["group_labels_with_members"],
@@ -3326,10 +3349,10 @@ def process_spectroscopy_data(
                     y_cal[:, idx],
                     "ko",
                     ":",
-                    "Y observada (u. a.)",
+                    "Observed absorbance (a.u.)",
                     "[X], M",
                     1,
-                    "Ajuste",
+                    "Fit",
                     figsize=render_figsize,
                     dpi=render_dpi,
                 )
@@ -3338,9 +3361,9 @@ def process_spectroscopy_data(
                     nm,
                     A_plot.T,
                     "-",
-                    "Epsilon (u. a.)",
+                    "Epsilon (a.u.)",
                     "$\\lambda$ (nm)",
-                    "Absortividades molares",
+                    "Molar absorptivities",
                     figsize=render_figsize,
                     dpi=render_dpi,
                     series_labels=abs_grouping["group_labels_with_members"],
@@ -3351,10 +3374,10 @@ def process_spectroscopy_data(
                     y_cal.T,
                     "-k",
                     "k:",
-                    "Y observada (u. a.)",
+                    "Observed absorbance (a.u.)",
                     "$\\lambda$ (nm)",
                     0.5,
-                    "Ajuste",
+                    "Fit",
                     figsize=render_figsize,
                     dpi=render_dpi,
                 )
@@ -3362,14 +3385,28 @@ def process_spectroscopy_data(
         log_progress("Graph rendering skipped (render_graphs=False).")
     stage_times["graphs_s"] = time.perf_counter() - t_graph_start
     
-    r0 = onp.asarray(y_cal, dtype=float) - onp.asarray(Y.T, dtype=float)
-    weighted_residuals = r0 * onp.asarray(weights_row, dtype=float)
+    # Statistics of the fit against the experimental spectra; the objective uses the spectra
+    # reconstructed by EFA when it is active (reported separately in statistics["efa"]).
+    weighted_residuals = (onp.asarray(y_cal, dtype=float) - onp.asarray(Y.T, dtype=float)
+                          ) * onp.asarray(weights_row, dtype=float)
+    Y_exp = onp.asarray(Y) if not efa_active else onp.asarray(Y_experimental.T)
+    r0 = onp.asarray(y_cal, dtype=float) - onp.asarray(Y_exp.T, dtype=float)
     residuals_matrix = r0.T
-    Y_exp = onp.asarray(Y)
+    efa_report = None
+    if efa_active:
+        efa_report = _svd_rec.reconstruction_report(
+            A_exp_raw, efa_ev_used, Y_exp.T, onp.asarray(Y.T), onp.asarray(y_cal),
+            int(onp.linalg.matrix_rank(onp.asarray(final_fit["C_eff"], dtype=float))))
+        efa_report["uncertainty_schema"] = _svd_rec.UNCERTAINTY_SCHEMA
+        efa_report["uncertainty_status"] = "available" if efa_report["rank_sufficient"] else "not_available"
+        efa_report["uncertainty_method"] = _svd_rec.METHOD_RECONSTRUCTED if efa_report["rank_sufficient"] else ""
+        for _note in efa_report["notes"]:
+            warnings_list.append(_note)
+            log_progress("WARNING: " + _note)
     Y_fit_arr = onp.asarray(yfit) if yfit is not None else []
     
     # Statistics
-    Yvec = Y.T
+    Yvec = Y_exp.T
     SS_res = float(np.sum(r0**2))
     rms = float(np.sqrt(np.mean(r0**2)))
     SS_tot = float(np.sum((Yvec - np.mean(Yvec))**2))
@@ -3385,9 +3422,13 @@ def process_spectroscopy_data(
     results_text = format_results_table(
         k, SE_log10K, percK, rms, covfit, lof=lof, param_names=k_names,
         fixed_mask=fixed_from_bounds if len(fixed_from_bounds) == len(k) else None,
+        **({"undefined_reason": "not reported (EFA rank)"} if metrics["rank_insufficient"] else {}),
     )
     for _note in list(metrics.get("notes") or []):
-        results_text += f"\n\n>>> WARNING: {_note}"
+        if efa_report is None or not _note.startswith("EFA keeps"):      # written below, with the alternatives
+            results_text += f"\n\n>>> WARNING: {_note}"
+    if efa_report is not None:
+        results_text += "\n\n" + _svd_rec.report_text(efa_report)
     if constraint_report["note"]:
         results_text += f"\n\n>>> WARNING (uncertainty model): {constraint_report['note']}"
     if negative_report["note"]:
@@ -3396,6 +3437,8 @@ def process_spectroscopy_data(
         results_text += f"\n\n>>> WARNING (inner optimality): {inner_warning}"
     if bound_note:
         results_text += f"\n\n>>> WARNING: {bound_note}"
+    if minimum_note:
+        results_text += f"\n\n>>> WARNING: {minimum_note}"
     if smoothing_warning:
         results_text += f"\n\n>>> WARNING (regularization scale): {smoothing_warning}"
     if uncertainty_status == "not_validated_for_constrained_smoothed_estimator":
@@ -3421,32 +3464,19 @@ def process_spectroscopy_data(
     derived_noncoop = None
     if str(model_settings) in ("Non-cooperative", "Statistical") and np.asarray(k).size == 1:
         try:
-            derived = noncoop_derived_from_logK1(
-                onp.asarray(modelo, dtype=float),
-                float(np.asarray(k).ravel()[0]),
-            )
-            derived_noncoop = {
-                "N": int(derived["N"]),
-                "logK_by_j": onp.asarray(derived["logK_by_j"], dtype=float).tolist(),
-            }
-
-            lines = ["", "Derived (Non-cooperative):", "j | log10(Kj)"]
-            for j in range(1, int(derived["N"]) + 1):
-                lines.append(
-                    f"{j} | {derived['logK_by_j'][j-1]:.6g}"
-                )
-            results_text += "\n" + "\n".join(lines)
+            derived_noncoop, _text = noncoop_block(onp.asarray(modelo, dtype=float), float(np.asarray(k).ravel()[0]))
+            results_text += "\n\n" + _text
         except Exception:
             derived_noncoop = None
 
     # Estadísticas sin duplicar RMS/s² (ya aparecen en la tabla)
     extra_stats = [
-        "RMS and MAE: unweighted residuals of the fitted spectral model",
+        "RMS and MAE: unweighted residuals of the fitted spectral model" + (
+            "" if efa_report is None else " against the experimental spectra"),
         f"RMS (unconstrained analytic projection, weighted): {rms_analytic_weighted:.2e}",
         f"LOF: {lof:.2e} %",
         f"MAE: {MAE:.2e}",
-        f"Diferencia en C total (%): {dif_en_ct:.2f}",
-        f"Eigenvalues: {EV}",
+                f"Eigenvalues: {EV}",
         f"Optimizer: {optimizer}",
         f"Baseline: {baseline_mode_used}",
         f"Weighting: {weighting_mode}",
@@ -3455,7 +3485,7 @@ def process_spectroscopy_data(
     ]
     if group_summary:
         extra_stats.append(f"Abs groups map: {group_summary}")
-    results_text += "\n\nEstadísticas:\n" + "\n".join(extra_stats)
+    results_text += "\n\nStatistics:\n" + "\n".join(extra_stats)
     
     # Export payload to mimic previous save_results (DataFrames per sheet)
     # Preparar payload de exportación (imitando el flujo anterior)
@@ -3517,7 +3547,12 @@ def process_spectroscopy_data(
         ),
         "solver_model_settings": str(solver_model_settings),
         "nm": nm_list,
-        "Y": np.asarray(Y).tolist() if Y is not None else [],
+        "Y": np.asarray(Y).tolist() if Y is not None else [],        # what the optimizer fitted
+        **({} if efa_report is None else {
+            "Y_experimental": Y_exp.tolist(), "Y_reconstructed": np.asarray(Y).tolist(),
+            "residuals_reconstruction": (onp.asarray(y_cal, dtype=float) - onp.asarray(Y.T, dtype=float)).T.tolist(),
+            "residuals_removed": (Y_exp - onp.asarray(Y, dtype=float)).tolist(),
+            "efa": efa_report, "efa_preprocessing": preprocessing.to_dict()}),
         "Y_raw": np.asarray(Y_raw).tolist() if Y_raw is not None else [],
         "Y_corr": np.asarray(Y).tolist() if Y is not None else [],
         "A_exp_raw": onp.asarray(A_exp_raw).tolist() if A_exp_raw is not None else [],
@@ -3543,7 +3578,7 @@ def process_spectroscopy_data(
         "negative_absorptivities": negative_report,
         "eps_constraint_total": int(constraint_report["n_total"]),
         "uncertainty_notes": [n for n in (list(metrics.get("notes") or []) + [constraint_report["note"]] +
-                                              [w for w in warnings_list if 'límite' in w] + [bound_note]) if n],
+                                              [bound_note]) if n],
         "mu": float(eps_mu),
         "delta_mode": delta_mode,
         "delta_rel": float(delta_rel),
@@ -3555,8 +3590,8 @@ def process_spectroscopy_data(
         ),
         "stats_table": [
             ["RMS", float(rms)],
-            ["Error absoluto medio", float(MAE)],
-            ["Diferencia en C total (%)", float(dif_en_ct)],
+            ["MAE", float(MAE)],
+            ["Legacy C-sum indicator (%)", float(dif_en_ct)],
             ["covfit", float(covfit)],
             ["optimizer", optimizer],
             ["objective_evaluations", int(objective_eval_count)],
@@ -3708,6 +3743,7 @@ def process_spectroscopy_data(
             "eigenvalues": int(EV),
             "covfit": float(covfit),
             "optimizer": optimizer,
+            **({} if efa_report is None else {"efa": efa_report}),
         },
         "graphs": legacy_graphs,
         "legacy_graphs": legacy_graphs,
@@ -3759,7 +3795,7 @@ def process_spectroscopy_data(
             float(best_result["rms"]),
         )
     )
-    log_progress("Procesamiento completado exitosamente")
+    log_progress("Processing finished")
     
     try:
         log(results_text)

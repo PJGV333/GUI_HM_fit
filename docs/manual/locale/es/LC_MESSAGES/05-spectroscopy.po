@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -158,7 +158,7 @@ msgstr "dicroísmo circular, dicroísmo lineal"
 msgid "fluorescence, with the dark signal subtracted"
 msgstr "fluorescencia, con la señal oscura restada"
 
-#: ../../05-spectroscopy.md:57
+#: ../../05-spectroscopy.md:57 ../../05-spectroscopy.md:137
 msgid "no"
 msgstr "no"
 
@@ -405,62 +405,140 @@ msgstr "Línea base (Baseline)"
 msgid "*Range* subtracts from each spectrum its mean over a region where nothing absorbs. It corrects a vertical shift between spectra, not a slope and not scattering. *Auto* takes the wavelengths that change least; it is wrong if everything changes. Correct the baseline only when the spectra show a shift where they should be zero."
 msgstr "*Range* resta a cada espectro su media en una región donde nada absorbe. Corrige un desplazamiento vertical entre espectros, no una pendiente ni la dispersión de luz. *Auto* toma las longitudes de onda que menos cambian; es incorrecto si todo cambia. Corrija la línea base solo cuando los espectros muestren un desplazamiento donde deberían ser cero."
 
-#: ../../05-spectroscopy.md:126
+#: ../../05-spectroscopy.md:127
 msgid "Singular values and the number of species"
 msgstr "Valores singulares y número de especies"
 
-#: ../../05-spectroscopy.md:128
+#: ../../05-spectroscopy.md:129
 #, python-brace-format
-msgid "The data matrix of $s$ independent absorbing species has $s$ large {index}`singular values <singular value decomposition>`; the others are noise. The option *EFA* (named after evolving factor analysis {ref}`[34] <ref-maeder87>`) reconstructs the data with the first ones before the fit."
-msgstr "La matriz de datos de $s$ especies absorbentes independientes tiene $s$ {index}`valores singulares <descomposición en valores singulares>` grandes; los demás son ruido. La opción *EFA* (que debe su nombre al análisis factorial evolutivo {ref}`[34] <ref-maeder87>`) reconstruye los datos con los primeros antes del ajuste."
-
-#: ../../05-spectroscopy.md:130
-msgid "The number of singular values above the noise is a *lower* limit of the number of absorbing species, because species may have proportional concentrations or spectra."
-msgstr "El número de valores singulares por encima del ruido es un límite *inferior* del número de especies que absorben, porque puede haber especies con concentraciones o espectros proporcionales."
+msgid "The data matrix of $s$ independent absorbing species has $s$ large {index}`singular values <singular value decomposition>`; the others are noise. The number of values above the noise is a *lower* limit of the number of absorbing species, because species may have proportional concentrations or spectra."
+msgstr "La matriz de datos de $s$ especies independientes que absorben tiene $s$ {index}`valores singulares <descomposición en valores singulares>` grandes; los demás son ruido. El número de valores por encima del ruido es un límite *inferior* del número de especies que absorben, porque puede haber especies con concentraciones o espectros proporcionales."
 
 #: ../../05-spectroscopy.md:131
-#, python-brace-format
-msgid "A reconstruction with too few values removes real information, and the errors calculated afterwards are too small. Leave the option off for the final fit. {ref}`Tutorial 20 <tutorial-20>` shows errors four times too small."
-msgstr "Una reconstrucción con demasiado pocos valores elimina información real, y los errores calculados después son demasiado pequeños. Deje la opción desactivada en el ajuste final. El {ref}`tutorial 20 <tutorial-20>` muestra errores cuatro veces menores de lo debido."
+msgid "Two methods share a name:"
+msgstr "Dos métodos comparten el nombre:"
 
 #: ../../05-spectroscopy.md:133
+msgid "Classic evolving factor analysis"
+msgstr "Análisis de factores evolutivo clásico"
+
+#: ../../05-spectroscopy.md:133
+msgid "Option *EFA* of HM Fit"
+msgstr "Opción *EFA* de HM Fit"
+
+#: ../../05-spectroscopy.md:135
+msgid "What it does"
+msgstr "Qué hace"
+
+#: ../../05-spectroscopy.md:135
+#, python-brace-format
+msgid "repeats the decomposition as samples are added {ref}`[34] <ref-maeder87>`, also in titrations {ref}`[48] <ref-gampp4>`"
+msgstr "repite la descomposición conforme se añaden muestras {ref}`[34] <ref-maeder87>`, también en valoraciones {ref}`[48] <ref-gampp4>`"
+
+#: ../../05-spectroscopy.md:135
+msgid "one decomposition of the whole matrix"
+msgstr "una sola descomposición de toda la matriz"
+
+#: ../../05-spectroscopy.md:136
+msgid "What it gives"
+msgstr "Qué da"
+
+#: ../../05-spectroscopy.md:136
+msgid "where each species appears and disappears"
+msgstr "dónde aparece y desaparece cada especie"
+
+#: ../../05-spectroscopy.md:136
+msgid "a copy of the data with the first $k$ singular values"
+msgstr "una copia de los datos con los $k$ primeros valores singulares"
+
+#: ../../05-spectroscopy.md:137
+msgid "Needs a chemical model"
+msgstr "Necesita un modelo químico"
+
+#: ../../05-spectroscopy.md:137
+msgid "the copy does not; the fit that follows does"
+msgstr "la copia no; el ajuste posterior, sí"
+
+#: ../../05-spectroscopy.md:139
+#, python-brace-format
+msgid "The option replaces the experimental spectra $\\mathbf Y_{exp}$ by"
+msgstr "La opción sustituye los espectros experimentales $\\mathbf Y_{exp}$ por"
+
+#: ../../05-spectroscopy.md:141
+#, python-brace-format
+msgid "\\mathbf Y_{rec}=\\mathbf U_k\\operatorname{diag}(s_1\\dots s_k)\\mathbf V_k^{\\mathsf T},"
+msgstr "\\mathbf Y_{rec}=\\mathbf U_k\\operatorname{diag}(s_1\\dots s_k)\\mathbf V_k^{\\mathsf T},"
+
+#: ../../05-spectroscopy.md:143
+#, python-brace-format
+msgid "the matrix of rank $k$ nearest to them in the sense of least squares {ref}`[46] <ref-eckart>`. You choose $k$. The optimizer then fits $\\mathbf Y_{rec}$. So there are three residuals, and *Statistics* gives them apart:"
+msgstr "la matriz de rango $k$ más próxima a ellos en el sentido de mínimos cuadrados {ref}`[46] <ref-eckart>`. Usted elige $k$. Después el optimizador ajusta $\\mathbf Y_{rec}$. Hay, pues, tres residuos, y *Statistics* los da por separado (experimental, de la reconstrucción y descartado):"
+
+#: ../../05-spectroscopy.md:145
+msgid "\\underbrace{\\mathbf Y_{exp}-\\mathbf Y_{calc}}_{\\text{experimental}}=\\underbrace{\\mathbf Y_{rec}-\\mathbf Y_{calc}}_{\\text{reconstruction}}+\\underbrace{\\mathbf Y_{exp}-\\mathbf Y_{rec}}_{\\text{discarded}} ."
+msgstr "\\underbrace{\\mathbf Y_{exp}-\\mathbf Y_{calc}}_{\\text{experimental}}=\\underbrace{\\mathbf Y_{rec}-\\mathbf Y_{calc}}_{\\text{reconstruction}}+\\underbrace{\\mathbf Y_{exp}-\\mathbf Y_{rec}}_{\\text{discarded}} ."
+
+#: ../../05-spectroscopy.md:147
+msgid "**RMS, RSS, LOF, s² and SE refer to the experimental spectra.** The rows marked *reconstructed spectra* say how well the model follows the copy. They are not an error of the experiment."
+msgstr "**RMS, RSS, LOF, s² y SE se refieren a los espectros experimentales.** Las filas marcadas *reconstructed spectra* dicen lo bien que el modelo sigue la copia. No son un error del experimento."
+
+#: ../../05-spectroscopy.md:148
+#, python-brace-format
+msgid "**EFA does not make the constants more precise.** The model already rejects what does not look like its species, so the noise that EFA removes was not disturbing the constants. [Part X](10-statistics.md#efa-errors) gives the reason, and {ref}`tutorial 20 <tutorial-20>` the numbers."
+msgstr "**EFA no hace más precisas las constantes.** El modelo ya rechaza lo que no se parece a sus especies, así que el ruido que EFA elimina no estaba perturbando las constantes. La [Parte X](10-statistics.md#efa-errors) da la razón, y el {ref}`tutorial 20 <tutorial-20>` los números."
+
+#: ../../05-spectroscopy.md:149
+msgid "**What is discarded is not only noise.** With too few values it contains chemistry. If you keep fewer values than the species (or groups) that absorb independently, HM Fit gives no SE. If the first discarded value is larger than white noise allows, there is a warning: it may be another species, the instrument, or noise that is correlated or not uniform."
+msgstr "**Lo descartado no es solo ruido.** Con demasiado pocos valores contiene química. Si conserva menos valores que especies (o grupos) que absorben de forma independiente, HM Fit no da SE. Si el primer valor descartado es mayor de lo que permite un ruido blanco, hay un aviso: puede ser otra especie, el instrumento, o un ruido correlacionado o no uniforme."
+
+#: ../../05-spectroscopy.md:151
+msgid "Leave the option off for constants to be published. It is useful to count species and to look at clean spectra."
+msgstr "Deje la opción desactivada para constantes que se vayan a publicar. Es útil para contar especies y para ver espectros limpios."
+
+#: ../../05-spectroscopy.md:153
 msgid "A real titration, step by step"
 msgstr "Una valoración real, paso a paso"
 
-#: ../../05-spectroscopy.md:135
+#: ../../05-spectroscopy.md:155
 msgid "Spectra, fit at two wavelengths and resolved spectra"
 msgstr "Espectros, ajuste a dos longitudes de onda y espectros resueltos"
 
-#: ../../05-spectroscopy.md:139
+#: ../../05-spectroscopy.md:159
 #, python-brace-format
 msgid "Published UV-Vis titration (Musketeer example {ref}`[1] <ref-soloviev>`), 17 samples and 301 wavelengths, fitted with H, G and HG absorbing. Left: data. Centre: two of the wavelengths. Right: resolved spectra. G absorbs little per mole, but at the end it is 289 times more concentrated than H."
 msgstr "Valoración UV-Vis publicada (ejemplo de Musketeer {ref}`[1] <ref-soloviev>`), 17 muestras y 301 longitudes de onda, ajustada con H, G y HG absorbentes. Izquierda: datos. Centro: dos de las longitudes de onda. Derecha: espectros resueltos. G absorbe poco por mol, pero al final está 289 veces más concentrada que H."
 
-#: ../../05-spectroscopy.md:142
+#: ../../05-spectroscopy.md:162
 msgid "The fit gives log K = 3.5802 ± 0.0027. Notice how small the standard error is: 5117 values contribute. It assumes that all are independent. They are not, so the real uncertainty is larger. A repeated titration would tell."
 msgstr "El ajuste da log K = 3.5802 ± 0.0027. Observe lo pequeño que es el error estándar: contribuyen 5117 valores. Supone que todos son independientes. No lo son, así que la incertidumbre real es mayor. Una valoración repetida lo diría."
 
-#: ../../05-spectroscopy.md:144
+#: ../../05-spectroscopy.md:164
 msgid "Good practice"
 msgstr "Buenas prácticas"
 
-#: ../../05-spectroscopy.md:146
+#: ../../05-spectroscopy.md:166
 msgid "Choose the host concentration so that the absorbance is between 0.1 and 1."
 msgstr "Elija la concentración del anfitrión para que la absorbancia esté entre 0.1 y 1."
 
-#: ../../05-spectroscopy.md:147
+#: ../../05-spectroscopy.md:167
 msgid "Choose the range of guest so that the host goes from 10 % to at least 80 % bound. As a guide, use $[\\mathrm H]_t$ between $0.1/K$ and $10/K$. With $[\\mathrm H]_t\\gg100/K$ the curve is two straight lines and gives only a lower limit of $K$."
 msgstr "Elija el intervalo de huésped para que el anfitrión pase del 10 % a al menos el 80 % unido. Como guía, use $[\\mathrm H]_t$ entre $0.1/K$ y $10/K$. Con $[\\mathrm H]_t\\gg100/K$ la curva son dos rectas y solo da un límite inferior de $K$."
 
-#: ../../05-spectroscopy.md:148
+#: ../../05-spectroscopy.md:168
 msgid "Measure the guest alone."
 msgstr "Mida el huésped solo."
 
-#: ../../05-spectroscopy.md:149
+#: ../../05-spectroscopy.md:169
 msgid "Take 15 to 25 points, with more where the curve bends."
 msgstr "Tome de 15 a 25 puntos, más donde la curva se dobla."
 
-#: ../../05-spectroscopy.md:150
+#: ../../05-spectroscopy.md:170
 msgid "Repeat the titration with new stock solutions."
 msgstr "Repita la valoración con disoluciones madre nuevas."
+
+#~ msgid "The data matrix of $s$ independent absorbing species has $s$ large {index}`singular values <singular value decomposition>`; the others are noise. The option *EFA* (named after evolving factor analysis {ref}`[34] <ref-maeder87>`) reconstructs the data with the first ones before the fit."
+#~ msgstr "La matriz de datos de $s$ especies absorbentes independientes tiene $s$ {index}`valores singulares <descomposición en valores singulares>` grandes; los demás son ruido. La opción *EFA* (que debe su nombre al análisis factorial evolutivo {ref}`[34] <ref-maeder87>`) reconstruye los datos con los primeros antes del ajuste."
+
+#~ msgid "A reconstruction with too few values removes real information, and the errors calculated afterwards are too small. Leave the option off for the final fit. {ref}`Tutorial 20 <tutorial-20>` shows errors four times too small."
+#~ msgstr "Una reconstrucción con demasiado pocos valores elimina información real, y los errores calculados después son demasiado pequeños. Deje la opción desactivada en el ajuste final. El {ref}`tutorial 20 <tutorial-20>` muestra errores cuatro veces menores de lo debido."
 

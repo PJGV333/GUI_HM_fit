@@ -157,11 +157,13 @@ class SearchProblem:
     (one run of the chosen local optimizer, best evaluated point); bounds as
     (lo, hi) pairs; fixed_mask marks user-fixed parameters (never moved);
     n_obs / n_linear give the degrees of freedom used to express differences
-    between minima as delta chi^2 (s^2 from the best fit).
+    between minima as delta chi^2 (s^2 from the best fit). removed_rss: weighted sum of
+    squares that a preprocessing (EFA) removed from the experimental data; it is noise that the
+    objective does not see and belongs in s^2.
     """
 
     def __init__(self, objective, local, bounds, x_manual, *, fixed_mask=None, guided=None, seed=None,
-                 n_obs=None, n_linear=0):
+                 n_obs=None, n_linear=0, removed_rss=0.0):
         self._objective = objective
         self._local = local
         x_manual = np.asarray(x_manual, dtype=float).ravel()
@@ -178,6 +180,7 @@ class SearchProblem:
         self.seed = seed
         self.n_obs = n_obs
         self.n_linear = int(n_linear)
+        self.removed_rss = float(removed_rss)
         self.evals = 0
         self.local_runs = 0
         self.log = []
@@ -212,7 +215,7 @@ class SearchProblem:
         if self.n_obs is None:
             return float("nan")
         dof = max(self.n_obs - self.n_linear - int(self.free.sum()), 1)
-        s2 = rms_best ** 2 * self.n_obs / dof
+        s2 = (rms_best ** 2 * self.n_obs + self.removed_rss) / dof
         return float((rms ** 2 - rms_best ** 2) * self.n_obs / s2) if s2 > 0 else float("inf")
 
 
@@ -370,6 +373,99 @@ def run_profile(problem, *, h=0.5, include_manual=True, refine="brent"):
     problem.log.append(f"profile search: {grid.size} grid points (h={h:g}), {len(idx)} candidate minima refined")
     prof = {"parameter_index": i, "grid": grid.tolist(), "objective": vals.tolist(), "h": h, "offset": offset}
     return _finish(problem, "profile", cands, t0, profile=prof)
+
+
+SCAN_STEP = 0.1              # log10 units
+SCAN_HALF_WIDTH = 6.0        # around the fitted value and the start, when a bound is infinite
+SAME_MINIMUM = 0.05          # log10 units: closer points are one minimum
+BETTER_RELATIVE_RMS = 1e-6   # a lower objective counts only beyond this relative difference
+
+
+def scan_one_constant(objective, theta, start, bounds, fixed_mask=None, *, dof=None, n_obs=None, noise_rss=None,
+                      step=SCAN_STEP, cancel_check=None):
+    """Deterministic scan of the objective of a fit with exactly one free constant.
+
+    The user's interval (or +-SCAN_HALF_WIDTH around the start and the fitted value where a bound
+    is infinite) is evaluated every ``step``; every sampled local minimum is refined inside its
+    bracket and compared with the fitted value by the same objective. Nothing is changed in the
+    fit. Returns None when the number of free constants is not one. A finite scan shows the minima
+    it finds; it does not prove that no other exists between its points or outside its interval."""
+    from scipy.optimize import minimize_scalar
+    theta = np.asarray(theta, dtype=float).ravel()
+    start = np.asarray(start, dtype=float).ravel()
+    lo = np.array([-np.inf if b[0] is None else float(b[0]) for b in bounds], float)
+    hi = np.array([np.inf if b[1] is None else float(b[1]) for b in bounds], float)
+    fixed = np.zeros(theta.size, bool) if fixed_mask is None or len(fixed_mask) != theta.size else np.asarray(
+        fixed_mask, bool)
+    free = np.flatnonzero(~(fixed | (lo == hi)))
+    if free.size != 1 or not np.all(np.isfinite(theta)):
+        return None
+    i = int(free[0])
+    a = lo[i] if np.isfinite(lo[i]) else min(theta[i], start[i]) - SCAN_HALF_WIDTH
+    b = hi[i] if np.isfinite(hi[i]) else max(theta[i], start[i]) + SCAN_HALF_WIDTH
+    evals = {"n": 0}
+
+    def f(v):
+        if cancel_check is not None:
+            cancel_check()
+        x = theta.copy()
+        x[i] = v
+        evals["n"] += 1
+        try:
+            val = float(objective(x))
+        except (ArithmeticError, ValueError, RuntimeError, np.linalg.LinAlgError) as exc:
+            if type(exc).__name__ == "FitCancelled":
+                raise
+            return float("inf")
+        return val if np.isfinite(val) and val < 1e8 else float("inf")
+    fitted = f(theta[i])
+    grid = np.linspace(a, b, max(int(round((b - a) / step)), 1) + 1)
+    vals = np.array([f(v) for v in grid])
+    ref = float(np.min(vals[np.isfinite(vals)])) if np.isfinite(vals).any() else float("nan")
+    found = []
+    for k in range(grid.size):
+        left = vals[k - 1] if k else np.inf
+        right = vals[k + 1] if k + 1 < grid.size else np.inf
+        if not np.isfinite(vals[k]) or not (vals[k] < left and vals[k] <= right):
+            continue                                       # flat tails give no candidate
+        x, v = float(grid[k]), float(vals[k])
+        edge = k in (0, grid.size - 1)
+        r = minimize_scalar(f, bounds=(grid[max(k - 1, 0)], grid[min(k + 1, grid.size - 1)]), method="bounded",
+                            options={"xatol": 1e-7})
+        if np.isfinite(r.fun) and float(r.fun) < v:
+            x, v = float(r.x), float(r.fun)
+            edge = edge and min(x - a, b - x) < 1e-3
+        found.append({"value": x, "rms": v, "at_limit": bool(edge)})
+    minima = [m for m in found if abs(m["value"] - theta[i]) > SAME_MINIMUM]
+    best = min([fitted] + [m["rms"] for m in found])
+    s2 = None
+    if n_obs and dof and dof > 0:
+        extra = max(float(noise_rss) - fitted ** 2 * n_obs, 0.0) if noise_rss is not None else 0.0
+        s2 = (best ** 2 * n_obs + extra) / dof
+    for m in minima:
+        m["delta_chi2"] = float((m["rms"] ** 2 - fitted ** 2) * n_obs / s2) if s2 else None
+        th = theta.copy()
+        th[i] = m["value"]
+        m["theta"] = th.tolist()
+        m["label"] = "one-constant scan"
+    minima.sort(key=lambda m: m["rms"])
+    better = [m for m in minima if m["rms"] < fitted * (1.0 - BETTER_RELATIVE_RMS)]
+    return {"parameter_index": i, "interval": [float(a), float(b)], "interval_source": (
+                "user bounds" if np.isfinite(lo[i]) and np.isfinite(hi[i]) else "around the start and the fitted value"),
+            "step": float(step), "evaluations": evals["n"], "fitted_value": float(theta[i]), "fitted_rms": fitted,
+            "lowest_sampled_rms": ref, "minima": minima, "better": better[0] if better else None,
+            "grid": grid.tolist(), "objective": [v if np.isfinite(v) else None for v in vals.tolist()]}
+
+
+def scan_note(scan, name="log10 K"):
+    """Warning text when the scan found a lower minimum than the fitted value, or None."""
+    if not scan or not scan.get("better"):
+        return None
+    m = scan["better"]
+    return (f"A better minimum exists: {name} = {m['value']:.4f} gives an objective RMS of {m['rms']:.4g}, lower than "
+            f"{scan['fitted_rms']:.4g} at the reported {scan['fitted_value']:.4f}. The optimizer converged to a local "
+            f"minimum near its start and the result was not changed. Run the fit again from {m['value']:.2f}, or with "
+            "the Profile search or Multi-start strategy.")
 
 
 def run_auto(problem, *, cond_limit=1e8, dchi2_disagree=1.0):

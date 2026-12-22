@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.3.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -24,8 +24,8 @@ msgid "Tutorial 20 · EFA and the reconstruction of the data"
 msgstr "Tutorial 20 · EFA y la reconstrucción de los datos"
 
 #: ../../tutorials/t20.md:4
-msgid "**Objective:** use the singular values to count species, and see what a reconstruction does to the errors."
-msgstr "**Objetivo:** usar los valores singulares para contar especies, y ver qué hace una reconstrucción con los errores."
+msgid "**Objective:** use the singular values to count species, and see what a reconstruction does, and does not do, to the errors."
+msgstr "**Objetivo:** usar los valores singulares para contar especies, y ver qué hace, y qué no hace, una reconstrucción con los errores."
 
 #: ../../tutorials/t20.md:6
 msgid "Chemistry"
@@ -90,167 +90,231 @@ msgid "**Three values**"
 msgstr "**Tres valores**"
 
 #: ../../tutorials/t20.md:39
-msgid "RMS = 0.0001941 absorbance (a.u.); RSS = 3.706·10⁻⁵ absorbance (a.u.)²; observations = 984; degrees of freedom = 859."
-msgstr "RMS = 0.0001941 absorbancia (u.a.); RSS = 3.706·10⁻⁵ absorbancia (u.a.)²; observaciones = 984; grados de libertad = 859."
+msgid "RMS = 0.0007578 absorbance (a.u.); RSS = 0.0005651 absorbance (a.u.)²; observations = 984; degrees of freedom = 859."
+msgstr "RMS = 0.0007578 absorbancia (u.a.); RSS = 0.0005651 absorbancia (u.a.)²; observaciones = 984; grados de libertad = 859."
 
 #: ../../tutorials/t20.md:42
+msgid "**Two values**"
+msgstr "**Dos valores**"
+
+#: ../../tutorials/t20.md:44
+msgid "RMS = 0.04754 absorbance (a.u.); RSS = 2.22342 absorbance (a.u.)²; observations = 984; degrees of freedom = 859."
+msgstr "RMS = 0.04754 absorbancia (u.a.); RSS = 2.22342 absorbancia (u.a.)²; observaciones = 984; grados de libertad = 859."
+
+#: ../../tutorials/t20.md:47
 msgid "Values kept"
 msgstr "Valores conservados"
 
-#: ../../tutorials/t20.md:42
+#: ../../tutorials/t20.md:47
 msgid "log β₁₁"
 msgstr "log β₁₁"
 
-#: ../../tutorials/t20.md:42
+#: ../../tutorials/t20.md:47
 msgid "log β₁₂"
 msgstr "log β₁₂"
 
-#: ../../tutorials/t20.md:42
+#: ../../tutorials/t20.md:47
 msgid "SE"
 msgstr "SE"
 
-#: ../../tutorials/t20.md:42
-msgid "RMS shown"
-msgstr "RMS mostrado"
+#: ../../tutorials/t20.md:47
+msgid "RMS, experimental"
+msgstr "RMS, experimental"
 
-#: ../../tutorials/t20.md:44
+#: ../../tutorials/t20.md:47
+msgid "RMS, reconstructed"
+msgstr "RMS, reconstruido"
+
+#: ../../tutorials/t20.md:49
 msgid "all (EFA off)"
 msgstr "todos (EFA desactivada)"
 
-#: ../../tutorials/t20.md:44 ../../tutorials/t20.md:45
+#: ../../tutorials/t20.md:49 ../../tutorials/t20.md:50
+#: ../../tutorials/t20.md:51
 msgid "4.8016"
 msgstr "4.8016"
 
-#: ../../tutorials/t20.md:44 ../../tutorials/t20.md:45
+#: ../../tutorials/t20.md:49 ../../tutorials/t20.md:50
+#: ../../tutorials/t20.md:51
 msgid "8.6009"
 msgstr "8.6009"
 
-#: ../../tutorials/t20.md:44
+#: ../../tutorials/t20.md:49 ../../tutorials/t20.md:50
+#: ../../tutorials/t20.md:51
 msgid "0.0018"
 msgstr "0.0018"
 
-#: ../../tutorials/t20.md:44
+#: ../../tutorials/t20.md:49 ../../tutorials/t20.md:50
+#: ../../tutorials/t20.md:51
 msgid "0.00076"
 msgstr "0.00076"
 
-#: ../../tutorials/t20.md:45
+#: ../../tutorials/t20.md:49
+msgid "—"
+msgstr "—"
+
+#: ../../tutorials/t20.md:50
+msgid "4"
+msgstr "4"
+
+#: ../../tutorials/t20.md:50
+msgid "0.00034"
+msgstr "0.00034"
+
+#: ../../tutorials/t20.md:51
 msgid "3"
 msgstr "3"
 
-#: ../../tutorials/t20.md:45
-msgid "**0.00046**"
-msgstr "**0.00046**"
+#: ../../tutorials/t20.md:51
+msgid "0.00019"
+msgstr "0.00019"
 
-#: ../../tutorials/t20.md:45
-msgid "**0.00019**"
-msgstr "**0.00019**"
-
-#: ../../tutorials/t20.md:46
+#: ../../tutorials/t20.md:52
 msgid "2"
 msgstr "2"
 
-#: ../../tutorials/t20.md:46
+#: ../../tutorials/t20.md:52
 msgid "4.8034"
 msgstr "4.8034"
 
-#: ../../tutorials/t20.md:46
+#: ../../tutorials/t20.md:52
 msgid "8.6027"
 msgstr "8.6027"
 
-#: ../../tutorials/t20.md:46
-msgid "0.0024 / 0.0026"
-msgstr "0.0024 / 0.0026"
+#: ../../tutorials/t20.md:52 ../../tutorials/t20.md:53
+msgid "not reported"
+msgstr "no se da"
 
-#: ../../tutorials/t20.md:46
+#: ../../tutorials/t20.md:52
+msgid "**0.048**"
+msgstr "**0.048**"
+
+#: ../../tutorials/t20.md:52
 msgid "0.00015"
 msgstr "0.00015"
 
-#: ../../tutorials/t20.md:47
+#: ../../tutorials/t20.md:53
 msgid "1"
 msgstr "1"
 
-#: ../../tutorials/t20.md:47
+#: ../../tutorials/t20.md:53
 msgid "4.875"
 msgstr "4.875"
 
-#: ../../tutorials/t20.md:47
+#: ../../tutorials/t20.md:53
 msgid "8.690"
 msgstr "8.690"
 
-#: ../../tutorials/t20.md:47
-msgid "0.0089 / 0.0105"
-msgstr "0.0089 / 0.0105"
+#: ../../tutorials/t20.md:53
+msgid "**0.148**"
+msgstr "**0.148**"
 
-#: ../../tutorials/t20.md:47
+#: ../../tutorials/t20.md:53
 msgid "0.00011"
 msgstr "0.00011"
 
-#: ../../tutorials/t20.md:49
+#: ../../tutorials/t20.md:55
 msgid "Tutorial 20, three values: the result in the window"
 msgstr "Tutorial 20, tres valores: el resultado en la ventana"
 
-#: ../../tutorials/t20.md:53
+#: ../../tutorials/t20.md:59
 msgid "Tutorial 20, three values: the result in the window."
 msgstr "Tutorial 20, tres valores: el resultado en la ventana."
 
-#: ../../tutorials/t20.md:56
+#: ../../tutorials/t20.md:62
 msgid "Singular values of tutorials 1 and 2"
 msgstr "Valores singulares de los tutoriales 1 y 2"
 
-#: ../../tutorials/t20.md:60
-msgid "Singular values and their effect. Left: values of the data of tutorials 1 and 2, on a logarithmic scale; those of the species stand above the floor of the noise. Centre: error of the constants of tutorial 2 with each number of values kept. Right: the RMS that the program shows, against the noise that was put into the data."
-msgstr "Los valores singulares y su efecto. Izquierda: valores de los datos de los tutoriales 1 y 2, en escala logarítmica; los de las especies destacan sobre el suelo del ruido. Centro: error de las constantes del tutorial 2 con cada número de valores conservados. Derecha: el RMS que muestra el programa, frente al ruido introducido en los datos."
+#: ../../tutorials/t20.md:66
+msgid "Singular values and their effect. Left: values of the data of tutorials 1 and 2, on a logarithmic scale; those of the species stand above the floor of the noise. Centre: error of the constants of tutorial 2 with each number of values kept; open symbols have no SE. Right: RMS against the experimental and against the reconstructed spectra."
+msgstr "Los valores singulares y su efecto. Izquierda: valores de los datos de los tutoriales 1 y 2, en escala logarítmica; los de las especies destacan sobre el suelo del ruido. Centro: error de las constantes del tutorial 2 con cada número de valores conservados; los símbolos vacíos no tienen SE. Derecha: RMS frente a los espectros experimentales y frente a los reconstruidos."
 
-#: ../../tutorials/t20.md:63
-msgid "The RMS falls as fewer values are kept, because less signal remains to be explained. Here a low RMS is no merit."
-msgstr "El RMS baja al conservar menos valores, porque queda menos señal por explicar. Aquí un RMS bajo no es ningún mérito."
+#: ../../tutorials/t20.md:69
+msgid "Read the two columns of RMS together. Against the copy it falls as fewer values are kept, because less signal remains to be explained: there a low RMS is no merit. Against the experiment it stays at the noise, 0.0008, down to three values, and jumps to 0.048 with two: chemistry was thrown away."
+msgstr "Lea juntas las dos columnas de RMS. Frente a la copia baja al conservar menos valores, porque queda menos señal que explicar: ahí un RMS bajo no tiene mérito. Frente al experimento se mantiene en el ruido, 0.0008, hasta tres valores, y salta a 0.048 con dos: se ha tirado química."
 
-#: ../../tutorials/t20.md:65
+#: ../../tutorials/t20.md:71
 msgid "Uncertainty"
 msgstr "Incertidumbre"
 
-#: ../../tutorials/t20.md:67
-msgid "With three values the constants do not change and the SE becomes *four times smaller*. Nothing was measured better. The reconstruction removed the noise, and the program then compares the model with clean data. **Take the SE from the fit without EFA.**"
-msgstr "Con tres valores las constantes no cambian y el SE se hace *cuatro veces menor*. Nada se midió mejor. La reconstrucción eliminó el ruido, y el programa compara después el modelo con datos limpios. **Tome el SE del ajuste sin EFA.**"
+#: ../../tutorials/t20.md:73
+#, python-brace-format
+msgid "With three values neither the constants nor their SE change. Nothing was measured better. The sum of squares shows what happened: of $5.651\\times10^{-4}$, the reconstruction discarded $5.280\\times10^{-4}$, and $0.371\\times10^{-4}$ is left between copy and model. An SE calculated with that remainder would be 0.00046, *four times too small*. HM Fit did so before version 0.3.0-beta.1; an old result with *EFA* opens with a warning."
+msgstr "Con tres valores no cambian ni las constantes ni su SE. Nada se midió mejor. La suma de cuadrados muestra lo ocurrido: de $5.651\\times10^{-4}$, la reconstrucción descartó $5.280\\times10^{-4}$, y quedan $0.371\\times10^{-4}$ entre la copia y el modelo. Un SE calculado con ese resto sería 0.00046, *cuatro veces demasiado pequeño*. HM Fit lo hacía así antes de la versión 0.3.0-beta.1; un resultado antiguo con *EFA* se abre con un aviso."
 
-#: ../../tutorials/t20.md:69
+#: ../../tutorials/t20.md:75
+#, python-brace-format, python-format
+msgid "Which SE is right? Ask the simulation. In 1000 repetitions of this experiment the constants spread with an SD of 0.0019, with and without *EFA*. Intervals of 95 % made with 0.0018 contain the true value 94 % of the times; made with 0.00046, only 38 % ({numref}`fig-efa-precision`, and the reason in [Part X](../10-statistics.md#efa-errors))."
+msgstr "¿Qué SE es el correcto? Pregunte a la simulación. En 1000 repeticiones de este experimento las constantes se dispersan con una SD de 0.0019, con y sin *EFA*. Los intervalos del 95 % hechos con 0.0018 contienen el valor verdadero el 94 % de las veces; los hechos con 0.00046, solo el 38 % ({numref}`fig-efa-precision`, y la razón en la [Parte X](../10-statistics.md#efa-errors))."
+
+#: ../../tutorials/t20.md:77
+#, python-brace-format
+msgid "With two values HM Fit reports no SE and says why: three species absorb. {numref}`fig-efa` shows that the constants are still good here. In repeated experiments, though, they spread six times more than without *EFA* (SD 0.012 against 0.0019)."
+msgstr "Con dos valores HM Fit no da SE y dice por qué: absorben tres especies. La {numref}`fig-efa` muestra que aquí las constantes siguen siendo buenas. Pero en experimentos repetidos se dispersan seis veces más que sin *EFA* (SD 0.012 frente a 0.0019)."
+
+#: ../../tutorials/t20.md:79
 msgid "Interpretation"
 msgstr "Interpretación"
 
-#: ../../tutorials/t20.md:71
+#: ../../tutorials/t20.md:81
 msgid "The singular values of tutorial 2 are 8.21, 4.39, 1.49, 0.0087… Three stand out: at least three independent spectra. In tutorial 1 they are 20.4, 1.02, 0.339, 0.020…: again three, H, G and HG."
 msgstr "Los valores singulares del tutorial 2 son 8.21, 4.39, 1.49, 0.0087… Destacan tres: al menos tres espectros independientes. En el tutorial 1 son 20.4, 1.02, 0.339, 0.020…: otra vez tres, H, G y HG."
 
-#: ../../tutorials/t20.md:73
+#: ../../tutorials/t20.md:83
 msgid "The count is a lower limit. Here a model with 2 values still gives good constants, by luck: the third value is small beside the others, but it is real chemistry, 170 times above the noise. With 1 value the constants are wrong."
 msgstr "El recuento es un límite inferior. Aquí un modelo con 2 valores todavía da buenas constantes, por suerte: el tercer valor es pequeño al lado de los otros, pero es química real, 170 veces por encima del ruido. Con 1 valor las constantes son erróneas."
 
-#: ../../tutorials/t20.md:75
+#: ../../tutorials/t20.md:85
 #, python-brace-format
 msgid "The name comes from evolving factor analysis {ref}`[34] <ref-maeder87>`, in which the values are followed as samples are added. HM Fit makes one global decomposition."
 msgstr "El nombre viene del análisis factorial evolutivo {ref}`[34] <ref-maeder87>`, en el que se siguen los valores a medida que se añaden muestras. HM Fit hace una sola descomposición global."
 
-#: ../../tutorials/t20.md:77
+#: ../../tutorials/t20.md:87
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
-#: ../../tutorials/t20.md:79
+#: ../../tutorials/t20.md:89
 msgid "Reading the number of singular values as the number of complexes. It counts *absorbing* species, H and G included, and a drift of the baseline too."
 msgstr "Leer el número de valores singulares como el número de complejos. Cuenta especies *absorbentes*, incluidas H y G, y también una deriva de la línea base."
 
-#: ../../tutorials/t20.md:80
-msgid "Reporting the RMS of a fit with EFA as the noise of the instrument."
-msgstr "Dar el RMS de un ajuste con EFA como ruido del instrumento."
+#: ../../tutorials/t20.md:90
+msgid "Reporting the RMS against the *reconstructed* spectra as the noise of the instrument."
+msgstr "Dar el RMS frente a los espectros *reconstruidos* como ruido del instrumento."
 
-#: ../../tutorials/t20.md:82
+#: ../../tutorials/t20.md:91
+msgid "Expecting better constants from cleaner data. To gain precision, measure more points or repeat."
+msgstr "Esperar mejores constantes de datos más limpios. Para ganar precisión, mida más puntos o repita."
+
+#: ../../tutorials/t20.md:93
 msgid "Exercise"
 msgstr "Ejercicio"
 
-#: ../../tutorials/t20.md:84
-msgid "A titration of a silent host with a silent guest gives one coloured complex, and the baseline moves up and down. How many singular values do you expect?"
-msgstr "Una valoración de un anfitrión silencioso con un huésped silencioso da un complejo coloreado, y la línea base sube y baja. ¿Cuántos valores singulares espera?"
+#: ../../tutorials/t20.md:95
+msgid "A titration of a silent host with a silent guest gives one coloured complex, and the baseline moves up and down. (a) How many singular values do you expect? (b) A fit with *EFA* and 900 degrees of freedom has RSS = 8.0×10⁻⁴ against the experimental spectra and 0.5×10⁻⁴ against the reconstructed ones. Which s² do you use, and how wrong would the SE be with the other?"
+msgstr "Una valoración de un anfitrión silencioso con un huésped silencioso da un complejo coloreado, y la línea base sube y baja. (a) ¿Cuántos valores singulares espera? (b) Un ajuste con *EFA* y 900 grados de libertad tiene RSS = 8.0×10⁻⁴ frente a los espectros experimentales y 0.5×10⁻⁴ frente a los reconstruidos. ¿Qué s² usa, y cuánto se equivocaría el SE con el otro?"
 
-#: ../../tutorials/t20.md:86
+#: ../../tutorials/t20.md:97
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-20)."
 msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-20)."
+
+#~ msgid "RMS shown"
+#~ msgstr "RMS mostrado"
+
+#~ msgid "**0.00019**"
+#~ msgstr "**0.00019**"
+
+#~ msgid "0.0024 / 0.0026"
+#~ msgstr "0.0024 / 0.0026"
+
+#~ msgid "0.0089 / 0.0105"
+#~ msgstr "0.0089 / 0.0105"
+
+#~ msgid "The RMS falls as fewer values are kept, because less signal remains to be explained. Here a low RMS is no merit."
+#~ msgstr "El RMS baja al conservar menos valores, porque queda menos señal por explicar. Aquí un RMS bajo no es ningún mérito."
+
+#~ msgid "With three values the constants do not change and the SE becomes *four times smaller*. Nothing was measured better. The reconstruction removed the noise, and the program then compares the model with clean data. **Take the SE from the fit without EFA.**"
+#~ msgstr "Con tres valores las constantes no cambian y el SE se hace *cuatro veces menor*. Nada se midió mejor. La reconstrucción eliminó el ruido, y el programa compara después el modelo con datos limpios. **Tome el SE del ajuste sin EFA.**"
+
+#~ msgid "A titration of a silent host with a silent guest gives one coloured complex, and the baseline moves up and down. How many singular values do you expect?"
+#~ msgstr "Una valoración de un anfitrión silencioso con un huésped silencioso da un complejo coloreado, y la línea base sube y baja. ¿Cuántos valores singulares espera?"
 

@@ -85,14 +85,29 @@ for k, w in (("independent, constant", "96.0"), ("independent, growing with [G]"
     quoted.append(("10-statistics.md", w, 100 * ev["coverage"][k]["coverage"]))
 # results of the exercises and of the calculations made outside HM Fit (tools/solutions.py)
 sol = json.loads((R / "solutions.json").read_text())
+efa = json.loads((R / "efa_validation.json").read_text())
+boot = json.loads((R / "bootstrap_validation.json").read_text())
+for design, points in (("spread, 24 samples", 14), ("spread, 12 samples", 7), ("concentrated, 24 samples", 2)):
+    check(round(boot[design]["effective points"]) == points, f"10-statistics.md: effective points of {design}")
+    for noise in ("independent", "correlated between wavelengths"):
+        row = [f"{100 * boot[design][noise][m]['coverage'][0]:.0f} %" for m in ("analytical", "titration point", "data element")]
+        label = "independent" if noise == "independent" else "correlated (0.8)"
+        text = (M / "10-statistics.md").read_text(encoding="utf-8").replace("**", "")
+        check(f"| {design} | {points} | {label} | {' | '.join(row)} |" in text, f"10-statistics.md: table of the bootstrap, {design}, {noise}: the results are {row}")
 E, KI, AB = sol["equilibria"], sol["kinetics"], sol["acid_base"]
 for f, s, v in (
     ("02-fundamentals.md", "2.474", E["T04 Non-cooperative"]["logK"][0]), ("02-fundamentals.md", "2.025", E["T04 Step by step"]["logK"][1]),
-    ("04-interface.md", "1.872", par("T17n", 2)), ("tutorials/t17.md", "3.014", E["T04 Non-cooperative from 3"]["logK"][0]),
+    ("04-interface.md", "1.872", par("T17n", 1)), ("04-interface.md", "4.346", par("T17n", 2)), ("tutorials/t17.md", "3.014", E["T04 Non-cooperative from 3"]["logK"][0]),
     ("tutorials/t17.md", "0.00229", E["T04 Non-cooperative from 3"]["RMS"]), ("tutorials/t17.md", "0.00160", stat("T17n", "RMS")), ("tutorials/t17.md", "0.0943", par("T17", 1, SE)),
     ("tutorials/t18.md", "0.00404", stat("T18", "RMS")), ("tutorials/t18.md", "2.523", par("T18", 0)),
     ("tutorials/t19.md", "5.080", par("T19n", 0)), ("tutorials/t19.md", "0.0234", stat("T19n", "RMS")), ("tutorials/t19.md", "0.0088", stat("T19", "RMS")),
-    ("tutorials/t20.md", "0.00046", par("T20c", 0, SE)), ("tutorials/t20.md", "4.875", sol["efa"]["T02"]["1"]["logK"][0]), ("tutorials/t20.md", "0.00015", sol["efa"]["T02"]["2"]["RMS"]),
+    ("tutorials/t20.md", "0.0018", par("T20c", 0, SE)), ("tutorials/t20.md", "4.875", sol["efa"]["T02"]["1"]["logK"][0]), ("tutorials/t20.md", "0.00015", sol["efa"]["T02"]["2"]["RMS of the reconstruction"]), ("tutorials/t20.md", "0.048", sol["efa"]["T02"]["2"]["RMS"]),
+    ("tutorials/t20.md", "0.148", sol["efa"]["T02"]["1"]["RMS"]), ("tutorials/t20.md", "0.00019", sol["efa"]["T02"]["3"]["RMS of the reconstruction"]),
+    ("tutorials/t17.md", "1.8719", par("T17n", 1)), ("tutorials/t17.md", "4.3459", par("T17n", 2)), ("tutorials/t17.md", "0.0243", par("T17n", 2, SE)),
+    ("tutorials/t17.md", "3.014", par("T17m", 0)), ("10-statistics.md", "0.00178", efa["1:2"]["3"]["mean SE"][0]), ("10-statistics.md", "0.00187", efa["1:2"]["3"]["SD of the constants"][0]),
+    ("10-statistics.md", "37.7", 100 * efa["1:2"]["3"]["coverage from the reconstruction"][0]), ("10-statistics.md", "94.3", 100 * efa["1:2"]["3"]["coverage"][0]),
+    ("10-statistics.md", "56.6", 100 * efa["1:2"]["4"]["coverage from the reconstruction"][0]), ("10-statistics.md", "45.3", 100 * efa["2:1"]["3"]["coverage from the reconstruction"][0]),
+    ("10-statistics.md", "95.9", 100 * efa["2:1"]["3"]["coverage"][0]),
     ("tutorials/t21.md", "0.0998", par("T21", 0) + par("T21", 1)),
     ("tutorials/t22.md", "7.059", AB["T22 undeclared"]["pKa"][0]), ("tutorials/t22.md", "7.1998", AB["T22 volumes"]["pKa"][0]),
     ("tutorials/t24.md", "4.493", par("T24", 0)), ("tutorials/t24.md", "0.0074", par("T24", 0, SE)),

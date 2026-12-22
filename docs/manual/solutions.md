@@ -126,6 +126,8 @@ The RMS with H₂G is 0.00244 ppm (RSS 2.33×10⁻⁴): better than HG alone, wo
 
 log β₁₂ = 2.5164 + 2.0248 = 4.5412. Now it is a *sum*, so the covariance is added: $0.0371^2+0.0943^2+2(0.9545)(0.0371)(0.0943)=0.01695$, and the SE is **0.130**. Both agree with tutorial 4.
 
+In *Non-cooperative* there is no covariance to look for: log β₁₂ = 2 × 2.4740 − log 4 = **4.346**, and its SE is 2 × 0.0122 = **0.024**.
+
 ### Tutorial 18
 
 `NH` → H. `CH3` → G. `CHCl3` → **do not tick it**: it belongs to no component. If you assign it to H, and its shift is constant, the model fits it with equal limiting shifts and the constant hardly moves. With *Per signal (IRLS)*, however, a signal that never moves has tiny residuals and receives a very large weight. If the reference drifts, that drift is then taken for binding.
@@ -136,7 +138,9 @@ $\sum[\mathrm{HG}]^2\approx11\times(5\times10^{-6})^2=2.8\times10^{-10}$ M². Th
 
 ### Tutorial 20
 
-**Two**: the complex, and the baseline, which behaves as one more "species" with a flat spectrum. The baseline does not follow the equilibrium, and the model will not explain it. Correct it before the fit.
+(a) **Two**: the complex, and the baseline, which behaves as one more "species" with a flat spectrum. The baseline does not follow the equilibrium, and the model will not explain it. Correct it before the fit.
+
+(b) The experimental one: $s^2=8.0\times10^{-4}/900=$ **8.9×10⁻⁷**. The other gives 5.6×10⁻⁸, and an SE $\sqrt{8.0/0.5}=$ **4 times too small**.
 
 ### Tutorial 21
 

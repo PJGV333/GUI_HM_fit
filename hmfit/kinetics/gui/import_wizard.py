@@ -231,11 +231,16 @@ class ImportWizard(QDialog):
         efa_row = QHBoxLayout()
         efa_row.addWidget(QLabel("EFA Eigenvalues", list_page))
         self._efa_check = QCheckBox("EFA", list_page)
-        self._efa_check.setChecked(True)
+        # The kinetic fit always uses the imported data: it has never applied this reconstruction.
+        self._efa_check.setChecked(False)
+        self._efa_check.setEnabled(False)
         efa_row.addWidget(self._efa_check)
         self._efa_spin = QSpinBox(list_page)
         self._efa_spin.setRange(0, 999)
         self._efa_spin.setValue(0)
+        self._efa_spin.setEnabled(False)
+        for w in (self._efa_check, self._efa_spin):
+            w.setToolTip("Not available for kinetic data: the fit uses the data as imported.")
         efa_row.addWidget(self._efa_spin)
         efa_row.addStretch(1)
         list_layout.addLayout(efa_row)

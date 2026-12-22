@@ -1682,6 +1682,8 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
             self._last_fit_context = None
             return
 
+        from hmfit_core.utils.svd_reconstruction import errors_context as svd_errors_context
+
         context = {
             "technique": "spectro",
             "k_hat": k_hat,
@@ -1713,6 +1715,7 @@ class SpectroscopyTab(ResultsWorkspaceMixin, SuggestInitialValuesMixin, QWidget)
             "delta_rel": (self._last_config or {}).get("delta_rel", 0.01),
             "alpha_smooth": (self._last_config or {}).get("alpha_smooth", 0.0),
             "param_names": export_data.get("param_names") or [f"K{i+1}" for i in range(len(k_hat))],
+            "efa_context": svd_errors_context(export_data),
             "refit_from_data": self._refit_from_data,
             # the same refit as a picklable object (worker processes); Robust starts supported
             "refit_core": "spectroscopy",

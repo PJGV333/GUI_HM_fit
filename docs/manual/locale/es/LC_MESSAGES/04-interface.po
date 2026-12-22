@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 12:11-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -250,8 +250,8 @@ msgid "off"
 msgstr "off"
 
 #: ../../04-interface.md:42
-msgid "replaces the data by its reconstruction with the number of singular values written beside it. Needs 10 channels. It removes noise *and* any small real signal, so it is not recommended for constants to be published"
-msgstr "sustituye los datos por su reconstrucción con el número de valores singulares escrito al lado. Necesita 10 canales. Elimina ruido *y* cualquier señal real pequeña, así que no se recomienda para constantes que se vayan a publicar"
+msgid "replaces the data by its reconstruction with the number of singular values written beside it. Needs 10 channels. It removes noise *and* any small real signal, and it does not make the constants more precise: [Part V](05-spectroscopy.md#efa). Not recommended for constants to be published"
+msgstr "sustituye los datos por su reconstrucción con el número de valores singulares escrito al lado. Necesita 10 canales. Elimina ruido *y* cualquier señal real pequeña, y no hace más precisas las constantes: [Parte V](05-spectroscopy.md#efa). No se recomienda para constantes que se vayan a publicar"
 
 #: ../../04-interface.md:43 ../../04-interface.md:138 ../../04-interface.md:205
 #: ../../04-interface.md:228
@@ -698,16 +698,16 @@ msgid "Non-cooperative"
 msgstr "Non-cooperative"
 
 #: ../../04-interface.md:158
-msgid "`K1`; `K2` *Derived*"
-msgstr "`K1`; `K2` *Derived*"
+msgid "`K1`; `K2` and `β12` *Derived*"
+msgstr "`K1`; `K2` y `β12` *Derived*"
 
 #: ../../04-interface.md:158
-msgid "2.474; 1.872"
-msgstr "2.474; 1.872"
+msgid "2.474; 1.872 and 4.346"
+msgstr "2.474; 1.872 y 4.346"
 
 #: ../../04-interface.md:158
-msgid "both steps, K₂ = K₁/4"
-msgstr "ambos pasos, K₂ = K₁/4"
+msgid "H + G ⇌ HG refined; the others with K₂ = K₁/4"
+msgstr "H + G ⇌ HG refinada; las demás con K₂ = K₁/4"
 
 #: ../../04-interface.md:161
 #, python-brace-format
@@ -932,8 +932,8 @@ msgid "Titration point"
 msgstr "Titration point"
 
 #: ../../04-interface.md:224
-msgid "keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra"
-msgstr "mantiene juntos los errores de una muestra. *Data element* trata cada valor como independiente, lo que rara vez es cierto en los espectros"
+msgid "keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra. [How to choose](10-statistics.md#bootstrap-unit)"
+msgstr "mantiene juntos los errores de una muestra. *Data element* trata cada valor como independiente, lo que rara vez es cierto en espectros. [Cómo elegir](10-statistics.md#bootstrap-unit)"
 
 #: ../../04-interface.md:225
 msgid "Refit strategy"

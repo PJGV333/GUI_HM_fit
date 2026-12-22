@@ -48,7 +48,7 @@ functions:
     tutorials: [2]
   Model settings:
     source: [hmfit_core/utils/noncoop_utils.py, hmfit_core/utils/solver_param_transform.py]
-    tests: [test_noncoop_general.py, test_model_settings_uncertainty.py]
+    tests: [test_noncoop_general.py, test_model_settings_uncertainty.py, test_prebeta_corrections.py]
     tutorials: [17]
   Optimizers and strategies:
     source: [hmfit_core/optimization/local.py, hmfit_core/optimization/search.py, hmfit_core/optimization/nmr.py, hmfit_core/optimization/spectroscopy.py, hmfit_core/optimization/varpro.py, hmfit_core/solvers/*.py]
@@ -131,12 +131,12 @@ functions:
     tests: [test_scientific_status.py, test_stability_diagnostics.py, test_residual_diagnostics.py]
     tutorials: [3, 9, 21]
   Analytical errors:
-    source: [hmfit_core/utils/errors.py, hmfit_core/acid_base_errors.py, hmfit_gui_qt/widgets/error_analysis_widget.py]
-    tests: [test_uncertainty_methods.py, test_uncertainty_reliability.py]
-    tutorials: [4, 14]
+    source: [hmfit_core/utils/errors.py, hmfit_core/utils/svd_reconstruction.py, hmfit_core/acid_base_errors.py, hmfit_core/reporting/error_analysis.py, hmfit_gui_qt/widgets/error_analysis_widget.py]
+    tests: [test_uncertainty_methods.py, test_uncertainty_reliability.py, test_prebeta_corrections.py, test_bootstrap_limits.py]
+    tutorials: [4, 14, 20]
   Bootstrap, full refit:
     source: [hmfit_core/processors/nmr_refit.py, hmfit_core/processors/spectroscopy_refit.py, hmfit_core/compute/*.py, hmfit_gui_qt/workers/errors_worker.py]
-    tests: [test_bootstrap_strategies.py, test_bootstrap_accounting.py]
+    tests: [test_bootstrap_strategies.py, test_bootstrap_accounting.py, test_bootstrap_limits.py]
     tutorials: [14]
   Plots and export:
     source: [hmfit_gui_qt/plots/*.py, hmfit_core/plots.py]

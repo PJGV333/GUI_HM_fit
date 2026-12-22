@@ -7,9 +7,18 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- **The bootstrap says how far it can be trusted.** The *Errors* tab, *Diagnostics*, the full report, the workbook
+  and the reopened project give the resampling unit, the number of units and of *effective* units, the valid
+  replicates and the limitations. A bootstrap by titration point in which very few samples decide the constant is
+  marked: in simulations its 95 % intervals covered 60 to 85 %. The values of the bootstrap do not change.
+- *Diagnostics* of Spectroscopy and NMR check the correlation of the residuals along the titration and between
+  neighbouring wavelengths, as Acid–base and Kinetics already did along their series.
+- The intervals and errors of each constant in an uncertainty analysis are kept with the run in every module (only
+  Acid–base did); before, the workbook and the project of the others kept only the settings.
+- `docs/SCIENTIFIC_ROADMAP.md`: known limits of the uncertainties and candidates for later versions.
 - **Manual** in `docs/manual/`, in English and Spanish, as web pages and PDF: theory of equilibria
   and kinetics, numerical methods and statistics with examples worked by hand, 24 tutorials with
-  their data, solutions of the exercises, and 45 verified references. Five examples with known
+  their data, solutions of the exercises, and 50 verified references. Five examples with known
   answers in `examples/run_examples.py`.
 - The manual is a permanent part of the repository: `CONTRIBUTING.md`, `AGENTS.md`, a pull request template,
   a matrix of functions, chapters, tutorials and tests, and a workflow that checks both editions, repeats the
@@ -233,6 +242,28 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Kinetics, *Errors* tab:** the bootstrap of type *Residual* draws single values, but the summary named the
+  spectrum as the unit; and the linearized bootstrap ignored the type while the control suggested otherwise. The unit
+  is now the real one and the controls that do not apply are disabled. The numbers do not change.
+- **EFA (Spectroscopy): the standard errors were too small.** The option replaces the spectra by their
+  reconstruction with a few singular values before the fit. The noise was estimated from what was left,
+  with the degrees of freedom of the whole matrix. In 1000 simulated titrations (tutorial 20, 3 values) the
+  intervals of 95 % contained the true constant 38 % of the times; now 94 %, as without EFA. RMS,
+  MAE, LOF, s² and SE refer to the experimental spectra, and the residuals of the reconstruction and the
+  part discarded are listed apart. The constants do not change. With fewer singular values than
+  independently absorbing species no SE is given, with the reason. The bootstraps simulate experimental spectra and
+  repeat the reconstruction. **Stored results** with EFA open unchanged, marked as made with the
+  earlier method: repeat the fit.
+- **Non-cooperative:** K1 was listed twice (refined and derived) and shown beside HG₂. Now K1 belongs to
+  the first complex, and K2… and the cumulative β are derived rows with their exact errors, in any order of
+  species and components.
+- **One free constant:** the objective is scanned between the bounds, and a result that is not the
+  lowest minimum says so and gives the other value. The result of *Local refinement* is not changed.
+- **One component** (dimerization, isomerization): the program added a fictitious guest with its species. The
+  constant was right, but the validation of the fit failed without reason and the degrees of freedom were wrong.
+- Kinetics: the import assistant no longer offers *EFA*, which the kinetic fit never applied.
+- Bounds given as `{"min", "max"}` directly to the spectroscopy core were ignored (the interface was not affected).
+- Reports and console: Spanish texts, and the repeated word "(Singular) (singular)".
 - **Kinetics recognizes days** (`d`, `day`, `days`): the constants are labelled d⁻¹ (M⁻¹·d⁻¹ for second
   order) in place of *time unit unspecified*, the Eyring law uses 86 400 s, and a global fit of runs in days
   and in another unit is refused, as for the other units. No value is converted.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 12:13-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -167,31 +167,35 @@ msgid "The bootstrap error is almost twice the analytical one. The analytical fo
 msgstr "El error por bootstrap es casi el doble del analítico. La fórmula analítica supone el mismo ruido en todas partes y señales independientes. Aquí los residuos mayores están en los extremos de la valoración, donde más influyen en K, y el bootstrap los mantiene ahí. El desacuerdo dice que las suposiciones de la fórmula importan para estos datos. No prueba por sí solo que el modelo sea erróneo: eso lo hace mejor el patrón de los residuos. En K: de 272 a 314 M⁻¹. **Ninguno de los dos números incluye el error del modelo.** Con HG₂ en el modelo, K₁₁ es 328 M⁻¹, fuera de ambos intervalos. La elección del modelo es aquí la mayor incertidumbre."
 
 #: ../../tutorials/t14.md:57
+msgid "HM Fit adds a note: 13 samples, *equivalent to about 7*. A few samples decide K, so even the bootstrap interval is probably a little short ([why](../10-statistics.md#bootstrap-unit))."
+msgstr "HM Fit añade una nota: 13 muestras, *equivalent to about 7* (es decir, equivalentes a ese número). Pocas muestras deciden K, así que incluso el intervalo del bootstrap es probablemente algo corto ([por qué](../10-statistics.md#bootstrap-unit))."
+
+#: ../../tutorials/t14.md:59
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
-#: ../../tutorials/t14.md:59
+#: ../../tutorials/t14.md:61
 msgid "Leaving the seed empty and expecting the same digits. HM Fit stores the seed that it drew."
 msgstr "Dejar vacía la semilla y esperar las mismas cifras. HM Fit guarda la semilla que eligió."
 
-#: ../../tutorials/t14.md:60
+#: ../../tutorials/t14.md:62
 #, python-format
 msgid "Using B = 50 for a 95 % interval."
 msgstr "Usar B = 50 para un intervalo del 95 %."
 
-#: ../../tutorials/t14.md:61
+#: ../../tutorials/t14.md:63
 msgid "Using the bootstrap to *repair* a fit with systematic residuals."
 msgstr "Usar el bootstrap para *reparar* un ajuste con residuos sistemáticos."
 
-#: ../../tutorials/t14.md:63
+#: ../../tutorials/t14.md:65
 msgid "Exercise"
 msgstr "Ejercicio"
 
-#: ../../tutorials/t14.md:65
+#: ../../tutorials/t14.md:67
 msgid "Repeat with *Data element*. Is the error larger or smaller? Which option is right for these data? Then apply the bootstrap to the model of tutorial 4."
 msgstr "Repita con *Data element*. ¿El error es mayor o menor? ¿Qué opción es la correcta para estos datos? Después aplique el bootstrap al modelo del tutorial 4."
 
-#: ../../tutorials/t14.md:67
+#: ../../tutorials/t14.md:69
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-14)."
 msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-14)."
 

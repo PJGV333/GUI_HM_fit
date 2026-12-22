@@ -24,6 +24,7 @@ HM Fit itself does not need these packages.
 | `data/tutorials/`, `data/templates/` | downloadable data; origin and licences in [PROVENANCE.md](data/PROVENANCE.md) |
 | `data/results/` | results of the tutorials; the tables of the manual are written from them |
 | `tools/solutions.py` | results of the exercises, and calculations made outside HM Fit |
+| `tools/efa_validation.py`, `tools/bootstrap_validation.py` | simulated titrations: how often the intervals contain the true constant (about 20 s and 2 min) |
 | `tools/float.js` | layout of the PDF: a figure that does not fit goes after the text that follows it |
 | `tools/check_manual.py` | checks links, pictures, numbers, citations and names of controls |
 | `tools/check_pdf.py` | checks the finished PDF: links, attached files, outline, equations, version |

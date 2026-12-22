@@ -71,6 +71,8 @@ The table goes from what you read to what you do. Read a row from left to right,
 | **High correlation** (\|r\| > 0.95) | the valley of the sum of squares is long and narrow | successive complexes; an electrode E₀ with a pK<sub>a</sub> | each constant uncertain, the combination not | give r; use equation {eq}`eq-varK2` for derived constants |
 | **Negative coefficients** | the least-squares response is below zero | baseline, missing species, difference spectra | physical only for signed signals | [list of causes](05-spectroscopy.md#what-a-negative-absorptivity-is-telling-you); {ref}`tutorial 19 <tutorial-19>` |
 | **Alternative minima: Not assessed** | one start was made | — | a better solution may exist | *Multi-start*, 10 runs |
+| **A better minimum exists** | the scan of the only free constant found a lower objective elsewhere | start far from the solution; a signal that responds twice | the constant shown and its SE belong to the worse solution | start again from the value in the message, and compare the residuals |
+| **SE not reported (EFA rank)** | fewer singular values than independently absorbing species | too much was cut from the data | the constants may be shifted or imprecise | keep more values, or switch *EFA* off |
 | **Equivalent solutions, different constants** | several minima with the same objective | A → B → C with an unknown spectrum of B; symmetric models | the data do not choose | decide with chemistry, and say so |
 ```
 
@@ -131,10 +133,22 @@ The five possible states are *Passed*, *Warning*, *Failed*, *Not assessed* (the 
 **Uncertainty reliability; Uncertainty status reported by the core; Note** · medium.
 : *Meaning:* the conditions of the errors. *Example:* *Analytic uncertainty is conditional on the weights used in the final fit*. *Action:* quote the condition. If the text says *not located* or *not identifiable*, do not report that constant as measured.
 
+**Residuals independent along the titration; Residuals independent between wavelengths** · high.
+: *Meaning:* the {index}`lag-1 autocorrelation`, that is, how much each residual resembles the next one: about 0 for independent noise. *Action:* along the titration, look for a missing species or a drift. Between wavelengths, use the bootstrap by *Titration point*: the analytical error is too small. A failed line is a warning, not a proof; a passed one does not prove independence.
+
+**Bootstrap of the Errors tab; Errors tab: limitation** · high.
+: *Meaning:* what the bootstrap resampled, how many units and how many effective ones, how many replicates were valid, and its limits. *Action:* {numref}`tab-which-error`.
+
+**EFA: singular values kept; EFA: structure in the discarded part** · high.
+: *Meaning:* the values kept against the species that absorb, and the first discarded value against the level of white noise. *Action:* {ref}`tutorial 20 <tutorial-20>`.
+
+**Uncertainty method of an earlier version** · high.
+: *Meaning:* stored results of a fit with *EFA* made before version 0.3.0-beta.1. Their SE, RMS and LOF refer to the reconstructed spectra. *Action:* repeat the fit.
+
 ### 7. Alternative minima
 
 **Alternative minima search** · medium.
-: *Not assessed* after one start: nobody looked. *Action:* *Multi-start*.
+: *Not assessed* after one start: nobody looked. *Action:* *Multi-start*. With one free constant the line is scanned: *none found*, *found* (worse or equivalent) or *better found*. It covers the interval written there, not every value.
 
 **Multi-start seeds; Equivalent multi-start solutions** · medium.
 : *Meaning:* seeds, runs and selection rule. If runs with the same objective have different constants, the data do not choose between them. *Example:* A → B → C ({ref}`tutorial 11 <tutorial-11>`).

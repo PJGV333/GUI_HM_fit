@@ -39,7 +39,7 @@ The *Help* menu. The first group opens this manual from the local disk; no netwo
 | 4 | Concentration Sheet Name | empty | total concentrations. Tick below, in *Column names*, the columns that are components |
 | 5 | Channels | All | *All* uses every wavelength. *Custom* enables the box beside it |
 | 6 | Channel list | All | ranges and values, for example `250-400, 485, 510-520`; then *Apply* |
-| 7 | EFA | off | replaces the data by its reconstruction with the number of singular values written beside it. Needs 10 channels. It removes noise *and* any small real signal, so it is not recommended for constants to be published |
+| 7 | EFA | off | replaces the data by its reconstruction with the number of singular values written beside it. Needs 10 channels. It removes noise *and* any small real signal, and it does not make the constants more precise: [Part V](05-spectroscopy.md#efa). Not recommended for constants to be published |
 | 8 | Baseline | Off | *Range* subtracts from each spectrum its mean between *Start* and *End* (nm); choose a region where nothing absorbs. *Auto* uses the fraction *q* of wavelengths that change least |
 | 9 | Weighting | none | *std* or *max* give more weight to the channels that change more or are larger. *Power* is the exponent, *Normalize* scales the largest weight to 1. They are not estimates of the noise |
 | 10 | ε solver | Unconstrained (OLS/WLS) | how the molar responses are found. *Soft penalty* (*mu*), *Soft bound* (*delta_rel*) and *NNLS (hard)* discourage or forbid negative values, and **change the constants**. See [Part V](05-spectroscopy.md#constraints-on-the-responses) |
@@ -155,7 +155,7 @@ The *Optimization* tab, with *Advanced options* open.
 | Free | `K2` | log₁₀ β₁₂ | `β12` | 4.541 | H + 2 G ⇌ HG₂ |
 | Step by step | `K1` | log₁₀ K₁ | `K1` | 2.516 | H + G ⇌ HG |
 | Step by step | `K2` | log₁₀ K₂ | `K2` | 2.025 | HG + G ⇌ HG₂ |
-| Non-cooperative | `K1` | log₁₀ K₁ | `K1`; `K2` *Derived* | 2.474; 1.872 | both steps, K₂ = K₁/4 |
+| Non-cooperative | `K1` | log₁₀ K₁ | `K1`; `K2` and `β12` *Derived* | 2.474; 1.872 and 4.346 | H + G ⇌ HG refined; the others with K₂ = K₁/4 |
 ```
 
 [Part II](02-fundamentals.md#which-constant) explains the three options, and {ref}`tutorial 17 <tutorial-17>` runs them.
@@ -221,7 +221,7 @@ The *Errors* tab with the full bootstrap selected.
 | 1 | Error method | Analytical covariance | see the table below |
 | 2 | B (replicates) | 500, or 200 with full refit | 50 to 5000. Use 1000 or more for a published 95 % interval |
 | 3 | Seed | empty | with a number the replicates are repeatable. If empty, HM Fit draws one and stores it |
-| 4 | Resample by | Titration point | keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra |
+| 4 | Resample by | Titration point | keeps together the errors of one sample. *Data element* treats every value as independent, which is rarely true for spectra. [How to choose](10-statistics.md#bootstrap-unit) |
 | 5 | Refit strategy | Standard (1 start) | *Robust (5 starts)* also looks for other minima. Not available for NMR binding or kinetics |
 | 6 | Execution | Auto | number of processes. It does not change the numbers |
 | 7 | Compute | — | starts the analysis. It never changes the fitted constants |

@@ -995,7 +995,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
     if warnings_out:
         summary_lines.append("Warnings:")
         summary_lines.extend(f"- {warning}" for warning in warnings_out)
-    summary_lines += ["", "Estadísticos adicionales:",
+    summary_lines += ["", "Additional statistics:",
                       f"chi_square = {float(result.chi_square):.8g} (with σ = 1, SSE in {unit}²)"]
     for label, value in (("reduced_chi_square", result.reduced_chi_square), ("AIC", result.aic), ("BIC", result.bic)):
         if value is not None:

@@ -1014,10 +1014,11 @@ def _build_acid_base_output(
         else:
             for _note in bootstrap_quality_notes(int(n_success or 0), int(n_fail or 0), int(options.get("B", 0) or (int(n_success or 0) + int(n_fail or 0)) or 1)):
                 summary_lines.append(f"WARNING: {_note}")
+    resampling = {}
     if method == "analytic":
         summary_lines.append(f"CI from Student-t (dof={int(raw.get('dof') or 0)})")
     else:
-        from hmfit_core.utils.errors import resampling_notes
+        from hmfit_core.utils.errors import describe_resampling
 
         block = str(options.get("wild_block") or "row")
         kind = str(context.get("analysis_kind") or "").lower()
@@ -1026,15 +1027,18 @@ def _build_acid_base_output(
             _ds.get("signal_observed") if kind == "spectroscopy" else _ds.get("shifts_observed"))
         _obs_arr = _array_or_empty(_obs)
         if _obs_arr.ndim <= 1 or kind == "potentiometry":
-            n_units, block_eff = int(np.count_nonzero(np.isfinite(_obs_arr))), "row"
+            n_units, scalar = int(np.count_nonzero(np.isfinite(_obs_arr))), True
         else:
             n_units = int(np.count_nonzero(np.any(np.isfinite(_obs_arr), axis=1))) if block == "row" else int(raw.get("nobs") or 0)
-            block_eff = block
-        summary_lines.append(
-            f"Resampling unit: {'pH point' if block_eff == 'row' else 'data element'} "
-            f"({n_units} units); residuals rescaled by the global HC1-type factor sqrt(n/(n-p_total))."
-        )
-        for _note in resampling_notes(n_units, block_eff, int(raw.get("p_free") or 0)):
+            scalar = False
+        _jac, _fixed = raw.get("jacobian"), np.asarray(raw.get("fixed_mask_fit", []), dtype=bool)
+        _free = None if _jac is None else np.asarray(_jac, dtype=float)[:, ~_fixed if _fixed.size == np.shape(_jac)[1] else slice(None)].T
+        resampling = describe_resampling(
+            block=block, n_units=n_units, scalar=scalar, J=_free, n_params_free=int(raw.get("p_free") or 0),
+            groups=np.arange(_free.shape[1]) if scalar and _free is not None else raw.get("groups"),
+            point_name="titration point" if kind == "potentiometry" else "pH point")
+        summary_lines.append(resampling["text"])
+        for _note in resampling["notes"]:
             summary_lines.append(f"NOTE: {_note}")
     if stability_diag:
         summary_lines.append(f"Stability class: {_stability_classification(stability_diag)}")
@@ -1101,6 +1105,7 @@ def _build_acid_base_output(
         "bootstrap_strategy": (raw.get("bootstrap_summary") or {}).get("strategy"),
         "bootstrap_starts": (raw.get("bootstrap_summary") or {}).get("n_starts"),
         "bootstrap_accounting": bootstrap_accounting(raw.get("bootstrap_summary")),
+        **{k: resampling.get(k) for k in ("resample_by", "n_resampling_units", "n_effective_units")},
         "dof": int(raw.get("dof") or 0),
         "rms": float(raw.get("rms") or 0.0),
         "s2": float(raw.get("s2") or 0.0),
@@ -1501,6 +1506,7 @@ def compute_errors_acid_base_from_context(
         progress_cb=progress_cb,
         cancel_cb=cancel_cb,
     )
+    raw["groups"], raw["fixed_mask_fit"] = groups, fixed_mask        # as fitted, before the fixed constants are added
     raw = _multicomponent_identifiability(ctx, raw)
     raw, ctx = _expand_with_fixed_constants(raw, ctx)
     return _build_acid_base_output(raw, ctx, method, opts)

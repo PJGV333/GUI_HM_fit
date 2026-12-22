@@ -28,7 +28,7 @@ def test_potentiometry_summary_fixed_free_rms_and_export(tmp_path, emf):
     lines = text.splitlines()
     assert any("pKa1 (HL ⇌ L + H⁺)" in line and "±" in line for line in lines)
     assert any("pKa2 (H2L ⇌ HL + H⁺)" in line and "fixed" in line for line in lines)
-    assert text.index("pKa1") < text.index("pKa2") < text.index("RMS =") < text.index("Estadísticos adicionales")
+    assert text.index("pKa1") < text.index("pKa2") < text.index("RMS =") < text.index("Additional statistics")
     assert "σ = 1" in text and ("mV²" if emf else "pH²") in text
     assert result["statistics"]["RMS_unit"] == ("mV" if emf else "pH")
     residuals = np.asarray(result["errors_context"]["residuals"]) * .1
@@ -41,4 +41,4 @@ def test_potentiometry_summary_fixed_free_rms_and_export(tmp_path, emf):
     summary = pd.read_excel(path, sheet_name="Fit_summary", header=1)
     exported = "\n".join(summary["line"].dropna().astype(str))
     assert "pKa1" in exported and "±" in exported and "fixed" in exported
-    assert "RMS =" in exported and "Estadísticos adicionales" in exported
+    assert "RMS =" in exported and "Additional statistics" in exported

@@ -19,6 +19,8 @@ def status_reason_text(tr, code: str) -> str:
             "(the data carry no information about it)."
         ),
         "dof": tr("Undefined: insufficient degrees of freedom (dof \u2264 0). Add data points or fix parameters."),
+        "efa_rank": tr("Not reported: EFA keeps fewer singular values than absorbing species, so the constants "
+                       "may be shifted or imprecise. Keep more singular values or switch EFA off."),
         "failed": tr("Undefined: the error analysis could not compute this value."),
     }
     return reasons.get(str(code or ""), "")
@@ -80,9 +82,13 @@ DEFAULT_BLOCKS = [
     ("Data element (i.i.d. noise)", "element"),
 ]
 DEFAULT_BLOCK_TOOLTIP = (
-    "Wild bootstrap unit. 'Titration point' draws one multiplier per spectrum / "
-    "NMR row, so correlated errors across wavelengths or signals (baseline drift, "
-    "dilution, pipetting) are propagated. Recommended default."
+    "Titration point (default): the errors of one sample stay together (baseline shift, dilution, "
+    "pipetting). With few points, or when few of them decide the constant, the interval is too short: "
+    "the result says how many points count.\n"
+    "Data element: every value has its own error. Better with few points, but only if the noise of "
+    "neighbouring wavelengths or signals is really independent; if not, the interval can be half of "
+    "what it should be.\n"
+    "Neither option covers errors shared by consecutive samples: repeat the titration."
 )
 FULL_REFIT_METHODS = frozenset({"bootstrap_full_refit_audit", "bootstrap_full_refit"})
 #: replicates proposed when a method is selected; a value the user typed is kept when the
@@ -113,6 +119,13 @@ EXECUTION_TOOLTIP = (
     "The results do not depend on this choice: every replicate has its own random stream."
 )
 DEFAULT_RESULT_HEADERS = ["Parameter", "Estimate", "Median", "CI 2.5", "CI 97.5", "CI 16", "CI 84", "SE", "%err(K)"]
+
+
+def limitations_first(summary: Any) -> str:
+    """The summary as shown: warnings and notes on top, where they are read without scrolling."""
+    lines = str(summary or "").splitlines()
+    top = [ln for key in ("WARNING:", "NOTE:") for ln in lines if ln.strip().startswith(key)]
+    return "\n".join(top + [ln for ln in lines if ln not in top])
 
 
 class ErrorAnalysisWidget(QWidget):
@@ -256,6 +269,7 @@ class ErrorAnalysisWidget(QWidget):
             self.combo_error_bootstrap = QComboBox(self)
             for label, key in self._bootstrap_kinds:
                 self.combo_error_bootstrap.addItem(label, key)
+            self.combo_error_bootstrap.currentIndexChanged.connect(lambda _i: self._on_error_method_changed())
             controls_grid.addWidget(self.combo_error_bootstrap, 4, 1, 1, 3)
 
         self.lbl_error_strategy = QLabel("Refit strategy", self)
@@ -507,11 +521,15 @@ class ErrorAnalysisWidget(QWidget):
         is_full_refit = self.is_full_refit(method)
         self.spin_error_b.setEnabled(is_bootstrap and self._errors_worker is None and bool(self._errors_context))
         if self.combo_error_bootstrap is not None:
-            self.combo_error_bootstrap.setEnabled(
-                is_bootstrap and self._errors_worker is None and bool(self._errors_context))
+            self.combo_error_bootstrap.setEnabled(      # the linearized bootstrap has only the wild form
+                is_bootstrap and method != "bootstrap_linear" and self._errors_worker is None
+                and bool(self._errors_context))
         self.combo_error_wild.setEnabled(is_bootstrap and self._errors_worker is None and bool(self._errors_context))
         self.spin_error_lambda.setEnabled(is_onestep and self._errors_worker is None and bool(self._errors_context))
-        self.combo_error_block.setEnabled(is_bootstrap and self._errors_worker is None and bool(self._errors_context))
+        residual = (self.combo_error_bootstrap is not None and method != "bootstrap_linear"
+                    and self.combo_error_bootstrap.currentData() == "residual")     # always single data elements
+        self.combo_error_block.setEnabled(
+            is_bootstrap and not residual and self._errors_worker is None and bool(self._errors_context))
         self.lbl_error_max_iter.setVisible(is_full_refit)
         self.spin_error_max_iter.setVisible(is_full_refit)
         self.lbl_error_tol.setVisible(is_full_refit)
@@ -787,7 +805,7 @@ class ErrorAnalysisWidget(QWidget):
 
         self._apply_result_states(output)
         self._render_extra_tables(list(output.get("extra_tables") or []))
-        self.text_error_summary.setPlainText(str(output.get("summary") or ""))
+        self.text_error_summary.setPlainText(limitations_first(output.get("summary")))
         self._errors_last_output = output
         self._refresh_idle_state()
         tagged = dict(output)

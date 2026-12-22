@@ -85,7 +85,7 @@
    "Unit": "%",
    "Weighting": null,
    "Level": "main",
-   "Definition": "Lack of fit, 100·RSS/Σy²",
+   "Definition": "Lack of fit, 100·RSS/Σ(y−ȳ)²",
    "Core name": "lof"
   },
   {
