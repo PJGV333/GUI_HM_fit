@@ -6,6 +6,7 @@
 """
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 from docutils import nodes
@@ -49,6 +50,11 @@ def table(rows, head, cls, caption=None):
             part += row
         g += part
     return t
+
+
+def plain(word):
+    """Key of the alphabetical order: á goes with a."""
+    return "".join(c for c in unicodedata.normalize("NFD", word.lower()) if not unicodedata.combining(c))
 
 
 class Results(Directive):
@@ -150,7 +156,7 @@ def fill(app, doctree, fromdoc):
             for term, where in terms.items():
                 merged.setdefault(term.lower(), [term, []])[1].extend(where)
                 merged[term.lower()][0] = min(merged[term.lower()][0], term, key=lambda t: t[:1].isupper())
-            for term, where in sorted(merged.values(), key=lambda t: t[0].lower()):
+            for term, where in sorted(merged.values(), key=lambda t: plain(t[0])):
                 seen = list(dict.fromkeys(where))
                 item(term, [(d, a, env.titles[d].astext().split("·")[0].strip()[:28] if len(seen) else "→") for d, a in seen])
         node.replace_self(ul)
