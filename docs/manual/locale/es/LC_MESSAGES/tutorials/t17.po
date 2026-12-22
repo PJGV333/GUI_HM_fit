@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.3.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -183,68 +183,105 @@ msgid "RMS = 0.001612 ppm; RSS = 0.0001014 ppm²; observations = 39; degrees of 
 msgstr "RMS = 0.001612 ppm; RSS = 0.0001014 ppm²; observaciones = 39; grados de libertad = 29."
 
 #: ../../tutorials/t17.md:69
+msgid "**Non-cooperative, started from 3.0**"
+msgstr "**Non-cooperative, empezando en 3.0**"
+
+#: ../../tutorials/t17.md:71
+msgid "RMS = 0.002291 ppm; RSS = 0.0002047 ppm²; observations = 39; degrees of freedom = 29."
+msgstr "RMS = 0.002291 ppm; RSS = 0.0002047 ppm²; observaciones = 39; grados de libertad = 29."
+
+#: ../../tutorials/t17.md:74
 msgid "Tutorial 17, Step by step: the result in the window"
 msgstr "Tutorial 17, Step by step: el resultado en la ventana"
 
-#: ../../tutorials/t17.md:73
+#: ../../tutorials/t17.md:78
 msgid "Tutorial 17, *Step by step*: the result in the window."
 msgstr "Tutorial 17, *Step by step*: el resultado en la ventana."
 
-#: ../../tutorials/t17.md:76
+#: ../../tutorials/t17.md:81
 msgid "Uncertainty"
 msgstr "Incertidumbre"
 
-#: ../../tutorials/t17.md:78
+#: ../../tutorials/t17.md:83
 #, python-brace-format
 msgid "*Step by step* gives directly the SE of log K₂, 0.0943. *Free* gives that of log β₁₂, 0.1302. They are not in conflict: equation {eq}`eq-varK2` converts one into the other."
 msgstr "*Step by step* da directamente el SE de log K₂, 0.0943. *Free* da el de log β₁₂, 0.1302. No se contradicen: la ecuación {eq}`eq-varK2` convierte uno en otro."
 
-#: ../../tutorials/t17.md:80
+#: ../../tutorials/t17.md:85
 msgid "With β₁₁ fixed, the SE of log β₁₂ falls to 0.042. It is a **conditional** error: the uncertainty of 2.467 is not in it."
 msgstr "Con β₁₁ fija, el SE de log β₁₂ baja a 0.042. Es un error **condicional**: no contiene la incertidumbre de 2.467."
 
-#: ../../tutorials/t17.md:82
+#: ../../tutorials/t17.md:87
+#, python-brace-format
+msgid "In *Non-cooperative* only K₁ is measured: log K₁ = 2.4740 ± 0.0122. `K2` and `β12` are derived from it by equation {eq}`eq-se-noncoop`: log K₂ = 1.8719 ± 0.0122 (K₁/4) and log β₁₂ = 4.3459 ± 0.0243, twice the SE. They are three ways of writing one number."
+msgstr "En *Non-cooperative* solo se mide K₁: log K₁ = 2.4740 ± 0.0122. `K2` y `β12` se derivan de ella con la ecuación {eq}`eq-se-noncoop`: log K₂ = 1.8719 ± 0.0122 (K₁/4) y log β₁₂ = 4.3459 ± 0.0243, el doble del SE. Son tres formas de escribir un solo número."
+
+#: ../../tutorials/t17.md:89
 msgid "Interpretation"
 msgstr "Interpretación"
 
-#: ../../tutorials/t17.md:84
+#: ../../tutorials/t17.md:91
 #, python-brace-format
 msgid "*Free* and *Step by step* have the same RMS, 0.00157, because they are the same model. $\\log\\beta_{12}=2.516+2.025=4.541$ in both."
 msgstr "*Free* y *Step by step* tienen el mismo RMS, 0.00157, porque son el mismo modelo. $\\log\\beta_{12}=2.516+2.025=4.541$ en ambos."
 
-#: ../../tutorials/t17.md:86
+#: ../../tutorials/t17.md:93
 msgid "*Non-cooperative* gives log K₁ = 2.474 and an RMS of 0.00160 with one constant less. For these data two equal and independent sites are as good a description. That is a stronger statement than \"K₂ is smaller than K₁\"."
 msgstr "*Non-cooperative* da log K₁ = 2.474 y un RMS de 0.00160 con una constante menos. Para estos datos, dos sitios iguales e independientes son una descripción igual de buena. Es una afirmación más fuerte que «K₂ es menor que K₁»."
 
-#: ../../tutorials/t17.md:88
+#: ../../tutorials/t17.md:95
 msgid "**There is a trap.** Start *Non-cooperative* from 3.0 instead of 2.5 and the fit converges to log K₁ = 3.014, with an RMS of 0.00229. It is a local minimum. One constant is no protection against it."
 msgstr "**Hay una trampa.** Empiece *Non-cooperative* en 3.0 en vez de 2.5 y el ajuste converge a log K₁ = 3.014, con un RMS de 0.00229. Es un mínimo local. Tener una sola constante no protege de ellos."
 
-#: ../../tutorials/t17.md:90
+#: ../../tutorials/t17.md:97
+msgid "RMS of the Non-cooperative model against log K1, with two minima"
+msgstr "RMS del modelo Non-cooperative frente a log K1, con dos mínimos"
+
+#: ../../tutorials/t17.md:101
+msgid "RMS of the *Non-cooperative* model against its only constant, for the data of this tutorial. A local optimizer goes down to the nearest dip."
+msgstr "RMS del modelo *Non-cooperative* frente a su única constante, para los datos de este tutorial. Un optimizador local baja al valle más próximo."
+
+#: ../../tutorials/t17.md:104
+msgid "HM Fit keeps the result of the start you gave, and warns: *A better minimum exists: K1 = 2.4740*. Write that value as the start and repeat. From 2.5 there is no warning, and *Diagnostics* → *Alternative minima* names the other dip, which is worse."
+msgstr "HM Fit conserva el resultado del inicio que usted dio, y avisa: *A better minimum exists: K1 = 2.4740*. Escriba ese valor como inicio y repita. Desde 2.5 no hay aviso, y *Diagnostics* → *Alternative minima* nombra el otro valle, que es peor."
+
+#: ../../tutorials/t17.md:106
+msgid "Tutorial 17, Non-cooperative from 3.0: the result with a warning"
+msgstr "Tutorial 17, Non-cooperative desde 3.0: el resultado con un aviso"
+
+#: ../../tutorials/t17.md:110
+msgid "Tutorial 17, *Non-cooperative* from 3.0: the fit converged, and the label asks you to read the warning."
+msgstr "Tutorial 17, *Non-cooperative* desde 3.0: el ajuste convergió, y la etiqueta le pide que lea el aviso."
+
+#: ../../tutorials/t17.md:113
 msgid "Frequent errors"
 msgstr "Errores frecuentes"
 
-#: ../../tutorials/t17.md:92
+#: ../../tutorials/t17.md:115
 msgid "Leaving K2 = 4 after changing to *Step by step*: the start is then K₂ = 10⁴, larger than K₁. Here the fit recovers; often it does not."
 msgstr "Dejar K2 = 4 después de cambiar a *Step by step*: el punto de partida es entonces K₂ = 10⁴, mayor que K₁. Aquí el ajuste se recupera; a menudo no lo hace."
 
-#: ../../tutorials/t17.md:93
+#: ../../tutorials/t17.md:116
+msgid "Counting the *Derived* rows as measured constants."
+msgstr "Contar las filas *Derived* como constantes medidas."
+
+#: ../../tutorials/t17.md:117
 msgid "Publishing `K2` of one option beside `β12` of another."
 msgstr "Publicar la `K2` de una opción junto a la `β12` de otra."
 
-#: ../../tutorials/t17.md:94
+#: ../../tutorials/t17.md:118
 msgid "Fixing `K2` = 2.0 in *Free* to impose log K₂ = 2: it imposes β₁₂ = 100 M⁻²."
 msgstr "Fijar `K2` = 2.0 en *Free* para imponer log K₂ = 2: impone β₁₂ = 100 M⁻²."
 
-#: ../../tutorials/t17.md:96
+#: ../../tutorials/t17.md:120
 msgid "Exercise"
 msgstr "Ejercicio"
 
-#: ../../tutorials/t17.md:98
-msgid "Without the program, calculate log β₁₂ and its SE from the *Step by step* results: log K₁ = 2.5164 ± 0.0371, log K₂ = 2.0248 ± 0.0943, $r=0.9545$. Compare with tutorial 4."
-msgstr "Sin el programa, calcule log β₁₂ y su SE a partir de los resultados de *Step by step*: log K₁ = 2.5164 ± 0.0371, log K₂ = 2.0248 ± 0.0943, $r=0.9545$. Compare con el tutorial 4."
+#: ../../tutorials/t17.md:122
+msgid "Without the program, calculate log β₁₂ and its SE from the *Step by step* results: log K₁ = 2.5164 ± 0.0371, log K₂ = 2.0248 ± 0.0943, $r=0.9545$. Compare with tutorial 4. Do the same with *Non-cooperative*: log K₁ = 2.4740 ± 0.0122."
+msgstr "Sin el programa, calcule log β₁₂ y su SE a partir de los resultados de *Step by step*: log K₁ = 2.5164 ± 0.0371, log K₂ = 2.0248 ± 0.0943, $r=0.9545$. Compare con el tutorial 4. Haga lo mismo con *Non-cooperative*: log K₁ = 2.4740 ± 0.0122."
 
-#: ../../tutorials/t17.md:100
+#: ../../tutorials/t17.md:124
 msgid "The worked answer is in [Solutions](../solutions.md#tutorial-17)."
 msgstr "La respuesta resuelta está en [Soluciones](../solutions.md#tutorial-17)."
 

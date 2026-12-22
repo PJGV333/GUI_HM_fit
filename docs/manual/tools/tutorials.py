@@ -368,6 +368,11 @@ def T17n():
     eq_tutorial("T17n", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [2.5], signals=H11, setting="Non-cooperative"))
 
 
+def T17m():
+    """The same model from another start: the fit ends in the other minimum."""
+    eq_tutorial("T17m", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [3.0], signals=H11, setting="Non-cooperative"))
+
+
 def T17f():
     """log b11 fixed at the value of the 1:1 model."""
     eq_tutorial("T17f", 1, equilibrium("T03_nmr_musketeer_H1.xlsx", ["H", "G"], [[1, 1], [1, 2]], [2.467, 4.0], signals=H11, fixed_mask=[True, False]))

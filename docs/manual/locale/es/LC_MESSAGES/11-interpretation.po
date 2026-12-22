@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -477,482 +477,542 @@ msgid "*Multi-start*, 10 runs"
 msgstr "*Multi-start*, 10 ejecuciones"
 
 #: ../../11-interpretation.md:74
+msgid "**A better minimum exists**"
+msgstr "**A better minimum exists** (existe un mínimo mejor)"
+
+#: ../../11-interpretation.md:74
+msgid "the scan of the only free constant found a lower objective elsewhere"
+msgstr "el recorrido de la única constante libre encontró un objetivo menor en otro lugar"
+
+#: ../../11-interpretation.md:74
+msgid "start far from the solution; a signal that responds twice"
+msgstr "inicio lejos de la solución; una señal que responde dos veces"
+
+#: ../../11-interpretation.md:74
+msgid "the constant shown and its SE belong to the worse solution"
+msgstr "la constante mostrada y su SE pertenecen a la solución peor"
+
+#: ../../11-interpretation.md:74
+msgid "start again from the value in the message, and compare the residuals"
+msgstr "empiece de nuevo desde el valor del mensaje, y compare los residuos"
+
+#: ../../11-interpretation.md:75
+msgid "**SE not reported (EFA rank)**"
+msgstr "**SE not reported (EFA rank)** (SE no dado por el rango de EFA)"
+
+#: ../../11-interpretation.md:75
+msgid "fewer singular values than independently absorbing species"
+msgstr "menos valores singulares que especies que absorben de forma independiente"
+
+#: ../../11-interpretation.md:75
+msgid "too much was cut from the data"
+msgstr "se recortó demasiado de los datos"
+
+#: ../../11-interpretation.md:75
+msgid "the constants may be shifted or imprecise"
+msgstr "las constantes pueden estar desplazadas o ser imprecisas"
+
+#: ../../11-interpretation.md:75
+msgid "keep more values, or switch *EFA* off"
+msgstr "conserve más valores, o desactive *EFA*"
+
+#: ../../11-interpretation.md:76
 msgid "**Equivalent solutions, different constants**"
 msgstr "**Equivalent solutions, different constants**"
 
-#: ../../11-interpretation.md:74
+#: ../../11-interpretation.md:76
 msgid "several minima with the same objective"
 msgstr "varios mínimos con el mismo objetivo"
 
-#: ../../11-interpretation.md:74
+#: ../../11-interpretation.md:76
 msgid "A → B → C with an unknown spectrum of B; symmetric models"
 msgstr "A → B → C con espectro de B desconocido; modelos simétricos"
 
-#: ../../11-interpretation.md:74
+#: ../../11-interpretation.md:76
 msgid "the data do not choose"
 msgstr "los datos no eligen"
 
-#: ../../11-interpretation.md:74
+#: ../../11-interpretation.md:76
 msgid "decide with chemistry, and say so"
 msgstr "decida con la química, y dígalo"
 
-#: ../../11-interpretation.md:77
+#: ../../11-interpretation.md:79
 msgid "*Not identifiable* and *not located* differ. In the first, no amount of the same data would help. In the second, the constant has an effect, but too small or outside your range: better data of the same kind could be enough."
 msgstr "*No identificable* y *no localizada* son distintas. En la primera, ninguna cantidad de los mismos datos ayudaría. En la segunda, la constante tiene efecto, pero demasiado pequeño o fuera de su intervalo: podrían bastar mejores datos de la misma clase."
 
-#: ../../11-interpretation.md:79
+#: ../../11-interpretation.md:81
 msgid "Dictionary of diagnostics"
 msgstr "Diccionario de diagnósticos"
 
-#: ../../11-interpretation.md:81
+#: ../../11-interpretation.md:83
 msgid "The five possible states are *Passed*, *Warning*, *Failed*, *Not assessed* (the check was not made) and *Not applicable*. **A warning is information, not a verdict.**"
 msgstr "Los cinco estados posibles son *Passed* (superado), *Warning* (aviso), *Failed* (no superado), *Not assessed* (no se hizo la comprobación) y *Not applicable* (no aplicable). **Un aviso es información, no un veredicto.**"
 
-#: ../../11-interpretation.md:83
+#: ../../11-interpretation.md:85
 msgid "1. Numerical convergence"
 msgstr "1. Convergencia numérica (Numerical convergence)"
 
-#: ../../11-interpretation.md:85
+#: ../../11-interpretation.md:87
 msgid "**Optimizer reported success** · severity: high."
 msgstr "**Optimizer reported success** · gravedad: alta."
 
-#: ../../11-interpretation.md:86
+#: ../../11-interpretation.md:88
 msgid "*Meaning:* the optimizer ended by one of its criteria. *If it fails:* starting values far away, bounds too narrow, or a model that the data do not determine. *Action:* *Suggest initial values*, then *Multi-start*. *Example:* `gtol termination condition is satisfied` is a normal end."
 msgstr "*Significado:* el optimizador terminó por uno de sus criterios. *Si falla:* valores iniciales lejanos, límites demasiado estrechos o un modelo que los datos no determinan. *Acción:* *Suggest initial values* y después *Multi-start*. *Ejemplo:* `gtol termination condition is satisfied` es un final normal."
 
-#: ../../11-interpretation.md:88
+#: ../../11-interpretation.md:90
 msgid "**Numerical convergence assessment** · high."
 msgstr "**Numerical convergence assessment** · alta."
 
-#: ../../11-interpretation.md:89
+#: ../../11-interpretation.md:91
 msgid "*Meaning:* whether the objective improved and the fit moved from the start. *If it fails:* a fit that returns the starting values has learned nothing. *Action:* change the start and compare."
 msgstr "*Significado:* si el objetivo mejoró y el ajuste se movió desde el inicio. *Si falla:* un ajuste que devuelve los valores iniciales no ha aprendido nada. *Acción:* cambie el inicio y compare."
 
-#: ../../11-interpretation.md:91
+#: ../../11-interpretation.md:93
 msgid "**Weight iteration (IRLS)** · low."
 msgstr "**Weight iteration (IRLS)** · baja."
 
-#: ../../11-interpretation.md:92
+#: ../../11-interpretation.md:94
 msgid "*Meaning:* how many times the weights of NMR signals were updated, and why it stopped. *Consequence:* the errors are conditional on the last weights. *Action:* compare with *Unit*."
 msgstr "*Significado:* cuántas veces se actualizaron los pesos de las señales de RMN y por qué se detuvo. *Consecuencia:* los errores están condicionados a los últimos pesos. *Acción:* compare con *Unit*."
 
-#: ../../11-interpretation.md:94
+#: ../../11-interpretation.md:96
 msgid "**Convergence warning / Multi-start run failed** (kinetics) · medium."
 msgstr "**Convergence warning / Multi-start run failed** (cinética) · media."
 
-#: ../../11-interpretation.md:95
+#: ../../11-interpretation.md:97
 msgid "*Meaning:* some runs did not finish. *Action:* if the best run is valid, the others only reduce the evidence. Narrow the bounds."
 msgstr "*Significado:* algunos ajustes no terminaron. *Acción:* si el mejor es válido, los demás solo reducen los indicios. Estreche los límites."
 
-#: ../../11-interpretation.md:97
+#: ../../11-interpretation.md:99
 msgid "2. Chemical and physical feasibility"
 msgstr "2. Validez química y física (Chemical and physical feasibility)"
 
-#: ../../11-interpretation.md:99
+#: ../../11-interpretation.md:101
 msgid "**Physical solution; Speciation converged at every point** · critical."
 msgstr "**Physical solution; Speciation converged at every point** · crítica."
 
-#: ../../11-interpretation.md:100
+#: ../../11-interpretation.md:102
 msgid "*If it fails:* the concentrations are not valid. *Action:* **do not use the result.** Check the matrix, the units and extreme starting values."
 msgstr "*Si falla:* las concentraciones no son válidas. *Acción:* **no use el resultado.** Compruebe la matriz, las unidades y los valores iniciales extremos."
 
-#: ../../11-interpretation.md:102
+#: ../../11-interpretation.md:104
 msgid "**Constants inside the user bounds; Constants at a bound** · high."
 msgstr "**Constants inside the user bounds; Constants at a bound** · alta."
 
-#: ../../11-interpretation.md:103
+#: ../../11-interpretation.md:105
 msgid "*Causes:* bounds too narrow, or data that push the constant to infinity. *Consequence:* the error is not valid. *Action:* widen the bound; if the constant follows it, it is not located. *Example:* log K running to 15 in a titration with very strong binding: only a lower limit is known."
 msgstr "*Causas:* límites demasiado estrechos, o datos que empujan la constante hacia el infinito. *Consecuencia:* el error no es válido. *Acción:* amplíe el límite; si la constante lo sigue, no está localizada. *Ejemplo:* log K que sube hasta 15 en una valoración con unión muy fuerte: solo se conoce un límite inferior."
 
-#: ../../11-interpretation.md:105
+#: ../../11-interpretation.md:107
 msgid "3. Mass balance"
 msgstr "3. Balance de masa (Mass balance)"
 
-#: ../../11-interpretation.md:107
+#: ../../11-interpretation.md:109
 msgid "**Stoichiometric mass balance (independent check)** · critical."
 msgstr "**Stoichiometric mass balance (independent check)** · crítica."
 
-#: ../../11-interpretation.md:108
+#: ../../11-interpretation.md:110
 msgid "*Meaning:* the totals are recalculated from the species. A normal value is below 10⁻⁹. *If it fails:* do not use the result, and report the problem."
 msgstr "*Significado:* se recalculan los totales a partir de las especies. Un valor normal es menor de 10⁻⁹. *Si falla:* no use el resultado y comunique el problema."
 
-#: ../../11-interpretation.md:110
+#: ../../11-interpretation.md:112
 msgid "4. Local optimality"
 msgstr "4. Optimalidad local (Local optimality)"
 
-#: ../../11-interpretation.md:112
+#: ../../11-interpretation.md:114
 msgid "**First-order optimality** · medium."
 msgstr "**First-order optimality** · media."
 
-#: ../../11-interpretation.md:113
+#: ../../11-interpretation.md:115
 msgid "*Meaning:* one more ideal step would not lower the sum of squares. *If it fails:* the fit stopped early. *Action:* start again from the fitted values. *Limit:* says nothing about other minima."
 msgstr "*Significado:* un paso ideal más no bajaría la suma de cuadrados. *Si falla:* el ajuste se detuvo antes de tiempo. *Acción:* empiece otra vez desde los valores ajustados. *Límite:* no dice nada de otros mínimos."
 
-#: ../../11-interpretation.md:115
+#: ../../11-interpretation.md:117
 msgid "**Nelder–Mead polish** · medium."
 msgstr "**Nelder–Mead polish** · media."
 
-#: ../../11-interpretation.md:116
+#: ../../11-interpretation.md:118
 msgid "*Meaning:* a short search with another method around the solution found nothing better."
 msgstr "*Significado:* una búsqueda corta con otro método alrededor de la solución no encontró nada mejor."
 
-#: ../../11-interpretation.md:118
+#: ../../11-interpretation.md:120
 msgid "5. Parameter identifiability"
 msgstr "5. Identificabilidad de los parámetros (Parameter identifiability)"
 
-#: ../../11-interpretation.md:120
+#: ../../11-interpretation.md:122
 msgid "**Structural and practical identifiability** · high."
 msgstr "**Structural and practical identifiability** · alta."
 
-#: ../../11-interpretation.md:121
+#: ../../11-interpretation.md:123
 msgid "*Meaning:* effective rank, and which constants are weak. *Example:* `rank 1 of 2 free` means that only one combination of the two constants is determined. *Action:* fix one from another experiment, simplify the model, or change the experiment."
 msgstr "*Significado:* rango efectivo, y qué constantes son débiles. *Ejemplo:* `rank 1 of 2 free` significa que solo está determinada una combinación de las dos constantes. *Acción:* fije una a partir de otro experimento, simplifique el modelo o cambie el experimento."
 
-#: ../../11-interpretation.md:123
+#: ../../11-interpretation.md:125
 msgid "**Screening SE** · technical."
 msgstr "**Screening SE** · técnica."
 
-#: ../../11-interpretation.md:124
+#: ../../11-interpretation.md:126
 msgid "a quick estimate used for the previous check. It is not the reported error."
 msgstr "una estimación rápida usada en la comprobación anterior. No es el error comunicado."
 
-#: ../../11-interpretation.md:126
+#: ../../11-interpretation.md:128
 msgid "**Observed species; NMR integral species; Known-pH components; Sample concentrations** · information."
 msgstr "**Observed species; NMR integral species; Known-pH components; Sample concentrations** · información."
 
-#: ../../11-interpretation.md:127
+#: ../../11-interpretation.md:129
 msgid "what you declared, so that a reader can check it."
 msgstr "lo que usted declaró, para que un lector pueda comprobarlo."
 
-#: ../../11-interpretation.md:129
+#: ../../11-interpretation.md:131
 msgid "6. Uncertainty reliability"
 msgstr "6. Fiabilidad de la incertidumbre (Uncertainty reliability)"
 
-#: ../../11-interpretation.md:131
+#: ../../11-interpretation.md:133
 msgid "**Uncertainty reliability; Uncertainty status reported by the core; Note** · medium."
 msgstr "**Uncertainty reliability; Uncertainty status reported by the core; Note** · media."
 
-#: ../../11-interpretation.md:132
+#: ../../11-interpretation.md:134
 msgid "*Meaning:* the conditions of the errors. *Example:* *Analytic uncertainty is conditional on the weights used in the final fit*. *Action:* quote the condition. If the text says *not located* or *not identifiable*, do not report that constant as measured."
 msgstr "*Significado:* las condiciones de los errores. *Ejemplo:* *Analytic uncertainty is conditional on the weights used in the final fit*. *Acción:* cite la condición. Si el texto dice *not located* o *not identifiable*, no comunique esa constante como medida."
 
-#: ../../11-interpretation.md:134
+#: ../../11-interpretation.md:136
+msgid "**EFA: singular values kept; EFA: structure in the discarded part** · high."
+msgstr "**EFA: singular values kept; EFA: structure in the discarded part** · alta."
+
+#: ../../11-interpretation.md:137
+#, python-brace-format
+msgid "*Meaning:* the values kept against the species that absorb, and the first discarded value against the level of white noise. *Action:* {ref}`tutorial 20 <tutorial-20>`."
+msgstr "*Significado:* los valores conservados frente a las especies que absorben, y el primer valor descartado frente al nivel de un ruido blanco. *Acción:* {ref}`tutorial 20 <tutorial-20>`."
+
+#: ../../11-interpretation.md:139
+msgid "**Uncertainty method of an earlier version** · high."
+msgstr "**Uncertainty method of an earlier version** · alta."
+
+#: ../../11-interpretation.md:140
+msgid "*Meaning:* stored results of a fit with *EFA* made before version 0.3.0-beta.1. Their SE, RMS and LOF refer to the reconstructed spectra. *Action:* repeat the fit."
+msgstr "*Significado:* resultados guardados de un ajuste con *EFA* hecho antes de la versión 0.3.0-beta.1. Su SE, su RMS y su LOF se refieren a los espectros reconstruidos. *Acción:* repita el ajuste."
+
+#: ../../11-interpretation.md:142
 msgid "7. Alternative minima"
 msgstr "7. Mínimos alternativos (Alternative minima)"
 
-#: ../../11-interpretation.md:136
+#: ../../11-interpretation.md:144
 msgid "**Alternative minima search** · medium."
 msgstr "**Alternative minima search** · media."
 
-#: ../../11-interpretation.md:137
-msgid "*Not assessed* after one start: nobody looked. *Action:* *Multi-start*."
-msgstr "*Not assessed* después de un solo inicio: nadie buscó. *Acción:* *Multi-start*."
+#: ../../11-interpretation.md:145
+msgid "*Not assessed* after one start: nobody looked. *Action:* *Multi-start*. With one free constant the line is scanned: *none found*, *found* (worse or equivalent) or *better found*. It covers the interval written there, not every value."
+msgstr "*Not assessed* después de un solo inicio: nadie ha mirado. *Acción:* *Multi-start*. Con una sola constante libre se recorre la línea: *none found* (ninguno), *found* (peor o equivalente) o *better found* (uno mejor). Cubre el intervalo que se indica allí, no todos los valores."
 
-#: ../../11-interpretation.md:139
+#: ../../11-interpretation.md:147
 msgid "**Multi-start seeds; Equivalent multi-start solutions** · medium."
 msgstr "**Multi-start seeds; Equivalent multi-start solutions** · media."
 
-#: ../../11-interpretation.md:140
+#: ../../11-interpretation.md:148
 #, python-brace-format
 msgid "*Meaning:* seeds, runs and selection rule. If runs with the same objective have different constants, the data do not choose between them. *Example:* A → B → C ({ref}`tutorial 11 <tutorial-11>`)."
 msgstr "*Significado:* semillas, ajustes y regla de selección. Si ajustes con el mismo objetivo tienen constantes distintas, los datos no eligen entre ellas. *Ejemplo:* A → B → C ({ref}`tutorial 11 <tutorial-11>`)."
 
-#: ../../11-interpretation.md:142
+#: ../../11-interpretation.md:150
 msgid "8. Inner solver"
 msgstr "8. Cálculo interior (Inner solver)"
 
-#: ../../11-interpretation.md:144
+#: ../../11-interpretation.md:152
 msgid "**Speciation (inner) solver; Spectral linear subproblem** · high."
 msgstr "**Speciation (inner) solver; Spectral linear subproblem** · alta."
 
-#: ../../11-interpretation.md:145
+#: ../../11-interpretation.md:153
 msgid "the calculations inside each step. *If they fail:* see *Feasibility*."
 msgstr "los cálculos dentro de cada paso. *Si fallan:* vea *Feasibility*."
 
-#: ../../11-interpretation.md:147
+#: ../../11-interpretation.md:155
 msgid "**Negative absorptivities (informative)** · depends on your signal."
 msgstr "**Negative absorptivities (informative)** · depende de su señal."
 
-#: ../../11-interpretation.md:148
+#: ../../11-interpretation.md:156
 msgid "see [Part V](05-spectroscopy.md#what-a-negative-absorptivity-is-telling-you)."
 msgstr "vea la [Parte V](05-spectroscopy.md#what-a-negative-absorptivity-is-telling-you)."
 
-#: ../../11-interpretation.md:150
+#: ../../11-interpretation.md:158
 msgid "9. Numerical conditioning"
 msgstr "9. Condicionamiento numérico (Numerical conditioning)"
 
-#: ../../11-interpretation.md:152
+#: ../../11-interpretation.md:160
 msgid "**Parameter conditioning (correlation matrix)** · medium."
 msgstr "**Parameter conditioning (correlation matrix)** · media."
 
-#: ../../11-interpretation.md:153
+#: ../../11-interpretation.md:161
 msgid "*Example:* `condition number 307; max |correlation| 0.976`. *Action:* report the correlation, or the well-determined combination."
 msgstr "*Ejemplo:* `condition number 307; max |correlation| 0.976`. *Acción:* comunique la correlación, o la combinación bien determinada."
 
-#: ../../11-interpretation.md:155
+#: ../../11-interpretation.md:163
 msgid "10. Computational performance"
 msgstr "10. Rendimiento del cálculo (Computational performance)"
 
-#: ../../11-interpretation.md:157
+#: ../../11-interpretation.md:165
 msgid "**Evaluations and time**"
 msgstr "**Evaluations and time** (evaluaciones y tiempo)"
 
-#: ../../11-interpretation.md:158
+#: ../../11-interpretation.md:166
 msgid "information only."
 msgstr "solo información."
 
-#: ../../11-interpretation.md:160
+#: ../../11-interpretation.md:168
 msgid "Good and bad fits, side by side"
 msgstr "Ajustes buenos y malos, lado a lado"
 
-#: ../../11-interpretation.md:162
+#: ../../11-interpretation.md:170
 msgid "Situation"
 msgstr "Situación"
 
-#: ../../11-interpretation.md:162
+#: ../../11-interpretation.md:170
 msgid "What you see"
 msgstr "Qué se ve"
 
-#: ../../11-interpretation.md:162
+#: ../../11-interpretation.md:170
 msgid "Where in this manual"
 msgstr "Dónde, en este manual"
 
-#: ../../11-interpretation.md:164
+#: ../../11-interpretation.md:172
 msgid "good"
 msgstr "bueno"
 
-#: ../../11-interpretation.md:164
+#: ../../11-interpretation.md:172
 msgid "RMS equal to the noise, random residuals"
 msgstr "RMS igual al ruido, residuos aleatorios"
 
-#: ../../11-interpretation.md:164
+#: ../../11-interpretation.md:172
 #, python-brace-format
 msgid "{ref}`tutorial 2 <tutorial-2>`"
 msgstr "{ref}`tutorial 2 <tutorial-2>`"
 
-#: ../../11-interpretation.md:165
+#: ../../11-interpretation.md:173
 msgid "model too simple"
 msgstr "modelo demasiado simple"
 
-#: ../../11-interpretation.md:165
+#: ../../11-interpretation.md:173
 msgid "wave in the residuals, small errors"
 msgstr "onda en los residuos, errores pequeños"
 
-#: ../../11-interpretation.md:165
+#: ../../11-interpretation.md:173
 #, python-brace-format
 msgid "{ref}`tutorials 3 and 4 <tutorial-4>`, {ref}`12 <tutorial-12>`"
 msgstr "{ref}`tutoriales 3 y 4 <tutorial-4>`, {ref}`12 <tutorial-12>`"
 
-#: ../../11-interpretation.md:166
+#: ../../11-interpretation.md:174
 msgid "wrong assignment"
 msgstr "asignación equivocada"
 
-#: ../../11-interpretation.md:166
+#: ../../11-interpretation.md:174
 msgid "low RMS, impossible chemistry"
 msgstr "RMS bajo, química imposible"
 
-#: ../../11-interpretation.md:166
+#: ../../11-interpretation.md:174
 #, python-brace-format
 msgid "{numref}`fig-wrong-parent`"
 msgstr "{numref}`fig-wrong-parent`"
 
-#: ../../11-interpretation.md:167
+#: ../../11-interpretation.md:175
 msgid "constraint that hides a misfit"
 msgstr "restricción que oculta un desajuste"
 
-#: ../../11-interpretation.md:167
+#: ../../11-interpretation.md:175
 msgid "no negative values, much larger RMS"
 msgstr "sin valores negativos, RMS mucho mayor"
 
-#: ../../11-interpretation.md:167
+#: ../../11-interpretation.md:175
 #, python-brace-format
 msgid "{numref}`fig-f01`"
 msgstr "{numref}`fig-f01`"
 
-#: ../../11-interpretation.md:168
+#: ../../11-interpretation.md:176
 msgid "correlated constants"
 msgstr "constantes correlacionadas"
 
-#: ../../11-interpretation.md:168
+#: ../../11-interpretation.md:176
 msgid "|r| above 0.95, errors above 20 %"
 msgstr "|r| mayor de 0.95, errores mayores del 20 %"
 
-#: ../../11-interpretation.md:168
+#: ../../11-interpretation.md:176
 #, python-brace-format
 msgid "{ref}`tutorial 4 <tutorial-4>`"
 msgstr "{ref}`tutorial 4 <tutorial-4>`"
 
-#: ../../11-interpretation.md:169
+#: ../../11-interpretation.md:177
 msgid "constant not located"
 msgstr "constante no localizada"
 
-#: ../../11-interpretation.md:169
+#: ../../11-interpretation.md:177
 msgid "perfect fit, no error"
 msgstr "ajuste perfecto, sin error"
 
-#: ../../11-interpretation.md:169
+#: ../../11-interpretation.md:177
 #, python-brace-format
 msgid "{numref}`fig-pka-range`"
 msgstr "{numref}`fig-pka-range`"
 
-#: ../../11-interpretation.md:170
+#: ../../11-interpretation.md:178
 msgid "local minimum"
 msgstr "mínimo local"
 
-#: ../../11-interpretation.md:170
+#: ../../11-interpretation.md:178
 msgid "converged, residuals nearly normal"
 msgstr "convergido, residuos casi normales"
 
-#: ../../11-interpretation.md:170
+#: ../../11-interpretation.md:178
 #, python-brace-format
 msgid "{numref}`fig-two-minima`"
 msgstr "{numref}`fig-two-minima`"
 
-#: ../../11-interpretation.md:171
+#: ../../11-interpretation.md:179
 msgid "overfitting"
 msgstr "sobreajuste"
 
-#: ../../11-interpretation.md:171
+#: ../../11-interpretation.md:179
 msgid "RSS slightly lower, errors ten times larger"
 msgstr "RSS algo menor, errores diez veces mayores"
 
-#: ../../11-interpretation.md:171
+#: ../../11-interpretation.md:179
 #, python-brace-format
 msgid "{numref}`fig-overfit`"
 msgstr "{numref}`fig-overfit`"
 
-#: ../../11-interpretation.md:173
+#: ../../11-interpretation.md:181
 msgid "What to report"
 msgstr "Qué comunicar"
 
-#: ../../11-interpretation.md:175
+#: ../../11-interpretation.md:183
 msgid "The model, with every species, and the definition of each constant (β or stepwise K; the equilibrium of each pK<sub>a</sub>)."
 msgstr "El modelo, con todas las especies, y la definición de cada constante (β o K sucesiva; el equilibrio de cada pK<sub>a</sub>)."
 
-#: ../../11-interpretation.md:176
+#: ../../11-interpretation.md:184
 msgid "The constants that were fixed, and their source."
 msgstr "Las constantes que se fijaron, y su origen."
 
-#: ../../11-interpretation.md:177
+#: ../../11-interpretation.md:185
 msgid "Solvent, temperature, ionic strength, and the range of concentrations."
 msgstr "Disolvente, temperatura, fuerza iónica e intervalo de concentraciones."
 
-#: ../../11-interpretation.md:178
+#: ../../11-interpretation.md:186
 msgid "Weights, estimator of the responses, and any constraint."
 msgstr "Pesos, estimador de las respuestas y cualquier restricción."
 
-#: ../../11-interpretation.md:179
+#: ../../11-interpretation.md:187
 msgid "The value with its standard error, how it was calculated, and the number of points and signals."
 msgstr "El valor con su error estándar, cómo se calculó, y el número de puntos y señales."
 
-#: ../../11-interpretation.md:180
+#: ../../11-interpretation.md:188
 msgid "The number of *independent titrations* and their spread."
 msgstr "El número de *valoraciones independientes* y su dispersión."
 
-#: ../../11-interpretation.md:181
+#: ../../11-interpretation.md:189
 msgid "RMS, and a figure with the residuals."
 msgstr "El RMS, y una figura con los residuos."
 
-#: ../../11-interpretation.md:182
+#: ../../11-interpretation.md:190
 msgid "The program and version. Offer the workbook as supporting information."
 msgstr "El programa y la versión. Ofrezca el libro de resultados como material suplementario."
 
-#: ../../11-interpretation.md:184
+#: ../../11-interpretation.md:192
 msgid "*Example.* \"log β₁₁ = 2.516 ± 0.037 and log β₁₂ = 4.54 ± 0.13 (standard errors from the covariance matrix; correlation 0.98), from a global fit of three ¹H signals at 13 concentrations to the model H, G, HG, HG₂, unit weights, HM Fit; one titration, RMS 0.0016 ppm.\""
 msgstr "*Ejemplo.* «log β₁₁ = 2.516 ± 0.037 y log β₁₂ = 4.54 ± 0.13 (errores estándar de la matriz de covarianza; correlación 0.98), de un ajuste global de tres señales ¹H a 13 concentraciones con el modelo H, G, HG, HG₂, pesos unidad, HM Fit; una valoración, RMS 0.0016 ppm.»"
 
-#: ../../11-interpretation.md:186
+#: ../../11-interpretation.md:194
 msgid "Limitations of the program"
 msgstr "Limitaciones del programa"
 
-#: ../../11-interpretation.md:188
+#: ../../11-interpretation.md:196
 msgid "**Chemistry**"
 msgstr "**Química**"
 
-#: ../../11-interpretation.md:190
+#: ../../11-interpretation.md:198
 msgid "Ideal solutions, constant temperature within a data set, additive volumes."
 msgstr "Disoluciones ideales, temperatura constante en cada conjunto de datos, volúmenes aditivos."
 
-#: ../../11-interpretation.md:191
+#: ../../11-interpretation.md:199
 msgid "NMR shifts in fast exchange only."
 msgstr "Desplazamientos de RMN solo en intercambio rápido."
 
-#: ../../11-interpretation.md:192
+#: ../../11-interpretation.md:200
 msgid "One titratable compound refined at a time; no metal–ligand complexes with unknown pH."
 msgstr "Un solo compuesto valorable refinado cada vez; sin complejos metal–ligando con pH desconocido."
 
-#: ../../11-interpretation.md:193
+#: ../../11-interpretation.md:201
 msgid "Kinetics by mass action in closed, mixed systems; initial concentrations are not refined."
 msgstr "Cinética por acción de masas en sistemas cerrados y agitados; las concentraciones iniciales no se refinan."
 
-#: ../../11-interpretation.md:194
+#: ../../11-interpretation.md:202
 msgid "Limiting shifts and absorptivities cannot be fixed to known values in Spectroscopy and NMR."
 msgstr "Los desplazamientos límite y las absortividades no se pueden fijar en valores conocidos en Spectroscopy y NMR."
 
-#: ../../11-interpretation.md:196
+#: ../../11-interpretation.md:204
 msgid "**Statistics and calculation**"
 msgstr "**Estadística y cálculo**"
 
-#: ../../11-interpretation.md:198
+#: ../../11-interpretation.md:206
 msgid "Standard errors are linearized and assume independent errors."
 msgstr "Los errores estándar están linealizados y suponen errores independientes."
 
-#: ../../11-interpretation.md:199
+#: ../../11-interpretation.md:207
 msgid "Measured pH values are taken as exact."
 msgstr "Los valores de pH medidos se toman como exactos."
 
-#: ../../11-interpretation.md:200
+#: ../../11-interpretation.md:208
 msgid "Potentiometric points are not weighted by the slope."
 msgstr "Los puntos potenciométricos no se ponderan por la pendiente."
 
-#: ../../11-interpretation.md:201
+#: ../../11-interpretation.md:209
 msgid "No optimizer guarantees the global minimum."
 msgstr "Ningún optimizador garantiza el mínimo global."
 
-#: ../../11-interpretation.md:202
+#: ../../11-interpretation.md:210
 msgid "Very stiff mechanisms can be slow."
 msgstr "Los mecanismos muy rígidos pueden ser lentos."
 
-#: ../../11-interpretation.md:204
+#: ../../11-interpretation.md:212
 msgid "**Testing**"
 msgstr "**Pruebas**"
 
-#: ../../11-interpretation.md:206
+#: ../../11-interpretation.md:214
 msgid "The dilution at known pH has been checked with synthetic data only."
 msgstr "La dilución a pH conocido se ha comprobado solo con datos sintéticos."
 
-#: ../../11-interpretation.md:207
+#: ../../11-interpretation.md:215
 msgid "Laws with temperature have less testing than the rest."
 msgstr "Las leyes con temperatura se han probado menos que el resto."
 
-#: ../../11-interpretation.md:208
+#: ../../11-interpretation.md:216
 msgid "macOS has not been tested, and manual tests on Windows are limited."
 msgstr "macOS no se ha probado, y las pruebas manuales en Windows son limitadas."
 
-#: ../../11-interpretation.md:209
+#: ../../11-interpretation.md:217
 msgid "Results of version 0.2.0 have known defects, mainly in the errors. Repeat the calculation with a current version."
 msgstr "Los resultados de la versión 0.2.0 tienen defectos conocidos, sobre todo en los errores. Repita el cálculo con una versión actual."
 
-#: ../../11-interpretation.md:211
+#: ../../11-interpretation.md:219
 msgid "Exercises"
 msgstr "Ejercicios"
 
-#: ../../11-interpretation.md:213
+#: ../../11-interpretation.md:221
 msgid "The worked answers are in [Solutions](solutions.md#part-xi)."
 msgstr "Las respuestas resueltas están en [Soluciones](solutions.md#part-xi)."
 
-#: ../../11-interpretation.md:215
+#: ../../11-interpretation.md:223
 msgid "*Converged with limitations*, RMS equal to the noise, log β₁₂ on its upper bound of 8. What do you report?"
 msgstr "*Converged with limitations*, RMS igual al ruido, log β₁₂ en su límite superior de 8. ¿Qué informa?"
 
-#: ../../11-interpretation.md:216
+#: ../../11-interpretation.md:224
 msgid "The residuals of three protons show the same wave. Name a cause in the model and two in the laboratory."
 msgstr "Los residuos de tres protones muestran la misma onda. Nombre una causa en el modelo y dos en el laboratorio."
 
-#: ../../11-interpretation.md:217
+#: ../../11-interpretation.md:225
 msgid "A fit is *Stable* and its RMS is five times the repeatability of the instrument. Is it acceptable?"
 msgstr "Un ajuste es *Stable* y su RMS es cinco veces la repetibilidad del instrumento. ¿Es aceptable?"
 
 #~ msgid "Stability: Stable / Warning / Ill-conditioned"
 #~ msgstr ""
+
+#~ msgid "*Not assessed* after one start: nobody looked. *Action:* *Multi-start*."
+#~ msgstr "*Not assessed* después de un solo inicio: nadie buscó. *Acción:* *Multi-start*."
 

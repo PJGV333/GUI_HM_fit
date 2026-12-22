@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.3.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -479,60 +479,69 @@ msgid "log β₁₂ = 2.5164 + 2.0248 = 4.5412. Now it is a *sum*, so the covari
 msgstr "log β₁₂ = 2.5164 + 2.0248 = 4.5412. Ahora es una *suma*, así que la covarianza se suma: $0.0371^2+0.0943^2+2(0.9545)(0.0371)(0.0943)=0.01695$, y el SE es **0.130**. Ambos coinciden con el tutorial 4."
 
 #: ../../solutions.md:129
+msgid "In *Non-cooperative* there is no covariance to look for: log β₁₂ = 2 × 2.4740 − log 4 = **4.346**, and its SE is 2 × 0.0122 = **0.024**."
+msgstr "En *Non-cooperative* no hay ninguna covarianza que buscar: log β₁₂ = 2 × 2.4740 − log 4 = **4.346**, y su SE es 2 × 0.0122 = **0.024**."
+
+#: ../../solutions.md:131
 msgid "Tutorial 18"
 msgstr "Tutorial 18"
 
-#: ../../solutions.md:131
+#: ../../solutions.md:133
 msgid "`NH` → H. `CH3` → G. `CHCl3` → **do not tick it**: it belongs to no component. If you assign it to H, and its shift is constant, the model fits it with equal limiting shifts and the constant hardly moves. With *Per signal (IRLS)*, however, a signal that never moves has tiny residuals and receives a very large weight. If the reference drifts, that drift is then taken for binding."
 msgstr "`NH` → H. `CH3` → G. `CHCl3` → **no la marque**: no pertenece a ningún componente. Si la asigna a H, y su desplazamiento es constante, el modelo la ajusta con desplazamientos límite iguales y la constante apenas se mueve. Con *Per signal (IRLS)*, en cambio, una señal que nunca se mueve tiene residuos diminutos y recibe un peso muy grande. Si la referencia deriva, esa deriva se toma entonces por unión."
 
-#: ../../solutions.md:133
+#: ../../solutions.md:135
 msgid "Tutorial 19"
 msgstr "Tutorial 19"
 
-#: ../../solutions.md:135
+#: ../../solutions.md:137
 #, python-brace-format
 msgid "$\\sum[\\mathrm{HG}]^2\\approx11\\times(5\\times10^{-6})^2=2.8\\times10^{-10}$ M². The penalty begins to act near **μ = 10⁻¹⁰**. At 10⁻⁴ it is already a prohibition, as {numref}`tab-f01` shows."
 msgstr "$\\sum[\\mathrm{HG}]^2\\approx11\\times(5\\times10^{-6})^2=2.8\\times10^{-10}$ M². La penalización empieza a actuar cerca de **μ = 10⁻¹⁰**. A 10⁻⁴ ya es una prohibición, como muestra la {numref}`tab-f01`."
 
-#: ../../solutions.md:137
+#: ../../solutions.md:139
 msgid "Tutorial 20"
 msgstr "Tutorial 20"
 
-#: ../../solutions.md:139
-msgid "**Two**: the complex, and the baseline, which behaves as one more \"species\" with a flat spectrum. The baseline does not follow the equilibrium, and the model will not explain it. Correct it before the fit."
-msgstr "**Dos**: el complejo, y la línea base, que se comporta como una «especie» más con un espectro plano. La línea base no sigue el equilibrio, y el modelo no la explicará. Corríjala antes del ajuste."
-
 #: ../../solutions.md:141
+msgid "(a) **Two**: the complex, and the baseline, which behaves as one more \"species\" with a flat spectrum. The baseline does not follow the equilibrium, and the model will not explain it. Correct it before the fit."
+msgstr "(a) **Dos**: el complejo, y la línea base, que se comporta como una «especie» más con un espectro plano. La línea base no sigue el equilibrio, y el modelo no la explicará. Corríjala antes del ajuste."
+
+#: ../../solutions.md:143
+#, python-brace-format
+msgid "(b) The experimental one: $s^2=8.0\\times10^{-4}/900=$ **8.9×10⁻⁷**. The other gives 5.6×10⁻⁸, and an SE $\\sqrt{8.0/0.5}=$ **4 times too small**."
+msgstr "(b) El experimental: $s^2=8.0\\times10^{-4}/900=$ **8.9×10⁻⁷**. El otro da 5.6×10⁻⁸, y un SE $\\sqrt{8.0/0.5}=$ **4 veces demasiado pequeño**."
+
+#: ../../solutions.md:145
 msgid "Tutorial 21"
 msgstr "Tutorial 21"
 
-#: ../../solutions.md:143
+#: ../../solutions.md:147
 msgid "A follows $[\\mathrm A]=[\\mathrm A]_0\\left(k_{-1}+k_1e^{-(k_1+k_{-1})t}\\right)/(k_1+k_{-1})$. The rate gives the **sum**. The ratio of the plateau to the start gives $k_{-1}/(k_1+k_{-1})$, whatever the response. So **both** constants can be found, if the start and the plateau are measured. Knowing the response reduces the errors; it is not essential. The difference with the tutorial is that here A does not go to zero."
 msgstr "A sigue $[\\mathrm A]=[\\mathrm A]_0\\left(k_{-1}+k_1e^{-(k_1+k_{-1})t}\\right)/(k_1+k_{-1})$. La velocidad da la **suma**. El cociente entre la meseta y el inicio da $k_{-1}/(k_1+k_{-1})$, sea cual sea la respuesta. Así que pueden hallarse **ambas** constantes, si se miden el inicio y la meseta. Conocer la respuesta reduce los errores; no es imprescindible. La diferencia con el tutorial es que aquí A no llega a cero."
 
-#: ../../solutions.md:145
+#: ../../solutions.md:149
 msgid "Tutorial 22"
 msgstr "Tutorial 22"
 
-#: ../../solutions.md:147
+#: ../../solutions.md:151
 #, python-brace-format
 msgid "$C=1.00\\times10^{-4}\\times2.00/2.86=$ **6.99×10⁻⁵ M**; the absorbance is lowered by a factor of 0.70. For 1 %, the volume must stay below 0.02 mL. The base must neutralize 0.2 µmol of acid and leave about 6×10⁻⁵ M free: 0.33 µmol in 0.02 mL, that is **0.017 M** or more."
 msgstr "$C=1.00\\times10^{-4}\\times2.00/2.86=$ **6.99×10⁻⁵ M**; la absorbancia baja en un factor de 0.70. Para el 1 %, el volumen debe quedar por debajo de 0.02 mL. La base debe neutralizar 0.2 µmol de ácido y dejar unos 6×10⁻⁵ M libres: 0.33 µmol en 0.02 mL, es decir, **0.017 M** o más."
 
-#: ../../solutions.md:149
+#: ../../solutions.md:153
 msgid "Tutorial 23"
 msgstr "Tutorial 23"
 
-#: ../../solutions.md:151
+#: ../../solutions.md:155
 msgid "$\\log K=4.7668-1.3733=$ **3.394**. For free Q it is 4.0897. BQ binds X five times more weakly than free Q does: the receptor and the anion disturb each other on the cation."
 msgstr "$\\log K=4.7668-1.3733=$ **3.394**. Para Q libre es 4.0897. BQ une X cinco veces más débilmente que Q libre: el receptor y el anión se estorban sobre el catión."
 
-#: ../../solutions.md:153
+#: ../../solutions.md:157
 msgid "Tutorial 24"
 msgstr "Tutorial 24"
 
-#: ../../solutions.md:155
+#: ../../solutions.md:159
 #, python-brace-format
 msgid "$[\\mathrm D]=(\\sqrt{1+8\\beta D_t}-1)/(4\\beta)$ with β = 31 623 M⁻¹. Fraction as dimer: **10 %**, **50 %** and **82 %**."
 msgstr "$[\\mathrm D]=(\\sqrt{1+8\\beta D_t}-1)/(4\\beta)$ con β = 31 623 M⁻¹. Fracción como dímero: **10 %**, **50 %** y **82 %**."

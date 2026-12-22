@@ -137,4 +137,13 @@ The bibliographic data were checked in Crossref, Zenodo or, for some books, libr
 (ref-burnham)=
 [45] K. P. Burnham, D. R. Anderson, *Multimodel inference: understanding AIC and BIC in model selection*, Sociol. Methods Res. 2004, 33, 261–304. doi 10.1177/0049124104268644. *Used for:* [Part X](10-statistics.md).
 
+(ref-eckart)=
+[46] C. Eckart, G. Young, *The approximation of one matrix by another of lower rank*, Psychometrika 1936, 1, 211–218. doi 10.1007/BF02288367. *Used for:* the reconstruction with few singular values ([Part V](05-spectroscopy.md)).
+
+(ref-feppon)=
+[47] F. Feppon, P. F. J. Lermusiaux, *A geometric approach to dynamical model order reduction*, SIAM J. Matrix Anal. Appl. 2018, 39, 510–538. doi 10.1137/16M1095202. *Used for:* derivative of the truncated decomposition ([Part X](10-statistics.md)).
+
+(ref-gampp4)=
+[48] H. Gampp, M. Maeder, C. J. Meyer, A. D. Zuberbühler, *Calculation of equilibrium constants from multiwavelength spectroscopic data—IV. Model-free least-squares refinement by use of evolving factor analysis*, Talanta 1986, 33, 943–951. doi 10.1016/0039-9140(86)80233-8. *Used for:* evolving factor analysis of titrations ([Part V](05-spectroscopy.md)).
+
 The origin and licence of each data file of the tutorials are in {download}`PROVENANCE.md <data/PROVENANCE.md>`.

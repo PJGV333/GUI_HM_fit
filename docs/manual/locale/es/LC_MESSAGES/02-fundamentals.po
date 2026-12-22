@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:33-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -85,7 +85,7 @@ msgstr "Magnitud"
 msgid "Symbol"
 msgstr "Símbolo"
 
-#: ../../02-fundamentals.md:27 ../../02-fundamentals.md:318
+#: ../../02-fundamentals.md:27 ../../02-fundamentals.md:320
 msgid "Unit"
 msgstr "Unidad"
 
@@ -305,7 +305,7 @@ msgid "ML"
 msgstr "ML"
 
 #: ../../02-fundamentals.md:92 ../../02-fundamentals.md:93
-#: ../../02-fundamentals.md:94 ../../02-fundamentals.md:304
+#: ../../02-fundamentals.md:94 ../../02-fundamentals.md:306
 msgid "1"
 msgstr "1"
 
@@ -555,8 +555,8 @@ msgid "`K1` = 2.516, `K2` = 2.025"
 msgstr "`K1` = 2.516, `K2` = 2.025"
 
 #: ../../02-fundamentals.md:152
-msgid "`K1` = 2.474, and `K2` = 1.872 *Derived*"
-msgstr "`K1` = 2.474, y `K2` = 1.872 *Derived*"
+msgid "`K1` = 2.474; `K2` = 1.872 and `β12` = 4.346 *Derived*"
+msgstr "`K1` = 2.474; `K2` = 1.872 y `β12` = 4.346 *Derived*"
 
 #: ../../02-fundamentals.md:153
 msgid "Unit of the linear value"
@@ -636,592 +636,598 @@ msgid "K_j=\\kappa\\,\\frac{N-j+1}{j},\\quad\\Longrightarrow\\quad K_j=K_1\\,\\f
 msgstr "K_j=\\kappa\\,\\frac{N-j+1}{j},\\quad\\Longrightarrow\\quad K_j=K_1\\,\\frac{N-j+1}{jN} ."
 
 #: ../../02-fundamentals.md:180
-msgid "*Model settings: Non-cooperative* imposes this relation and refines one constant."
-msgstr "*Model settings: Non-cooperative* impone esta relación y refina una sola constante."
+#, python-brace-format
+msgid "*Model settings: Non-cooperative* imposes this relation and refines one constant, $K_1$. The others are $K_1$ times fixed numbers, so they are not new information and do not count as parameters. Their errors follow exactly, for $K_j$ and for $\\beta_{1j}=K_1K_2\\cdots K_j$:"
+msgstr "*Model settings: Non-cooperative* impone esta relación y refina una constante, $K_1$. Las demás son $K_1$ por números fijos, así que no son información nueva ni cuentan como parámetros. Sus errores se siguen de forma exacta, para $K_j$ y para $\\beta_{1j}=K_1K_2\\cdots K_j$:"
 
 #: ../../02-fundamentals.md:182
+#, python-brace-format
+msgid "\\mathrm{SE}(\\log K_j)=\\mathrm{SE}(\\log K_1),\\qquad \\mathrm{SE}(\\log\\beta_{1j})=j\\;\\mathrm{SE}(\\log K_1) ."
+msgstr "\\mathrm{SE}(\\log K_j)=\\mathrm{SE}(\\log K_1),\\qquad \\mathrm{SE}(\\log\\beta_{1j})=j\\;\\mathrm{SE}(\\log K_1) ."
+
+#: ../../02-fundamentals.md:184
 #, python-brace-format
 msgid "**Then chemistry.** The {index}`cooperativity` factor compares the measured constants with the statistical ones:"
 msgstr "**Después, la química.** El factor de {index}`cooperatividad` compara las constantes medidas con las estadísticas:"
 
-#: ../../02-fundamentals.md:184
+#: ../../02-fundamentals.md:186
 #, python-brace-format
 msgid "\\alpha=\\frac{4K_2}{K_1}\\quad(N=2),\\qquad \\Delta G_{coop}=-RT\\ln\\alpha ."
 msgstr "\\alpha=\\frac{4K_2}{K_1}\\quad(N=2),\\qquad \\Delta G_{coop}=-RT\\ln\\alpha ."
 
-#: ../../02-fundamentals.md:186
+#: ../../02-fundamentals.md:188
 msgid "$\\alpha=1$: the sites ignore each other. $\\alpha>1$: positive cooperativity; the first guest helps the second. $\\alpha<1$: negative. A second constant smaller than the first is therefore *not* by itself a sign of negative cooperativity."
 msgstr "$\\alpha=1$: los sitios se ignoran. $\\alpha>1$: cooperatividad positiva; el primer huésped ayuda al segundo. $\\alpha<1$: negativa. Por tanto, una segunda constante menor que la primera *no* es por sí sola señal de cooperatividad negativa."
 
-#: ../../02-fundamentals.md:188
+#: ../../02-fundamentals.md:190
 #, python-brace-format
 msgid "*Example.* In tutorial 4, $\\alpha=4\\times105.9/328=1.29$, that is $\\log\\alpha=\\log4+2.025-2.516=0.11$. The standard error of this difference, with the correlation of 0.955 that *Step by step* gives, is 0.06. The *Non-cooperative* model, which imposes $\\alpha=1$, fits almost as well: RMS 0.00160 against 0.00157. So these data do not show cooperativity. For assemblies with several components, counting the statistical factors needs more care {ref}`[14] <ref-ercolani>` {ref}`[15] <ref-hunter>`."
 msgstr "*Ejemplo.* En el tutorial 4, $\\alpha=4\\times105.9/328=1.29$, es decir, $\\log\\alpha=\\log4+2.025-2.516=0.11$. El error estándar de esta diferencia, con la correlación de 0.955 que da *Step by step*, es 0.06. El modelo *Non-cooperative*, que impone $\\alpha=1$, ajusta casi igual de bien: RMS 0.00160 frente a 0.00157. Así que estos datos no muestran cooperatividad. En agregados de varios componentes, contar los factores estadísticos exige más cuidado {ref}`[14] <ref-ercolani>` {ref}`[15] <ref-hunter>`."
 
-#: ../../02-fundamentals.md:190
+#: ../../02-fundamentals.md:192
 msgid "A family of equilibria"
 msgstr "Una familia de equilibrios"
 
-#: ../../02-fundamentals.md:192
+#: ../../02-fundamentals.md:194
 msgid "Five equilibria with their constants and units"
 msgstr "Cinco equilibrios con sus constantes y unidades"
 
-#: ../../02-fundamentals.md:196
+#: ../../02-fundamentals.md:198
 msgid "Five models that HM Fit can fit, with the overall constant and its unit. The unit of β is M raised to one minus the number of units that combine."
 msgstr "Cinco modelos que HM Fit puede ajustar, con la constante global y su unidad. La unidad de β es M elevado a uno menos el número de unidades que se combinan."
 
-#: ../../02-fundamentals.md:199
+#: ../../02-fundamentals.md:201
 msgid "Reaction"
 msgstr "Reacción"
 
-#: ../../02-fundamentals.md:199 ../../02-fundamentals.md:211
+#: ../../02-fundamentals.md:201 ../../02-fundamentals.md:213
 msgid "Components"
 msgstr "Componentes"
 
-#: ../../02-fundamentals.md:199
+#: ../../02-fundamentals.md:201
 msgid "Row of the complex"
 msgstr "Fila del complejo"
 
-#: ../../02-fundamentals.md:199
+#: ../../02-fundamentals.md:201
 msgid "Mass balances"
 msgstr "Balances de masa"
 
-#: ../../02-fundamentals.md:201
+#: ../../02-fundamentals.md:203
 msgid "H + G ⇌ HG"
 msgstr "H + G ⇌ HG"
 
-#: ../../02-fundamentals.md:201 ../../02-fundamentals.md:202
-#: ../../02-fundamentals.md:203
+#: ../../02-fundamentals.md:203 ../../02-fundamentals.md:204
+#: ../../02-fundamentals.md:205
 msgid "H, G"
 msgstr "H, G"
 
-#: ../../02-fundamentals.md:201
+#: ../../02-fundamentals.md:203
 msgid "1 1"
 msgstr "1 1"
 
-#: ../../02-fundamentals.md:201
+#: ../../02-fundamentals.md:203
 msgid "$H_t=[H]+[HG]$; $G_t=[G]+[HG]$"
 msgstr "$H_t=[H]+[HG]$; $G_t=[G]+[HG]$"
 
-#: ../../02-fundamentals.md:202
+#: ../../02-fundamentals.md:204
 msgid "H + 2 G ⇌ HG₂"
 msgstr "H + 2 G ⇌ HG₂"
 
-#: ../../02-fundamentals.md:202
+#: ../../02-fundamentals.md:204
 msgid "1 2"
 msgstr "1 2"
 
-#: ../../02-fundamentals.md:202
+#: ../../02-fundamentals.md:204
 msgid "$G_t=[G]+[HG]+2[HG_2]$"
 msgstr "$G_t=[G]+[HG]+2[HG_2]$"
 
-#: ../../02-fundamentals.md:203
+#: ../../02-fundamentals.md:205
 msgid "2 H + G ⇌ H₂G"
 msgstr "2 H + G ⇌ H₂G"
 
-#: ../../02-fundamentals.md:203
+#: ../../02-fundamentals.md:205
 msgid "2 1"
 msgstr "2 1"
 
-#: ../../02-fundamentals.md:203
+#: ../../02-fundamentals.md:205
 msgid "$H_t=[H]+[HG]+2[H_2G]$"
 msgstr "$H_t=[H]+[HG]+2[H_2G]$"
 
-#: ../../02-fundamentals.md:204
+#: ../../02-fundamentals.md:206
 msgid "2 H ⇌ H₂"
 msgstr "2 H ⇌ H₂"
 
-#: ../../02-fundamentals.md:204
+#: ../../02-fundamentals.md:206
 msgid "H"
 msgstr "H"
 
-#: ../../02-fundamentals.md:204
+#: ../../02-fundamentals.md:206
 msgid "2"
 msgstr "2"
 
-#: ../../02-fundamentals.md:204
+#: ../../02-fundamentals.md:206
 msgid "$H_t=[H]+2[H_2]$"
 msgstr "$H_t=[H]+2[H_2]$"
 
-#: ../../02-fundamentals.md:205
+#: ../../02-fundamentals.md:207
 msgid "H + G + X ⇌ HGX"
 msgstr "H + G + X ⇌ HGX"
 
-#: ../../02-fundamentals.md:205
+#: ../../02-fundamentals.md:207
 msgid "H, G, X"
 msgstr "H, G, X"
 
-#: ../../02-fundamentals.md:205
+#: ../../02-fundamentals.md:207
 msgid "1 1 1"
 msgstr "1 1 1"
 
-#: ../../02-fundamentals.md:205
+#: ../../02-fundamentals.md:207
 msgid "each total includes $[HGX]$ once"
 msgstr "cada total incluye $[HGX]$ una vez"
 
-#: ../../02-fundamentals.md:207
+#: ../../02-fundamentals.md:209
 msgid "Not only hosts and guests"
 msgstr "No solo anfitriones y huéspedes"
 
-#: ../../02-fundamentals.md:209
+#: ../../02-fundamentals.md:211
 msgid "HM Fit is a general program for equilibria and kinetics. This manual writes H and G because the letters are short. The matrix does not know what the components are."
 msgstr "HM Fit es un programa general de equilibrios y cinética. Este manual escribe H y G porque las letras son cortas. La matriz no sabe qué son los componentes."
 
-#: ../../02-fundamentals.md:211
+#: ../../02-fundamentals.md:213
 msgid "Chemistry"
 msgstr "Química"
 
-#: ../../02-fundamentals.md:211
+#: ../../02-fundamentals.md:213
 msgid "Species beyond the free ones"
 msgstr "Especies además de las libres"
 
-#: ../../02-fundamentals.md:211
+#: ../../02-fundamentals.md:213
 msgid "Where in this manual"
 msgstr "Dónde, en este manual"
 
-#: ../../02-fundamentals.md:213
+#: ../../02-fundamentals.md:215
 msgid "supramolecular complex"
 msgstr "complejo supramolecular"
 
-#: ../../02-fundamentals.md:213
+#: ../../02-fundamentals.md:215
 msgid "host, guest"
 msgstr "anfitrión, huésped"
 
-#: ../../02-fundamentals.md:213
+#: ../../02-fundamentals.md:215
 msgid "HG, HG₂, H₂G"
 msgstr "HG, HG₂, H₂G"
 
-#: ../../02-fundamentals.md:213
+#: ../../02-fundamentals.md:215
 msgid "tutorials 1 to 6"
 msgstr "tutoriales 1 a 6"
 
-#: ../../02-fundamentals.md:214
+#: ../../02-fundamentals.md:216
 msgid "metal complex, pH constant"
 msgstr "complejo metálico, pH constante"
 
-#: ../../02-fundamentals.md:214
+#: ../../02-fundamentals.md:216
 msgid "M, L"
 msgstr "M, L"
 
-#: ../../02-fundamentals.md:214
+#: ../../02-fundamentals.md:216
 msgid "ML, ML₂, ML₃"
 msgstr "ML, ML₂, ML₃"
 
-#: ../../02-fundamentals.md:214
+#: ../../02-fundamentals.md:216
 msgid "Part II, recipe above"
 msgstr "Parte II, receta anterior"
 
-#: ../../02-fundamentals.md:215
+#: ../../02-fundamentals.md:217
 msgid "protein and drug"
 msgstr "proteína y fármaco"
 
-#: ../../02-fundamentals.md:215
+#: ../../02-fundamentals.md:217
 msgid "P, D"
 msgstr "P, D"
 
-#: ../../02-fundamentals.md:215
+#: ../../02-fundamentals.md:217
 msgid "PD"
 msgstr "PD"
 
-#: ../../02-fundamentals.md:215
+#: ../../02-fundamentals.md:217
 #, python-brace-format
 msgid "{numref}`fig-f01`, tutorial 19"
 msgstr "{numref}`fig-f01`, tutorial 19"
 
-#: ../../02-fundamentals.md:216
+#: ../../02-fundamentals.md:218
 msgid "self-association of a dye or a drug"
 msgstr "autoasociación de un colorante o un fármaco"
 
-#: ../../02-fundamentals.md:216
+#: ../../02-fundamentals.md:218
 msgid "D"
 msgstr "D"
 
-#: ../../02-fundamentals.md:216
+#: ../../02-fundamentals.md:218
 msgid "D₂"
 msgstr "D₂"
 
-#: ../../02-fundamentals.md:216
+#: ../../02-fundamentals.md:218
 #, python-brace-format
 msgid "{ref}`tutorial 24 <tutorial-24>`"
 msgstr "{ref}`tutorial 24 <tutorial-24>`"
 
-#: ../../02-fundamentals.md:217
+#: ../../02-fundamentals.md:219
 msgid "ion pairs that bind as such"
 msgstr "pares iónicos que se unen como tales"
 
-#: ../../02-fundamentals.md:217
+#: ../../02-fundamentals.md:219
 msgid "R, Q, X"
 msgstr "R, Q, X"
 
-#: ../../02-fundamentals.md:217
+#: ../../02-fundamentals.md:219
 msgid "RQX, RX, QX"
 msgstr "RQX, RX, QX"
 
-#: ../../02-fundamentals.md:217
+#: ../../02-fundamentals.md:219
 #, python-brace-format
 msgid "{ref}`tutorial 23 <tutorial-23>`"
 msgstr "{ref}`tutorial 23 <tutorial-23>`"
 
-#: ../../02-fundamentals.md:218
+#: ../../02-fundamentals.md:220
 msgid "polyprotic acid, amino acid, indicator"
 msgstr "ácido poliprótico, aminoácido, indicador"
 
-#: ../../02-fundamentals.md:218
+#: ../../02-fundamentals.md:220
 msgid "L (and H⁺)"
 msgstr "L (y H⁺)"
 
-#: ../../02-fundamentals.md:218
+#: ../../02-fundamentals.md:220
 msgid "HL, H₂L"
 msgstr "HL, H₂L"
 
-#: ../../02-fundamentals.md:218
+#: ../../02-fundamentals.md:220
 msgid "tutorials 7 to 9 and 22"
 msgstr "tutoriales 7 a 9 y 22"
 
-#: ../../02-fundamentals.md:219
+#: ../../02-fundamentals.md:221
 msgid "reaction in solution, degradation"
 msgstr "reacción en disolución, degradación"
 
-#: ../../02-fundamentals.md:219
+#: ../../02-fundamentals.md:221
 msgid "the reactants"
 msgstr "los reactivos"
 
-#: ../../02-fundamentals.md:219
+#: ../../02-fundamentals.md:221
 msgid "intermediates and products"
 msgstr "intermedios y productos"
 
-#: ../../02-fundamentals.md:219
+#: ../../02-fundamentals.md:221
 msgid "tutorials 10 to 13 and 21"
 msgstr "tutoriales 10 a 13 y 21"
 
-#: ../../02-fundamentals.md:221
+#: ../../02-fundamentals.md:223
 msgid "Not supported: metal, ligand *and* protons in one balance with unknown pH; solids that precipitate; two phases."
 msgstr "No se admite: metal, ligando *y* protones en un mismo balance con pH desconocido; sólidos que precipitan; dos fases."
 
-#: ../../02-fundamentals.md:223
+#: ../../02-fundamentals.md:225
 msgid "Mass and charge balances"
 msgstr "Balances de masa y de carga"
 
-#: ../../02-fundamentals.md:225
+#: ../../02-fundamentals.md:227
 #, python-brace-format
 msgid "The {index}`mass balance` of component $i$ says that its {index}`total concentration <concentration; total>` (also *analytical*) is the sum of its {index}`free concentration <concentration; free>` and of what is bound:"
 msgstr "El {index}`balance de masa` del componente $i$ dice que su {index}`concentración total <concentración; total>` (o *analítica*) es la suma de su {index}`concentración libre <concentración; libre>` y de lo que está unido:"
 
-#: ../../02-fundamentals.md:227
+#: ../../02-fundamentals.md:229
 #, python-brace-format
 msgid "T_i=\\sum_j M_{ij}\\,c_j ."
 msgstr "T_i=\\sum_j M_{ij}\\,c_j ."
 
-#: ../../02-fundamentals.md:229
+#: ../../02-fundamentals.md:231
 #, python-brace-format
 msgid "You know $T_i$ from the weights and volumes. The free concentrations are unknown; equations {eq}`eq-species` and {eq}`eq-balance` determine them. For a 1:1 complex the solution is a quadratic formula:"
 msgstr "Usted conoce $T_i$ por las pesadas y los volúmenes. Las concentraciones libres son desconocidas; las ecuaciones {eq}`eq-species` y {eq}`eq-balance` las determinan. Para un complejo 1:1 la solución es una fórmula de segundo grado:"
 
-#: ../../02-fundamentals.md:231
+#: ../../02-fundamentals.md:233
 #, python-brace-format
 msgid "[\\mathrm{HG}]=\\tfrac12\\Big(b-\\sqrt{b^2-4H_tG_t}\\Big),\\qquad b=H_t+G_t+\\tfrac1K ."
 msgstr "[\\mathrm{HG}]=\\tfrac12\\Big(b-\\sqrt{b^2-4H_tG_t}\\Big),\\qquad b=H_t+G_t+\\tfrac1K ."
 
-#: ../../02-fundamentals.md:233
+#: ../../02-fundamentals.md:235
 #, python-brace-format, python-format
 msgid "*Example.* $H_t=1.0$ mM, $G_t=2.0$ mM, $K=10^4$ M⁻¹. Then $b=3.1$ mM and $[\\mathrm{HG}]=\\tfrac12(3.1-\\sqrt{9.61-8})=0.916$ mM. So 91.6 % of H is bound, and $[\\mathrm G]=1.084$ mM, not 2.0 mM. Using the total in place of the free concentration would give $K=5.4\\times10^3$ M⁻¹: a wrong constant from good data."
 msgstr "*Ejemplo.* $H_t=1.0$ mM, $G_t=2.0$ mM, $K=10^4$ M⁻¹. Entonces $b=3.1$ mM y $[\\mathrm{HG}]=\\tfrac12(3.1-\\sqrt{9.61-8})=0.916$ mM. Así, el 91.6 % de H está unido y $[\\mathrm G]=1.084$ mM, no 2.0 mM. Usar el total en lugar de la concentración libre daría $K=5.4\\times10^3$ M⁻¹: una constante equivocada con datos buenos."
 
-#: ../../02-fundamentals.md:235
+#: ../../02-fundamentals.md:237
 msgid "With more species there is no formula, and the program solves the system numerically ([Part IX](09-numerics.md))."
 msgstr "Con más especies no hay fórmula, y el programa resuelve el sistema numéricamente ([Parte IX](09-numerics.md))."
 
-#: ../../02-fundamentals.md:237
+#: ../../02-fundamentals.md:239
 #, python-brace-format
 msgid "The {index}`charge balance`, or {index}`electroneutrality`, says that a solution is neutral: $\\sum_jz_jc_j=0$, with every ion included. It adds no new information when all the totals are known. It is needed when one is *not*: the pH of a potentiometric titration ([Part VII](07-acid-base.md))."
 msgstr "El {index}`balance de carga`, o {index}`electroneutralidad`, dice que una disolución es neutra: $\\sum_jz_jc_j=0$, contando todos los iones. No añade información nueva cuando se conocen todos los totales. Hace falta cuando *no* se conoce uno: el pH de una valoración potenciométrica ([Parte VII](07-acid-base.md))."
 
-#: ../../02-fundamentals.md:239
+#: ../../02-fundamentals.md:241
 msgid "*Example.* 0.010 M sodium acetate. The ions are Na⁺, H⁺, OH⁻ and Ac⁻:"
 msgstr "*Ejemplo.* Acetato de sodio 0.010 M. Los iones son Na⁺, H⁺, OH⁻ y Ac⁻:"
 
-#: ../../02-fundamentals.md:241
+#: ../../02-fundamentals.md:243
 #, python-brace-format
 msgid "0.010+[\\mathrm H^+]=[\\mathrm{Ac^-}]+[\\mathrm{OH^-}],\\qquad [\\mathrm{Ac^-}]=0.010\\,\\frac{K_a}{K_a+[\\mathrm H^+]} ."
 msgstr "0.010+[\\mathrm H^+]=[\\mathrm{Ac^-}]+[\\mathrm{OH^-}],\\qquad [\\mathrm{Ac^-}]=0.010\\,\\frac{K_a}{K_a+[\\mathrm H^+]} ."
 
-#: ../../02-fundamentals.md:243
+#: ../../02-fundamentals.md:245
 #, python-brace-format
 msgid "With pK<sub>a</sub> = 4.76 the solution is pH = 8.38. There $[\\mathrm{OH^-}]=2.4\\times10^{-6}$ M and [HAc] is the same amount: the acetate that took a proton left an OH⁻ behind."
 msgstr "Con pK<sub>a</sub> = 4.76 se obtiene pH = 8.38. Ahí $[\\mathrm{OH^-}]=2.4\\times10^{-6}$ M y [HAc] vale lo mismo: el acetato que tomó un protón dejó un OH⁻."
 
-#: ../../02-fundamentals.md:245
+#: ../../02-fundamentals.md:247
 msgid "Species distributions"
 msgstr "Distribuciones de especies"
 
-#: ../../02-fundamentals.md:247
+#: ../../02-fundamentals.md:249
 msgid "Species distribution for three binding models"
 msgstr "Distribución de especies de tres modelos de unión"
 
-#: ../../02-fundamentals.md:251
+#: ../../02-fundamentals.md:253
 msgid "Fraction of H in each species while G is added, at $H_t=1$ mM. Calculated from the models with log β₁₁ = 4.0 (left); 4.0 and log β₁₂ = 7.2 (centre); 3.6 and log β₂₁ = 7.4 (right). Notice that H₂G appears early, when H is in excess, and HG₂ late."
 msgstr "Fracción de H en cada especie al añadir G, con $H_t=1$ mM. Calculada con los modelos de log β₁₁ = 4.0 (izquierda); 4.0 y log β₁₂ = 7.2 (centro); 3.6 y log β₂₁ = 7.4 (derecha). Observe que H₂G aparece pronto, cuando H está en exceso, y HG₂ tarde."
 
-#: ../../02-fundamentals.md:254
+#: ../../02-fundamentals.md:256
 msgid "These diagrams tell you where to measure. A species that never reaches a few per cent cannot be seen, and its constant cannot be determined. *Before* a titration, simulate it: choose totals that make every species of interest visible."
 msgstr "Estos diagramas dicen dónde medir. Una especie que nunca llega a unas pocas centésimas no se puede ver, y su constante no se puede determinar. *Antes* de una valoración, simúlela: elija totales que hagan visible cada especie de interés."
 
-#: ../../02-fundamentals.md:256
+#: ../../02-fundamentals.md:258
 msgid "Competition"
 msgstr "Competencia"
 
-#: ../../02-fundamentals.md:258
+#: ../../02-fundamentals.md:260
 msgid "When two guests G and X bind to one host, each takes host away from the other:"
 msgstr "Cuando dos huéspedes G y X se unen a un anfitrión, cada uno le quita anfitrión al otro:"
 
-#: ../../02-fundamentals.md:260
+#: ../../02-fundamentals.md:262
 #, python-brace-format
 msgid "\\mathrm{H+G\\rightleftharpoons HG},\\qquad \\mathrm{H+X\\rightleftharpoons HX} ."
 msgstr "\\mathrm{H+G\\rightleftharpoons HG},\\qquad \\mathrm{H+X\\rightleftharpoons HX} ."
 
-#: ../../02-fundamentals.md:262
+#: ../../02-fundamentals.md:264
 #, python-brace-format
 msgid "{index}`Competition <competition>` is useful when a constant is too large to be measured directly. The apparent constant of G in the presence of free X is $K_{app}=K_{HG}/(1+K_{HX}[\\mathrm X])$. HM Fit needs no such approximation: write three components and two complexes, as in [tutorial 6](tutorials/t06.md)."
 msgstr "La {index}`competencia <competencia>` es útil cuando una constante es demasiado grande para medirla directamente. La constante aparente de G en presencia de X libre es $K_{app}=K_{HG}/(1+K_{HX}[\\mathrm X])$. HM Fit no necesita esa aproximación: escriba tres componentes y dos complejos, como en el [tutorial 6](tutorials/t06.md)."
 
-#: ../../02-fundamentals.md:264
+#: ../../02-fundamentals.md:266
 msgid "Protonation"
 msgstr "Protonación"
 
-#: ../../02-fundamentals.md:266
+#: ../../02-fundamentals.md:268
 #, python-brace-format
 msgid "An acid is a species that can lose H⁺. For a {index}`diprotic acid <polyprotic acid>`,"
 msgstr "Un ácido es una especie que puede perder H⁺. Para un {index}`ácido diprótico <ácido poliprótico>`,"
 
-#: ../../02-fundamentals.md:268
+#: ../../02-fundamentals.md:270
 msgid "\\mathrm{H_2L\\rightleftharpoons HL^-+H^+}\\ (K_{a1}),\\qquad \\mathrm{HL^-\\rightleftharpoons L^{2-}+H^+}\\ (K_{a2}),"
 msgstr "\\mathrm{H_2L\\rightleftharpoons HL^-+H^+}\\ (K_{a1}),\\qquad \\mathrm{HL^-\\rightleftharpoons L^{2-}+H^+}\\ (K_{a2}),"
 
-#: ../../02-fundamentals.md:270
+#: ../../02-fundamentals.md:272
 msgid "and $\\mathrm pK_a=-\\log K_a$. At pH = pK<sub>a</sub> the two forms of that step have equal concentrations."
 msgstr "y $\\mathrm pK_a=-\\log K_a$. A pH = pK<sub>a</sub> las dos formas de ese paso tienen la misma concentración."
 
-#: ../../02-fundamentals.md:272
+#: ../../02-fundamentals.md:274
 msgid "Species distribution of two diprotic acids against pH"
 msgstr "Distribución de especies de dos ácidos dipróticos frente al pH"
 
-#: ../../02-fundamentals.md:276
+#: ../../02-fundamentals.md:278
 msgid "Species of a diprotic acid against pH, calculated. Left: pKa₁ = 4.20 and pKa₂ = 8.10; HL⁻ reaches almost 100 %. Right: 4.40 and 5.00; the intermediate never exceeds one half, and the two constants are harder to separate."
 msgstr "Especies de un ácido diprótico frente al pH, calculadas. Izquierda: pKa₁ = 4.20 y pKa₂ = 8.10; HL⁻ llega casi al 100 %. Derecha: 4.40 y 5.00; la forma intermedia nunca pasa de la mitad, y es más difícil separar las dos constantes."
 
-#: ../../02-fundamentals.md:279
+#: ../../02-fundamentals.md:281
 msgid "Dilution"
 msgstr "Dilución"
 
-#: ../../02-fundamentals.md:281
+#: ../../02-fundamentals.md:283
 #, python-brace-format
 msgid "In a titration the volume grows, and {index}`dilution` moves the equilibria even if nothing is added: a complex HG diluted ten times dissociates in part. If a solution of volume $V_0$ contains H at $C_0$, and a titrant contains G at $C_t$, then after adding $V$:"
 msgstr "En una valoración el volumen crece, y la {index}`dilución` desplaza los equilibrios aunque no se añada nada: un complejo HG diluido diez veces se disocia en parte. Si una disolución de volumen $V_0$ contiene H a concentración $C_0$, y el valorante contiene G a $C_t$, tras añadir $V$:"
 
-#: ../../02-fundamentals.md:283
+#: ../../02-fundamentals.md:285
 #, python-brace-format
 msgid "H_t=\\frac{C_0V_0}{V_0+V},\\qquad G_t=\\frac{C_tV}{V_0+V} ."
 msgstr "H_t=\\frac{C_0V_0}{V_0+V},\\qquad G_t=\\frac{C_tV}{V_0+V} ."
 
-#: ../../02-fundamentals.md:285
+#: ../../02-fundamentals.md:287
 msgid "Totals along a titration and effect of a wrong concentration unit"
 msgstr "Totales a lo largo de una valoración y efecto de una unidad equivocada"
 
-#: ../../02-fundamentals.md:289
+#: ../../02-fundamentals.md:291
 msgid "Left: totals along a titration in which G is twice as concentrated as H. If H is also present in the titrant at the same concentration, H stays constant. Right: the data of tutorial 3 fitted with the correct unit and with millimolar values entered as if they were molar. The fit is equally good; log K is wrong by exactly 3."
 msgstr "Izquierda: totales a lo largo de una valoración en la que G está el doble de concentrado que H. Si H también está en el valorante a la misma concentración, H permanece constante. Derecha: los datos del tutorial 3 ajustados con la unidad correcta y con valores milimolares introducidos como si fueran molares. El ajuste es igual de bueno; log K está equivocado en 3 exactamente."
 
-#: ../../02-fundamentals.md:292
+#: ../../02-fundamentals.md:294
 #, python-brace-format
 msgid "In Spectroscopy and NMR you give the totals of each sample, already diluted. In Potentiometry you give the volumes and HM Fit applies equation {eq}`eq-dilution`. Never do both."
 msgstr "En Spectroscopy y NMR usted da los totales de cada muestra, ya diluidos. En Potentiometry da los volúmenes y HM Fit aplica la ecuación {eq}`eq-dilution`. Nunca haga las dos cosas."
 
-#: ../../02-fundamentals.md:294
+#: ../../02-fundamentals.md:296
 msgid "Chemical kinetics"
 msgstr "Cinética química"
 
-#: ../../02-fundamentals.md:296
+#: ../../02-fundamentals.md:298
 #, python-brace-format
 msgid "Equilibrium says where a reaction ends; {index}`kinetics` says how fast. The {index}`rate <reaction rate>` of A → B is $r=-d[\\mathrm A]/dt=d[\\mathrm B]/dt$. For an {index}`elementary step`, one that happens as written, the law of mass action gives"
 msgstr "El equilibrio dice dónde acaba una reacción; la {index}`cinética` dice a qué velocidad. La {index}`velocidad <velocidad de reacción>` de A → B es $r=-d[\\mathrm A]/dt=d[\\mathrm B]/dt$. Para un {index}`paso elemental`, que ocurre tal como se escribe, la ley de acción de masas da"
 
-#: ../../02-fundamentals.md:298
+#: ../../02-fundamentals.md:300
 #, python-brace-format
 msgid "r=k\\prod_i[\\mathrm X_i]^{\\nu_i},"
 msgstr "r=k\\prod_i[\\mathrm X_i]^{\\nu_i},"
 
-#: ../../02-fundamentals.md:300
+#: ../../02-fundamentals.md:302
 #, python-brace-format
 msgid "where the exponents are the stoichiometric coefficients of the reactants. Their sum is the {index}`order <reaction order>`. For a global reaction the exponents must be measured; they cannot be read from the balanced equation {ref}`[16] <ref-laidler>`. HM Fit integrates elementary steps. A measured rate law with fractional or negative exponents, or a saturation law such as Michaelis–Menten, must be written as the elementary steps that produce it."
 msgstr "donde los exponentes son los coeficientes estequiométricos de los reactivos. Su suma es el {index}`orden <orden de reacción>`. En una reacción global los exponentes deben medirse; no pueden leerse en la ecuación ajustada {ref}`[16] <ref-laidler>`. HM Fit integra pasos elementales. Una ley de velocidad medida con exponentes fraccionarios o negativos, o una ley de saturación como la de Michaelis–Menten, debe escribirse como los pasos elementales que la producen."
 
-#: ../../02-fundamentals.md:302
+#: ../../02-fundamentals.md:304
 msgid "Order"
 msgstr "Orden"
 
-#: ../../02-fundamentals.md:302
+#: ../../02-fundamentals.md:304
 msgid "Rate"
 msgstr "Velocidad"
 
-#: ../../02-fundamentals.md:302
+#: ../../02-fundamentals.md:304
 msgid "Unit of $k$"
 msgstr "Unidad de $k$"
 
-#: ../../02-fundamentals.md:302
+#: ../../02-fundamentals.md:304
 msgid "Half-life"
 msgstr "Vida media"
 
-#: ../../02-fundamentals.md:304
+#: ../../02-fundamentals.md:306
 msgid "$k[\\mathrm A]$"
 msgstr "$k[\\mathrm A]$"
 
-#: ../../02-fundamentals.md:304
+#: ../../02-fundamentals.md:306
 msgid "s⁻¹"
 msgstr "s⁻¹"
 
-#: ../../02-fundamentals.md:304
+#: ../../02-fundamentals.md:306
 msgid "$\\ln2/k$"
 msgstr "$\\ln2/k$"
 
-#: ../../02-fundamentals.md:305
+#: ../../02-fundamentals.md:307
 msgid "2 (A + A)"
 msgstr "2 (A + A)"
 
-#: ../../02-fundamentals.md:305
+#: ../../02-fundamentals.md:307
 msgid "$k[\\mathrm A]^2$"
 msgstr "$k[\\mathrm A]^2$"
 
-#: ../../02-fundamentals.md:305 ../../02-fundamentals.md:306
+#: ../../02-fundamentals.md:307 ../../02-fundamentals.md:308
 msgid "M⁻¹ s⁻¹"
 msgstr "M⁻¹ s⁻¹"
 
-#: ../../02-fundamentals.md:305
+#: ../../02-fundamentals.md:307
 msgid "$1/(2k[\\mathrm A]_0)$ for 2 A → products"
 msgstr "$1/(2k[\\mathrm A]_0)$ para 2 A → productos"
 
-#: ../../02-fundamentals.md:306
+#: ../../02-fundamentals.md:308
 msgid "2 (A + B)"
 msgstr "2 (A + B)"
 
-#: ../../02-fundamentals.md:306
+#: ../../02-fundamentals.md:308
 msgid "$k[\\mathrm A][\\mathrm B]$"
 msgstr "$k[\\mathrm A][\\mathrm B]$"
 
-#: ../../02-fundamentals.md:306
+#: ../../02-fundamentals.md:308
 msgid "$\\ln2/(k[\\mathrm B]_0)$ with a large excess of B"
 msgstr "$\\ln2/(k[\\mathrm B]_0)$ con un gran exceso de B"
 
-#: ../../02-fundamentals.md:308
+#: ../../02-fundamentals.md:310
 msgid "In HM Fit, *r* is the rate of the *step*. For 2 A → B with $r=k[\\mathrm A]^2$, A disappears at $2r$. Some books put the 2 inside $k$. State which one you use."
 msgstr "En HM Fit, *r* es la velocidad del *paso*. En 2 A → B con $r=k[\\mathrm A]^2$, A desaparece a $2r$. Algunos libros incluyen el 2 en $k$. Diga cuál usa."
 
-#: ../../02-fundamentals.md:310
+#: ../../02-fundamentals.md:312
 msgid "At equilibrium the two rates of a reversible step are equal, so $K=k_f/k_r$. [Part VIII](08-kinetics.md) develops the mechanisms."
 msgstr "En el equilibrio las dos velocidades de un paso reversible son iguales, así que $K=k_f/k_r$. La [Parte VIII](08-kinetics.md) desarrolla los mecanismos."
 
-#: ../../02-fundamentals.md:312
+#: ../../02-fundamentals.md:314
 msgid "Conventions of HM Fit"
 msgstr "Convenciones de HM Fit"
 
-#: ../../02-fundamentals.md:314
+#: ../../02-fundamentals.md:316
 msgid "Convention"
 msgstr "Convención"
 
-#: ../../02-fundamentals.md:314
+#: ../../02-fundamentals.md:316
 msgid "In HM Fit"
 msgstr "En HM Fit"
 
-#: ../../02-fundamentals.md:316
+#: ../../02-fundamentals.md:318
 msgid "Direction"
 msgstr "Sentido"
 
-#: ../../02-fundamentals.md:316
+#: ../../02-fundamentals.md:318
 msgid "constants are *formation* constants; K<sub>d</sub> is the inverse"
 msgstr "las constantes son de *formación*; K<sub>d</sub> es la inversa"
 
-#: ../../02-fundamentals.md:317
+#: ../../02-fundamentals.md:319
 msgid "Scale"
 msgstr "Escala"
 
-#: ../../02-fundamentals.md:317
+#: ../../02-fundamentals.md:319
 msgid "log₁₀; natural logarithms are never shown"
 msgstr "log₁₀; nunca se muestran logaritmos naturales"
 
-#: ../../02-fundamentals.md:318
+#: ../../02-fundamentals.md:320
 msgid "the inverse of the unit of the concentrations you load; the labels assume mol/L"
 msgstr "la inversa de la unidad de las concentraciones que carga; las etiquetas suponen mol/L"
 
-#: ../../02-fundamentals.md:319
+#: ../../02-fundamentals.md:321
 msgid "Matrix"
 msgstr "Matriz"
 
-#: ../../02-fundamentals.md:319
+#: ../../02-fundamentals.md:321
 msgid "rows are species, columns are components, free components first"
 msgstr "las filas son especies, las columnas componentes, primero los componentes libres"
 
-#: ../../02-fundamentals.md:320
+#: ../../02-fundamentals.md:322
 msgid "Names in reports"
 msgstr "Nombres en los informes"
 
-#: ../../02-fundamentals.md:320
+#: ../../02-fundamentals.md:322
 msgid "components `C1, C2…`; species `Sp1, Sp2…`; reactions `Rxn1…`"
 msgstr "componentes `C1, C2…`; especies `Sp1, Sp2…`; reacciones `Rxn1…`"
 
-#: ../../02-fundamentals.md:321
+#: ../../02-fundamentals.md:323
 msgid "pKa numbering"
 msgstr "Numeración de los pKa"
 
-#: ../../02-fundamentals.md:321
+#: ../../02-fundamentals.md:323
 msgid "pKa₁ is the first proton lost (the most acidic step). The core counts from the other end; the reports show both names"
 msgstr "pKa₁ es el primer protón que se pierde (el paso más ácido). El núcleo cuenta desde el otro extremo; los informes muestran los dos nombres"
 
-#: ../../02-fundamentals.md:322
+#: ../../02-fundamentals.md:324
 msgid "Kinetics"
 msgstr "Cinética"
 
-#: ../../02-fundamentals.md:322
+#: ../../02-fundamentals.md:324
 msgid "every step is elementary; constants in linear scale"
 msgstr "cada paso es elemental; constantes en escala lineal"
 
-#: ../../02-fundamentals.md:324
+#: ../../02-fundamentals.md:326
 msgid "To read more"
 msgstr "Para leer más"
 
-#: ../../02-fundamentals.md:326
+#: ../../02-fundamentals.md:328
 #, python-brace-format
 msgid "Chemical equilibria and their constants: {ref}`[13] <ref-scholz>`, {ref}`[37] <ref-beck>`, {ref}`[36] <ref-yats>` for metal complexes, {ref}`[38] <ref-connors>` for binding in general. Titrations in supramolecular chemistry: {ref}`[10] <ref-thordarson>`."
 msgstr "Equilibrios químicos y sus constantes: {ref}`[13] <ref-scholz>`, {ref}`[37] <ref-beck>`, {ref}`[36] <ref-yats>` para complejos metálicos, {ref}`[38] <ref-connors>` para la unión en general. Valoraciones en química supramolecular: {ref}`[10] <ref-thordarson>`."
 
-#: ../../02-fundamentals.md:328
+#: ../../02-fundamentals.md:330
 msgid "Exercises"
 msgstr "Ejercicios"
 
-#: ../../02-fundamentals.md:330
+#: ../../02-fundamentals.md:332
 msgid "The worked answers are in [Solutions](solutions.md#part-ii)."
 msgstr "Las respuestas resueltas están en [Soluciones](solutions.md#part-ii)."
 
-#: ../../02-fundamentals.md:332
+#: ../../02-fundamentals.md:334
 msgid "Write the matrix for H, G, HG, H₂G and HG₂. How many independent reactions are there?"
 msgstr "Escriba la matriz para H, G, HG, H₂G y HG₂. ¿Cuántas reacciones independientes hay?"
 
-#: ../../02-fundamentals.md:333
+#: ../../02-fundamentals.md:335
 msgid "log β₁₁ = 5.10 and log β₁₂ = 9.30, two identical sites. Is the second step cooperative?"
 msgstr "log β₁₁ = 5.10 y log β₁₂ = 9.30, dos sitios idénticos. ¿Es cooperativo el segundo paso?"
 
-#: ../../02-fundamentals.md:334
+#: ../../02-fundamentals.md:336
 #, python-brace-format
 msgid "In the example after equation {eq}`eq-quadratic`, what fraction of H is bound if K = 100 M⁻¹?"
 msgstr "En el ejemplo que sigue a la ecuación {eq}`eq-quadratic`, ¿qué fracción de H está unida si K = 100 M⁻¹?"
 
-#: ../../02-fundamentals.md:335
+#: ../../02-fundamentals.md:337
 msgid "A paper gives K = 2.5 mM⁻¹ for a 1:1 complex. What is log K for HM Fit, with concentrations in M? And ΔG at 25 °C?"
 msgstr "Un artículo da K = 2.5 mM⁻¹ para un complejo 1:1. ¿Cuál es log K para HM Fit, con concentraciones en M? ¿Y ΔG a 25 °C?"
 
-#: ../../02-fundamentals.md:336
+#: ../../02-fundamentals.md:338
 msgid "A solution with 1.0 mM of a 1:1 complex (total H = total G = 1.0 mM, K = 10⁴ M⁻¹) is diluted ten times. What fraction of H is bound before and after?"
 msgstr "Una disolución con 1.0 mM de un complejo 1:1 (H total = G total = 1.0 mM, K = 10⁴ M⁻¹) se diluye diez veces. ¿Qué fracción de H está unida antes y después?"
 
-#: ../../02-fundamentals.md:337
+#: ../../02-fundamentals.md:339
 msgid "You want to fix log K₂ = 2.0 in a model with HG and HG₂ and refine K₁. Which *Model settings* do you choose, and why?"
 msgstr "Quiere fijar log K₂ = 2.0 en un modelo con HG y HG₂ y refinar K₁. ¿Qué opción de *Model settings* elige, y por qué?"
 
@@ -1248,4 +1254,7 @@ msgstr "Quiere fijar log K₂ = 2.0 en un modelo con HG y HG₂ y refinar K₁. 
 
 #~ msgid "\\text{independent reactions}=\\text{species}-\\text{components}=4-2=2,"
 #~ msgstr "\\text{independent reactions}=\\text{species}-\\text{components}=4-2=2,"
+
+#~ msgid "*Model settings: Non-cooperative* imposes this relation and refines one constant."
+#~ msgstr "*Model settings: Non-cooperative* impone esta relación y refina una sola constante."
 

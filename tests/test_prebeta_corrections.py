@@ -141,7 +141,7 @@ def test_se_is_withheld_when_efa_cannot_describe_the_species(t20):
 def test_record_and_report_name_the_reference_of_each_statistic(t20):
     rec = build_run_record("spectroscopy", _t20(3), t20[3])
     stat = {s["name"]: s["value"] for s in rec.statistics}
-    assert stat["RMS (unweighted residuals)"] == pytest.approx(7.578252e-4, rel=1e-5)
+    assert stat["RMS (experimental spectra, unweighted)"] == pytest.approx(7.578252e-4, rel=1e-5)
     assert stat["RMS (reconstructed spectra)"] == pytest.approx(1.940784e-4, rel=1e-5)
     assert stat["EFA rank"] == "3 of 24"
     assert rec.versions["uncertainty_schema"] == svd.UNCERTAINTY_SCHEMA

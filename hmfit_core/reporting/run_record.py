@@ -620,8 +620,9 @@ def statistics_rows(module: str, config: dict[str, Any], result: dict[str, Any])
         efa = st.get("efa") or ed.get("efa") or {}
         lof = "Lack of fit, 100·RSS/Σ(y−ȳ)²"
         ref = "Experimental minus calculated spectra" if efa else ""
-        rows += [_stat("RMS (unweighted residuals)", st.get("RMS"), unit, description=ref, core="RMS"),
-                 _stat("MAE (unweighted residuals)", st.get("MAE"), unit, description=ref, core="MAE"),
+        what = "experimental spectra, unweighted" if efa else "unweighted residuals"
+        rows += [_stat(f"RMS ({what})", st.get("RMS"), unit, description=ref, core="RMS"),
+                 _stat(f"MAE ({what})", st.get("MAE"), unit, description=ref, core="MAE"),
                  _stat("RSS (unweighted)", st.get("SSE"), f"{unit}²", description=ref, core="SSE"),
                  _stat("LOF", st.get("lof"), "%", description=lof + ("; experimental spectra" if efa else ""), core="lof")]
         if efa:

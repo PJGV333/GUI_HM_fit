@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -207,7 +207,19 @@ msgstr "[44] S. Vajda, H. Rabitz, *Identifiability and distinguishability of fir
 msgid "[45] K. P. Burnham, D. R. Anderson, *Multimodel inference: understanding AIC and BIC in model selection*, Sociol. Methods Res. 2004, 33, 261–304. doi 10.1177/0049124104268644. *Used for:* [Part X](10-statistics.md)."
 msgstr "[45] K. P. Burnham, D. R. Anderson, *Multimodel inference: understanding AIC and BIC in model selection*, Sociol. Methods Res. 2004, 33, 261–304. doi 10.1177/0049124104268644. *Se usa en:* [Parte X](10-statistics.md)."
 
-#: ../../bibliography.md:140
+#: ../../bibliography.md:141
+msgid "[46] C. Eckart, G. Young, *The approximation of one matrix by another of lower rank*, Psychometrika 1936, 1, 211–218. doi 10.1007/BF02288367. *Used for:* the reconstruction with few singular values ([Part V](05-spectroscopy.md))."
+msgstr "[46] C. Eckart, G. Young, *The approximation of one matrix by another of lower rank*, Psychometrika 1936, 1, 211–218. doi 10.1007/BF02288367. *Se usa en:* la reconstrucción con pocos valores singulares ([Parte V](05-spectroscopy.md))."
+
+#: ../../bibliography.md:144
+msgid "[47] F. Feppon, P. F. J. Lermusiaux, *A geometric approach to dynamical model order reduction*, SIAM J. Matrix Anal. Appl. 2018, 39, 510–538. doi 10.1137/16M1095202. *Used for:* derivative of the truncated decomposition ([Part X](10-statistics.md))."
+msgstr "[47] F. Feppon, P. F. J. Lermusiaux, *A geometric approach to dynamical model order reduction*, SIAM J. Matrix Anal. Appl. 2018, 39, 510–538. doi 10.1137/16M1095202. *Se usa en:* la derivada de la descomposición truncada ([Parte X](10-statistics.md))."
+
+#: ../../bibliography.md:147
+msgid "[48] H. Gampp, M. Maeder, C. J. Meyer, A. D. Zuberbühler, *Calculation of equilibrium constants from multiwavelength spectroscopic data—IV. Model-free least-squares refinement by use of evolving factor analysis*, Talanta 1986, 33, 943–951. doi 10.1016/0039-9140(86)80233-8. *Used for:* evolving factor analysis of titrations ([Part V](05-spectroscopy.md))."
+msgstr "[48] H. Gampp, M. Maeder, C. J. Meyer, A. D. Zuberbühler, *Calculation of equilibrium constants from multiwavelength spectroscopic data—IV. Model-free least-squares refinement by use of evolving factor analysis*, Talanta 1986, 33, 943–951. doi 10.1016/0039-9140(86)80233-8. *Se usa en:* análisis de factores evolutivo de valoraciones ([Parte V](05-spectroscopy.md))."
+
+#: ../../bibliography.md:149
 #, python-brace-format
 msgid "The origin and licence of each data file of the tutorials are in {download}`PROVENANCE.md <data/PROVENANCE.md>`."
 msgstr "El origen y la licencia de cada archivo de datos de los tutoriales están en {download}`PROVENANCE.md <data/PROVENANCE.md>`."

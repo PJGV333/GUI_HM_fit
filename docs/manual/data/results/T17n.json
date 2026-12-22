@@ -4,7 +4,7 @@
    "Parameter ID": "K1",
    "Species ID": "Sp3",
    "Reaction ID": null,
-   "Equilibrium / reaction": "H + 2G ⇌ HG2",
+   "Equilibrium / reaction": "C1 + C2 ⇌ Sp3",
    "Parameter name": "K1",
    "Parameter type": "log10 K1 (non-cooperative: statistical factors)",
    "Scale of refined value": "log10 K1",
@@ -26,37 +26,12 @@
    "Uncertainty method": "Linearized covariance (Jacobian), variable projection"
   },
   {
-   "Parameter ID": "K1_derived",
-   "Species ID": null,
-   "Reaction ID": null,
-   "Equilibrium / reaction": null,
-   "Parameter name": "K1",
-   "Parameter type": "log10 Kj (derived: K1 times a statistical factor)",
-   "Scale of refined value": "log10 K (derived)",
-   "Initial value": null,
-   "Refined value": 2.47399623277633,
-   "Linear value": 297.8490592838132,
-   "log10 value": 2.47399623277633,
-   "SE (refined scale)": 0.01217164077556467,
-   "SE of linear value": 8.347588804386545,
-   "Relative SE of linear value (%)": 2.802623860709369,
-   "CI lower": null,
-   "CI upper": null,
-   "CI level": null,
-   "Units": "log10 units",
-   "Lower bound": null,
-   "Upper bound": null,
-   "Status": "Derived",
-   "Bound state": null,
-   "Uncertainty method": "propagated exactly (constant statistical offset of log10 K1)"
-  },
-  {
    "Parameter ID": "K2_derived",
-   "Species ID": null,
+   "Species ID": "Sp4",
    "Reaction ID": null,
-   "Equilibrium / reaction": null,
+   "Equilibrium / reaction": "Sp3 + C2 ⇌ Sp4",
    "Parameter name": "K2",
-   "Parameter type": "log10 Kj (derived: K1 times a statistical factor)",
+   "Parameter type": "log10 K (stepwise, derived from K1)",
    "Scale of refined value": "log10 K (derived)",
    "Initial value": null,
    "Refined value": 1.871936241448368,
@@ -73,7 +48,32 @@
    "Upper bound": null,
    "Status": "Derived",
    "Bound state": null,
-   "Uncertainty method": "propagated exactly (constant statistical offset of log10 K1)"
+   "Uncertainty method": "exact propagation: SE(log10 K2) = SE(log10 K1)"
+  },
+  {
+   "Parameter ID": "beta12_derived",
+   "Species ID": "Sp4",
+   "Reaction ID": null,
+   "Equilibrium / reaction": "C1 + 2 C2 ⇌ Sp4",
+   "Parameter name": "β12",
+   "Parameter type": "log10 β (cumulative, derived from K1)",
+   "Scale of refined value": "log10 β (derived)",
+   "Initial value": null,
+   "Refined value": 4.345932474224698,
+   "Linear value": 22178.51552906312,
+   "log10 value": 4.345932474224698,
+   "SE (refined scale)": 0.02434328155112934,
+   "SE of linear value": 1243.160736337312,
+   "Relative SE of linear value (%)": 5.605247721418739,
+   "CI lower": null,
+   "CI upper": null,
+   "CI level": null,
+   "Units": "log10 units",
+   "Lower bound": null,
+   "Upper bound": null,
+   "Status": "Derived",
+   "Bound state": null,
+   "Uncertainty method": "exact propagation: SE(log10 β12) = 2·SE(log10 K1)"
   }
  ],
  "Statistics": [
@@ -93,7 +93,7 @@
    "Weighting": "unweighted",
    "Level": "main",
    "Definition": "mean |calculated − observed|",
-   "Core name": "Error absoluto medio"
+   "Core name": "MAE"
   },
   {
    "Statistic": "RSS (unweighted)",
@@ -165,7 +165,7 @@
    "Weighting": null,
    "Level": "technical",
    "Definition": "max over points of 100 − 100·Σ_species C / max(C_T,1): not a mass balance (see Mass balance in Diagnostics)",
-   "Core name": "Diferencia en C total (%)"
+   "Core name": "Legacy C-sum indicator (%)"
   },
   {
    "Statistic": "Objective evaluations",

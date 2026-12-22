@@ -22,7 +22,7 @@ MARK = "#b3261e"
 
 #: made by the tutorials and not shown in the manual: the same settings as another picture, or a result given as a table
 NOT_SHOWN = {"ui_ab_concentrations", "ui_full_report", "ui_kin_empty", "ui_kin_wizard_1", "ui_kin_wizard_3", "ui_kin_wizard_4", "ui_model_equations",
-             "T04b_result", "T04b_steps", "T06_result", "T06b_steps", "T07_species", "T08_species", "T12_result", "T17f_result", "T17f_steps", "T17n_result",
+             "T04b_result", "T04b_steps", "T06_result", "T06b_steps", "T07_species", "T08_species", "T12_result", "T17f_result", "T17f_steps", "T17m_steps", "T17n_result",
              "T19n_steps", "T19p_result", "T19p_steps", "T20_result", "T20c_steps", "T22_species", "T22u_result", "T22u_species", "T22u_steps"}
 
 

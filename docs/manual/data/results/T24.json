@@ -5,16 +5,16 @@
    "Species ID": "Sp2",
    "Reaction ID": null,
    "Equilibrium / reaction": "2 C1 ⇌ Sp2",
-   "Parameter name": "β20",
+   "Parameter name": "β2",
    "Parameter type": "log10 β (cumulative formation constant)",
    "Scale of refined value": "log10 β",
    "Initial value": 4,
-   "Refined value": 4.493240422941617,
-   "Linear value": 31134.39442382127,
-   "log10 value": 4.493240422941617,
-   "SE (refined scale)": 0.007403209271162099,
-   "SE of linear value": 530.7330556914574,
-   "Relative SE of linear value (%)": 1.704651930809316,
+   "Refined value": 4.493240422936279,
+   "Linear value": 31134.39442343859,
+   "log10 value": 4.493240422936279,
+   "SE (refined scale)": 0.007403209271081078,
+   "SE of linear value": 530.7330556791258,
+   "Relative SE of linear value (%)": 1.704651930790661,
    "CI lower": null,
    "CI upper": null,
    "CI level": null,
@@ -29,7 +29,7 @@
  "Statistics": [
   {
    "Statistic": "RMS (unweighted residuals)",
-   "Value": 0.004560025304808927,
+   "Value": 0.004560025304766807,
    "Unit": "absorbance (a.u.)",
    "Weighting": "unweighted",
    "Level": "main",
@@ -38,7 +38,7 @@
   },
   {
    "Statistic": "MAE (unweighted residuals)",
-   "Value": 0.00294706354796073,
+   "Value": 0.002947063547931166,
    "Unit": "absorbance (a.u.)",
    "Weighting": "unweighted",
    "Level": "main",
@@ -47,7 +47,7 @@
   },
   {
    "Statistic": "RSS (unweighted)",
-   "Value": 0.0138486912998115,
+   "Value": 0.01384869129955567,
    "Unit": "absorbance (a.u.)²",
    "Weighting": "unweighted",
    "Level": "main",
@@ -56,16 +56,16 @@
   },
   {
    "Statistic": "LOF",
-   "Value": 0.0005427799652283117,
+   "Value": 0.0005427799652182848,
    "Unit": "%",
    "Weighting": null,
    "Level": "main",
-   "Definition": "Lack of fit, 100·RSS/Σy²",
+   "Definition": "Lack of fit, 100·RSS/Σ(y−ȳ)²",
    "Core name": "lof"
   },
   {
    "Statistic": "RMS (unconstrained analytic projection, weighted)",
-   "Value": 0.00456002530480891,
+   "Value": 0.00456002530476681,
    "Unit": "absorbance (a.u.)",
    "Weighting": "weighted",
    "Level": "technical",
@@ -74,11 +74,11 @@
   },
   {
    "Statistic": "Reduced variance s²",
-   "Value": 2.343264179325109e-05,
+   "Value": 2.343264179281841e-05,
    "Unit": "absorbance (a.u.)²",
    "Weighting": null,
    "Level": "secondary",
-   "Definition": "As computed by the core for this run",
+   "Definition": "s² = RSS/ν, ν = degrees of freedom",
    "Core name": "covfit"
   },
   {
@@ -101,7 +101,7 @@
   },
   {
    "Statistic": "Degrees of freedom",
-   "Value": 554,
+   "Value": 591,
    "Unit": null,
    "Weighting": null,
    "Level": "secondary",

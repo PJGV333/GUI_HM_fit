@@ -1065,14 +1065,67 @@ def efa_rank():
     ax[0].legend(fontsize=6.8)
     keys = ["1", "2", "3", "4", "off"]
     for j, (lab, true) in enumerate((("log β₁₁", 4.8), ("log β₁₂", 8.6))):
-        ax[1].errorbar(np.arange(5) + 0.12 * j, [d["T02"][k]["logK"][j] - true for k in keys], yerr=[1.96 * d["T02"][k]["SE"][j] for k in keys], fmt="os"[j], ms=4, color=C[j], capsize=3, lw=1, label=lab)
+        for i, k in enumerate(keys):
+            se = d["T02"][k]["SE"][j]
+            ax[1].errorbar(i + 0.12 * j, d["T02"][k]["logK"][j] - true, yerr=None if se is None else 1.96 * se, fmt="os"[j], ms=4, color=C[j], capsize=3, lw=1,
+                           mfc="white" if se is None else C[j], label=lab if k == "off" else None)
     ax[1].axhline(0, color=GREY, lw=0.8)
-    ax[1].set(xticks=range(5), xticklabels=keys, xlabel="Singular values kept", ylabel="Fitted − true", title="Bias, ±1.96 SE")
+    ax[1].text(0.5, 0.052, "no SE", ha="center", fontsize=7.5, color=GREY)
+    ax[1].set(xticks=range(5), xticklabels=keys, xlabel="Singular values kept", ylabel="Fitted − true", title="Constants, ±1.96 SE")
     ax[1].legend(fontsize=7)
-    ax[2].bar(range(5), [1e3 * d["T02"][k]["RMS"] for k in keys], color=[SKY] * 4 + [BLUE])
-    ax[2].axhline(0.8, color=RED, lw=1.2, ls="--")
-    ax[2].text(-0.4, 0.83, "noise put into the data", color=RED, fontsize=7.5)
-    ax[2].set(xticks=range(5), xticklabels=keys, xlabel="Singular values kept", ylabel="10³ × RMS shown", title="RMS against the copy", ylim=(0, 0.95))
+    ax[2].semilogy(range(5), [d["T02"][k]["RMS"] for k in keys], "o-", color=BLUE, ms=5, lw=0.9, label="experimental")
+    ax[2].semilogy(range(4), [d["T02"][k]["RMS of the reconstruction"] for k in keys[:4]], "s--", color=ORANGE, ms=4, lw=0.9, label="reconstructed")
+    ax[2].axhline(8e-4, color=RED, lw=1.1, ls=":", label="noise put into the data")
+    ax[2].set(xticks=range(5), xticklabels=keys, xlabel="Singular values kept", ylabel="RMS", title="RMS against each matrix", ylim=(6e-5, 4))
+    ax[2].legend(fontsize=6.8, loc="upper right")
+    return fig
+
+
+@figure
+def efa_precision():
+    """1000 simulated titrations (efa_validation.py): the constants, their spread and the coverage."""
+    d = json.loads((RES / "efa_validation.json").read_text())["1:2"]
+    keys = ["3", "4", "off"]
+    fig, ax = plt.subplots(1, 3, figsize=(7.4, 2.8))
+    e = np.array(d["examples"])
+    ax[0].plot([4.794, 4.806], [4.794, 4.806], color=GREY, lw=0.8)
+    ax[0].plot(e[:, 0], e[:, 1], "o", ms=2.6, color=BLUE, alpha=0.6)
+    ax[0].set(xlabel="log β₁₁, EFA off", ylabel="log β₁₁, 3 values kept", title="Same constants", xlim=(4.794, 4.806), ylim=(4.794, 4.806))
+    ax[0].set_xticks([4.795, 4.8, 4.805])
+    ax[0].set_yticks([4.795, 4.8, 4.805])
+    x = np.arange(3)
+    ax[1].bar(x - 0.27, [1e3 * d[k]["SD of the constants"][0] for k in keys], 0.25, color=GREY, label="real spread (SD)")
+    ax[1].bar(x, [1e3 * d[k]["mean SE"][0] for k in keys], 0.25, color=BLUE, label="SE, experimental")
+    ax[1].bar(x + 0.27, [1e3 * d[k]["mean SE from the reconstruction"][0] for k in keys], 0.25, color=ORANGE, label="SE, reconstructed")
+    ax[1].set(xticks=x, xticklabels=keys, xlabel="Singular values kept", ylabel="10³ × log units", title="Same spread", ylim=(0, 3.3))
+    ax[1].legend(fontsize=6.8, loc="upper left")
+    ax[2].bar(x - 0.15, [100 * d[k]["coverage"][0] for k in keys], 0.28, color=BLUE)
+    ax[2].bar(x + 0.15, [100 * d[k]["coverage from the reconstruction"][0] for k in keys], 0.28, color=ORANGE)
+    ax[2].axhline(95, color=RED, lw=1.1, ls=":")
+    ax[2].set(xticks=x, xticklabels=keys, xlabel="Singular values kept", ylabel="Coverage / %", title="Intervals of 95 %", ylim=(0, 105))
+    return fig
+
+
+@figure
+def noncoop_minima():
+    """RMS of the Non-cooperative model of T03 along its only constant (plain NumPy)."""
+    c, D = cd("T03_nmr_musketeer_H1.xlsx")
+    d = D[["NH", "ArH 1", "ArH 2"]].to_numpy(float)
+
+    def rms(a):
+        S = speciate(c, [[1, 0], [0, 1], [1, 1], [1, 2]], [0, 0, a, 2 * a - np.log10(4)])
+        x = S[:, [0, 2, 3]] / c[:, :1]
+        return float(np.sqrt(np.mean([lin(x, d[:, j])[1] ** 2 for j in range(3)])))
+
+    x = np.linspace(2.2, 3.3, 181)
+    y = np.array([rms(a) for a in x])
+    fig, ax = plt.subplots(figsize=(4.6, 2.8))
+    ax.plot(x, 1e3 * y, color=BLUE)
+    for tag, color, word in (("T17n", GREEN, "start 2.5"), ("T17m", RED, "start 3.0")):
+        a = res(tag)[0]
+        ax.plot(a, 1e3 * rms(a), "o", color=color, ms=7, mec="white", label=f"{word}")
+    ax.set(xlabel="log K₁", ylabel="10³ × RMS / ppm", title="One constant, two minima", ylim=(0, 10))
+    ax.legend(fontsize=8)
     return fig
 
 

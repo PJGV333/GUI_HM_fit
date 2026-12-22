@@ -80,7 +80,7 @@ Identifiers of the model H, G, HG, HG₂.
 | HMFit_Project | everything needed to repeat the calculation. Do not edit it |
 ```
 
-Useful module sheets are `All_species` (concentrations), `Calculated_Chemical_Shifts` and `Shift_Residuals` in NMR; `Species_vs_pH` in Acid–base. In Spectroscopy, rebuild the calculated spectra with the sheet of the responses used by the solver (`A_solver`).
+Useful module sheets are `All_species` (concentrations), `Calculated_Chemical_Shifts` and `Shift_Residuals` in NMR; `Species_vs_pH` in Acid–base. With *EFA*, `Y_experimental` has the spectra without the reconstruction, `Y_observed` the reconstructed ones that were fitted, `Residuals` the calculated minus the experimental values, `Residuals_recon` the calculated minus the reconstructed ones, and `Discarded_EFA` what the reconstruction removed. In Spectroscopy, rebuild the calculated spectra with the sheet of the responses used by the solver (`A_solver`).
 
 Numbers have full precision. Excel shows fewer digits; select the cell to see them all.
 
@@ -130,6 +130,8 @@ Before you share a workbook, look at its `Exp_` sheets and at *Run_Info*. The fi
 | older results workbook without it | read it as tables; HM Fit lists what is missing |
 | configuration `.json` | yes; it needs the data file |
 
+A stored fit with *EFA* made before version 0.3.0-beta.1 opens with a warning: its errors were calculated from the reconstructed spectra and are too small. The stored numbers are not touched. Press *Process Data* to obtain the corrected ones.
+
 ## Versions
 
-*Run_Info* stores the version of HM Fit, Python, NumPy and SciPy. The installed packages also store the *commit*: the exact state of the source code from which they were built. For an article, quote the version of HM Fit and archive the workbook. If a later version gives another value, compare *Optimization* and *Statistics* of both files before concluding that something is wrong: a different default is the usual cause.
+*Run_Info* stores the version of HM Fit, Python, NumPy and SciPy. It also stores the definition used for the errors (`uncertainty_schema`). The installed packages also store the *commit*: the exact state of the source code from which they were built. For an article, quote the version of HM Fit and archive the workbook. If a later version gives another value, compare *Optimization* and *Statistics* of both files before concluding that something is wrong: a different default is the usual cause.

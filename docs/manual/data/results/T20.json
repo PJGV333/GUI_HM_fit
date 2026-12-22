@@ -12,9 +12,9 @@
    "Refined value": 4.803396565861191,
    "Linear value": 63591.13344012546,
    "log10 value": 4.803396565861191,
-   "SE (refined scale)": 0.002402587348033854,
-   "SE of linear value": 351.7964400119033,
-   "Relative SE of linear value (%)": 0.5532161812198849,
+   "SE (refined scale)": null,
+   "SE of linear value": null,
+   "Relative SE of linear value (%)": null,
    "CI lower": null,
    "CI upper": null,
    "CI level": null,
@@ -23,7 +23,8 @@
    "Upper bound": 15,
    "Status": "Free",
    "Bound state": null,
-   "Uncertainty method": "Linearized covariance (Jacobian), variable projection"
+   "Uncertainty method": null,
+   "Notes": "SE not reported: EFA keeps fewer singular values than independently absorbing species"
   },
   {
    "Parameter ID": "K2",
@@ -37,9 +38,9 @@
    "Refined value": 8.60268084773211,
    "Linear value": 400572238.8120399,
    "log10 value": 8.60268084773211,
-   "SE (refined scale)": 0.002575651393566146,
-   "SE of linear value": 2375656.353262122,
-   "Relative SE of linear value (%)": 0.5930656503574749,
+   "SE (refined scale)": null,
+   "SE of linear value": null,
+   "Relative SE of linear value (%)": null,
    "CI lower": null,
    "CI upper": null,
    "CI level": null,
@@ -48,45 +49,127 @@
    "Upper bound": 15,
    "Status": "Free",
    "Bound state": null,
-   "Uncertainty method": "Linearized covariance (Jacobian), variable projection"
+   "Uncertainty method": null,
+   "Notes": "SE not reported: EFA keeps fewer singular values than independently absorbing species"
   }
  ],
  "Statistics": [
   {
-   "Statistic": "RMS (unweighted residuals)",
-   "Value": 0.0001539615710603447,
+   "Statistic": "RMS (experimental spectra, unweighted)",
+   "Value": 0.04753502125244721,
    "Unit": "absorbance (a.u.)",
    "Weighting": "unweighted",
    "Level": "main",
-   "Definition": "√(RSS/N), N = number of observations",
+   "Definition": "Experimental minus calculated spectra",
    "Core name": "RMS"
   },
   {
-   "Statistic": "MAE (unweighted residuals)",
-   "Value": 0.0001040963494781433,
+   "Statistic": "MAE (experimental spectra, unweighted)",
+   "Value": 0.03006229316984397,
    "Unit": "absorbance (a.u.)",
    "Weighting": "unweighted",
    "Level": "main",
-   "Definition": "mean |calculated − observed|",
+   "Definition": "Experimental minus calculated spectra",
    "Core name": "MAE"
   },
   {
    "Statistic": "RSS (unweighted)",
-   "Value": 2.332489871755566e-05,
+   "Value": 2.223424993543078,
    "Unit": "absorbance (a.u.)²",
    "Weighting": "unweighted",
    "Level": "main",
-   "Definition": "Σ (calculated − observed)², unweighted residuals",
+   "Definition": "Experimental minus calculated spectra",
    "Core name": "SSE"
   },
   {
    "Statistic": "LOF",
-   "Value": 5.879251100837119e-05,
+   "Value": 5.311433147136559,
    "Unit": "%",
    "Weighting": null,
    "Level": "main",
-   "Definition": "Lack of fit, 100·RSS/Σy²",
+   "Definition": "Lack of fit, 100·RSS/Σ(y−ȳ)²; experimental spectra",
    "Core name": "lof"
+  },
+  {
+   "Statistic": "RMS (reconstructed spectra)",
+   "Value": 0.0001539615710603447,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Spectra reconstructed by EFA minus calculated: a measure of the fit, not of the experimental error",
+   "Core name": null
+  },
+  {
+   "Statistic": "RSS (reconstructed spectra)",
+   "Value": 2.332489871755566e-05,
+   "Unit": "absorbance (a.u.)²",
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Spectra reconstructed by EFA minus calculated: a measure of the fit, not of the experimental error",
+   "Core name": null
+  },
+  {
+   "Statistic": "LOF (reconstructed spectra)",
+   "Value": 5.879251100837119e-05,
+   "Unit": "%",
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Spectra reconstructed by EFA minus calculated: a measure of the fit, not of the experimental error",
+   "Core name": null
+  },
+  {
+   "Statistic": "RMS discarded by EFA",
+   "Value": 0.04753477191809427,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Experimental minus reconstructed spectra (noise and any signal that was discarded)",
+   "Core name": null
+  },
+  {
+   "Statistic": "RSS discarded by EFA",
+   "Value": 2.22340166864436,
+   "Unit": "absorbance (a.u.)²",
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Σ (calculated − observed)², unweighted residuals",
+   "Core name": null
+  },
+  {
+   "Statistic": "Norm discarded by EFA",
+   "Value": 1.491107530879098,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "Frobenius norm",
+   "Core name": null
+  },
+  {
+   "Statistic": "Sum of squares kept by EFA",
+   "Value": 97.4997263783451,
+   "Unit": "%",
+   "Weighting": null,
+   "Level": "technical",
+   "Definition": "Share of the sum of squares of the spectra, not a measure of chemical signal",
+   "Core name": null
+  },
+  {
+   "Statistic": "EFA rank",
+   "Value": "2 of 24",
+   "Unit": null,
+   "Weighting": null,
+   "Level": "secondary",
+   "Definition": "Singular values kept by the global truncated SVD; set by the user",
+   "Core name": null
+  },
+  {
+   "Statistic": "RMS (weighted objective)",
+   "Value": 0.0001539615710603447,
+   "Unit": "absorbance (a.u.)",
+   "Weighting": "weighted",
+   "Level": "secondary",
+   "Definition": "Quantity minimized by the optimizer; reconstructed spectra",
+   "Core name": null
   },
   {
    "Statistic": "RMS (unconstrained analytic projection, weighted)",
@@ -99,7 +182,7 @@
   },
   {
    "Statistic": "Reduced variance s²",
-   "Value": 2.715354914732839e-08,
+   "Value": 0.00258838765255306,
    "Unit": "absorbance (a.u.)²",
    "Weighting": null,
    "Level": "secondary",
@@ -134,15 +217,6 @@
    "Core name": null
   },
   {
-   "Statistic": "EFA eigenvalues used",
-   "Value": 2,
-   "Unit": null,
-   "Weighting": null,
-   "Level": "technical",
-   "Definition": "As computed by the core for this run",
-   "Core name": null
-  },
-  {
    "Statistic": "Legacy C-sum indicator",
    "Value": 0,
    "Unit": "%",
@@ -174,6 +248,9 @@
   "Absorptivity_Groups",
   "Y_observed",
   "Y_raw",
+  "Y_experimental",
+  "Residuals_recon",
+  "Discarded_EFA",
   "Y_corrected",
   "Y_calculated",
   "Residuals",

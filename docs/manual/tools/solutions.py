@@ -73,12 +73,17 @@ def equilibria():
 @part
 def efa():
     """Rank-k reconstruction of T01 (real) and T02 (simulated; true values 4.80 and 8.60)."""
+    def run(cfg):
+        out = fit("uv", cfg)
+        e = out["export_data"].get("efa")
+        return {**brief(out), "RMS": out["statistics"]["RMS"], **({"RMS of the reconstruction": e["reconstruction"]["RMS"]} if e else {})}
+
     r = {}
     for tag, file, model, start, silent in (("T01", "T01_uvvis_musketeer.xlsx", HG, [3.0], []), ("T02", "T02_uvvis_1_2.xlsx", HG2, [4.0, 8.0], [1])):
         Y = pd.read_excel(DATA / file, sheet_name="D").iloc[:, 1:].to_numpy(float)
         r[tag] = {"singular values": np.linalg.svd(Y, compute_uv=False)[:8].tolist(),
-                  "off": go("uv", eq(file, ["H", "G"], model, start, silent=silent)),
-                  **{str(k): go("uv", eq(file, ["H", "G"], model, start, silent=silent, efa_enabled=True, efa_eigenvalues=k)) for k in (1, 2, 3, 4)}}
+                  "off": run(eq(file, ["H", "G"], model, start, silent=silent)),
+                  **{str(k): run(eq(file, ["H", "G"], model, start, silent=silent, efa_enabled=True, efa_eigenvalues=k)) for k in (1, 2, 3, 4)}}
     return r
 
 

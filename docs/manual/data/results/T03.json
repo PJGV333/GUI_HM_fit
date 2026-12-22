@@ -43,7 +43,7 @@
    "Weighting": "unweighted",
    "Level": "main",
    "Definition": "mean |calculated − observed|",
-   "Core name": "Error absoluto medio"
+   "Core name": "MAE"
   },
   {
    "Statistic": "RSS (unweighted)",
@@ -115,7 +115,7 @@
    "Weighting": null,
    "Level": "technical",
    "Definition": "max over points of 100 − 100·Σ_species C / max(C_T,1): not a mass balance (see Mass balance in Diagnostics)",
-   "Core name": "Diferencia en C total (%)"
+   "Core name": "Legacy C-sum indicator (%)"
   },
   {
    "Statistic": "Objective evaluations",

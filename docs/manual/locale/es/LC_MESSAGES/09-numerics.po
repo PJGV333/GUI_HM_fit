@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HM Fit 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:22-0700\n"
+"POT-Creation-Date: 2026-12-22 06:33-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -346,7 +346,7 @@ msgstr "Potenciometría"
 msgid "The unknown of each point is the pH. The charge balance {eq}`eq-charge` is strictly decreasing, so its root is bracketed and found with certainty. *Source:* `hmfit_core/potentiometry.py`."
 msgstr "La incógnita de cada punto es el pH. El balance de carga {eq}`eq-charge` es estrictamente decreciente, así que su raíz se acota y se encuentra con certeza. *Código:* `hmfit_core/potentiometry.py`."
 
-#: ../../09-numerics.md:114 ../../09-numerics.md:286
+#: ../../09-numerics.md:114 ../../09-numerics.md:288
 msgid "Kinetics"
 msgstr "Cinética"
 
@@ -643,7 +643,7 @@ msgstr "Qué es pequeño"
 msgid "Equilibria"
 msgstr "Equilibrios"
 
-#: ../../09-numerics.md:223 ../../09-numerics.md:286
+#: ../../09-numerics.md:223 ../../09-numerics.md:288
 msgid "Acid–base"
 msgstr "Ácido–base"
 
@@ -791,7 +791,7 @@ msgstr "`global_local`"
 msgid "global, then local"
 msgstr "global, después local"
 
-#: ../../09-numerics.md:240 ../../09-numerics.md:292
+#: ../../09-numerics.md:240 ../../09-numerics.md:294
 msgid "—"
 msgstr "—"
 
@@ -825,204 +825,209 @@ msgid "The optimizer *converged* both times. No local test can see the differenc
 msgstr "El optimizador *convergió* las dos veces. Ninguna prueba local puede ver la diferencia: el gradiente es cero en ambos. Para eso está el {index}`multi-start`."
 
 #: ../../09-numerics.md:257
+#, python-brace-format
+msgid "**One constant is a special case**, because a line can be looked at from end to end. When only one constant is free (*NMR* and *Spectroscopy*), HM Fit calculates the objective every 0.1 log units between your bounds, or up to 6 units at each side if the bounds are wider, and refines each dip it finds. It costs a fraction of a second and uses no random numbers. The result of *Local refinement* is **not** changed. If another minimum is better, *Results* says so and gives its value; the decision is yours. {ref}`Tutorial 17 <tutorial-17>` shows a case. A dip narrower than the step can escape, and nothing outside the interval is seen: *none found* does not mean *there is none*."
+msgstr "**Una sola constante es un caso especial**, porque una línea se puede mirar de extremo a extremo. Cuando solo hay una constante libre (*NMR* y *Spectroscopy*), HM Fit calcula el objetivo cada 0.1 unidades logarítmicas entre sus límites, o hasta 6 unidades a cada lado si los límites son más amplios, y refina cada valle que encuentra. Cuesta una fracción de segundo y no usa números aleatorios. El resultado de *Local refinement* **no** se cambia. Si otro mínimo es mejor, *Results* lo dice y da su valor; la decisión es suya. El {ref}`tutorial 17 <tutorial-17>` muestra un caso. Un valle más estrecho que el paso puede escapar, y no se ve nada fuera del intervalo: *none found* no significa *no hay ninguno*."
+
+#: ../../09-numerics.md:259
 msgid "**Selection.** Among the valid runs HM Fit takes the lowest objective. Runs within a relative 10⁻⁹ of it are equivalent and the first is reported, so the result does not depend on the number of processors. The seeds are stored. If equivalent runs have different constants, *Diagnostics* says so."
 msgstr "**Selección.** Entre los ajustes válidos HM Fit toma el de menor objetivo. Los que quedan a menos de 10⁻⁹ relativo son equivalentes y se comunica el primero, así que el resultado no depende del número de procesadores. Las semillas se guardan. Si ajustes equivalentes tienen constantes distintas, *Diagnostics* lo dice."
 
-#: ../../09-numerics.md:259
+#: ../../09-numerics.md:261
 msgid "**No method guarantees the global minimum.** Ten starts that agree are good evidence, not proof."
 msgstr "**Ningún método garantiza el mínimo global.** Diez inicios que coinciden son un buen indicio, no una demostración."
 
-#: ../../09-numerics.md:261
+#: ../../09-numerics.md:263
 msgid "Convergence"
 msgstr "Convergencia"
 
-#: ../../09-numerics.md:263
+#: ../../09-numerics.md:265
 msgid "\"Converged\" means that no small step improves the fit appreciably. After each fit, HM Fit adds independent checks: the mass balances are recalculated, a Gauss–Newton step is tried to see whether it would still lower the sum of squares, and in some fits a short Nelder–Mead search starts from the end point. The reported constants are not changed by these checks."
 msgstr "«Convergido» significa que ningún paso pequeño mejora apreciablemente el ajuste. Después de cada ajuste, HM Fit añade comprobaciones independientes: recalcula los balances de masa, prueba un paso de Gauss–Newton para ver si aún bajaría la suma de cuadrados, y en algunos ajustes inicia una búsqueda corta de Nelder–Mead desde el punto final. Estas comprobaciones no cambian las constantes comunicadas."
 
-#: ../../09-numerics.md:265
+#: ../../09-numerics.md:267
 msgid "Bounds, constraints and regularization"
 msgstr "Límites, restricciones y regularización"
 
-#: ../../09-numerics.md:267
+#: ../../09-numerics.md:269
 msgid "**Bounds** limit a constant. At the solution they should be inactive. If one is active, the gradient there is not zero, and the covariance formula does not apply to that constant."
 msgstr "**Los límites** acotan una constante. En la solución deberían estar inactivos. Si uno está activo, el gradiente ahí no es cero, y la fórmula de la covarianza no se aplica a esa constante."
 
-#: ../../09-numerics.md:268
+#: ../../09-numerics.md:270
 #, python-brace-format
 msgid "**Constraints** on the responses (Part V) change the function that is minimized. NNLS {ref}`[33] <ref-lawson>` finds, for each wavelength, which responses must be zero, and solves ordinary least squares for the others."
 msgstr "**Las restricciones** sobre las respuestas (Parte V) cambian la función que se minimiza. NNLS {ref}`[33] <ref-lawson>` encuentra, para cada longitud de onda, qué respuestas deben ser cero, y resuelve mínimos cuadrados ordinarios para las demás."
 
-#: ../../09-numerics.md:269
+#: ../../09-numerics.md:271
 #, python-brace-format
 msgid "**{index}`Penalties <penalty>`** make a violation expensive instead of forbidden. Between the two there is only the size of μ."
 msgstr "**Las {index}`penalizaciones <penalización>`** hacen que una infracción sea cara en vez de prohibida. Entre ambas cosas solo está el tamaño de μ."
 
-#: ../../09-numerics.md:270
+#: ../../09-numerics.md:272
 #, python-brace-format
 msgid "**{index}`Regularization <regularization>`** adds a preference that does not come from the data. The result depends on its strength, which must be reported."
 msgstr "La **{index}`regularización <regularización>`** añade una preferencia que no procede de los datos. El resultado depende de su intensidad, que se debe comunicar."
 
-#: ../../09-numerics.md:272
+#: ../../09-numerics.md:274
 msgid "*A penalty by hand.* One species, one wavelength, three samples: $c$ = 1, 2, 3; $y$ = −0.1, −0.3, −0.2. Unconstrained: $\\varepsilon=\\sum cy/\\sum c^2=-1.3/14=-0.093$. With the penalty, $\\varepsilon=-1.3/(14+\\mu)$: μ = 1 gives −0.087, μ = 100 gives −0.011. With NNLS, 0. The sum of squares goes from 0.0193 to 0.140 with NNLS. The comparison that matters is always μ against $\\sum c^2$. With $c$ in M and near 10⁻⁵, $\\sum c^2$ is near 10⁻⁹, and μ = 0.01 is ten million times larger."
 msgstr "*Una penalización a mano.* Una especie, una longitud de onda, tres muestras: $c$ = 1, 2, 3; $y$ = −0.1, −0.3, −0.2. Sin restricción: $\\varepsilon=\\sum cy/\\sum c^2=-1.3/14=-0.093$. Con la penalización, $\\varepsilon=-1.3/(14+\\mu)$: μ = 1 da −0.087, μ = 100 da −0.011. Con NNLS, 0. La suma de cuadrados pasa de 0.0193 a 0.140 con NNLS. La comparación que importa es siempre μ frente a $\\sum c^2$. Con $c$ en M y cerca de 10⁻⁵, $\\sum c^2$ ronda 10⁻⁹, y μ = 0.01 es diez millones de veces mayor."
 
-#: ../../09-numerics.md:274
+#: ../../09-numerics.md:276
 msgid "Stability and conditioning"
 msgstr "Estabilidad y condicionamiento"
 
-#: ../../09-numerics.md:276
+#: ../../09-numerics.md:278
 #, python-brace-format
 msgid "An algorithm is {index}`stable <stability; numerical>` if rounding errors do not grow. A *problem* is {index}`ill-conditioned <conditioning>` if small changes of the data move the answer a lot, whatever the algorithm. HM Fit can choose stable algorithms. It cannot repair the conditioning; only a better experiment can."
 msgstr "Un algoritmo es {index}`estable <estabilidad; numérica>` si los errores de redondeo no crecen. Un *problema* está {index}`mal condicionado <condicionamiento>` si pequeños cambios de los datos mueven mucho la respuesta, sea cual sea el algoritmo. HM Fit puede elegir algoritmos estables. No puede reparar el condicionamiento; solo puede hacerlo un experimento mejor."
 
-#: ../../09-numerics.md:278
+#: ../../09-numerics.md:280
 #, python-brace-format
 msgid "*Example.* $\\begin{pmatrix}1&1\\\\1&1.001\\end{pmatrix}\\mathbf x=\\begin{pmatrix}2\\\\2.001\\end{pmatrix}$ has the solution (1, 1). Change 2.001 to 2.002 and it becomes (0, 2). The {index}`condition number` is about 4000. Two complexes with nearly proportional concentrations give exactly this kind of matrix."
 msgstr "*Ejemplo.* $\\begin{pmatrix}1&1\\\\1&1.001\\end{pmatrix}\\mathbf x=\\begin{pmatrix}2\\\\2.001\\end{pmatrix}$ tiene la solución (1, 1). Cambie 2.001 por 2.002 y pasa a ser (0, 2). El {index}`número de condición` es de unos 4000. Dos complejos con concentraciones casi proporcionales dan exactamente este tipo de matriz."
 
-#: ../../09-numerics.md:280
+#: ../../09-numerics.md:282
 msgid "Parallel calculation"
 msgstr "Cálculo en paralelo"
 
-#: ../../09-numerics.md:282
+#: ../../09-numerics.md:284
 msgid "Multi-start and the bootstrap can use several processes. Each run has its own seed, so the numbers do not depend on how many processes there are nor on which one ends first."
 msgstr "Multi-start y el bootstrap pueden usar varios procesos. Cada ajuste tiene su propia semilla, así que los números no dependen de cuántos procesos haya ni de cuál termine antes."
 
-#: ../../09-numerics.md:284
+#: ../../09-numerics.md:286
 msgid "Particularities of each module"
 msgstr "Particularidades de cada módulo"
 
-#: ../../09-numerics.md:286
+#: ../../09-numerics.md:288
 msgid "Spectroscopy"
 msgstr "Espectroscopía"
 
-#: ../../09-numerics.md:286
+#: ../../09-numerics.md:288
 msgid "NMR"
 msgstr "RMN"
 
-#: ../../09-numerics.md:288
+#: ../../09-numerics.md:290
 msgid "Inner problem"
 msgstr "Problema interior"
 
-#: ../../09-numerics.md:288
+#: ../../09-numerics.md:290
 msgid "mass balances"
 msgstr "balances de masa"
 
-#: ../../09-numerics.md:288
+#: ../../09-numerics.md:290
 msgid "fractions, or charge balance"
 msgstr "fracciones, o balance de carga"
 
-#: ../../09-numerics.md:288
+#: ../../09-numerics.md:290
 msgid "differential equations"
 msgstr "ecuaciones diferenciales"
 
-#: ../../09-numerics.md:289
+#: ../../09-numerics.md:291
 msgid "Refined scale"
 msgstr "Escala refinada"
 
-#: ../../09-numerics.md:289
+#: ../../09-numerics.md:291
 msgid "log₁₀ K or β"
 msgstr "log₁₀ K o β"
 
-#: ../../09-numerics.md:289
+#: ../../09-numerics.md:291
 msgid "log β, shown as pK<sub>a</sub>"
 msgstr "log β, mostrado como pK<sub>a</sub>"
 
-#: ../../09-numerics.md:289
+#: ../../09-numerics.md:291
 msgid "k, or its logarithm"
 msgstr "k, o su logaritmo"
 
-#: ../../09-numerics.md:290
+#: ../../09-numerics.md:292
 msgid "Linear unknowns"
 msgstr "Incógnitas lineales"
 
-#: ../../09-numerics.md:290
+#: ../../09-numerics.md:292
 msgid "absorptivities"
 msgstr "absortividades"
 
-#: ../../09-numerics.md:290
+#: ../../09-numerics.md:292
 msgid "limiting shifts"
 msgstr "desplazamientos límite"
 
-#: ../../09-numerics.md:290
+#: ../../09-numerics.md:292
 msgid "responses, except in potentiometry"
 msgstr "respuestas, salvo en potenciometría"
 
-#: ../../09-numerics.md:290
+#: ../../09-numerics.md:292
 msgid "response factors"
 msgstr "factores de respuesta"
 
-#: ../../09-numerics.md:291
+#: ../../09-numerics.md:293
 msgid "Weights"
 msgstr "Pesos (Weights)"
 
-#: ../../09-numerics.md:291
+#: ../../09-numerics.md:293
 msgid "per wavelength, optional"
 msgstr "por longitud de onda, opcionales"
 
-#: ../../09-numerics.md:291
+#: ../../09-numerics.md:293
 msgid "per signal, optional"
 msgstr "por señal, opcionales"
 
-#: ../../09-numerics.md:291
+#: ../../09-numerics.md:293
 msgid "none in potentiometry"
 msgstr "ninguno en potenciometría"
 
-#: ../../09-numerics.md:291
+#: ../../09-numerics.md:293
 msgid "per point, with the data"
 msgstr "por punto, con los datos"
 
-#: ../../09-numerics.md:292
+#: ../../09-numerics.md:294
 msgid "Constraints"
 msgstr "Restricciones"
 
-#: ../../09-numerics.md:292
+#: ../../09-numerics.md:294
 msgid "penalty, bound, NNLS, smoothing"
 msgstr "penalización, límite, NNLS, suavizado"
 
-#: ../../09-numerics.md:292
+#: ../../09-numerics.md:294
 msgid "NNLS"
 msgstr "NNLS"
 
-#: ../../09-numerics.md:294
+#: ../../09-numerics.md:296
 msgid "Precision to expect"
 msgstr "Precisión que se puede esperar"
 
-#: ../../09-numerics.md:296
+#: ../../09-numerics.md:298
 msgid "The equilibrium concentrations are correct to about 10 digits, and the constants at the minimum to 6 or more. These digits are numerical. The chemical uncertainty is in the third or fourth digit, and it is the subject of the next part."
 msgstr "Las concentraciones de equilibrio son correctas hasta unas 10 cifras, y las constantes en el mínimo hasta 6 o más. Esas cifras son numéricas. La incertidumbre química está en la tercera o cuarta cifra, y es el tema de la parte siguiente."
 
-#: ../../09-numerics.md:298
+#: ../../09-numerics.md:300
 msgid "To read more"
 msgstr "Para leer más"
 
-#: ../../09-numerics.md:300
+#: ../../09-numerics.md:302
 #, python-brace-format
 msgid "The book {ref}`[35] <ref-maederbook>` develops equilibria, kinetics and fitting with short programs, in the same order as this part. {ref}`[33] <ref-lawson>` is the reference for least squares."
 msgstr "El libro {ref}`[35] <ref-maederbook>` desarrolla equilibrios, cinética y ajuste con programas cortos, en el mismo orden que esta parte. {ref}`[33] <ref-lawson>` es la referencia sobre mínimos cuadrados."
 
-#: ../../09-numerics.md:302
+#: ../../09-numerics.md:304
 msgid "Exercises"
 msgstr "Ejercicios"
 
-#: ../../09-numerics.md:304
+#: ../../09-numerics.md:306
 msgid "The worked answers are in [Solutions](solutions.md#part-ix)."
 msgstr "Las respuestas resueltas están en [Soluciones](solutions.md#part-ix)."
 
-#: ../../09-numerics.md:306
+#: ../../09-numerics.md:308
 msgid "In the first example by hand, calculate $x$ for $G_t=4$ mM and log K = 3.2."
 msgstr "En el primer ejemplo a mano, calcule $x$ para $G_t=4$ mM y log K = 3.2."
 
-#: ../../09-numerics.md:307
+#: ../../09-numerics.md:309
 msgid "Do one Newton step for $f=x^2-2$ from $x=1.5$. How many digits are right?"
 msgstr "Haga un paso de Newton para $f=x^2-2$ desde $x=1.5$. ¿Cuántas cifras son correctas?"
 
-#: ../../09-numerics.md:308
+#: ../../09-numerics.md:310
 msgid "Two species have the concentrations (1, 2, 4) and (3, 6, 12). How many spectra can be determined?"
 msgstr "Dos especies tienen las concentraciones (1, 2, 4) y (3, 6, 12). ¿Cuántos espectros pueden determinarse?"
 
-#: ../../09-numerics.md:309
+#: ../../09-numerics.md:311
 msgid "A fit with NNLS uses $c$ of about 10⁻³ M in 20 samples. Is μ = 0.01 soft for *Soft penalty*?"
 msgstr "Un ajuste con NNLS usa $c$ de unos 10⁻³ M en 20 muestras. ¿Es blanda μ = 0.01 para *Soft penalty*?"
 

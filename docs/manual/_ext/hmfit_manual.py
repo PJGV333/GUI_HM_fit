@@ -77,7 +77,7 @@ class Results(Directive):
             rows.append([name, scale, fmt(p.get("Refined value"), dg), fmt(p.get("SE (refined scale)"), dg) if free else _("fixed") if str(p.get("Status")) == "Fixed" else _("derived"),
                          fmt(p.get("Linear value"), 2) if logs else "—", fmt(p.get("Relative SE of linear value (%)"), 2) if free else "—"])
         out = [table(rows, [_("Parameter"), _("Scale"), _("Value"), _("Standard error"), _("Linear value"), _("Relative SE (%)")], "results-table")]
-        want = {"RMS (unweighted residuals)": "RMS", "RMS (residuals)": "RMS", "RSS (SSQ)": "RSS", "RSS (unweighted)": "RSS", "RSS": "RSS", "SSR": "RSS", "Number of observations": "observations", "Degrees of freedom": "degrees of freedom"}   # this sentence is translated whole, like the text
+        want = {"RMS (unweighted residuals)": "RMS", "RMS (experimental spectra, unweighted)": "RMS", "RMS (residuals)": "RMS", "RSS (SSQ)": "RSS", "RSS (unweighted)": "RSS", "RSS": "RSS", "SSR": "RSS", "Number of observations": "observations", "Degrees of freedom": "degrees of freedom"}   # this sentence is translated whole, like the text
         txt = []
         for s in d["Statistics"]:
             label = want.get(s["Statistic"])

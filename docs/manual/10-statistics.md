@@ -198,6 +198,46 @@ Coverage of the 95 % interval. Each line is the interval from one simulated 1:1 
 
 With correlated noise the standard error is less than half of what it should be, and one interval in three misses the truth, with a perfect model. This is one common reason why repeated titrations differ more than their standard errors say; different stock solutions are another. **The remedy is to repeat the titration, not to change the statistics.** For three titrations with log K = 2.41, 2.49 and 2.47, report the mean 2.457 and the standard deviation 0.042, or its standard error $0.042/\sqrt3=0.024$.
 
+(efa-errors)=
+### After a reconstruction (EFA)
+
+The option [*EFA*](05-spectroscopy.md#efa) fits a copy of the spectra with $k$ singular values. Which residuals measure the noise? In a fit without weights or constraints the two parts of equation {eq}`eq-three-residuals` are orthogonal, so
+
+$$\mathrm{RSS}_{exp}=\mathrm{RSS}_{rec}+\mathrm{RSS}_{discarded} .$$ (eq-rss-efa)
+
+*Example.* {ref}`Tutorial 20 <tutorial-20>`, three values: $5.651\times10^{-4}=0.371\times10^{-4}+5.280\times10^{-4}$. The copy keeps 7 % of the residual sum of squares. Dividing that 7 % by the 859 degrees of freedom of the whole matrix gives an SE four times too small. HM Fit did so before version 0.3.0-beta.1.
+
+The noise reaches the constants through the reconstruction. If $\mathbf J_j$ is the derivative of the residuals with $\theta_j$ (as a matrix), $\mathbf W$ the weights and $D\Pi_k$ the derivative of the operation "keep $k$ singular values" {ref}`[47] <ref-feppon>`, then to first order
+
+$$\operatorname{Cov}(\boldsymbol\theta)=s^2\,\mathbf G^{-1}\mathbf H\mathbf H^{\mathsf T}\mathbf G^{-1},\qquad \mathbf G=\mathbf J\mathbf J^{\mathsf T},\qquad \mathbf H_j=D\Pi_k[\mathbf W\circ\mathbf J_j]\oslash\mathbf W,\qquad s^2=\frac{\mathrm{RSS}_{exp}}{\nu} .$$ (eq-cov-efa)
+
+Rows of $\mathbf J$ and $\mathbf H$ are the constants; $\circ$ and $\oslash$ multiply and divide element by element. When $k$ is at least the number of independent species and the noise is small, the derivatives $\mathbf J_j$ already belong to what the reconstruction keeps. Then $\mathbf H=\mathbf J$, and the equation becomes $s^2(\mathbf J\mathbf J^{\mathsf T})^{-1}$: **the covariance of the fit without EFA**.
+
+```{figure} images/fig/efa_precision.svg
+:name: fig-efa-precision
+:alt: Constants, standard errors and coverage with and without EFA in 1000 simulated titrations
+
+Why cleaning the data does not make the constants better: 1000 **simulated** repetitions of tutorial 2, fitted with 3 and 4 singular values and without EFA. Left: each point is one repetition (the first 200); both fits give the same constant. Centre: the spread of the constants, and the mean SE calculated with each set of residuals. Right: how many intervals of 95 % contain the true value. Made by `tools/efa_validation.py`.
+```
+
+```{table} Simulated titrations: true spread, SE and coverage of the intervals of 95 %
+:name: tab-efa
+
+| System, first constant | Values kept | SD of 1000 results | Mean SE | Coverage | Coverage with the residuals of the copy |
+|---|---|---|---|---|---|
+| 1:2 (tutorial 2) | off | 0.00187 | 0.00178 | 94.3 % | 94.3 % |
+| 1:2 (tutorial 2) | 4 | 0.00187 | 0.00178 | 94.3 % | **56.6 %** |
+| 1:2 (tutorial 2) | 3 | 0.00187 | 0.00178 | 94.3 % | **37.7 %** |
+| 2:1 | off | 0.00793 | 0.00826 | 95.9 % | 95.9 % |
+| 2:1 | 3 | 0.00793 | 0.00826 | 95.9 % | **45.3 %** |
+```
+
+A coverage calculated from 1000 repetitions has an uncertainty of 0.7 %.
+
+Conditions of the equation: those of any linear SE (independent errors, correct weights, a correct model) and a $k$ that is not lower than the number of independent species. With a lower $k$ HM Fit gives no SE, neither here nor with the two fast bootstraps. The bootstrap with full refit can still be run. It repeats the reconstruction in each replicate with *your* $k$, and it measures the spread, not a shift caused by the signal that was removed. If you chose $k$ by looking at the same data, no method here includes that choice.
+
+Correlated noise breaks the linear SE with and without EFA. In simulations of tutorial 2 with a correlation of 0.8 between neighbouring wavelengths, its intervals of 95 % contained the true constant only 66 % of the times. Taking each whole spectrum as one unit gave 94 %. That is *Resample by: titration point* in the next section.
+
 ## Bootstrap and Monte Carlo
 
 Both replace formulas by simulation: create many synthetic data sets, fit each one, and look at the spread {ref}`[20] <ref-efron>` {ref}`[21] <ref-wu>` {ref}`[22] <ref-mammen>`.

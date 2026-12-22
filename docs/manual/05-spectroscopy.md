@@ -123,12 +123,32 @@ Without constraints, the emission of the complex comes out at −9 % of that of 
 
 *Range* subtracts from each spectrum its mean over a region where nothing absorbs. It corrects a vertical shift between spectra, not a slope and not scattering. *Auto* takes the wavelengths that change least; it is wrong if everything changes. Correct the baseline only when the spectra show a shift where they should be zero.
 
+(efa)=
 ## Singular values and the number of species
 
-The data matrix of $s$ independent absorbing species has $s$ large {index}`singular values <singular value decomposition>`; the others are noise. The option *EFA* (named after evolving factor analysis {ref}`[34] <ref-maeder87>`) reconstructs the data with the first ones before the fit.
+The data matrix of $s$ independent absorbing species has $s$ large {index}`singular values <singular value decomposition>`; the others are noise. The number of values above the noise is a *lower* limit of the number of absorbing species, because species may have proportional concentrations or spectra.
 
-- The number of singular values above the noise is a *lower* limit of the number of absorbing species, because species may have proportional concentrations or spectra.
-- A reconstruction with too few values removes real information, and the errors calculated afterwards are too small. Leave the option off for the final fit. {ref}`Tutorial 20 <tutorial-20>` shows errors four times too small.
+Two methods share a name:
+
+| | Classic evolving factor analysis | Option *EFA* of HM Fit |
+|---|---|---|
+| What it does | repeats the decomposition as samples are added {ref}`[34] <ref-maeder87>`, also in titrations {ref}`[48] <ref-gampp4>` | one decomposition of the whole matrix |
+| What it gives | where each species appears and disappears | a copy of the data with the first $k$ singular values |
+| Needs a chemical model | no | the copy does not; the fit that follows does |
+
+The option replaces the experimental spectra $\mathbf Y_{exp}$ by
+
+$$\mathbf Y_{rec}=\mathbf U_k\operatorname{diag}(s_1\dots s_k)\mathbf V_k^{\mathsf T},$$ (eq-efa)
+
+the matrix of rank $k$ nearest to them in the sense of least squares {ref}`[46] <ref-eckart>`. You choose $k$. The optimizer then fits $\mathbf Y_{rec}$. So there are three residuals, and *Statistics* gives them apart:
+
+$$\underbrace{\mathbf Y_{exp}-\mathbf Y_{calc}}_{\text{experimental}}=\underbrace{\mathbf Y_{rec}-\mathbf Y_{calc}}_{\text{reconstruction}}+\underbrace{\mathbf Y_{exp}-\mathbf Y_{rec}}_{\text{discarded}} .$$ (eq-three-residuals)
+
+- **RMS, RSS, LOF, s² and SE refer to the experimental spectra.** The rows marked *reconstructed spectra* say how well the model follows the copy. They are not an error of the experiment.
+- **EFA does not make the constants more precise.** The model already rejects what does not look like its species, so the noise that EFA removes was not disturbing the constants. [Part X](10-statistics.md#efa-errors) gives the reason, and {ref}`tutorial 20 <tutorial-20>` the numbers.
+- **What is discarded is not only noise.** With too few values it contains chemistry. If you keep fewer values than the species (or groups) that absorb independently, HM Fit gives no SE. If the first discarded value is larger than white noise allows, there is a warning: it may be another species, the instrument, or noise that is correlated or not uniform.
+
+Leave the option off for constants to be published. It is useful to count species and to look at clean spectra.
 
 ## A real titration, step by step
 

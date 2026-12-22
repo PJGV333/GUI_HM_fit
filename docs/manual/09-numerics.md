@@ -254,6 +254,8 @@ Sum of squares of tutorial 6 (competition; simulated data with log K = 4.20 and 
 
 The optimizer *converged* both times. No local test can see the difference: the gradient is zero in both. That is what {index}`multi-start` is for.
 
+**One constant is a special case**, because a line can be looked at from end to end. When only one constant is free (*NMR* and *Spectroscopy*), HM Fit calculates the objective every 0.1 log units between your bounds, or up to 6 units at each side if the bounds are wider, and refines each dip it finds. It costs a fraction of a second and uses no random numbers. The result of *Local refinement* is **not** changed. If another minimum is better, *Results* says so and gives its value; the decision is yours. {ref}`Tutorial 17 <tutorial-17>` shows a case. A dip narrower than the step can escape, and nothing outside the interval is seen: *none found* does not mean *there is none*.
+
 **Selection.** Among the valid runs HM Fit takes the lowest objective. Runs within a relative 10⁻⁹ of it are equivalent and the first is reported, so the result does not depend on the number of processors. The seeds are stored. If equivalent runs have different constants, *Diagnostics* says so.
 
 **No method guarantees the global minimum.** Ten starts that agree are good evidence, not proof.
