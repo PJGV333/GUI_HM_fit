@@ -7,9 +7,18 @@ All notable user-visible changes. Versions follow the GitHub releases
 ## [Unreleased]
 
 ### Added
+- **The bootstrap says how far it can be trusted.** The *Errors* tab, *Diagnostics*, the full report, the workbook
+  and the reopened project give the resampling unit, the number of units and of *effective* units, the valid
+  replicates and the limitations. A bootstrap by titration point in which very few samples decide the constant is
+  marked: in simulations its 95 % intervals covered 60 to 85 %. The values of the bootstrap do not change.
+- *Diagnostics* of Spectroscopy and NMR check the correlation of the residuals along the titration and between
+  neighbouring wavelengths, as Acid–base and Kinetics already did along their series.
+- The intervals and errors of each constant in an uncertainty analysis are kept with the run in every module (only
+  Acid–base did); before, the workbook and the project of the others kept only the settings.
+- `docs/SCIENTIFIC_ROADMAP.md`: known limits of the uncertainties and candidates for later versions.
 - **Manual** in `docs/manual/`, in English and Spanish, as web pages and PDF: theory of equilibria
   and kinetics, numerical methods and statistics with examples worked by hand, 24 tutorials with
-  their data, solutions of the exercises, and 48 verified references. Five examples with known
+  their data, solutions of the exercises, and 50 verified references. Five examples with known
   answers in `examples/run_examples.py`.
 - The manual is a permanent part of the repository: `CONTRIBUTING.md`, `AGENTS.md`, a pull request template,
   a matrix of functions, chapters, tutorials and tests, and a workflow that checks both editions, repeats the
@@ -233,6 +242,9 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Kinetics, *Errors* tab:** the bootstrap of type *Residual* draws single values, but the summary named the
+  spectrum as the unit; and the linearized bootstrap ignored the type while the control suggested otherwise. The unit
+  is now the real one and the controls that do not apply are disabled. The numbers do not change.
 - **EFA (Spectroscopy): the standard errors were too small.** The option replaces the spectra by their
   reconstruction with a few singular values before the fit. The noise was estimated from what was left,
   with the degrees of freedom of the whole matrix. In 1000 simulated titrations (tutorial 20, 3 values) the
