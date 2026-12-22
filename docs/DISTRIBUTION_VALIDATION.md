@@ -1,6 +1,6 @@
 # Validation of the installers
 
-Branch `build/distribution-validation`, proposed version 0.3.0-beta.1. Nothing was published: no tag, no release. The packages are artifacts of GitHub Actions.
+Proposed version 0.3.0-beta.1. Nothing was published: no tag, no release. The packages are artifacts of GitHub Actions.
 
 ## How to build without publishing
 
@@ -8,7 +8,7 @@ Branch `build/distribution-validation`, proposed version 0.3.0-beta.1. Nothing w
 
     gh workflow run release.yml --ref <branch> -f channel=beta -f version=0.3.0-beta.1 -f publish=false
 
-The jobs are `tests`, `manual` (HTML and PDF, English and Spanish, with `check_manual.py`), `build-linux` and `build-windows`. The job `publish-release` runs only for a `v*` tag or with `publish` ticked, and it is the only one with permission to write. The version is written into the copy that is built, not into the branch.
+The jobs are `tests`, `manual` (HTML and PDF, English and Spanish, with all the checks of the manual), `build-linux` and `build-windows`. The job `publish-release` runs only for a `v*` tag or with `publish` ticked, and it is the only one with permission to write. The version is written into the copy that is built, not into the branch.
 
 ## The self-test
 
@@ -20,21 +20,21 @@ It cannot see: how the window looks, native file dialogs, opening a browser, the
 
 ## Results
 
-Commit `75f8e2e`, [run 50979046030](https://github.com/PJGV333/GUI_HM_fit/actions/runs/50979046030): the test suite and the four packages succeed. No release or tag was created.
+Commit `b974120`, which contains the complete manual and the corrections of units and texts, [run 50992832665](https://github.com/PJGV333/GUI_HM_fit/actions/runs/50992832665): the test suite and the four packages succeed. No release or tag was created. An earlier run (50979046030, commit `75f8e2e`) gave the same constants within 2 parts in 10⁸.
 
 | Package | Size (MB) | Self-test | Python | SHA-256 |
 |---|---|---|---|---|
-| AppImage | 204.6 | 11 of 11 | 3.11.18 | `7b5efd8d037d1d721e74ac61cc187a3e20e8d53bc98341e5c3d1af8914344603` |
-| Flatpak | 284.9 | 11 of 11 | 3.13.18 | `42190a8275239bb7fcd027a636a7595f120ade79423644d8a8762c37382dbde8` |
-| Windows, portable | 169.9 | 11 of 11 | 3.11.9 | `d474e0805b669da20b6069f7672669ac681cdc2134c8510fada87f839fd4e2d2` |
-| Windows, installer | 105.2 | 11 of 11 | 3.11.9 | `15abb29bf3f8df550320150e2556c6c5d8702504935841b444be6fd9e00d163c` |
+| AppImage | 196.1 | 11 of 11 | 3.11.18 | `62e12b2cd9ca05a2eca3d61ba23447e8605013ec726bed31aced6d3402baa168` |
+| Flatpak | 276.7 | 11 of 11 | 3.13.18 | `c6545f44e2bdad4131101d51ae3aa9990e63c0f4204cee2b0f7c1ed2f4862601` |
+| Windows, portable | 161.4 | 11 of 11 | 3.11.9 | `13bbd1163ac29a8504f699f1c42eafcc2358fc1fe37092286ba030b2570db2ec` |
+| Windows, installer | 101.7 | 11 of 11 | 3.11.9 | `6ea247e0f409bc673aa1520a0fd4bd6891220da8ac1808d5ebbc06a8f70dc4d4` |
 
 | Constant | Linux | Windows |
 |---|---|---|
 | NMR, log K | 2.467043882 | 2.467043887 |
 | UV-Vis, log K | 3.580212144 | 3.580212144 |
 | pKa | 6.799873962 | 6.799873962 |
-| Kinetics, k | 0.415896725 | 0.415896736 |
+| Kinetics, k | 0.415896725 | 0.415896731 |
 
 The self-test found two defects that a successful build had hidden, both corrected:
 
@@ -48,7 +48,7 @@ A later build has other checksums: the packages are not reproducible byte by byt
 | Subject | Before | Now |
 |---|---|---|
 | Versions of the libraries | AppImage and Flatpak took the newest ones | all four packages use `constraints.txt`; PyInstaller 6.22.3 fixed |
-| Manual | in no package | in all; copied from the same artifact, built from the same commit |
+| Manual | in no package | in all; copied from the same artifact, built from the same commit. Also offered as separate files: PDF in English and Spanish, and the web pages |
 | Identification | version only | version and commit, in *Run_Info* |
 | Flatpak runtime | KDE 6.7, out of support on Flathub | KDE 6.11 |
 | Licences | `LICENSE` and `THIRD_PARTY_LICENSES.md` in every package | same; MathJax, Furo and Sphinx added |
