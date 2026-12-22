@@ -8,7 +8,7 @@ HM Fit determines equilibrium constants, pKa values and rate constants from titr
 
 **Checking a result, or developing the program?** Go to [Part IX](09-numerics.md), [Part X](10-statistics.md) and [Part XII](12-reports.md).
 
-Every screen in this manual is a picture of the real program. Every number of the tutorials comes from a run of the version named on the cover, and the data files are included. Simulated data are always labelled as simulated.
+Every screen in this manual is a picture of the real program. Every number of the tutorials comes from a run of the version named on the cover, and the data files are included. Simulated data are always labelled as simulated. The pictures were taken before the version number was changed, so some of them show an earlier one.
 
 ```{toctree}
 :maxdepth: 2

@@ -26,7 +26,7 @@ B = M / "_build"
 
 
 def sphinx(builder, out, lang, *extra):
-    cmd = [sys.executable, "-m", "sphinx", "-b", builder, "-d", str(B / f"doctrees-{lang}"), "-D", f"language={lang}", *extra, str(M), str(out)]
+    cmd = [sys.executable, "-m", "sphinx", "-b", builder, "-d", str(B / f"doctrees-{lang}{'-gettext' if builder == 'gettext' else ''}"), "-D", f"language={lang}", *extra, str(M), str(out)]
     subprocess.run(cmd, check=True)
 
 
