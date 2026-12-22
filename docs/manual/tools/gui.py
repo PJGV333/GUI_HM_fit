@@ -1,0 +1,156 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Drives the real HM Fit window without a screen, for the pictures of the manual."""
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.setdefault("OMP_NUM_THREADS", "2")
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+MANUAL = ROOT / "docs/manual"
+DATA = MANUAL / "data/tutorials"
+# the pictures show this folder instead of the one of the person who builds the manual
+WORK = Path(tempfile.gettempdir()) / "HMFit"
+IMG = MANUAL / "images/gui"
+SIZE = (1440, 1000)
+MARK = "#b3261e"
+
+
+class App:
+    def __init__(self, size=SIZE):
+        import shutil
+
+        WORK.mkdir(exist_ok=True)
+        for f in DATA.iterdir():
+            shutil.copy(f, WORK / f.name)
+        from PySide6.QtCore import QCoreApplication, QSettings
+        from PySide6.QtWidgets import QApplication, QMessageBox
+
+        QCoreApplication.setOrganizationName("HMFitManual")
+        QCoreApplication.setApplicationName("HMFitManual")
+        QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, tempfile.mkdtemp())
+        self.app = QApplication.instance() or QApplication([])
+        from hmfit_gui_qt.style import theme
+
+        QSettings().setValue("ui/theme", "light")
+        theme.apply_theme(self.app, "light")
+        self.messages = []
+        for kind in ("warning", "critical", "information", "question"):
+            setattr(QMessageBox, kind, staticmethod(self._box(kind, QMessageBox.StandardButton.Ok)))
+        from hmfit_gui_qt import main_window
+
+        main_window.MainWindow.check_for_updates_on_startup = lambda self: None
+        self.win = main_window.MainWindow()
+        self.win.resize(*size)
+        self.win.show()
+        self.tabs = self.win._tabs
+        self.pump(0.3)
+
+    def _box(self, kind, ok):
+        def box(_parent, title, text, *a, **k):
+            self.messages.append((kind, str(title), str(text)))
+            return ok
+        return box
+
+    def pump(self, seconds=0.15):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            self.app.processEvents()
+            time.sleep(0.005)
+
+    def module(self, index):
+        self.tabs.setCurrentIndex(index)
+        self.pump()
+        return self.tabs.widget(index)
+
+    def run(self, tab, timeout=300):
+        """Press Process Data and wait."""
+        n = len(self.messages)
+        assert tab.btn_process.isEnabled(), tab.btn_process.toolTip()
+        tab.btn_process.click()
+        self.pump(0.2)
+        t0 = time.monotonic()
+        while (getattr(tab, "_worker", None) is not None or getattr(tab, "_is_running", False)) and time.monotonic() - t0 < timeout:
+            self.pump(0.05)
+        self.pump(0.6)
+        bad = [m for m in self.messages[n:] if m[0] in ("warning", "critical")]
+        assert not bad, bad
+
+    def shot(self, name, widget=None, marks=(), pad=0, crop=None, out=None):
+        """Picture of the window (or a widget). ``marks``: widgets framed and numbered 1, 2, ...
+        ``crop``: widgets whose common rectangle is kept."""
+        from PySide6.QtCore import QPoint, QRect, QRectF, Qt
+        from PySide6.QtGui import QColor, QFont, QPainter, QPen
+
+        base = widget or self.win
+        self.pump(0.25)
+        scale = 1.6
+        from PySide6.QtGui import QPixmap
+
+        pm = QPixmap(base.size() * scale)
+        pm.setDevicePixelRatio(scale)
+        pm.fill(QColor("white"))
+        base.render(pm)
+        rect = lambda w: QRect(w.mapTo(base, QPoint(0, 0)), w.size()) if not isinstance(w, QRect) else w
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        for i, w in enumerate(marks, 1):
+            assert isinstance(w, QRect) or w.isVisibleTo(base), f"{name}: mark {i} is not visible"
+            r = rect(w).adjusted(-3, -3, 3, 3).intersected(base.rect().adjusted(1, 1, -1, -1))
+            p.setPen(QPen(QColor(MARK), 2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(r, 4, 4)
+            d = 22
+            c = QRectF(min(max(r.left() - d / 2, 1), base.width() - d - 1), min(max(r.top() - d / 2, 1), base.height() - d - 1), d, d)
+            p.setBrush(QColor(MARK))
+            p.setPen(QPen(QColor("white"), 1.5))
+            p.drawEllipse(c)
+            f = QFont(self.app.font())
+            f.setPixelSize(13)
+            f.setBold(True)
+            p.setFont(f)
+            p.drawText(c, Qt.AlignmentFlag.AlignCenter, str(i))
+        p.end()
+        if crop:
+            r = QRect()
+            for w in crop:
+                r = r.united(rect(w))
+            r = r.adjusted(-pad, -pad, pad, pad).intersected(base.rect())
+            pm = pm.copy(QRect(int(r.x() * scale), int(r.y() * scale), int(r.width() * scale), int(r.height() * scale)))
+        path = (out or IMG) / f"{name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        from PIL import Image
+
+        tmp = str(path) + ".tmp.png"
+        pm.save(tmp)
+        im = Image.open(tmp).convert("RGB").quantize(colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        im.save(path, optimize=True)
+        os.remove(tmp)
+        return path
+
+    def save(self, tab, path):
+        """Save results… with the file dialog answered."""
+        tab._ask_results_save_path = lambda *a, **k: (str(path), "Excel (*.xlsx)")
+        tab.btn_save.click()
+        self.pump(0.3)
+        assert Path(path).exists(), self.messages[-1:]
+
+
+def equilibrium(file, comps, model, start, *, signals=None, silent=(), estimator="unconstrained", setting="Free", bounds=None, **extra):
+    n = len(comps)
+    free = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    cfg = {"file_path": str(WORK / file), "conc_sheet": "C", "column_names": list(comps), "receptor_label": comps[0],
+           "guest_label": comps[1], "modelo": free + [list(map(float, m)) for m in model], "non_abs_species": list(silent),
+           "algorithm": "Newton-Raphson", "model_settings": setting, "optimizer": "trf", "initial_k": list(start),
+           "bounds": bounds or [{"min": -2.0, "max": 15.0}] * len(start), "fixed_mask": [False] * len(start), "multi_start_runs": 1}
+    if signals is None:
+        cfg.update(spectra_sheet="D", channels_mode="all", channels_raw="All", eps_solver_mode=estimator, weighting_mode="none")
+    else:
+        cfg.update(nmr_sheet="D", weights_mode="unit", signal_names=[s for s, _ in signals],
+                   signal_data=[{"col_name": s, "parent": p} for s, p in signals])
+    cfg.update(extra)
+    return cfg
