@@ -136,7 +136,10 @@ def write_results_xlsx(
         "Molar_Absortivities_Species": "Species-level molar absorptivities reconstructed from shared groups",
         "Absorptivity_Groups": "Shared absorptivity groups",
         "Y_observed": "Observed spectra, Y_obs (a.u.)",
-        "Y_raw": "Observed spectra before baseline correction",
+        "Y_raw": "Measured spectra, before baseline correction and EFA",
+        "Y_experimental": "Experimental spectra of the fitted channels (own baseline correction, no EFA)",
+        "Residuals_recon": "Residuals: calculated minus reconstructed spectra (EFA; unweighted)",
+        "Discarded_EFA": "Experimental minus reconstructed spectra: what EFA discarded",
         "Y_corrected": "Observed spectra after baseline correction",
         "Y_calculated": "Calculated spectra, Y_fit (a.u.)",
         "Baseline": "Per-spectrum baseline values",
@@ -457,6 +460,16 @@ def write_results_xlsx(
                             dfY_raw.columns = [f"yraw_{i+1}" for i in range(dfY_raw.shape[1])]
                         dfY_raw.to_excel(writer, sheet_name="Y_raw", index=True)
                         format_sheet(writer, "Y_raw", TITLES_MAP["Y_raw"])
+
+                if export_data.get("efa"):
+                    y_exp, y_rec, y_cal = (np.asarray(export_data[k], dtype=float)
+                                           for k in ("Y_experimental", "Y", "yfit"))
+                    for sheet, values in (("Y_experimental", y_exp), ("Residuals_recon", y_cal - y_rec), ("Discarded_EFA", y_exp - y_rec)):
+                        df_efa = pd.DataFrame(values, index=nm,
+                                              columns=[f"s_{i + 1}" for i in range(values.shape[1])])
+                        df_efa.index.name = "Wavelength (nm)"
+                        df_efa.to_excel(writer, sheet_name=sheet, index=True)
+                        format_sheet(writer, sheet, TITLES_MAP[sheet])
 
                 Y_corr = export_data.get("Y_corr")
                 if Y_corr is not None:

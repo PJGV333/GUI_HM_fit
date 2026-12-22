@@ -91,11 +91,14 @@ SHEET_DESCRIPTIONS = {
     "Molar_Absortivities": "Fitted molar absorptivities by absorbing group.",
     "Molar_Absortivities_Species": "Molar absorptivities by species.",
     "Absorptivity_Groups": "Species sharing one absorptivity.",
-    "Y_observed": "Absorbances fitted (after preprocessing).",
-    "Y_raw": "Absorbances before baseline correction.",
+    "Y_observed": "Absorbances fitted (after preprocessing; with EFA, the reconstructed spectra).",
+    "Y_raw": "Absorbances as measured (before baseline correction and EFA).",
+    "Y_experimental": "Experimental absorbances of the fitted channels (own baseline correction, without EFA).",
+    "Residuals_recon": "Calculated minus reconstructed absorbances (EFA; unweighted): the residuals of the objective.",
+    "Discarded_EFA": "Experimental minus reconstructed absorbances: what EFA discarded.",
     "Y_corrected": "Absorbances after baseline correction.",
     "Y_calculated": "Calculated absorbances.",
-    "Residuals": "Residuals, calculated minus observed (unweighted).",
+    "Residuals": "Residuals, calculated minus experimental values (unweighted).",
     "Baseline": "Per-spectrum baseline values.",
     "Weights": "Weights used in the residuals.",
     "Chemical_Shifts": "Observed chemical shifts (ppm); missing observations are empty cells.",
@@ -277,7 +280,7 @@ def _scale(record: RunRecord, p: dict[str, Any], ident: ModelIdentity) -> str:
     if record.module in ("spectroscopy", "nmr"):
         link = ident.parameters.get(str(p.get("id"))) or {}
         if p.get("derived"):
-            return "log10 K (derived)"
+            return link.get("type") or "log10 K (derived)"
         return link.get("type") or "log10"
     if record.module == "acid_base":
         name = str(p.get("name") or "").lower()

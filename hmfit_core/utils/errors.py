@@ -600,9 +600,16 @@ def compute_errors_spectro_varpro(
     param_transform=None,
     count_linear_dof=True,
     fixed_mask=None,
+    experimental=None,
 ):
     """
     Cálculo robusto (variable projection) para espectroscopía.
+
+    experimental : optional dict {"Y_exp", "Y_raw", "rank"} for data ``Y`` reconstructed with a
+                   truncated SVD (EFA): the experimental spectra in the scale of ``Y`` (n_wl x m),
+                   the matrix that was decomposed and the rank kept. The constants are those of
+                   ``Y``; the residual variance and the covariance are those of the experimental
+                   data (hmfit_core.utils.svd_reconstruction).
 
     fixed_mask : optional (p,) bool. Fixed parameters are excluded from the covariance
                  (SE = 0 by definition) and from the degrees of freedom.
@@ -737,12 +744,34 @@ def compute_errors_spectro_varpro(
     # Covariance of the free parameters (fixed ones: exactly zero, by definition)
     J_onp = _as_onp(J)
     J_free = J_onp[free_idx, :]
+    r_noise, J_noise, R_exp = _as_onp(r), None, None
+    if experimental is not None:
+        R_exp = _onp.asarray(C_eff @ A_group, dtype=float) - _onp.asarray(experimental["Y_exp"], dtype=float).T
+        r_noise = (R_exp * W_onp).reshape(-1)
     lin = linearized_covariance(
-        J_free.T, float(_as_onp(r) @ _as_onp(r)), n_obs_used,
+        J_free.T, float(r_noise @ r_noise), n_obs_used,
         n_linear if count_linear_dof else 0,
     )
     dof = lin["dof"]
     s2 = lin["s2"]
+    rank_insufficient, diag_cov = False, lin["cov"]
+    if experimental is not None:
+        from .svd_reconstruction import experimental_covariance
+
+        n_profiles = int(_onp.linalg.matrix_rank(_as_onp(C_eff)))
+        rank_insufficient = int(experimental["rank"]) < n_profiles
+        J_noise = J_onp.copy()
+        if free_idx.size and _onp.isfinite(s2) and s2 > 0 and not _onp.any(lin["nonidentifiable"]):
+            H, unit = experimental_covariance(J_free, W_onp, lin["cov"] / s2, _onp.asarray(experimental["Y_raw"]).T,
+                                              int(experimental["rank"]), R_exp)
+            J_noise[free_idx, :] = H
+            lin["cov"] = s2 * unit
+        diag_cov = lin["cov"]
+        if rank_insufficient:
+            lin["cov"] = _onp.full_like(lin["cov"], _onp.nan)
+            lin["notes"].append(
+                f"EFA keeps fewer singular values ({int(experimental['rank'])}) than independently absorbing species "
+                f"or groups ({n_profiles}): the constants can be shifted or lose precision and no standard error is reported.")
     Cov_log10K = _onp.zeros((p, p), dtype=float)
     Cov_log10K[_onp.ix_(free_idx, free_idx)] = lin["cov"]
 
@@ -752,7 +781,7 @@ def compute_errors_spectro_varpro(
         param_names_free = [names_all[i] for i in free_idx] if len(names_all) == p else None
     JJT = J_free @ J_free.T
     if free_idx.size:
-        diag = build_identifiability_report(JJT, _onp.nan_to_num(lin["cov"]), param_names=param_names_free)
+        diag = build_identifiability_report(JJT, _onp.nan_to_num(diag_cov), param_names=param_names_free)
     else:
         diag = {"status": "warn", "diag_summary": "All parameters are fixed; nothing estimated."}
     if lin["notes"]:
@@ -766,7 +795,7 @@ def compute_errors_spectro_varpro(
     pm = percent_metrics_from_log10K(_as_onp(k), SE_log10K)
 
     percK      = pm["perc_linear"]      # %Error (K) por delta method (simétrico)
-    SE_K       = pm["SE_K"]         
+    SE_K       = pm["SE_K"]
     perc_hi    = pm["perc_hi"]          # % asimétrico (arriba)
     perc_lo    = pm["perc_lo"]      # % asimétrico (abajo)
 
@@ -786,6 +815,9 @@ def compute_errors_spectro_varpro(
         "nonidentifiable": _onp.isin(_onp.arange(p), free_idx[lin["nonidentifiable"]]),
         "not_located": not_located,
         "notes": list(lin["notes"]) + loose_notes, "variance_valid": bool(lin["valid"]),
+        # noise model: with EFA, residuals and influence of the experimental data (otherwise r, J)
+        "J_noise": _as_onp(J) if J_noise is None else J_noise, "r_noise": r_noise,
+        "RMS_noise": float(_onp.sqrt(_onp.mean(r_noise ** 2))), "rank_insufficient": bool(rank_insufficient),
     }
 
 
@@ -991,7 +1023,7 @@ def compute_errors_nmr_varpro(
         J_cols.append(Jj)
 
     if not J_cols:
-        raise ValueError("No hay datos observados válidos para calcular errores (padre concentracion ~0 o máscara vacía).")
+        raise ValueError("No valid observed data to compute the errors (parent concentration ~0 or empty mask).")
 
     r_raw   = _onp.concatenate([_as_onp(rb) for rb in R_blocks], axis=0)       # (M_eff,)
     J_full  = _onp.concatenate([_as_onp(Jc) for Jc in J_cols], axis=1)         # (p_total × M_eff)
@@ -1365,11 +1397,13 @@ PARAM_STATUS_NOTES = {
     "nonidentifiable": "not identifiable from these data (uncertainty undefined)",
     "not_located": "not located by these data (practical criterion; uncertainty not reported)",
     "dof": "insufficient degrees of freedom (dof <= 0; uncertainty undefined)",
+    "efa_rank": "EFA keeps fewer singular values than absorbing species (uncertainty not reported)",
     "failed": "the error analysis could not compute this value",
 }
 
 
-def parameter_status_codes(se, *, fixed_mask=None, nonidentifiable=None, dof=None, not_located=None):
+def parameter_status_codes(se, *, fixed_mask=None, nonidentifiable=None, dof=None, not_located=None,
+                           efa_rank=False):
     """
     Per-parameter reason code for the reported uncertainty: "" (defined), "fixed",
     "nonidentifiable" (rank or no sensitivity), "not_located" (identifiable in principle, but
@@ -1398,6 +1432,8 @@ def parameter_status_codes(se, *, fixed_mask=None, nonidentifiable=None, dof=Non
             codes.append("not_located")
         elif dof_bad:
             codes.append("dof")
+        elif efa_rank and not _onp.isfinite(se[i]):
+            codes.append("efa_rank")
         elif not _onp.isfinite(se[i]):
             codes.append("failed")
         else:
@@ -2002,9 +2038,13 @@ def bootstrap_linearized_wild(
     groups=None,
     n_linear=0,
     leverage_correction=True,
+    J_noise=None,
 ):
     """
     Fast bootstrap via linearized covariance and wild residuals.
+
+    J_noise : optional influence of the noise in ``r`` when it is not J itself (spectra
+              reconstructed by a truncated SVD: see svd_reconstruction).
 
     groups : optional (m,) integer labels (e.g. titration-point / spectrum index of each
              residual). When given, one wild multiplier is drawn per group so residuals of
@@ -2043,7 +2083,7 @@ def bootstrap_linearized_wild(
         else:
             v = _wild_weights(rng, r.size, wild=wild)
         eps = r * v
-        g = J @ eps
+        g = (J if J_noise is None else J_noise) @ eps
         dk = G_inv @ g
         samples[b, :] = k_hat + dk
 
@@ -2075,9 +2115,14 @@ def bootstrap_one_step_spectro(
     wild_block="row",
     leverage_correction=True,
     fixed_mask=None,
+    experimental=None,
 ):
     """
     One-step LM bootstrap (spectroscopy): dataset perturbation + recompute J,r at k_hat + 1 LM step.
+
+    experimental: as in compute_errors_spectro_varpro, plus "preprocessing" (dict of
+    SpectralPreprocessing): each replicate perturbs the experimental spectra and repeats the SVD
+    reconstruction and the baseline.
 
     Y is (n_lambda x m_points); with ``wild_block="row"`` one multiplier is drawn per
     titration point (column of Y) so the spectral correlation of each spectrum is kept.
@@ -2100,10 +2145,17 @@ def bootstrap_one_step_spectro(
         group_map=group_map,
         param_transform=param_transform,
         fixed_mask=fixed_mask,
+        experimental=experimental,
     )
     free_idx = _onp.asarray(metrics0["free_idx"], dtype=int)
     yfit = _onp.asarray(metrics0["yfit"], dtype=float)
-    Y_obs = _onp.asarray(Y, dtype=float)
+    Y_obs = _onp.asarray(Y if experimental is None else experimental["Y_exp"], dtype=float)
+    prepare = None
+    if experimental is not None:
+        from .svd_reconstruction import SpectralPreprocessing
+
+        prepare = SpectralPreprocessing.from_dict(experimental["preprocessing"])
+        offset = prepare.baseline(_onp.asarray(experimental["Y_raw"]).T)[None, :]
     if yfit.shape != Y_obs.shape:
         raise ValueError(f"yfit shape {yfit.shape} does not match Y {Y_obs.shape}.")
 
@@ -2118,6 +2170,8 @@ def bootstrap_one_step_spectro(
         # rows of R.T are titration points
         v = block_wild_multipliers(rng, R.T.shape, kind=wild, block=wild_block).T
         Y_star = yfit - R * v
+        if prepare is not None:                 # noise in the experiment, then SVD and baseline again
+            Y_star = prepare((Y_star + offset).T).T
 
         metrics_star = compute_errors_spectro_varpro(
             k_hat,
@@ -2141,6 +2195,8 @@ def bootstrap_one_step_spectro(
 
     nonid = _onp.asarray(metrics0["nonidentifiable"], dtype=bool)
     samples[:, nonid] = _onp.nan
+    if metrics0["rank_insufficient"]:
+        samples[:, free_idx] = _onp.nan
     return {
         "samples": samples,
         "nonidentifiable": nonid,

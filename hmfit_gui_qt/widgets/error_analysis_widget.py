@@ -19,6 +19,8 @@ def status_reason_text(tr, code: str) -> str:
             "(the data carry no information about it)."
         ),
         "dof": tr("Undefined: insufficient degrees of freedom (dof \u2264 0). Add data points or fix parameters."),
+        "efa_rank": tr("Not reported: EFA keeps fewer singular values than absorbing species, so the constants "
+                       "may be shifted or imprecise. Keep more singular values or switch EFA off."),
         "failed": tr("Undefined: the error analysis could not compute this value."),
     }
     return reasons.get(str(code or ""), "")

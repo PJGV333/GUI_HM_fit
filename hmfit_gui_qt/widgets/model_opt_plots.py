@@ -1023,6 +1023,8 @@ class ModelOptPlotsWidget(QWidget):
         boot_summary = None
         n_fallback = None
         fallback_methods = None
+        efa_ctx = ctx.get("efa_context") if technique == "spectro" else None
+        efa_rank_low = False
 
         if technique == "spectro":
             Y_raw = ctx.get("Y")
@@ -1048,7 +1050,11 @@ class ModelOptPlotsWidget(QWidget):
                 group_map=group_map,
                 param_transform=solver_param_transform,
                 fixed_mask=fixed_mask,
+                experimental=efa_ctx,
             )
+            efa_rank_low = bool(base_metrics["rank_insufficient"])
+            if efa_ctx is not None:
+                base_metrics["RMS"] = base_metrics["RMS_noise"]      # experimental spectra, as in Results
 
             if method == "bootstrap_linear":
                 free_idx = np.where(~fixed_mask)[0]
@@ -1058,7 +1064,7 @@ class ModelOptPlotsWidget(QWidget):
                     boot = bootstrap_linearized_wild(
                         k_hat[free_idx],
                         np.asarray(base_metrics["J"], dtype=float)[free_idx, :],
-                        base_metrics["r"],
+                        base_metrics["r_noise"],
                         B,
                         seed=seed,
                         wild=wild,
@@ -1070,9 +1076,12 @@ class ModelOptPlotsWidget(QWidget):
                             else None
                         ),
                         n_linear=int(base_metrics.get("n_linear", 0) or 0),
+                        J_noise=np.asarray(base_metrics["J_noise"], dtype=float)[free_idx, :],
                     )
                     samples = np.tile(k_hat, (B, 1))
                     samples[:, free_idx] = boot["samples"]
+                    if efa_rank_low:
+                        samples[:, free_idx] = np.nan
             elif method == "bootstrap_onestep":
                 boot = bootstrap_one_step_spectro(
                     k_hat,
@@ -1091,6 +1100,7 @@ class ModelOptPlotsWidget(QWidget):
                     param_transform=solver_param_transform,
                     wild_block=wild_block,
                     fixed_mask=fixed_mask,
+                    experimental=efa_ctx,
                 )
                 samples = boot["samples"]
             elif method == "bootstrap_full_refit_audit":
@@ -1103,9 +1113,14 @@ class ModelOptPlotsWidget(QWidget):
                         f"y_fit shape {y_fit_hat.shape} does not match Y {Y.shape}."
                     )
                 # Y is (n_lambda x n_points): titration points live on axis 1.
+                fitted0, observed0 = y_fit_hat, Y
+                if efa_ctx is not None:   # new experimental spectra; the refit repeats SVD and baseline
+                    from hmfit_core.utils.svd_reconstruction import simulated_origin
+
+                    fitted0, observed0 = simulated_origin(efa_ctx, y_fit_hat)
                 make_data_star_fn = make_wild_data_star_fn(
-                    y_fit_hat,
-                    Y,
+                    fitted0,
+                    observed0,
                     point_axis=1,
                     block=wild_block,
                     n_params_total=int(np.count_nonzero(~fixed_mask))
@@ -1424,6 +1439,16 @@ class ModelOptPlotsWidget(QWidget):
                 int(np.count_nonzero(~fixed_mask)),
             ):
                 extra_lines.append(f"NOTE: {_note}")
+        if efa_ctx is not None:
+            from hmfit_core.utils.svd_reconstruction import BOOTSTRAP_NOTE
+
+            extra_lines.append("EFA: RMS, s2 and dof refer to the experimental spectra, not to the reconstructed ones")
+            if method in ("bootstrap_onestep", "bootstrap_full_refit_audit"):
+                extra_lines.append(BOOTSTRAP_NOTE.format(rank=efa_ctx["rank"], last=(
+                    "takes one step" if method == "bootstrap_onestep" else "refits the constants")))
+            if efa_rank_low and method == "bootstrap_full_refit_audit":
+                extra_lines.append("WARNING: this bootstrap measures the scatter of the constants, not a shift "
+                                   "caused by the chemical signal that EFA removed.")
         if method == "analytic":
             extra_lines.append(f"CI from Student-t (dof={base_metrics.get('dof')})")
         for _note in base_metrics.get("notes") or []:
@@ -1543,6 +1568,7 @@ class ModelOptPlotsWidget(QWidget):
                 for i, code in enumerate(parameter_status_codes(
                     se_log10, fixed_mask=fixed_mask,
                     nonidentifiable=base_metrics.get("nonidentifiable"), dof=dof_val, not_located=loose,
+                    efa_rank=efa_rank_low,
                 ))
             ],
         }
