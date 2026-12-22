@@ -1,11 +1,16 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+
+datas = [('LICENSE', '.'), ('THIRD_PARTY_LICENSES.md', '.')]
+if os.path.isfile('docs/manual/_build/html/index.html'):
+    datas.append(('docs/manual/_build/html', 'hmfit_manual'))
 
 a = Analysis(
     ['hmfit_pyside6_entry.py'],
     pathex=[],
     binaries=[],
-    datas=[('LICENSE', '.'), ('THIRD_PARTY_LICENSES.md', '.')],
+    datas=datas,
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

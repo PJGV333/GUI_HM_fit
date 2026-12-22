@@ -14,6 +14,7 @@ def main() -> int:
         default=str(Path("hmfit_gui_qt") / "version.py"),
         help="Target version.py path (default: hmfit_gui_qt/version.py).",
     )
+    ap.add_argument("--commit", default="", help="Commit of the build, shown in the Run_Info sheet of the reports.")
     args = ap.parse_args()
 
     version = str(args.version or "").strip()
@@ -32,6 +33,13 @@ def main() -> int:
     )
     if count != 1:
         raise SystemExit(f"Could not update VERSION in {target}")
+
+    if args.commit:
+        if not re.fullmatch(r"[0-9a-f]{7,40}", args.commit):
+            raise SystemExit("The commit must be a hexadecimal hash.")
+        updated, count = re.subn(r'^BUILD_COMMIT\s*=\s*"[^"]*"', f'BUILD_COMMIT = "{args.commit}"', updated, count=1, flags=re.MULTILINE)
+        if count != 1:
+            raise SystemExit(f"Could not update BUILD_COMMIT in {target}")
 
     target.write_text(updated, encoding="utf-8")
     print(f"[ok] Updated {target} to VERSION={version}")

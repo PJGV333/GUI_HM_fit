@@ -193,7 +193,7 @@ PY="$VENV_DIR/bin/python3"
 
 log "Installing Python dependencies"
 "$PY" -m pip install --upgrade pip wheel setuptools
-"$PY" -m pip install -r "$WORK_DIR/requirements_qt.txt" pyinstaller
+"$PY" -m pip install -r "$WORK_DIR/requirements_qt.txt" -c "$WORK_DIR/constraints.txt" "pyinstaller==6.22.3"
 
 # Write entrypoint OUTSIDE the source tree
 ENTRY_DIR="$BUILD_DIR/entry"
@@ -208,6 +208,10 @@ from hmfit_gui_qt.__main__ import main as gui_main
 import hmfit_gui_qt.main  # noqa: F401
 
 if __name__ == "__main__":
+    # worker processes (bootstrap, multi-start)
+    import multiprocessing
+
+    multiprocessing.freeze_support()
     raise SystemExit(gui_main())
 PY
 
@@ -216,6 +220,14 @@ PYI_DIST="$BUILD_DIR/pyinstaller_dist"
 PYI_WORK="$BUILD_DIR/pyinstaller_build"
 PYI_SPEC="$BUILD_DIR/pyinstaller_spec"
 mkdir -p "$PYI_DIST" "$PYI_WORK" "$PYI_SPEC"
+
+MANUAL_ARGS=()
+MANUAL_HTML="$WORK_DIR/docs/manual/_build/html"
+if [[ -f "$MANUAL_HTML/index.html" ]]; then
+  MANUAL_ARGS=(--add-data "$MANUAL_HTML:hmfit_manual")
+else
+  warn "No built manual in docs/manual/_build/html: this AppImage will not include it."
+fi
 
 log "Building PyInstaller binary (out-of-tree)"
 pushd "$WORK_DIR" >/dev/null
@@ -226,6 +238,7 @@ pushd "$WORK_DIR" >/dev/null
   --paths "$WORK_DIR" \
   --add-data "$WORK_DIR/LICENSE:." \
   --add-data "$WORK_DIR/THIRD_PARTY_LICENSES.md:." \
+  "${MANUAL_ARGS[@]}" \
   --distpath "$PYI_DIST" \
   --workpath "$PYI_WORK" \
   --specpath "$PYI_SPEC" \
@@ -234,6 +247,13 @@ popd >/dev/null
 
 BIN="$PYI_DIST/hmfit_pyside6"
 [[ -x "$BIN" ]] || die "PyInstaller output not found/executable: $BIN"
+
+# PyInstaller leaves out the libraries that this computer lacks, with only a warning; without them the
+# window does not open on computers that lack them too.
+CONTENTS="$("$VENV_DIR/bin/pyi-archive_viewer" -l "$BIN")"
+for lib in libxcb-cursor libxcb-icccm libxcb-image libxcb-keysyms libxcb-render-util libxcb-shape libxkbcommon-x11; do
+  [[ "$CONTENTS" == *"$lib.so"* ]] || die "$lib is not in the program. Install it here and build again."
+done
 
 APPDIR="$BUILD_DIR/AppDir"
 mkdir -p "$APPDIR/usr/bin" \

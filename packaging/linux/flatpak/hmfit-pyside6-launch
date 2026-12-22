@@ -3,5 +3,6 @@ set -eu
 
 export MPLBACKEND="${MPLBACKEND:-QtAgg}"
 export PYTHONPATH="/app/share/hmfit:${PYTHONPATH:-}"
+export HMFIT_MANUAL_DIR="${HMFIT_MANUAL_DIR:-/app/share/doc/hmfit/manual}"
 
 exec python3 -m hmfit_gui_qt "$@"

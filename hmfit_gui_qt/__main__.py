@@ -27,6 +27,16 @@ def _enable_crash_log() -> None:
 
 
 def main() -> int:
+    import sys
+
+    if len(sys.argv) == 3 and sys.argv[1] == "--self-test":
+        # check of a packaged copy, see self_test.py
+        import matplotlib
+
+        matplotlib.use("QtAgg")
+        from .self_test import run
+
+        return run(sys.argv[2])
     _enable_crash_log()
     from .main import main as _main
 

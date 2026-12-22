@@ -68,8 +68,8 @@ def patch_manifest(original: Path, out_path: Path, src_rel: str, wheels_rel: str
             indent = line.split("p", 1)[0]  # keep YAML indentation
             patched.append(
                 indent
-                + f"python3 -m pip install --prefix=/app --no-index --find-links={wheels_rel} "
-                  f"--no-cache-dir -r requirements_qt.txt"
+                + f"python3 -m pip install --prefix=/app --ignore-installed --no-index --find-links={wheels_rel} "
+                  f"--no-cache-dir -r requirements_qt.txt -c constraints.txt"
             )
             continue
 
@@ -127,7 +127,7 @@ def main() -> int:
     if not which_ok("flatpak") or not which_ok("flatpak-builder"):
         return die("Need flatpak + flatpak-builder. On Arch: sudo pacman -S flatpak flatpak-builder")
 
-    sdk_runtime = "org.kde.Sdk//6.7"
+    sdk_runtime = "org.kde.Sdk//6.11"
     print(f"[check] Verifying Flatpak SDK is installed: {sdk_runtime}")
     if not sdk_installed(sdk_runtime):
         return die(
@@ -179,18 +179,18 @@ def main() -> int:
 
         # 2) Download wheels USING SDK python (correct ABI) with network enabled
         # We mount the workspace path so the SDK sandbox can read/write it.
-        print("[step] Downloading wheels inside org.kde.Sdk//6.7 (with network)")
+        print("[step] Downloading wheels inside org.kde.Sdk//6.11 (with network)")
         sdk_cmd = (
             "python3 -m ensurepip --upgrade >/dev/null 2>&1 || true; "
             "python3 -m pip install -q --upgrade pip >/dev/null 2>&1 || true; "
-            "python3 -m pip download --only-binary=:all: -r requirements_qt.txt -d packaging/linux/flatpak/wheels"
+            "python3 -m pip download --only-binary=:all: -r requirements_qt.txt -c constraints.txt -d packaging/linux/flatpak/wheels"
         )
         run([
             "flatpak", "run",
             "--command=sh",
             "--share=network",
             f"--filesystem={src_dir}",
-            "org.kde.Sdk//6.7",
+            "org.kde.Sdk//6.11",
             "-lc",
             f"cd /run/host{src_dir} 2>/dev/null || cd {src_dir}; {sdk_cmd}"
         ], cwd=work_dir)
