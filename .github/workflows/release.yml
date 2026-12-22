@@ -147,6 +147,8 @@ jobs:
         shell: bash
         env:
           HMFIT_MANUAL_VERSION: ${{ needs.meta.outputs.version }}
+          # Chromium of this image cannot start its sandbox; Chrome brings its own
+          CHROME: google-chrome
         run: |
           set -euo pipefail
           sudo apt-get update

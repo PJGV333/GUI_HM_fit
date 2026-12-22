@@ -39,9 +39,11 @@ def browser():
 
 def print_pdf(page, pdf):
     with tempfile.TemporaryDirectory() as profile:
-        subprocess.run([browser(), "--headless=new", "--disable-gpu", f"--user-data-dir={profile}", "--no-first-run", "--disable-background-networking",
-                        "--no-pdf-header-footer", "--generate-pdf-document-outline", "--virtual-time-budget=60000", "--run-all-compositor-stages-before-draw",
-                        f"--print-to-pdf={pdf}", page.as_uri()], check=True, capture_output=True, timeout=400)
+        r = subprocess.run([browser(), "--headless=new", "--disable-gpu", f"--user-data-dir={profile}", "--no-first-run", "--disable-background-networking",
+                            "--no-pdf-header-footer", "--generate-pdf-document-outline", "--virtual-time-budget=60000", "--run-all-compositor-stages-before-draw",
+                            f"--print-to-pdf={pdf}", page.as_uri()], capture_output=True, text=True, timeout=400)
+        if r.returncode or not Path(pdf).is_file():
+            sys.exit(f"The browser could not print the PDF:\n{r.stderr[-3000:]}")
 
 
 def pages_of(pdf):
