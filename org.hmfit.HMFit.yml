@@ -19,7 +19,8 @@ modules:
   - name: hmfit
     buildsystem: simple
     build-commands:
-      - pip3 install --prefix=/app --no-cache-dir -r requirements_qt.txt -c constraints.txt
+      # --ignore-installed: the runtime has some of these packages, in a read-only folder
+      - pip3 install --prefix=/app --ignore-installed --no-cache-dir -r requirements_qt.txt -c constraints.txt
       - install -Dm755 packaging/linux/flatpak/hmfit-pyside6-launch /app/bin/hmfit-pyside6-launch
       - install -Dm644 packaging/linux/flatpak/org.hmfit.HMFit.desktop /app/share/applications/org.hmfit.HMFit.desktop
       - install -Dm644 hmfit.svg /app/share/icons/hicolor/scalable/apps/org.hmfit.HMFit.svg

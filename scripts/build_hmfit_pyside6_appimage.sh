@@ -248,6 +248,13 @@ popd >/dev/null
 BIN="$PYI_DIST/hmfit_pyside6"
 [[ -x "$BIN" ]] || die "PyInstaller output not found/executable: $BIN"
 
+# PyInstaller leaves out the libraries that this computer lacks, with only a warning; without them the
+# window does not open on computers that lack them too.
+CONTENTS="$("$VENV_DIR/bin/pyi-archive_viewer" -l "$BIN")"
+for lib in libxcb-cursor libxcb-icccm libxcb-image libxcb-keysyms libxcb-render-util libxcb-shape libxkbcommon-x11; do
+  [[ "$CONTENTS" == *"$lib.so"* ]] || die "$lib is not in the program. Install it here and build again."
+done
+
 APPDIR="$BUILD_DIR/AppDir"
 mkdir -p "$APPDIR/usr/bin" \
   "$APPDIR/usr/share/applications" \

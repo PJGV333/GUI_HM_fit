@@ -68,7 +68,7 @@ def patch_manifest(original: Path, out_path: Path, src_rel: str, wheels_rel: str
             indent = line.split("p", 1)[0]  # keep YAML indentation
             patched.append(
                 indent
-                + f"python3 -m pip install --prefix=/app --no-index --find-links={wheels_rel} "
+                + f"python3 -m pip install --prefix=/app --ignore-installed --no-index --find-links={wheels_rel} "
                   f"--no-cache-dir -r requirements_qt.txt -c constraints.txt"
             )
             continue
