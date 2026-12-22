@@ -7,9 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QSettings, QThread, QTimer, Qt, QUrl, Slot
-from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QDesktopServices
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import QApplication, QInputDialog, QMainWindow, QMessageBox, QTabWidget
 
+from hmfit_gui_qt import manual_help
 from hmfit_gui_qt.tabs.acid_base_workspace import AcidBaseWorkspace
 from hmfit_gui_qt.tabs.kinetics_tab import KineticsTab
 from hmfit_gui_qt.tabs.nmr_tab import NMRTab
@@ -131,7 +132,17 @@ class MainWindow(QMainWindow):
 
     def _build_menu(self) -> None:
         self._build_view_menu()
-        help_menu = self.menuBar().addMenu("Help")
+        self._help_menu = help_menu = self.menuBar().addMenu("Help")
+        for label, topic in (("User Manual", "manual"), ("Quick Start", "quick_start"), ("Tutorials", "tutorials"),
+                             ("Scientific Reference", "reference"), ("Troubleshooting", "troubleshooting"),
+                             ("User Manual (PDF)", "pdf"), ("Help on this module", "")):
+            action = QAction(label, self)
+            action.setData(topic)
+            if not topic:
+                action.setShortcut(QKeySequence("F1"))
+            action.triggered.connect(self._on_manual_action)
+            help_menu.addAction(action)
+        help_menu.addSeparator()
 
         check_updates_action = QAction("Check for updates...", self)
         check_updates_action.triggered.connect(self.check_for_updates_manual)
@@ -160,6 +171,18 @@ class MainWindow(QMainWindow):
         help_menu.addAction(show_version_action)
 
         self._refresh_update_status_actions()
+
+    def _on_manual_action(self) -> None:
+        """Open the local manual; F1 opens the chapter of the module on screen."""
+        topic = str(self.sender().data() or "")
+        if not topic:
+            topic = ("spectroscopy", "nmr", "acid_base", "kinetics")[self._tabs.currentIndex()]
+        try:
+            message = manual_help.open_manual_pdf() if topic == "pdf" else manual_help.open_manual(topic)
+        except Exception as exc:  # help must never stop the program
+            message = f"The manual could not be opened: {exc}"
+        if message:
+            QMessageBox.information(self, "HM Fit manual", message)
 
     def _refresh_update_status_actions(self) -> None:
         if self._channel_status_action is not None:
