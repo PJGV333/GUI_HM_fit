@@ -131,9 +131,10 @@ def _component_totals_for_experiment(
     opts = dict(fit_options or {})
     initial: dict[str, float] = {}
     titrant: dict[str, float] = {}
+    fitted = int(opts.get("component_index", 0) or 0)      # the analyte
     for idx, comp in enumerate(system.components):
         value = float(comp.analytical_concentration)
-        if idx == 0 and experiment.analyte_concentration is not None:
+        if idx == fitted and experiment.analyte_concentration is not None:
             value = float(experiment.analyte_concentration)
         initial[str(comp.name)] = value
         titrant[str(comp.name)] = 0.0
@@ -451,7 +452,11 @@ def _apply_potentiometry_local_params(
         if name in {"analyte_concentration", "c0", "concentration"}:
             exp.analyte_concentration = value
             if sys.components:
-                sys.components[0].analytical_concentration = value
+                analyte = sys.components[int(opts.get("component_index", 0) or 0)]
+                analyte.analytical_concentration = value
+                if str(analyte.name) in (opts.get("initial_concentrations") or {}):
+                    # the refined value, not the one entered for the component
+                    local_opts["initial_concentrations"] = {**opts["initial_concentrations"], str(analyte.name): value}
         elif name in {"titrant_concentration", "ctitrant", "ct"}:
             exp.titrant_concentration = value
         elif name in {"initial_volume", "v0"}:
@@ -520,6 +525,7 @@ def fit_potentiometry(
     fit_options: Mapping[str, Any] | None = None,
 ) -> AcidBaseFitResult:
     opts = dict(fit_options or {})
+    component_index = int(opts.get("component_index", 0) or 0)
     parameter_names_opt = opts.get("parameter_names")
     if parameter_names_opt:
         parameter_names = [str(name) for name in parameter_names_opt]
@@ -527,7 +533,7 @@ def fit_potentiometry(
             x0 = _as_1d(opts.get("initial_params"), name="initial_params")
         else:
             pka0 = np.asarray(
-                system_pka_values(system_template) if initial_pka is None else initial_pka,
+                system_pka_values(system_template, component_index=component_index) if initial_pka is None else initial_pka,
                 dtype=float,
             ).reshape(-1)
             x_values: list[float] = []
@@ -546,7 +552,7 @@ def fit_potentiometry(
                 elif name in {"analyte_concentration", "c0", "concentration"}:
                     value = experiment.analyte_concentration
                     if value is None and system_template.components:
-                        value = system_template.components[0].analytical_concentration
+                        value = system_template.components[component_index].analytical_concentration
                     x_values.append(float(value or 0.0))
                 elif name in {"titrant_concentration", "ctitrant", "ct"}:
                     x_values.append(float(experiment.titrant_concentration or 0.0))
@@ -563,7 +569,7 @@ def fit_potentiometry(
             raise ValueError("initial_params length must match parameter_names.")
     else:
         if initial_pka is None:
-            x0 = np.asarray(system_pka_values(system_template), dtype=float)
+            x0 = np.asarray(system_pka_values(system_template, component_index=component_index), dtype=float)
         else:
             x0 = _as_1d(initial_pka, name="initial_pka")
         parameter_names = [f"pKa{i+1}" for i in range(x0.size)]
@@ -595,6 +601,7 @@ def fit_potentiometry(
         bounds=bounds,
         fixed_mask=opts.get("fixed_mask"),
         parameter_space="pka",
+        component_index=component_index,
     )
     n_fd = int(jac_stats.get("finite_difference", 0))
     result.jacobian_source = ("implicit-analytic" if n_fd == 0 else

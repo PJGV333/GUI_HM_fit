@@ -225,6 +225,12 @@ All notable user-visible changes. Versions follow the GitHub releases
   numerical change is the calibrated exact-fit threshold listed under *Changed*.
 
 ### Fixed
+- **Potentiometry with several components fitted the first one** whatever `component_name` said:
+  the pKa shown as those of the chosen analyte belonged to another component. The named component
+  is fitted now, and an unknown name is an error. One-component titrations are not affected.
+- **Potentiometry with refined conditions** (analyte or titrant concentration, volume offset):
+  the exported curve, residuals and speciation used the values entered, not the refined ones. The
+  constants and their uncertainties were right.
 - **Uncertainties that mislead are no longer shown as ordinary ones.** A log10 constant whose
   linearized 95 % interval exceeds ±3 decades is reported as *not located*, without SE and with
   the reason (it used to show, e.g., SE(log K) = 651 as valid). Acid–base at known pH applies the

@@ -193,10 +193,21 @@ def _build_system_from_model(model_def: Mapping[str, Any], cfg: Mapping[str, Any
     )
 
 
+def _analyte_index(cfg: Mapping[str, Any], system: AcidBaseSystem) -> int:
+    """Component whose pKa are fitted: ``component_name``. With several components an unknown
+    name is an error, never the first component in its place."""
+    names = [str(c.name) for c in system.components]
+    wanted = str(cfg.get("component_name") or "")
+    if wanted in names:
+        return names.index(wanted)
+    if len(names) > 1 and wanted:
+        raise ValueError(f"The component to fit, {wanted!r}, is not in the model ({', '.join(names)}).")
+    return 0
+
+
 def _initial_pka_from_config(cfg: Mapping[str, Any], system: AcidBaseSystem) -> list[float]:
     # the analyte's pKa (component_name), not component 0, when the system has several
-    names = [str(c.name) for c in system.components]
-    ci = names.index(str(cfg.get("component_name"))) if str(cfg.get("component_name")) in names else 0
+    ci = _analyte_index(cfg, system)
     raw = cfg.get("pka_initial") or cfg.get("initial_pka")
     if raw not in (None, ""):
         return _parse_float_list(raw, default=system_pka_values(system, component_index=ci))
@@ -356,10 +367,10 @@ PKA_CONVENTION_NOTE = (
 )
 
 
-def _warn_inverted_initial_pka(initial_pka, system, log) -> None:
+def _warn_inverted_initial_pka(initial_pka, system, log, component_index: int = 0) -> None:
     """Warn (never reorder) when the entered pKa imply inverted protonation constants."""
     try:
-        message = inverted_pka_warning(list(initial_pka), pka_equilibria(system))
+        message = inverted_pka_warning(list(initial_pka), pka_equilibria(system, component_index=component_index))
     except Exception:
         message = ""
     if message:
@@ -457,7 +468,7 @@ def _build_errors_context(
     parameter_names = list(result.parameter_names or [row["parameter"] for row in _fit_result_tables(result)[0]])
     fitted_pka = np.asarray(result.fitted_pka, dtype=float).reshape(-1)
     try:
-        equilibria = pka_equilibria(system)
+        equilibria = pka_equilibria(system, component_index=int((fit_options or {}).get("component_index", 0) or 0))
     except Exception:
         equilibria = []
     if len(equilibria) != fitted_pka.size:
@@ -691,7 +702,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
 
     system = _build_system(cfg)
     initial_pka = _initial_pka_from_config(cfg, system)
-    _warn_inverted_initial_pka(initial_pka, system, log)
+    _warn_inverted_initial_pka(initial_pka, system, log, _analyte_index(cfg, system))
     experiment = PotentiometryExperiment(
         initial_volume=float(cfg.get("initial_volume", 10.0) or 10.0),
         titrant_volumes=volumes,
@@ -709,6 +720,9 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         "sigma_E": float(cfg.get("sigma_E", cfg.get("sigma_emf", 1.0)) or 1.0),
         "fit_signal": str(cfg.get("fit_signal") or "auto"),
     }
+    ci = _analyte_index(cfg, system)
+    if ci:
+        fit_options["component_index"] = ci       # the analyte is not the first component
     if cfg.get("volume_offset") not in (None, ""):
         fit_options["volume_offset"] = float(cfg.get("volume_offset"))
     if cfg.get("pH_bounds") not in (None, ""):
@@ -822,9 +836,16 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         for name, value in zip(result.parameter_names or [], np.asarray(result.theta_hat, dtype=float).reshape(-1))
     }
     fitted_pkw = float(fitted_params.get("pkw", _pkw_from_kw(system.kw)))
-    fitted_system = clone_system_with_pka(system, result.fitted_pka)
+    fitted_system = clone_system_with_pka(system, result.fitted_pka, component_index=ci)
     fitted_system.kw = 10.0 ** (-fitted_pkw)
-    calc_pH = simulate_pH_titration(experiment, fitted_system, fit_options)
+    # refined concentrations, volumes and offsets also apply to the curves, the residuals and
+    # the speciation that are shown and exported, not only to the objective
+    from hmfit_core.potentiometry import _apply_potentiometry_local_params
+    chemical = np.array([str(n).strip().lower().startswith(("pka", "log")) for n in result.parameter_names or []], bool)
+    fitted_experiment, _sys, shown_options = _apply_potentiometry_local_params(
+        np.asarray(result.theta_hat, dtype=float).reshape(-1), chemical, experiment, fitted_system,
+        {**fit_options, "parameter_names": list(result.parameter_names or [])})
+    calc_pH = simulate_pH_titration(fitted_experiment, fitted_system, shown_options)
     obs_ph = observed_pH(experiment)
     obs_for_plot = measured_pH if measured_pH is not None else obs_ph
     residuals = np.asarray(obs_for_plot, dtype=float).reshape(-1) - calc_pH
@@ -834,7 +855,7 @@ def _run_potentiometry(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[
         electrode_slope=fitted_params.get("electrode_slope", experiment.electrode_slope),
     )
     dist_ph = simulate_species_vs_pH(fitted_system)
-    dist_vol = simulate_species_vs_volume(experiment, fitted_system, fit_options)
+    dist_vol = simulate_species_vs_volume(fitted_experiment, fitted_system, shown_options)
     specs: dict[str, Any] = {}
     graphs = {
         "fit": _graph(cfg, specs, "fit", "overlay", volumes, obs_for_plot, calc_pH, title="pH vs titrant volume", xlabel="volume_mL", ylabel="pH"),
@@ -1081,7 +1102,7 @@ def _run_spectroscopy(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[s
                                            path_length=conc["path"])
     layout = _known_ph_layout_options(cfg, system, "spectroscopy", value_cols)
     initial_pka = _initial_pka_from_config(cfg, system)
-    _warn_inverted_initial_pka(initial_pka, system, log)
+    _warn_inverted_initial_pka(initial_pka, system, log, _analyte_index(cfg, system))
     log("Fitting spectroscopic acid-base data...")
     fixed_pka, pka_bounds = _pka_fit_controls(cfg, len(initial_pka))
     # fixed pKa keep their value: bounds of fixed entries are irrelevant to the optimiser
@@ -1186,7 +1207,7 @@ def _run_nmr(cfg: dict[str, Any], log: Callable[[str], None]) -> dict[str, Any]:
         conc["record"]["use"] = NMR_NOTE
     layout = _known_ph_layout_options(cfg, system, "nmr", shift_cols)
     initial_pka = _initial_pka_from_config(cfg, system)
-    _warn_inverted_initial_pka(initial_pka, system, log)
+    _warn_inverted_initial_pka(initial_pka, system, log, _analyte_index(cfg, system))
     log("Fitting fast-exchange 1H NMR acid-base data...")
     fixed_pka, pka_bounds = _pka_fit_controls(cfg, len(initial_pka))
     pka_bounds = (
