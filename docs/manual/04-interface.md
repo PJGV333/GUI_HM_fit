@@ -9,7 +9,7 @@ This part describes the controls shared by several modules and those of Spectros
 :alt: Help menu
 :width: 45%
 
-The *Help* menu. The first group opens this manual from the local disk; no network is used.
+The *Help* menu opens the manual offline. In the original 0.3.0-beta.1 packages shown here, *Current version* is grey. In builds with citation support, select it to see the DOIs.
 ```
 
 | Entry | What it does |

@@ -36,8 +36,8 @@ msgid "Help menu"
 msgstr "Menú Help"
 
 #: ../../04-interface.md:12
-msgid "The *Help* menu. The first group opens this manual from the local disk; no network is used."
-msgstr "El menú *Help*. El primer grupo abre este manual desde el disco local; no usa la red."
+msgid "The *Help* menu opens the manual offline. In the original 0.3.0-beta.1 packages shown here, *Current version* is grey. In builds with citation support, select it to see the DOIs."
+msgstr "El menú *Help* abre el manual sin conexión. En los paquetes originales de 0.3.0-beta.1, *Current version* aparece en gris, como en la imagen. En las compilaciones que incluyen la opción de cita, selecciónela para ver los DOI."
 
 #: ../../04-interface.md:15
 msgid "Entry"
