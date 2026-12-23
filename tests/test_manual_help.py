@@ -59,6 +59,20 @@ def test_menu_and_f1(manual, monkeypatch):
         for label in ("User Manual", "Quick Start", "Tutorials", "Scientific Reference", "Troubleshooting"):
             actions[label].trigger()
         assert [str(p.relative_to(root)) for p in opened] == [mh.PAGES[k] for k in ("manual", "quick_start", "tutorials", "reference", "troubleshooting")]
+        from hmfit_gui_qt import main_window as mw
+
+        dialogs = []
+        monkeypatch.setattr(mw.QMessageBox, "about", staticmethod(lambda _, title, body: dialogs.append((title, body))))
+        action = actions[f"Current version: {mw.VERSION}"]
+        assert action.isEnabled()
+        with monkeypatch.context() as patch:
+            for version in ("0.3.0-beta.1", "9.9.9"):
+                patch.setattr(mw, "VERSION", version)
+                action.trigger()
+                title, body = dialogs[-1]
+                assert title == "About HM Fit" and version in body
+                assert 'href="https://doi.org/10.5281/zenodo.25546676"' in body
+                assert ("10.5281/zenodo.25546677" in body) == (version == "0.3.0-beta.1")
         f1 = actions["Help on this module"]
         assert f1.shortcut().toString() == "F1"
         for i, topic in enumerate(("spectroscopy", "nmr", "acid_base", "kinetics")):

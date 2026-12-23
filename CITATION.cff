@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use HM Fit in your work, please cite it with the version that you used."
 type: software
-title: "HM Fit"
+title: "HM Fit — Global Analysis of Chemical Equilibria and Reaction Kinetics"
 abstract: >-
   Free desktop software for the global fitting of chemical equilibria and reaction kinetics. It determines
   formation constants, pKa values and rate constants from spectroscopic and NMR titrations, potentiometric
@@ -13,29 +13,33 @@ license: GPL-3.0-or-later
 repository-code: "https://github.com/PJGV333/GUI_HM_fit"
 url: "https://pjgv333.github.io/GUI_HM_fit/"
 repository-artifact: "https://github.com/PJGV333/GUI_HM_fit/releases/tag/v0.3.0-beta.1"
-# No DOI exists yet. When a version is archived, add it here:
-# identifiers:
-#   - type: doi
-#     value: 10.xxxx/xxxxx
-#     description: "Archived copy of version x.y.z"
+doi: "10.5281/zenodo.25546677"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25546676"
+    description: "HM Fit (all versions)"
 authors:
   - given-names: "Pedro Jancarlo"
     family-names: "Gomez Vega"
+    orcid: "https://orcid.org/0000-0001-5641-872X"
     affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
   - given-names: "José Octavio"
     family-names: "Juárez Sánchez"
+    orcid: "https://orcid.org/0000-0003-2078-4626"
     affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
   - given-names: "Alondra Karolina"
     family-names: "Montaño Preciado"
     affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
   - given-names: "Felipe"
     family-names: "Medrano Valenzuela"
+    orcid: "https://orcid.org/0000-0002-9737-2358"
     affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
   - given-names: "David Octavio"
     family-names: "Corona Martínez"
     affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
-  - given-names: "Karen L."
+  - given-names: "Karen"
     family-names: "Ochoa Lara"
+    orcid: "https://orcid.org/0000-0002-5271-2718"
     affiliation: "Grupo de Química Supramolecular, Universidad de Sonora"
 keywords:
   - chemical equilibrium

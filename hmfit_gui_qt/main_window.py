@@ -165,10 +165,26 @@ class MainWindow(QMainWindow):
         help_menu.addAction(self._distribution_status_action)
 
         show_version_action = QAction(f"Current version: {VERSION}", self)
-        show_version_action.setEnabled(False)
+        show_version_action.setToolTip("About HM Fit and how to cite it")
+        show_version_action.triggered.connect(self._show_about)
         help_menu.addAction(show_version_action)
 
         self._refresh_update_status_actions()
+
+    def _show_about(self) -> None:
+        # Never present an older release's DOI as the citation for a new build.
+        project = "10.5281/zenodo.25546676"
+        doi = {"0.3.0-beta.1": "10.5281/zenodo.25546677"}.get(VERSION)
+        citation = (
+            f'Cite this version: <a href="https://doi.org/{doi}">{doi}</a>'
+            if doi else "Select the matching version on Zenodo when citing your analysis."
+        )
+        QMessageBox.about(
+            self, "About HM Fit",
+            f"<b>HM Fit {VERSION}</b><br>Global Analysis of Chemical Equilibria and Reaction Kinetics"
+            "<p>Universidad de Sonora, Mexico · GPL-3.0-or-later</p>"
+            f'<p>{citation}<br>All versions: <a href="https://doi.org/{project}">{project}</a></p>',
+        )
 
     def _on_manual_action(self) -> None:
         """Open the local manual; F1 opens the chapter of the module on screen."""
