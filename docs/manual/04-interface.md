@@ -9,7 +9,7 @@ This part describes the controls shared by several modules and those of Spectros
 :alt: Help menu
 :width: 45%
 
-The *Help* menu. The first group opens this manual from the local disk; no network is used.
+The *Help* menu opens the manual offline. In the original 0.3.0-beta.1 packages shown here, *Current version* is grey. In builds with citation support, select it to see the DOIs.
 ```
 
 | Entry | What it does |
@@ -20,6 +20,7 @@ The *Help* menu. The first group opens this manual from the local disk; no netwo
 | Help → Help on this module (F1) | opens the chapter of the tab on screen |
 | Help → Check for updates… | asks the public GitHub page for a newer version. In the Flatpak it opens the download page; the other packages download the file and ask before replacing anything |
 | Help → Update channel… | *Stable*: final versions only. *Beta*: test versions too. A test version starts in *Beta*, and is offered the final version when it exists |
+| Help → Current version | opens *About HM Fit* with the version and citation links |
 
 ## Data: Spectroscopy
 

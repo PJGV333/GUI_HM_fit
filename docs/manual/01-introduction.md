@@ -84,7 +84,7 @@ The manual of every published version, from 0.3.0-beta.1 on, is also at <https:/
 
 ### Citing HM Fit
 
-Give the version you used. The file `CITATION.cff` of the repository has the authors and the data for reference managers; on GitHub, *Cite this repository* converts it. There is no DOI yet.
+In *Help → Current version*, open *About HM Fit* to check the version you used. Cite the DOI for that version so readers can repeat your analysis. For 0.3.0-beta.1, use <https://doi.org/10.5281/zenodo.25546677>. For the project as a whole, use <https://doi.org/10.5281/zenodo.25546676>. GitHub's *Cite this repository* reads `CITATION.cff` and offers APA and BibTeX formats.
 
 ## The window
 

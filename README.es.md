@@ -1,5 +1,7 @@
 # HM Fit
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25546676.svg)](https://doi.org/10.5281/zenodo.25546676)
+
 [English](README.md) · **Español**
 
 Programa de escritorio libre para el ajuste global de equilibrios químicos y cinética de reacciones.
@@ -108,13 +110,13 @@ python -m hmfit_gui_qt
 
 ## Citar
 
-> P. J. Gomez Vega, J. O. Juárez Sánchez, A. K. Montaño Preciado, F. Medrano Valenzuela, D. O. Corona Martínez, K. L. Ochoa Lara, *HM Fit*, versión 0.3.0-beta.1, 2026. https://github.com/PJGV333/GUI_HM_fit
+> P. J. Gomez Vega, J. O. Juárez Sánchez, A. K. Montaño Preciado, F. Medrano Valenzuela, D. O. Corona Martínez, K. Ochoa Lara (2026). *HM Fit — Global Analysis of Chemical Equilibria and Reaction Kinetics* (versión 0.3.0-beta.1). Zenodo. https://doi.org/10.5281/zenodo.25546677
 
-*Cite this repository*, en la página de GitHub, da la cita en BibTeX y APA a partir de [CITATION.cff](CITATION.cff). Todavía no hay DOI.
+Para reproducir un análisis, cite el DOI de la versión que utilizó. Para citar el proyecto en general, use el [DOI de todas las versiones](https://doi.org/10.5281/zenodo.25546676). GitHub ofrece la cita en APA y BibTeX mediante *Cite this repository* a partir de [CITATION.cff](CITATION.cff).
 
 ## Autores
 
-Pedro Jancarlo Gomez Vega\*, José Octavio Juárez Sánchez, Alondra Karolina Montaño Preciado, Felipe Medrano Valenzuela, David Octavio Corona Martínez y Karen L. Ochoa Lara\*
+Pedro Jancarlo Gomez Vega\*, José Octavio Juárez Sánchez, Alondra Karolina Montaño Preciado, Felipe Medrano Valenzuela, David Octavio Corona Martínez y Karen Ochoa Lara\*
 
 Grupo de Química Supramolecular, Universidad de Sonora. \* Autores de correspondencia
 
